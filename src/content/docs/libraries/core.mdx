@@ -1,0 +1,186 @@
+---
+title: i18n-core
+description: The foundation library — polymorphic resource inheritance, JSON/XML bundles, locale-change events, and full JPMS support for Java 17+.
+---
+
+import { Tabs, TabItem, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+`i18n-core` extends the standard `ResourceBundle` API with polymorphic inheritance, typed JSON/XML bundles, and locale-change events. It has no UI dependency and works with any Java application.
+
+**Artifact:** `dev.javai18n:i18n-core` · **Requires:** Java 17+ · [View Javadoc →](/docs/core/)
+
+```xml
+<dependency>
+    <groupId>dev.javai18n</groupId>
+    <artifactId>i18n-core</artifactId>
+    <version>1.4.0</version>
+</dependency>
+```
+
+```java
+module my.module {
+    requires dev.javai18n.core;
+}
+```
+
+---
+
+## Core abstractions
+
+### `Localizable`
+
+The locale-event source. Holds the current `Locale`, fires a `LocaleEvent` to all registered `LocaleEventListener`s when `setBundleLocale()` is called, and provides `getResourceBundle()` for direct bundle access.
+
+The interface uses `getBundleLocale` / `setBundleLocale` (not `getLocale` / `setLocale`) to avoid collision with existing methods on `java.awt.Component`, `javafx.scene.Node`, and other common base classes.
+
+### `Resourceful`
+
+A component that owns a `Resource` and reacts to locale changes. Implement this interface to make any object locale-aware.
+
+### `Resource`
+
+Pairs a `Localizable` source with a string key. Calling `resource.getObject()` returns the typed `AttributeCollection` for the current locale.
+
+```java
+Resource okResource = new Resource(myFrame, "okButton");
+AbstractButtonPropertyBundle bundle =
+    (AbstractButtonPropertyBundle) okResource.getObject();
+```
+
+### `AttributeCollection`
+
+A typed property bag deserialized from a JSON or XML resource file. Implement it to define the localized properties of a component. No code generation, no annotation processors — just a class with a `setAttribute(String, Object)` method.
+
+---
+
+## Resource bundle loading
+
+Bundles are located by appending `Bundle` to the fully-qualified class name. For `com.example.MyFrame`, the framework searches for `com/example/MyFrameBundle` in four formats, in order:
+
+| Priority | Format | File |
+|---|---|---|
+| 1 | Java class | `MyFrameBundle.class` |
+| 2 | JSON | `MyFrameBundle.json` |
+| 3 | XML | `MyFrameBundle.xml` |
+| 4 | Properties | `MyFrameBundle.properties` |
+
+Both classpath and JPMS module-path deployments use the same loading strategy.
+
+---
+
+## Polymorphic inheritance
+
+Bundles follow the class hierarchy. When `LocalizationDelegate` resolves a key, it walks from the concrete class up through every `Localizable` superclass, building a `NestedResourceBundle` chain. A subclass bundle needs only the entries it overrides — everything else falls through to the parent.
+
+```
+MyFrame          →  MyFrameBundle.json         (overrides title)
+  └─ LocalizableJFrame  →  LocalizableJFrameBundle.json  (base window properties)
+```
+
+---
+
+## JSON bundle format
+
+Bundle entries that carry multiple properties are typed `AttributeCollection` objects:
+
+```json
+{
+    "okButton": {
+        "type": "dev.javai18n.swing.AbstractButtonPropertyBundle",
+        "Text": "OK",
+        "Mnemonic": 79,
+        "ToolTipText": "Confirm and close"
+    },
+    "cancelButton": {
+        "type": "dev.javai18n.swing.AbstractButtonPropertyBundle",
+        "Text": "Cancel",
+        "Mnemonic": 67
+    }
+}
+```
+
+The French variant only needs to list what changes:
+
+```json
+{
+    "okButton": {
+        "type": "dev.javai18n.swing.AbstractButtonPropertyBundle",
+        "Text": "D'accord",
+        "Mnemonic": 68
+    }
+}
+```
+
+---
+
+## Locale-change events
+
+```java
+// Add a listener to any Localizable
+myFrame.addLocaleEventListener(event -> {
+    // called on the correct UI thread by the i18n-swing / i18n-fx layer
+    statusBar.setText("Locale: " + event.getLocale().getDisplayName());
+});
+
+// Fire to all listeners
+myFrame.setBundleLocale(Locale.JAPAN);
+```
+
+---
+
+## JPMS module declaration
+
+```java
+module my.module {
+    requires dev.javai18n.core;
+
+    // For each Localizable class in your module:
+    uses com.example.MyFrameProvider;
+    provides com.example.MyFrameProvider
+        with com.example.spi.ModuleProviderImpl;
+}
+```
+
+Each `Localizable` class on the module path requires a corresponding SPI interface that extends `ResourceBundleProvider`. A single `ModuleProviderImpl` can implement all such interfaces in the module.
+
+---
+
+## Quick start
+
+<Tabs>
+<TabItem label="Classpath">
+
+```java
+public class MyFrame extends LocalizableImpl {
+
+    static {
+        MyModuleRegistrar.ensureRegistered();
+    }
+
+    @Override
+    public Locale[] getAvailableLocales() {
+        return new Locale[]{ Locale.ROOT, Locale.FRANCE };
+    }
+}
+
+// Create and use
+MyFrame frame = new MyFrame();
+frame.setBundleLocale(Locale.FRANCE);
+ResourceBundle rb = frame.getResourceBundle();
+```
+
+</TabItem>
+<TabItem label="Module path">
+
+Register a `GetResourceBundleCallback` singleton in your module, then declare `uses` / `provides` in `module-info.java`. See the [JPMS section](#jpms-module-declaration) above and the test module in the repository for a complete example.
+
+</TabItem>
+</Tabs>
+
+---
+
+<CardGrid>
+  <LinkCard title="i18n-swing" description="Swing component bindings" href="/libraries/swing/" />
+  <LinkCard title="i18n-fx" description="JavaFX component bindings" href="/libraries/fx/" />
+  <LinkCard title="Design Principles" description="Why the library is built this way" href="/about/design-principles/" />
+</CardGrid>

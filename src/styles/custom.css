@@ -1,0 +1,18 @@
+/* Custom theme overrides for javai18n.dev */
+
+:root {
+	--sl-color-accent-low: #003d5b;
+	--sl-color-accent: #0077b6;
+	--sl-color-accent-high: #90e0ef;
+}
+
+:root[data-theme='light'] {
+	--sl-color-accent-low: #caf0f8;
+	--sl-color-accent: #0077b6;
+	--sl-color-accent-high: #03045e;
+}
+
+/* Tighten up the hero on the splash page */
+.hero > .sl-flex {
+	gap: 1.5rem;
+}

@@ -1,0 +1,104 @@
+---
+title: javai18n
+description: Locale-bewusste Java-Komponenten für Swing und JavaFX, die sich sofort aktualisieren, wenn die Anwendungslocale geändert wird.
+template: splash
+hero:
+  tagline: Java-Internationalisierung, die Schritt hält. Locale-bewusste Swing- und JavaFX-Komponenten, die jede Beschriftung, jeden Tooltip, jedes Symbol und jedes Barrierefreiheitsattribut sofort aktualisieren, wenn sich die Locale ändert — auf dem richtigen Thread, ohne Boilerplate.
+  actions:
+    - text: Loslegen
+      link: /de/libraries/core/
+      icon: right-arrow
+    - text: GitHub
+      link: https://github.com/clydegerber
+      icon: github
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+## Drei Bibliotheken, ein Modell
+
+<CardGrid stagger>
+  <Card title="i18n-core" icon="puzzle">
+    Das Fundament. Polymorphe Ressourcenvererbung, JSON/XML-Bundles, Locale-Änderungsereignisse und vollständige JPMS-Unterstützung. Funktioniert mit jedem Java-UI-Toolkit oder ohne.
+
+    [Bibliothek ansehen →](/de/libraries/core/)
+  </Card>
+  <Card title="i18n-swing" icon="laptop">
+    Swing-Bindings. Direkter Ersatz für jede Standard-Swing-Komponente — Schaltflächen, Menüs, Tabellen, Dialoge — die alle lokalisierbaren Eigenschaften auf dem EDT neu anwenden, wenn sich die Locale ändert.
+
+    [Bibliothek ansehen →](/de/libraries/swing/)
+  </Card>
+  <Card title="i18n-fx" icon="star">
+    JavaFX-Bindings. Resourceful-Wrapper für jedes Standard-JavaFX-Control — einschließlich MenuItem, Tab, TableColumn und Tooltip — automatisch auf dem Application Thread aktualisiert.
+
+    [Bibliothek ansehen →](/de/libraries/fx/)
+  </Card>
+</CardGrid>
+
+## So funktioniert es
+
+```java
+// 1. Ihr Frame ist die Locale-Ereignisquelle
+public class MeinFrame extends LocalizableJFrame { ... }
+
+// 2. Komponenten deklarieren, was sie anzeigen
+Resource okResource = new Resource(meinFrame, "okButton");
+ResourcefulJButton okButton = ResourcefulJButton.create(okResource);
+
+// 3. Ein Aufruf aktualisiert alles
+meinFrame.setBundleLocale(Locale.GERMANY);
+// → jede an meinFrame angehängte Resourceful-Komponente
+//   wendet ihren deutschen Text, Mnemonik, Symbol, Tooltip
+//   und Barrierefreiheitsattribute auf dem EDT erneut an
+```
+
+## Hauptmerkmale
+
+<CardGrid>
+  <Card title="Ereignisgesteuert" icon="forward-slash">
+    Ein einziger `setBundleLocale()`-Aufruf sendet ein `LocaleEvent` an jede registrierte Komponente. Kein Polling, kein manuelles Aktualisieren.
+  </Card>
+  <Card title="Polymorphe Bundles" icon="seti:json">
+    Bundles folgen der Klassenhierarchie. Unterklassen erben Elterneinträge und überschreiben nur, was sich ändert.
+  </Card>
+  <Card title="JSON- und XML-Bundles" icon="document">
+    Umfangreiche, typisierte Bundle-Einträge ohne Codegenerierung. Eine `AttributeCollection` mit Text, Symbolpfad, Mnemonik und Tooltip ist ein einfaches JSON-Objekt in Ihrer Ressourcendatei.
+  </Card>
+  <Card title="Thread-sicher by Design" icon="approve-check-circle">
+    Die gesamte Locale-Ereigniszustellung wird auf dem EDT (Swing) oder dem JavaFX Application Thread verarbeitet. Kein `SwingUtilities.invokeLater()` erforderlich.
+  </Card>
+  <Card title="JPMS nativ" icon="setting">
+    Classpath- und Module-Path-Deployments werden unterstützt und getestet. Das Modulsystem ist kein nachträglicher Gedanke.
+  </Card>
+  <Card title="Keine globalen Seiteneffekte" icon="warning">
+    Die Bibliothek ruft niemals `Locale.setDefault()` auf. Objektspezifische Bundle-Locales lassen den Rest Ihrer JVM unberührt.
+  </Card>
+</CardGrid>
+
+## Installation
+
+Alle drei Bibliotheken sind auf Maven Central unter `dev.javai18n` verfügbar.
+
+```xml
+<!-- Fundament (transitiv von den UI-Bindings einbezogen) -->
+<dependency>
+    <groupId>dev.javai18n</groupId>
+    <artifactId>i18n-core</artifactId>
+    <version>1.4.0</version>
+</dependency>
+
+<!-- Swing-Bindings (Java 17+) -->
+<dependency>
+    <groupId>dev.javai18n</groupId>
+    <artifactId>i18n-swing</artifactId>
+    <version>1.2.2</version>
+</dependency>
+
+<!-- JavaFX-Bindings (Java 21+) -->
+<dependency>
+    <groupId>dev.javai18n</groupId>
+    <artifactId>i18n-fx</artifactId>
+    <version>1.0</version>
+</dependency>
+```
