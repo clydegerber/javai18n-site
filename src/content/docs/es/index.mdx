@@ -1,0 +1,95 @@
+---
+title: javai18n
+description: Componentes Java sensibles a la locale para Swing y JavaFX que se actualizan instantáneamente cuando cambia la configuración regional de la aplicación.
+template: splash
+hero:
+  tagline: Internacionalización Java que sigue el ritmo. Componentes Swing y JavaFX sensibles a la locale que actualizan cada etiqueta, tooltip, icono y atributo de accesibilidad en el momento en que cambia la locale — en el hilo correcto, sin código repetitivo.
+  actions:
+    - text: Comenzar
+      link: /es/libraries/core/
+      icon: right-arrow
+    - text: GitHub
+      link: https://github.com/clydegerber
+      icon: github
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+## Tres bibliotecas, un modelo
+
+<CardGrid stagger>
+  <Card title="i18n-core" icon="puzzle">
+    El fundamento. Herencia polimórfica de recursos, bundles JSON/XML, eventos de cambio de locale y soporte JPMS nativo. Funciona con cualquier toolkit Java.
+
+    [Ver biblioteca →](/es/libraries/core/)
+  </Card>
+  <Card title="i18n-swing" icon="laptop">
+    Bindings para Swing. Reemplazos directos para cada componente Swing estándar — botones, menús, tablas, diálogos — que reaplican todas las propiedades localizables en el EDT cuando cambia la locale.
+
+    [Ver biblioteca →](/es/libraries/swing/)
+  </Card>
+  <Card title="i18n-fx" icon="star">
+    Bindings para JavaFX. Envoltorios Resourceful para cada control JavaFX estándar — incluyendo MenuItem, Tab, TableColumn y Tooltip — actualizados automáticamente en el hilo de la aplicación.
+
+    [Ver biblioteca →](/es/libraries/fx/)
+  </Card>
+</CardGrid>
+
+## Cómo funciona
+
+```java
+// 1. Tu ventana es la fuente de eventos de locale
+public class MiVentana extends LocalizableJFrame { ... }
+
+// 2. Los componentes declaran qué muestran
+Resource okResource = new Resource(miVentana, "okButton");
+ResourcefulJButton okButton = ResourcefulJButton.create(okResource);
+
+// 3. Una llamada actualiza todo
+miVentana.setBundleLocale(new Locale("es", "ES"));
+// → cada componente Resourceful adjunto a miVentana
+//   reaplica su texto, mnemónico, icono, tooltip
+//   y atributos de accesibilidad en el EDT
+```
+
+## Características principales
+
+<CardGrid>
+  <Card title="Orientado a eventos" icon="forward-slash">
+    Una sola llamada a `setBundleLocale()` envía un `LocaleEvent` a cada componente registrado. Sin sondeo, sin actualización manual.
+  </Card>
+  <Card title="Bundles polimórficos" icon="seti:json">
+    Los bundles siguen la jerarquía de clases. Las subclases heredan las entradas del padre y solo sobreescriben lo que cambia.
+  </Card>
+  <Card title="Sin efectos secundarios globales" icon="warning">
+    La biblioteca nunca llama a `Locale.setDefault()`. Las locales de bundle por objeto dejan el resto de tu JVM intacto.
+  </Card>
+  <Card title="Seguro para hilos por diseño" icon="approve-check-circle">
+    Toda la distribución de eventos de locale se hace en el EDT (Swing) o en el hilo de la aplicación JavaFX. No se requiere `SwingUtilities.invokeLater()`.
+  </Card>
+</CardGrid>
+
+## Instalación
+
+```xml
+<dependency>
+    <groupId>dev.javai18n</groupId>
+    <artifactId>i18n-core</artifactId>
+    <version>1.4.0</version>
+</dependency>
+
+<!-- Bindings Swing (Java 17+) -->
+<dependency>
+    <groupId>dev.javai18n</groupId>
+    <artifactId>i18n-swing</artifactId>
+    <version>1.2.2</version>
+</dependency>
+
+<!-- Bindings JavaFX (Java 21+) -->
+<dependency>
+    <groupId>dev.javai18n</groupId>
+    <artifactId>i18n-fx</artifactId>
+    <version>1.0</version>
+</dependency>
+```

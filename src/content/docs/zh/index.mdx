@@ -1,0 +1,95 @@
+---
+title: javai18n
+description: 适用于 Swing 和 JavaFX 的区域感知 Java 组件，在应用程序区域设置更改时立即自动更新。
+template: splash
+hero:
+  tagline: 跟上节奏的 Java 国际化。适用于 Swing 和 JavaFX 的区域感知组件，在区域设置更改的瞬间更新每个标签、工具提示、图标和无障碍属性——在正确的线程上，无需样板代码。
+  actions:
+    - text: 开始使用
+      link: /zh/libraries/core/
+      icon: right-arrow
+    - text: GitHub
+      link: https://github.com/clydegerber
+      icon: github
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+## 三个库，一种模型
+
+<CardGrid stagger>
+  <Card title="i18n-core" icon="puzzle">
+    基础库。多态资源继承、JSON/XML 包、区域设置更改事件和完整的 JPMS 支持。可与任何 Java UI 工具包配合使用。
+
+    [查看库 →](/zh/libraries/core/)
+  </Card>
+  <Card title="i18n-swing" icon="laptop">
+    Swing 绑定。每个标准 Swing 组件（按钮、菜单、表格、对话框）的直接替代品，在区域设置更改时在 EDT 上重新应用所有可本地化属性。
+
+    [查看库 →](/zh/libraries/swing/)
+  </Card>
+  <Card title="i18n-fx" icon="star">
+    JavaFX 绑定。每个标准 JavaFX 控件（包括 MenuItem、Tab、TableColumn 和 Tooltip）的 Resourceful 包装器，在 JavaFX 应用程序线程上自动更新。
+
+    [查看库 →](/zh/libraries/fx/)
+  </Card>
+</CardGrid>
+
+## 工作原理
+
+```java
+// 1. 您的窗口是区域设置事件源
+public class MyFrame extends LocalizableJFrame { ... }
+
+// 2. 组件声明其显示内容
+Resource okResource = new Resource(myFrame, "okButton");
+ResourcefulJButton okButton = ResourcefulJButton.create(okResource);
+
+// 3. 一次调用更新所有内容
+myFrame.setBundleLocale(Locale.CHINA);
+// → 附加到 myFrame 的每个 Resourceful 组件
+//   在 EDT 上重新应用其中文文本、助记键、
+//   图标、工具提示和无障碍属性
+```
+
+## 主要特性
+
+<CardGrid>
+  <Card title="事件驱动" icon="forward-slash">
+    单次调用 `setBundleLocale()` 即可向每个已注册组件发送 `LocaleEvent`。无需轮询，无需手动刷新。
+  </Card>
+  <Card title="多态包" icon="seti:json">
+    包遵循类层次结构。子类继承父类条目，仅覆盖发生变化的内容。
+  </Card>
+  <Card title="无全局副作用" icon="warning">
+    该库从不调用 `Locale.setDefault()`。每个对象的包区域设置不会影响 JVM 的其余部分。
+  </Card>
+  <Card title="线程安全设计" icon="approve-check-circle">
+    所有区域设置事件分发都被编排到 EDT（Swing）或 JavaFX 应用程序线程上。无需调用 `SwingUtilities.invokeLater()`。
+  </Card>
+</CardGrid>
+
+## 安装
+
+```xml
+<dependency>
+    <groupId>dev.javai18n</groupId>
+    <artifactId>i18n-core</artifactId>
+    <version>1.4.0</version>
+</dependency>
+
+<!-- Swing 绑定 (Java 17+) -->
+<dependency>
+    <groupId>dev.javai18n</groupId>
+    <artifactId>i18n-swing</artifactId>
+    <version>1.2.2</version>
+</dependency>
+
+<!-- JavaFX 绑定 (Java 21+) -->
+<dependency>
+    <groupId>dev.javai18n</groupId>
+    <artifactId>i18n-fx</artifactId>
+    <version>1.0</version>
+</dependency>
+```

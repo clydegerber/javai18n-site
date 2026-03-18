@@ -1,0 +1,95 @@
+---
+title: javai18n
+description: SwingとJavaFX向けのロケール対応Javaコンポーネント。アプリケーションのロケールが変わると同時に自動更新されます。
+template: splash
+hero:
+  tagline: 追いつくJava国際化。SwingとJavaFXのロケール対応コンポーネントが、ロケール変更の瞬間にすべてのラベル、ツールチップ、アイコン、アクセシビリティ属性を正しいスレッドで、ボイラープレートなしに更新します。
+  actions:
+    - text: 始める
+      link: /ja/libraries/core/
+      icon: right-arrow
+    - text: GitHub
+      link: https://github.com/clydegerber
+      icon: github
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+## 3つのライブラリ、1つのモデル
+
+<CardGrid stagger>
+  <Card title="i18n-core" icon="puzzle">
+    基盤ライブラリ。多態的なリソース継承、JSON/XMLバンドル、ロケール変更イベント、JPMSネイティブサポート。あらゆるJava UIに対応します。
+
+    [ライブラリを見る →](/ja/libraries/core/)
+  </Card>
+  <Card title="i18n-swing" icon="laptop">
+    Swingバインディング。すべての標準Swingコンポーネント（ボタン、メニュー、テーブル、ダイアログ）のドロップイン置き換え。ロケール変更時にEDT上ですべてのローカライズ可能プロパティを再適用します。
+
+    [ライブラリを見る →](/ja/libraries/swing/)
+  </Card>
+  <Card title="i18n-fx" icon="star">
+    JavaFXバインディング。MenuItem、Tab、TableColumn、Tooltipを含むすべての標準JavaFXコントロールのResourcefulラッパー。JavaFXアプリケーションスレッド上で自動更新されます。
+
+    [ライブラリを見る →](/ja/libraries/fx/)
+  </Card>
+</CardGrid>
+
+## 動作の仕組み
+
+```java
+// 1. フレームがロケールイベントのソース
+public class MyFrame extends LocalizableJFrame { ... }
+
+// 2. コンポーネントが表示内容を宣言
+Resource okResource = new Resource(myFrame, "okButton");
+ResourcefulJButton okButton = ResourcefulJButton.create(okResource);
+
+// 3. 1回の呼び出しですべてを更新
+myFrame.setBundleLocale(Locale.JAPAN);
+// → myFrameに紐付けられたすべてのResourcefulコンポーネントが
+//   テキスト、ニーモニック、アイコン、ツールチップ、
+//   アクセシビリティ属性をEDT上で再適用する
+```
+
+## 主な特徴
+
+<CardGrid>
+  <Card title="イベント駆動" icon="forward-slash">
+    `setBundleLocale()` を1回呼び出すだけで、登録されたすべてのコンポーネントに `LocaleEvent` が送信されます。ポーリング不要、手動更新不要。
+  </Card>
+  <Card title="多態的バンドル" icon="seti:json">
+    バンドルはクラス階層に従います。サブクラスは親のエントリを継承し、変更点のみをオーバーライドします。
+  </Card>
+  <Card title="グローバルな副作用なし" icon="warning">
+    このライブラリは `Locale.setDefault()` を呼び出しません。オブジェクトごとのバンドルロケールがJVM全体に影響しません。
+  </Card>
+  <Card title="スレッドセーフ設計" icon="approve-check-circle">
+    すべてのロケールイベント配信はEDT（Swing）またはJavaFXアプリケーションスレッドにマーシャリングされます。`SwingUtilities.invokeLater()` の呼び出しは不要です。
+  </Card>
+</CardGrid>
+
+## インストール
+
+```xml
+<dependency>
+    <groupId>dev.javai18n</groupId>
+    <artifactId>i18n-core</artifactId>
+    <version>1.4.0</version>
+</dependency>
+
+<!-- Swingバインディング (Java 17+) -->
+<dependency>
+    <groupId>dev.javai18n</groupId>
+    <artifactId>i18n-swing</artifactId>
+    <version>1.2.2</version>
+</dependency>
+
+<!-- JavaFXバインディング (Java 21+) -->
+<dependency>
+    <groupId>dev.javai18n</groupId>
+    <artifactId>i18n-fx</artifactId>
+    <version>1.0</version>
+</dependency>
+```

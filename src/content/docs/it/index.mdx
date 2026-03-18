@@ -1,0 +1,95 @@
+---
+title: javai18n
+description: Componenti Java sensibili alla locale per Swing e JavaFX che si aggiornano istantaneamente quando cambia la locale dell'applicazione.
+template: splash
+hero:
+  tagline: Internazionalizzazione Java al passo con i tempi. Componenti Swing e JavaFX sensibili alla locale che aggiornano ogni etichetta, tooltip, icona e attributo di accessibilità nel momento in cui la locale cambia — sul thread corretto, senza codice ripetitivo.
+  actions:
+    - text: Inizia
+      link: /it/libraries/core/
+      icon: right-arrow
+    - text: GitHub
+      link: https://github.com/clydegerber
+      icon: github
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+## Tre librerie, un modello
+
+<CardGrid stagger>
+  <Card title="i18n-core" icon="puzzle">
+    Il fondamento. Ereditarietà polimorfica delle risorse, bundle JSON/XML, eventi di cambio locale e supporto JPMS nativo. Funziona con qualsiasi toolkit Java.
+
+    [Vedi libreria →](/it/libraries/core/)
+  </Card>
+  <Card title="i18n-swing" icon="laptop">
+    Binding per Swing. Sostituti diretti per ogni componente Swing standard — pulsanti, menu, tabelle, dialoghi — che riapplicano tutte le proprietà localizzabili sull'EDT al cambio della locale.
+
+    [Vedi libreria →](/it/libraries/swing/)
+  </Card>
+  <Card title="i18n-fx" icon="star">
+    Binding per JavaFX. Wrapper Resourceful per ogni controllo JavaFX standard — inclusi MenuItem, Tab, TableColumn e Tooltip — aggiornati automaticamente sul thread dell'applicazione.
+
+    [Vedi libreria →](/it/libraries/fx/)
+  </Card>
+</CardGrid>
+
+## Come funziona
+
+```java
+// 1. Il tuo frame è la sorgente degli eventi di locale
+public class MioFrame extends LocalizableJFrame { ... }
+
+// 2. I componenti dichiarano cosa visualizzano
+Resource okResource = new Resource(mioFrame, "okButton");
+ResourcefulJButton okButton = ResourcefulJButton.create(okResource);
+
+// 3. Una chiamata aggiorna tutto
+mioFrame.setBundleLocale(Locale.ITALY);
+// → ogni componente Resourceful collegato a mioFrame
+//   riapplica testo, mnemonico, icona, tooltip
+//   e attributi di accessibilità sull'EDT
+```
+
+## Caratteristiche principali
+
+<CardGrid>
+  <Card title="Basato su eventi" icon="forward-slash">
+    Una sola chiamata a `setBundleLocale()` invia un `LocaleEvent` a ogni componente registrato. Nessun polling, nessun aggiornamento manuale.
+  </Card>
+  <Card title="Bundle polimorfici" icon="seti:json">
+    I bundle seguono la gerarchia delle classi. Le sottoclassi ereditano le voci del genitore e sovrascrivono solo ciò che cambia.
+  </Card>
+  <Card title="Nessun effetto collaterale globale" icon="warning">
+    La libreria non chiama mai `Locale.setDefault()`. Le locale di bundle per oggetto lasciano intatto il resto della JVM.
+  </Card>
+  <Card title="Thread-safe by design" icon="approve-check-circle">
+    Tutta la distribuzione degli eventi di locale viene instradata sull'EDT (Swing) o sul thread dell'applicazione JavaFX. Nessun `SwingUtilities.invokeLater()` necessario.
+  </Card>
+</CardGrid>
+
+## Installazione
+
+```xml
+<dependency>
+    <groupId>dev.javai18n</groupId>
+    <artifactId>i18n-core</artifactId>
+    <version>1.4.0</version>
+</dependency>
+
+<!-- Binding Swing (Java 17+) -->
+<dependency>
+    <groupId>dev.javai18n</groupId>
+    <artifactId>i18n-swing</artifactId>
+    <version>1.2.2</version>
+</dependency>
+
+<!-- Binding JavaFX (Java 21+) -->
+<dependency>
+    <groupId>dev.javai18n</groupId>
+    <artifactId>i18n-fx</artifactId>
+    <version>1.0</version>
+</dependency>
+```
