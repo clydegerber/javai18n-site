@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html","k":"18"},{"m":"dev.javai18n.fx","l":"dev.javai18n.fx"},{"m":"dev.javai18n.fx","l":"dev.javai18n.fx.spi"}];updateSearchResults();
