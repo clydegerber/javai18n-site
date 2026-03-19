@@ -1,0 +1,232 @@
+<h1>i18n-fx</h1>
+<p>JavaFX bindings for the <a href="https://github.com/clydegerber/i18n">i18n-core</a> internationalization framework.</p>
+<p>This library provides locale-aware JavaFX components that automatically update their text, graphics, styles, tooltips, and accessibility attributes when the application locale changes.</p>
+<h2>Requirements</h2>
+<ul>
+<li>Java 21 or later</li>
+<li><a href="https://github.com/clydegerber/i18n">i18n-core</a> 1.4.0 or later (pulled in transitively)</li>
+</ul>
+<h2>Installation</h2>
+<h3>Maven</h3>
+<pre><code class="language-xml">&lt;dependency&gt;
+    &lt;groupId&gt;dev.javai18n&lt;/groupId&gt;
+    &lt;artifactId&gt;i18n-fx&lt;/artifactId&gt;
+    &lt;version&gt;1.0&lt;/version&gt;
+&lt;/dependency&gt;
+</code></pre>
+<h3>Module Declaration</h3>
+<pre><code class="language-java">module my.module
+{
+    requires dev.javai18n.fx;
+}
+</code></pre>
+<h2>Components</h2>
+<h3>Localizable top-level containers</h3>
+<p>These classes serve as the locale-event source for all Resourceful components they own. They implement <code>Localizable</code> and dispatch locale events on the JavaFX Application Thread when <code>setBundleLocale()</code> is called.</p>
+<table>
+<thead>
+<tr><th> Class </th><th> Extends </th><th> Notes </th></tr>
+</thead>
+<tbody>
+<tr><td> <code>LocalizableStage</code> </td><td> <code>Stage</code> </td><td> All top-level windows; bundle key <code>&quot;stageProperties&quot;</code> uses <code>StagePropertyBundle</code>. Covers standard windows, modal dialogs (via <code>initModality()</code>), and undecorated windows (via <code>initStyle()</code>). </td></tr>
+<tr><td> <code>LocalizablePopup</code> </td><td> <code>Popup</code> </td><td> Floating unowned window; <code>updateLocaleSpecificValues()</code> is a no-op in the base class — subclass it to add locale-specific popup content. </td></tr>
+</tbody>
+</table>
+<h3>Resourceful components</h3>
+<p>All Resourceful components implement <code>Resourceful</code> and <code>LocaleEventListener</code>. Each receives an <code>updateLocaleSpecificValues()</code> call on the JavaFX Application Thread whenever its source fires a locale change.</p>
+<p>The base set of localized properties for every Resourceful <code>Node</code> subclass is: <strong>name, style (CSS), accessible text, accessible help, accessible role description</strong> (from <code>NodePropertyBundle</code>). Additional properties are noted in the table below.</p>
+<p><strong>Buttons and toggles</strong></p>
+<table>
+<thead>
+<tr><th> Class </th><th> Extends </th><th> Additional Localized Properties </th></tr>
+</thead>
+<tbody>
+<tr><td> <code>ResourcefulButton</code> </td><td> <code>Button</code> </td><td> text, graphic, tooltip </td></tr>
+<tr><td> <code>ResourcefulCheckBox</code> </td><td> <code>CheckBox</code> </td><td> text, graphic, tooltip </td></tr>
+<tr><td> <code>ResourcefulRadioButton</code> </td><td> <code>RadioButton</code> </td><td> text, graphic, tooltip </td></tr>
+<tr><td> <code>ResourcefulToggleButton</code> </td><td> <code>ToggleButton</code> </td><td> text, graphic, tooltip </td></tr>
+<tr><td> <code>ResourcefulHyperlink</code> </td><td> <code>Hyperlink</code> </td><td> text, graphic, tooltip </td></tr>
+</tbody>
+</table>
+<p><strong>Labels</strong></p>
+<table>
+<thead>
+<tr><th> Class </th><th> Extends </th><th> Additional Localized Properties </th></tr>
+</thead>
+<tbody>
+<tr><td> <code>ResourcefulLabel</code> </td><td> <code>Label</code> </td><td> text, graphic, tooltip </td></tr>
+</tbody>
+</table>
+<p><strong>Text input</strong></p>
+<table>
+<thead>
+<tr><th> Class </th><th> Extends </th><th> Additional Localized Properties </th></tr>
+</thead>
+<tbody>
+<tr><td> <code>ResourcefulTextField</code> </td><td> <code>TextField</code> </td><td> prompt text, tooltip </td></tr>
+<tr><td> <code>ResourcefulPasswordField</code> </td><td> <code>PasswordField</code> </td><td> prompt text, tooltip </td></tr>
+<tr><td> <code>ResourcefulTextArea</code> </td><td> <code>TextArea</code> </td><td> prompt text, tooltip </td></tr>
+</tbody>
+</table>
+<p><strong>Data and selection</strong></p>
+<table>
+<thead>
+<tr><th> Class </th><th> Extends </th><th> Additional Localized Properties </th></tr>
+</thead>
+<tbody>
+<tr><td> <code>ResourcefulComboBox</code> </td><td> <code>ComboBox</code> </td><td> prompt text, item values (string array), tooltip </td></tr>
+<tr><td> <code>ResourcefulChoiceBox</code> </td><td> <code>ChoiceBox</code> </td><td> item values (string array) </td></tr>
+<tr><td> <code>ResourcefulListView</code> </td><td> <code>ListView</code> </td><td> tooltip </td></tr>
+<tr><td> <code>ResourcefulTableView</code> </td><td> <code>TableView</code> </td><td> tooltip </td></tr>
+<tr><td> <code>ResourcefulTreeView</code> </td><td> <code>TreeView</code> </td><td> tooltip </td></tr>
+<tr><td> <code>ResourcefulTreeTableView</code> </td><td> <code>TreeTableView</code> </td><td> tooltip </td></tr>
+<tr><td> <code>ResourcefulSpinner</code> </td><td> <code>Spinner</code> </td><td> tooltip </td></tr>
+<tr><td> <code>ResourcefulSlider</code> </td><td> <code>Slider</code> </td><td> tooltip </td></tr>
+<tr><td> <code>ResourcefulProgressBar</code> </td><td> <code>ProgressBar</code> </td><td> tooltip </td></tr>
+<tr><td> <code>ResourcefulProgressIndicator</code> </td><td> <code>ProgressIndicator</code> </td><td> tooltip </td></tr>
+<tr><td> <code>ResourcefulScrollBar</code> </td><td> <code>ScrollBar</code> </td><td> tooltip </td></tr>
+</tbody>
+</table>
+<p><strong>Panes and containers</strong></p>
+<table>
+<thead>
+<tr><th> Class </th><th> Extends </th><th> Additional Localized Properties </th></tr>
+</thead>
+<tbody>
+<tr><td> <code>ResourcefulScrollPane</code> </td><td> <code>ScrollPane</code> </td><td> tooltip </td></tr>
+<tr><td> <code>ResourcefulSplitPane</code> </td><td> <code>SplitPane</code> </td><td> tooltip </td></tr>
+<tr><td> <code>ResourcefulTabPane</code> </td><td> <code>TabPane</code> </td><td> tooltip </td></tr>
+<tr><td> <code>ResourcefulTitledPane</code> </td><td> <code>TitledPane</code> </td><td> title text, graphic, tooltip </td></tr>
+<tr><td> <code>ResourcefulAccordion</code> </td><td> <code>Accordion</code> </td><td> tooltip </td></tr>
+<tr><td> <code>ResourcefulMenuBar</code> </td><td> <code>MenuBar</code> </td><td> tooltip </td></tr>
+<tr><td> <code>ResourcefulToolBar</code> </td><td> <code>ToolBar</code> </td><td> tooltip </td></tr>
+<tr><td> <code>ResourcefulSeparator</code> </td><td> <code>Separator</code> </td><td> tooltip </td></tr>
+<tr><td> <code>ResourcefulPagination</code> </td><td> <code>Pagination</code> </td><td> tooltip </td></tr>
+<tr><td> <code>ResourcefulHTMLEditor</code> </td><td> <code>HTMLEditor</code> </td><td> tooltip </td></tr>
+</tbody>
+</table>
+<p><strong>Non-Node components</strong> (MenuItem, Tab, TableColumn, Tooltip, ContextMenu do not extend Node)</p>
+<table>
+<thead>
+<tr><th> Class </th><th> Extends </th><th> Localized Properties </th></tr>
+</thead>
+<tbody>
+<tr><td> <code>ResourcefulMenuItem</code> </td><td> <code>MenuItem</code> </td><td> text, graphic </td></tr>
+<tr><td> <code>ResourcefulMenu</code> </td><td> <code>Menu</code> </td><td> text, graphic </td></tr>
+<tr><td> <code>ResourcefulCheckMenuItem</code> </td><td> <code>CheckMenuItem</code> </td><td> text, graphic </td></tr>
+<tr><td> <code>ResourcefulRadioMenuItem</code> </td><td> <code>RadioMenuItem</code> </td><td> text, graphic </td></tr>
+<tr><td> <code>ResourcefulTab</code> </td><td> <code>Tab</code> </td><td> title text, graphic, tooltip </td></tr>
+<tr><td> <code>ResourcefulTableColumn</code> </td><td> <code>TableColumn</code> </td><td> header text, graphic </td></tr>
+<tr><td> <code>ResourcefulTooltip</code> </td><td> <code>Tooltip</code> </td><td> text </td></tr>
+</tbody>
+</table>
+<h2>Omitted Components</h2>
+<p><code>ColorPicker</code> and <code>DatePicker</code> are intentionally absent from this library.</p>
+<p>Both <code>ColorPickerSkin</code> and <code>DatePickerSkin</code> retrieve locale-sensitive text (the &quot;Custom Color…&quot; dialog label and the calendar month/day-name headers, respectively) by calling <code>Locale.getDefault()</code> internally. JavaFX provides no API to inject an explicit locale into these skins.</p>
+<p>The only way to force the skins to display text in a different locale is to call <code>Locale.setDefault()</code>, which is a JVM-wide operation. Doing so from inside a library would be an undocumented global side effect that could silently break any other locale-sensitive code in the application — including <code>ResourceBundle</code> lookups, <code>DateFormat</code>, <code>NumberFormat</code>, and third-party components. This library must not call <code>Locale.setDefault()</code>.</p>
+<p>Wrapping <code>ColorPicker</code> or <code>DatePicker</code> as Resourceful components would therefore produce only partial localization: the tooltip and prompt text would follow the bundle locale, but the skin's own text would continue to use the JVM default locale. This inconsistency would be misleading and potentially confusing to users.</p>
+<h2>Property Bundles</h2>
+<p>Property bundles are typed <code>AttributeCollection</code> implementations that carry the localized values read from a JSON or XML resource file. No code generation or compilation step is needed to add new bundle entries.</p>
+<p><strong>Font</strong> is stored as a CSS style string via the <code>Style</code> key (e.g. <code>&quot;-fx-font: bold 14pt Arial&quot;</code>) and applied via <code>Node.setStyle()</code>, making locale-specific fonts — such as CJK font families — straightforward to configure.</p>
+<p><strong>Graphic</strong> is stored as a path or URL string in the bundle and resolved at <code>setAttribute()</code> time by <code>FXImageResourceLoader</code>. The getter returns a <code>javafx.scene.image.Image</code>; the component wraps it in <code>new ImageView(image)</code> before calling <code>setGraphic()</code>.</p>
+<table>
+<thead>
+<tr><th> Bundle </th><th> Extends </th><th> Fields </th></tr>
+</thead>
+<tbody>
+<tr><td> <code>NodePropertyBundle</code> </td><td> — </td><td> name, style (CSS), accessible text, accessible help, accessible role description </td></tr>
+<tr><td> <code>ControlPropertyBundle</code> </td><td> <code>NodePropertyBundle</code> </td><td> + tooltip text </td></tr>
+<tr><td> <code>LabeledPropertyBundle</code> </td><td> <code>ControlPropertyBundle</code> </td><td> + text, graphic </td></tr>
+<tr><td> <code>ButtonBasePropertyBundle</code> </td><td> <code>LabeledPropertyBundle</code> </td><td> (type marker — no additional keys) </td></tr>
+<tr><td> <code>TextInputPropertyBundle</code> </td><td> <code>ControlPropertyBundle</code> </td><td> + prompt text </td></tr>
+<tr><td> <code>ComboBoxPropertyBundle</code> </td><td> <code>ControlPropertyBundle</code> </td><td> + prompt text, values (string array) </td></tr>
+<tr><td> <code>ChoiceBoxPropertyBundle</code> </td><td> <code>NodePropertyBundle</code> </td><td> + values (string array) </td></tr>
+<tr><td> <code>TitledPanePropertyBundle</code> </td><td> <code>ControlPropertyBundle</code> </td><td> + title text, graphic </td></tr>
+<tr><td> <code>StagePropertyBundle</code> </td><td> <code>NodePropertyBundle</code> </td><td> + title, icon images (list) </td></tr>
+<tr><td> <code>MenuItemPropertyBundle</code> </td><td> — </td><td> text, graphic </td></tr>
+<tr><td> <code>TabPropertyBundle</code> </td><td> — </td><td> title text, graphic, tooltip text </td></tr>
+<tr><td> <code>TableColumnPropertyBundle</code> </td><td> — </td><td> header text, graphic </td></tr>
+<tr><td> <code>TooltipPropertyBundle</code> </td><td> — </td><td> text </td></tr>
+</tbody>
+</table>
+<h2>Quick Start</h2>
+<h3>1. Create a LocalizableStage subclass</h3>
+<pre><code class="language-java">public class MyStage extends LocalizableStage
+{
+    static
+    {
+        MyModuleRegistrar.ensureRegistered();
+    }
+
+    @Override
+    public Locale[] getAvailableLocales()
+    {
+        return new Locale[]{ Locale.ROOT, Locale.FRANCE };
+    }
+}
+</code></pre>
+<h3>2. Define a resource bundle</h3>
+<p><strong>MyStageBundle.json:</strong></p>
+<pre><code class="language-json">{
+    &quot;okButton&quot;:
+    {
+        &quot;type&quot;: &quot;dev.javai18n.fx.ButtonBasePropertyBundle&quot;,
+        &quot;Text&quot;: &quot;OK&quot;
+    }
+}
+</code></pre>
+<p><strong>MyStageBundle_fr.json:</strong></p>
+<pre><code class="language-json">{
+    &quot;okButton&quot;:
+    {
+        &quot;type&quot;: &quot;dev.javai18n.fx.ButtonBasePropertyBundle&quot;,
+        &quot;Text&quot;: &quot;D'accord&quot;
+    }
+}
+</code></pre>
+<h3>3. Create a Resourceful component</h3>
+<pre><code class="language-java">MyStage myStage = MyStage.create();
+Resource okResource = new Resource(myStage, &quot;okButton&quot;);
+ResourcefulButton okButton = ResourcefulButton.create(okResource);
+</code></pre>
+<p>The button displays the correct text and other properties for the current locale. When <code>myStage.setBundleLocale(locale)</code> is called, every attached Resourceful component updates itself on the JavaFX Application Thread.</p>
+<h2>Sample Application</h2>
+<p>A complete file explorer example is provided in the test sources to demonstrate the library end to end.</p>
+<p><strong>Main class:</strong> <code>dev.javai18n.fx.test.TestFXApp</code> <strong>Stage class:</strong> <code>dev.javai18n.fx.test.DemoStage</code></p>
+<p>Launch it via the <code>run-demo</code> Maven profile or the convenience script:</p>
+<pre><code class="language-bash">mvn test-compile -Prun-demo
+</code></pre>
+<pre><code class="language-bash">./run-demo.sh
+</code></pre>
+<p>The application starts with the system locale and opens at the user's home directory.</p>
+<h3>What it demonstrates</h3>
+<ul>
+<li><strong>Locale switching</strong> — Preferences &gt; Locale menu lists the locales supported by the application logger by default, or all JVM locales when &quot;All JVM Locales&quot; is selected. Choosing a locale updates every menu item, toolbar button, tab label, table column header, tooltip, and status bar message simultaneously on the JavaFX Application Thread.</li>
+<li><strong>File system navigation</strong> — a directory tree (<code>ResourcefulTreeView</code>) on the left and a file table (<code>ResourcefulTableView</code> with <code>ResourcefulTableColumn</code> headers) on the right, connected by Back, Forward, Up, and Home toolbar buttons (<code>ResourcefulButton</code>) and a path field (<code>ResourcefulTextField</code>).</li>
+<li><strong>Sortable file table</strong> — sort by name, size, type, or date via View &gt; Sort By radio menu items (<code>ResourcefulRadioMenuItem</code>); show or hide hidden files and extensions via View check menu items (<code>ResourcefulCheckMenuItem</code>).</li>
+<li><strong>Context menu</strong> — right-clicking the file table opens a <code>ContextMenu</code> populated with localized <code>ResourcefulMenuItem</code> items.</li>
+<li><strong>Preview and Properties tabs</strong> — preview a selected text file in a scroll pane (<code>ResourcefulScrollPane</code>) containing a text area (<code>ResourcefulTextArea</code>); a titled pane (<code>ResourcefulTitledPane</code>) shows file metadata with localized labels (<code>ResourcefulLabel</code>).</li>
+<li><strong>Widgets tab</strong> — exercises the remaining component types: <code>ResourcefulPasswordField</code>, <code>ResourcefulTextField</code>, <code>ResourcefulSpinner</code>, <code>ResourcefulSlider</code> (with locale-formatted tick labels), <code>ResourcefulChoiceBox</code>, <code>ResourcefulComboBox</code>, <code>ResourcefulListView</code> (day-of-week names from <code>DateFormatSymbols</code>), <code>ResourcefulProgressBar</code>, <code>ResourcefulProgressIndicator</code>, <code>ResourcefulToggleButton</code>, and <code>ResourcefulPagination</code>.</li>
+<li><strong>FXML dialog</strong> — File &gt; Open FXML Dialog opens a contact form loaded from FXML (<code>FXMLContactStage</code>), demonstrating the FXML path where components are instantiated by <code>FXMLLoader</code> and initialized via controller injection.</li>
+<li><strong>Swing interoperability</strong> — Preferences &gt; Swing Interop Demo opens a window (<code>SwingInteropStage</code>) embedding a Swing panel inside a <code>SwingNode</code> and a JavaFX scene inside a <code>JFXPanel</code>, demonstrating cross-toolkit locale propagation.</li>
+</ul>
+<p>All localized strings live in <code>DemoStageBundle.json</code> and its locale variants (<code>DemoStageBundle_en.json</code>, <code>DemoStageBundle_fr.json</code>, etc.).</p>
+<h2>Building</h2>
+<pre><code class="language-bash">mvn clean package
+</code></pre>
+<p>To build with sources JAR, javadoc JAR, and GPG signing for release:</p>
+<pre><code class="language-bash">mvn -Prelease clean package
+</code></pre>
+<h2>Testing</h2>
+<p>To execute unit tests on the classpath (default):</p>
+<pre><code class="language-bash">mvn clean test
+</code></pre>
+<p>To execute unit tests under JPMS:</p>
+<pre><code class="language-bash">mvn clean test -Ptest-modulepath
+</code></pre>
+<h3>Default Locale and Surefire</h3>
+<p><code>LocalizationDelegate</code> initializes its locale field from <code>Locale.getDefault()</code> at construction time. Passing <code>-Duser.language=fr</code> to Maven on the command line does <strong>not</strong> change <code>Locale.getDefault()</code> in the forked Surefire JVM: Surefire propagates Maven <code>-D</code> system properties via <code>System.setProperty()</code> inside the already-running JVM, after the default locale has been initialized by the JVM startup sequence.</p>
+<p>To ensure tests pass regardless of the OS default locale, every <code>create()</code> factory method in test-only <code>Localizable</code> classes (<code>TestComponentSource</code>, <code>AppStage</code>) calls <code>setBundleLocale(Locale.ROOT)</code> immediately after construction. Tests that call <code>ResourceBundle.getBundle()</code> and assert English string values pass <code>Locale.ROOT</code> explicitly rather than using the no-locale overload.</p>
+<p>When writing new tests that assert string values from a bundle, always pin the locale explicitly (e.g. <code>setBundleLocale(Locale.ROOT)</code>) rather than relying on <code>Locale.getDefault()</code>.</p>
+<h2>License</h2>
+<p>This project is licensed under the <a href="LICENSE">Apache License, Version 2.0</a>.</p>

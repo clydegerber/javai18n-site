@@ -1,0 +1,261 @@
+<h1>i18n-swing</h1>
+<p>Swing bindings for the <a href="https://github.com/clydegerber/i18n">i18n-core</a> internationalization framework.</p>
+<p>This library provides locale-aware Swing components that automatically update their text, icons, fonts, mnemonics, tooltips, and accessibility attributes when the application locale changes.</p>
+<h2>Requirements</h2>
+<ul>
+<li>Java 17 or later</li>
+<li><a href="https://github.com/clydegerber/i18n">i18n-core</a> 1.4.0 or later (pulled in transitively)</li>
+</ul>
+<h2>Installation</h2>
+<h3>Maven</h3>
+<pre><code class="language-xml">&lt;dependency&gt;
+    &lt;groupId&gt;dev.javai18n&lt;/groupId&gt;
+    &lt;artifactId&gt;i18n-swing&lt;/artifactId&gt;
+    &lt;version&gt;1.2.2&lt;/version&gt;
+&lt;/dependency&gt;
+</code></pre>
+<h3>Module Declaration</h3>
+<pre><code class="language-java">module my.module
+{
+    requires dev.javai18n.swing;
+}
+</code></pre>
+<h2>Components</h2>
+<h3>Localizable top-level containers</h3>
+<p>These classes serve as the locale-event source for all Resourceful components they own. They implement <code>Localizable</code> and dispatch locale events on the EDT when <code>setBundleLocale()</code> is called.</p>
+<table>
+<thead>
+<tr><th> Class </th><th> Extends </th><th> Notes </th></tr>
+</thead>
+<tbody>
+<tr><td> <code>LocalizableJFrame</code> </td><td> <code>JFrame</code> </td><td> Standard application frame; bundle key <code>&quot;windowProperties&quot;</code> uses <code>FramePropertyBundle</code> </td></tr>
+<tr><td> <code>LocalizableJDialog</code> </td><td> <code>JDialog</code> </td><td> Modal or non-modal dialog; bundle key <code>&quot;windowProperties&quot;</code> uses <code>FramePropertyBundle</code> </td></tr>
+<tr><td> <code>LocalizableJWindow</code> </td><td> <code>JWindow</code> </td><td> Undecorated window; bundle key <code>&quot;windowProperties&quot;</code> uses <code>WindowPropertyBundle</code> </td></tr>
+</tbody>
+</table>
+<h3>Resourceful components</h3>
+<p>All Resourceful components implement <code>Resourceful</code> and <code>LocaleEventListener</code>. Each receives an <code>updateLocaleSpecificValues()</code> call on the EDT whenever its source fires a locale change.</p>
+<p>The base set of localized properties for every Resourceful component is: <strong>name, tooltip, font, accessible name, accessible description</strong> (from <code>JComponentPropertyBundle</code>). Additional properties are noted in the table below.</p>
+<p><strong>Buttons and toggles</strong></p>
+<table>
+<thead>
+<tr><th> Class </th><th> Extends </th><th> Additional Localized Properties </th></tr>
+</thead>
+<tbody>
+<tr><td> <code>ResourcefulJButton</code> </td><td> <code>JButton</code> </td><td> text, label, mnemonic, 7 icon types </td></tr>
+<tr><td> <code>ResourcefulJCheckBox</code> </td><td> <code>JCheckBox</code> </td><td> text, label, mnemonic, 7 icon types </td></tr>
+<tr><td> <code>ResourcefulJRadioButton</code> </td><td> <code>JRadioButton</code> </td><td> text, label, mnemonic, 7 icon types </td></tr>
+<tr><td> <code>ResourcefulJToggleButton</code> </td><td> <code>JToggleButton</code> </td><td> text, label, mnemonic, 7 icon types </td></tr>
+</tbody>
+</table>
+<p><strong>Menus</strong></p>
+<table>
+<thead>
+<tr><th> Class </th><th> Extends </th><th> Additional Localized Properties </th></tr>
+</thead>
+<tbody>
+<tr><td> <code>ResourcefulJMenu</code> </td><td> <code>JMenu</code> </td><td> text, label, mnemonic, 7 icon types </td></tr>
+<tr><td> <code>ResourcefulJMenuBar</code> </td><td> <code>JMenuBar</code> </td><td> — </td></tr>
+<tr><td> <code>ResourcefulJMenuItem</code> </td><td> <code>JMenuItem</code> </td><td> text, label, mnemonic, 7 icon types </td></tr>
+<tr><td> <code>ResourcefulJCheckBoxMenuItem</code> </td><td> <code>JCheckBoxMenuItem</code> </td><td> text, label, mnemonic, 7 icon types </td></tr>
+<tr><td> <code>ResourcefulJRadioButtonMenuItem</code> </td><td> <code>JRadioButtonMenuItem</code> </td><td> text, label, mnemonic, 7 icon types </td></tr>
+<tr><td> <code>ResourcefulJPopupMenu</code> </td><td> <code>JPopupMenu</code> </td><td> — </td></tr>
+<tr><td> <code>ResourcefulJPopupMenuSeparator</code> </td><td> <code>JPopupMenu.Separator</code> </td><td> — </td></tr>
+</tbody>
+</table>
+<p><strong>Text components</strong></p>
+<table>
+<thead>
+<tr><th> Class </th><th> Extends </th><th> Additional Localized Properties </th></tr>
+</thead>
+<tbody>
+<tr><td> <code>ResourcefulJTextField</code> </td><td> <code>JTextField</code> </td><td> — </td></tr>
+<tr><td> <code>ResourcefulJTextArea</code> </td><td> <code>JTextArea</code> </td><td> — </td></tr>
+<tr><td> <code>ResourcefulJEditorPane</code> </td><td> <code>JEditorPane</code> </td><td> — </td></tr>
+<tr><td> <code>ResourcefulJTextPane</code> </td><td> <code>JTextPane</code> </td><td> — </td></tr>
+<tr><td> <code>ResourcefulJPasswordField</code> </td><td> <code>JPasswordField</code> </td><td> — </td></tr>
+<tr><td> <code>ResourcefulJFormattedTextField</code> </td><td> <code>JFormattedTextField</code> </td><td> — </td></tr>
+</tbody>
+</table>
+<p><strong>Data and selection</strong></p>
+<table>
+<thead>
+<tr><th> Class </th><th> Extends </th><th> Additional Localized Properties </th></tr>
+</thead>
+<tbody>
+<tr><td> <code>ResourcefulJComboBox</code> </td><td> <code>JComboBox</code> </td><td> item values (string array) </td></tr>
+<tr><td> <code>ResourcefulJList</code> </td><td> <code>JList</code> </td><td> — </td></tr>
+<tr><td> <code>ResourcefulJSpinner</code> </td><td> <code>JSpinner</code> </td><td> — </td></tr>
+<tr><td> <code>ResourcefulJSlider</code> </td><td> <code>JSlider</code> </td><td> — </td></tr>
+<tr><td> <code>ResourcefulJTree</code> </td><td> <code>JTree</code> </td><td> — </td></tr>
+<tr><td> <code>ResourcefulJTable</code> </td><td> <code>JTable</code> </td><td> — </td></tr>
+<tr><td> <code>ResourcefulJTableHeader</code> </td><td> <code>JTableHeader</code> </td><td> — </td></tr>
+<tr><td> <code>ResourcefulJProgressBar</code> </td><td> <code>JProgressBar</code> </td><td> progress string </td></tr>
+<tr><td> <code>ResourcefulJScrollBar</code> </td><td> <code>JScrollBar</code> </td><td> — </td></tr>
+<tr><td> <code>ResourcefulJColorChooser</code> </td><td> <code>JColorChooser</code> </td><td> — </td></tr>
+<tr><td> <code>ResourcefulJFileChooser</code> </td><td> <code>JFileChooser</code> </td><td> dialog title, approve button text, approve button tooltip </td></tr>
+</tbody>
+</table>
+<p><strong>Panes and containers</strong></p>
+<table>
+<thead>
+<tr><th> Class </th><th> Extends </th><th> Additional Localized Properties </th></tr>
+</thead>
+<tbody>
+<tr><td> <code>ResourcefulJPanel</code> </td><td> <code>JPanel</code> </td><td> — </td></tr>
+<tr><td> <code>ResourcefulJScrollPane</code> </td><td> <code>JScrollPane</code> </td><td> — </td></tr>
+<tr><td> <code>ResourcefulJSplitPane</code> </td><td> <code>JSplitPane</code> </td><td> — </td></tr>
+<tr><td> <code>ResourcefulJTabbedPane</code> </td><td> <code>JTabbedPane</code> </td><td> tab titles, tab tooltips, tab icons (per-tab via <code>JTabbedPaneTabPropertyBundle</code>) </td></tr>
+<tr><td> <code>ResourcefulJInternalFrame</code> </td><td> <code>JInternalFrame</code> </td><td> title, frame icon </td></tr>
+<tr><td> <code>ResourcefulJLayeredPane</code> </td><td> <code>JLayeredPane</code> </td><td> — </td></tr>
+<tr><td> <code>ResourcefulJDesktopPane</code> </td><td> <code>JDesktopPane</code> </td><td> — </td></tr>
+<tr><td> <code>ResourcefulJDesktopIcon</code> </td><td> <code>JDesktopIcon</code> </td><td> — </td></tr>
+<tr><td> <code>ResourcefulJRootPane</code> </td><td> <code>JRootPane</code> </td><td> — </td></tr>
+<tr><td> <code>ResourcefulJViewport</code> </td><td> <code>JViewport</code> </td><td> — </td></tr>
+<tr><td> <code>ResourcefulJOptionPane</code> </td><td> <code>JOptionPane</code> </td><td> dialog title, button option labels </td></tr>
+</tbody>
+</table>
+<p><strong>Layout helpers and decorators</strong></p>
+<table>
+<thead>
+<tr><th> Class </th><th> Extends </th><th> Additional Localized Properties </th></tr>
+</thead>
+<tbody>
+<tr><td> <code>ResourcefulBox</code> </td><td> <code>Box</code> </td><td> — </td></tr>
+<tr><td> <code>ResourcefulBoxFiller</code> </td><td> <code>Box.Filler</code> </td><td> — </td></tr>
+<tr><td> <code>ResourcefulJLabel</code> </td><td> <code>JLabel</code> </td><td> text, mnemonic, icon, disabled icon </td></tr>
+<tr><td> <code>ResourcefulJSeparator</code> </td><td> <code>JSeparator</code> </td><td> — </td></tr>
+<tr><td> <code>ResourcefulJToolBar</code> </td><td> <code>JToolBar</code> </td><td> — </td></tr>
+<tr><td> <code>ResourcefulJToolBarSeparator</code> </td><td> <code>JToolBar.Separator</code> </td><td> — </td></tr>
+<tr><td> <code>ResourcefulJToolTip</code> </td><td> <code>JToolTip</code> </td><td> tip text </td></tr>
+</tbody>
+</table>
+<p><strong>Spinner editors</strong></p>
+<table>
+<thead>
+<tr><th> Class </th><th> Extends </th><th> Additional Localized Properties </th></tr>
+</thead>
+<tbody>
+<tr><td> <code>ResourcefulJSpinnerDefaultEditor</code> </td><td> <code>JSpinner.DefaultEditor</code> </td><td> — </td></tr>
+<tr><td> <code>ResourcefulJSpinnerDateEditor</code> </td><td> <code>JSpinner.DateEditor</code> </td><td> — </td></tr>
+<tr><td> <code>ResourcefulJSpinnerNumberEditor</code> </td><td> <code>JSpinner.NumberEditor</code> </td><td> — </td></tr>
+<tr><td> <code>ResourcefulJSpinnerListEditor</code> </td><td> <code>JSpinner.ListEditor</code> </td><td> — </td></tr>
+</tbody>
+</table>
+<h3>Utility menu items</h3>
+<table>
+<thead>
+<tr><th> Class </th><th> Extends </th><th> Description </th></tr>
+</thead>
+<tbody>
+<tr><td> <code>LocaleJMenuItem</code> </td><td> <code>ResourcefulJMenuItem</code> </td><td> Displays a locale name; sets the application locale when selected </td></tr>
+<tr><td> <code>LookAndFeelJMenuItem</code> </td><td> <code>ResourcefulJMenuItem</code> </td><td> Displays a Look and Feel name; applies it when selected </td></tr>
+</tbody>
+</table>
+<h2>Property Bundles</h2>
+<p>Property bundles are typed <code>AttributeCollection</code> implementations that carry the localized values read from a JSON or XML resource file. No code generation or compilation step is needed to add new bundle entries.</p>
+<table>
+<thead>
+<tr><th> Bundle </th><th> Extends </th><th> Fields </th></tr>
+</thead>
+<tbody>
+<tr><td> <code>ComponentPropertyBundle</code> </td><td> — </td><td> name, font, accessible name, accessible description </td></tr>
+<tr><td> <code>JComponentPropertyBundle</code> </td><td> <code>ComponentPropertyBundle</code> </td><td> + tooltip </td></tr>
+<tr><td> <code>ButtonPropertyBundle</code> </td><td> <code>ComponentPropertyBundle</code> </td><td> + label </td></tr>
+<tr><td> <code>AbstractButtonPropertyBundle</code> </td><td> <code>JComponentPropertyBundle</code> </td><td> + text, label, mnemonic, icon, pressed icon, selected icon, disabled icon, disabled selected icon, rollover icon, rollover selected icon </td></tr>
+<tr><td> <code>JLabelPropertyBundle</code> </td><td> <code>JComponentPropertyBundle</code> </td><td> + text, mnemonic, icon, disabled icon </td></tr>
+<tr><td> <code>JComboBoxPropertyBundle</code> </td><td> <code>JComponentPropertyBundle</code> </td><td> + values (string array) </td></tr>
+<tr><td> <code>JProgressBarPropertyBundle</code> </td><td> <code>JComponentPropertyBundle</code> </td><td> + progress string </td></tr>
+<tr><td> <code>JInternalFramePropertyBundle</code> </td><td> <code>JComponentPropertyBundle</code> </td><td> + title, frame icon </td></tr>
+<tr><td> <code>JTabbedPaneTabPropertyBundle</code> </td><td> — </td><td> tab title, tab tooltip, tab icon (one entry per tab) </td></tr>
+<tr><td> <code>JOptionPanePropertyBundle</code> </td><td> <code>JComponentPropertyBundle</code> </td><td> + title, options (string array) </td></tr>
+<tr><td> <code>JFileChooserPropertyBundle</code> </td><td> <code>JComponentPropertyBundle</code> </td><td> + dialog title, approve button text, approve button tooltip </td></tr>
+<tr><td> <code>JToolTipPropertyBundle</code> </td><td> <code>JComponentPropertyBundle</code> </td><td> + tip text </td></tr>
+<tr><td> <code>WindowPropertyBundle</code> </td><td> <code>ComponentPropertyBundle</code> </td><td> + icon images (list) </td></tr>
+<tr><td> <code>FramePropertyBundle</code> </td><td> <code>WindowPropertyBundle</code> </td><td> + title </td></tr>
+</tbody>
+</table>
+<h2>Quick Start</h2>
+<h3>1. Create a Localizable frame subclass</h3>
+<pre><code class="language-java">public class MyFrame extends LocalizableJFrame
+{
+    static
+    {
+        MyModuleRegistrar.ensureRegistered();
+    }
+
+    @Override
+    public Locale[] getAvailableLocales()
+    {
+        return new Locale[]{ Locale.ROOT, Locale.FRANCE };
+    }
+}
+</code></pre>
+<h3>2. Define a resource bundle</h3>
+<p><strong>MyFrameBundle.json:</strong></p>
+<pre><code class="language-json">{
+    &quot;okButton&quot;:
+    {
+        &quot;type&quot;: &quot;dev.javai18n.swing.AbstractButtonPropertyBundle&quot;,
+        &quot;Text&quot;: &quot;OK&quot;,
+        &quot;Mnemonic&quot;: 79
+    }
+}
+</code></pre>
+<p><strong>MyFrameBundle_fr.json:</strong></p>
+<pre><code class="language-json">{
+    &quot;okButton&quot;:
+    {
+        &quot;type&quot;: &quot;dev.javai18n.swing.AbstractButtonPropertyBundle&quot;,
+        &quot;Text&quot;: &quot;D'accord&quot;,
+        &quot;Mnemonic&quot;: 68
+    }
+}
+</code></pre>
+<h3>3. Create a Resourceful component</h3>
+<pre><code class="language-java">MyFrame myFrame = MyFrame.create();
+Resource okResource = new Resource(myFrame, &quot;okButton&quot;);
+ResourcefulJButton okButton = ResourcefulJButton.create(okResource);
+</code></pre>
+<p>The button displays the correct text, mnemonic, and other properties for the current locale. When <code>myFrame.setBundleLocale(locale)</code> is called, every attached Resourceful component updates itself on the Event Dispatch Thread.</p>
+<h2>Sample Application</h2>
+<p>A complete file explorer example is provided in the test sources to demonstrate the library end to end.</p>
+<p><strong>Main class:</strong> <code>dev.javai18n.swing.test.TestSwingApp</code> <strong>Frame class:</strong> <code>dev.javai18n.swing.test.AppFrame</code></p>
+<p>Launch it from an IDE or via Maven:</p>
+<pre><code class="language-bash">mvn test-compile exec:java -Dexec.classpathScope=test \
+    -Dexec.mainClass=dev.javai18n.swing.test.TestSwingApp
+</code></pre>
+<p>The application starts with the system Look and Feel and opens at the user's home directory.</p>
+<h3>What it demonstrates</h3>
+<ul>
+<li><strong>Locale switching</strong> — Preferences &gt; Locale menu lists the locales supported by the application logger by default, or all JVM locales when &quot;All JVM Locales&quot; is selected. Choosing a locale updates every label, tooltip, column header, button text, and dialog message simultaneously on the EDT.</li>
+<li><strong>Look and Feel switching</strong> — Preferences &gt; Look and Feel menu lists all installed Look and Feels; selecting one applies it immediately without restarting.</li>
+<li><strong>File system navigation</strong> — a directory tree (<code>ResourcefulJTree</code>) on the left and a file table (<code>ResourcefulJTable</code>) on the right, connected by Back, Forward, Up, and Home toolbar buttons (<code>ResourcefulJButton</code>) and a path text field (<code>ResourcefulJTextField</code>).</li>
+<li><strong>Sortable file table</strong> — sort by name, size, or date via View &gt; Sort By radio menu items (<code>ResourcefulJRadioButtonMenuItem</code>); show or hide hidden files and file extensions via View check box menu items (<code>ResourcefulJCheckBoxMenuItem</code>).</li>
+<li><strong>List and detail views</strong> — toggle buttons (<code>ResourcefulJToggleButton</code>) switch between a table view and a list view (<code>ResourcefulJList</code>).</li>
+<li><strong>Preview tab</strong> — displays a selected text file as plain text (<code>ResourcefulJTextArea</code>) or as rendered HTML (<code>ResourcefulJEditorPane</code>), presented in a tabbed pane (<code>ResourcefulJTabbedPane</code>).</li>
+<li><strong>Properties panel</strong> — an internal frame (<code>ResourcefulJInternalFrame</code>) shows the selected file's name, size, type, and modification date, all formatted for the current locale.</li>
+<li><strong>Context menu</strong> — right-clicking the file table opens a popup menu (<code>ResourcefulJPopupMenu</code>) with localized actions.</li>
+<li><strong>Localized dialogs</strong> — the New Folder and Delete Confirmation actions use <code>ResourcefulJOptionPane</code> instances whose title and button labels come from the resource bundle.</li>
+<li><strong>Widgets tab</strong> — exercises the remaining component types: <code>ResourcefulJPasswordField</code>, <code>ResourcefulJFormattedTextField</code> (date/time), <code>ResourcefulJSpinner</code> (date), <code>ResourcefulJSlider</code> (with locale-formatted tick labels), <code>ResourcefulJList</code> (day-of-week names from <code>DateFormatSymbols</code>), and <code>ResourcefulJTextPane</code> (styled text).</li>
+</ul>
+<p>All localized strings live in <code>AppFrameBundle.json</code> and its locale variants (<code>AppFrameBundle_en.json</code>, <code>AppFrameBundle_fr.json</code>, etc.).</p>
+<h2>Building</h2>
+<pre><code class="language-bash">mvn clean package
+</code></pre>
+<p>To build with sources JAR, javadoc JAR, and GPG signing for release:</p>
+<pre><code class="language-bash">mvn -Prelease clean package
+</code></pre>
+<h2>Testing</h2>
+<p>To execute unit tests on the classpath (default):</p>
+<pre><code class="language-bash">mvn clean test
+</code></pre>
+<p>To execute unit tests under JPMS:</p>
+<pre><code class="language-bash">mvn clean test -Ptest-modulepath
+</code></pre>
+<h3>Default Locale and Surefire</h3>
+<p><code>LocalizationDelegate</code> initializes its locale field from <code>Locale.getDefault()</code> at construction time. Passing <code>-Duser.language=fr</code> to Maven on the command line does <strong>not</strong> change <code>Locale.getDefault()</code> in the forked Surefire JVM: Surefire propagates Maven <code>-D</code> system properties via <code>System.setProperty()</code> inside the already-running JVM, after the default locale has been initialized by the JVM startup sequence.</p>
+<p>To ensure tests pass regardless of the OS default locale, every <code>create()</code> factory method in test-only <code>Localizable</code> classes (<code>TestComponentSource</code>, <code>AppWindow</code>, <code>AppDialog</code>) calls <code>setBundleLocale(Locale.ROOT)</code> immediately after construction. Tests that call <code>ResourceBundle.getBundle()</code> and assert English string values pass <code>Locale.ROOT</code> explicitly rather than using the no-locale overload.</p>
+<p>When writing new tests that assert string values from a bundle, always pin the locale explicitly (e.g. <code>setBundleLocale(Locale.ROOT)</code>) rather than relying on <code>Locale.getDefault()</code>.</p>
+<h2>License</h2>
+<p>This project is licensed under the <a href="LICENSE">Apache License, Version 2.0</a>.</p>

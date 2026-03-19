@@ -1,8 +1,228 @@
 ---
 title: i18n-fx
-description: i18n-core 框架的 JavaFX 绑定。
+description: 区域设置感知的 JavaFX 组件，当应用程序区域设置更改时，会在应用程序线程上自动重新应用文本、图形、样式、工具提示和无障碍属性。
 ---
 
-**i18n-fx** 的完整文档提供英文版本。
+import { LinkCard, CardGrid, Aside } from '@astrojs/starlight/components';
 
-[Read in English →](/libraries/fx/)
+`i18n-fx` 为每个标准 JavaFX 控件提供 Resourceful 包装器。每个组件在应用程序区域设置更改时，会在 JavaFX 应用程序线程上自动重新应用所有可本地化属性。
+
+**构件：** `dev.javai18n:i18n-fx` · **要求：** Java 21+ · [查看 Javadoc →](/docs/fx/)
+
+```xml
+<dependency>
+    <groupId>dev.javai18n</groupId>
+    <artifactId>i18n-fx</artifactId>
+    <version>1.0</version>
+</dependency>
+```
+
+```java
+module my.module {
+    requires dev.javai18n.fx;
+}
+```
+
+---
+
+## 快速入门
+
+**1. 扩展 LocalizableStage**
+
+```java
+public class MyStage extends LocalizableStage {
+    static {
+        MyModuleRegistrar.ensureRegistered();
+    }
+
+    @Override
+    public Locale[] getAvailableLocales() {
+        return new Locale[]{ Locale.ROOT, Locale.FRANCE };
+    }
+}
+```
+
+**2. 定义资源包**
+
+`MyStageBundle.json`:
+```json
+{
+    "okButton": {
+        "type": "dev.javai18n.fx.ButtonBasePropertyBundle",
+        "Text": "OK"
+    }
+}
+```
+
+`MyStageBundle_fr.json`:
+```json
+{
+    "okButton": {
+        "type": "dev.javai18n.fx.ButtonBasePropertyBundle",
+        "Text": "D'accord"
+    }
+}
+```
+
+**3. 创建 Resourceful 组件**
+
+```java
+MyStage stage = MyStage.create();
+Resource okResource = new Resource(stage, "okButton");
+ResourcefulButton okButton = ResourcefulButton.create(okResource);
+
+// 将整个 UI 切换到法语 — 每个附加组件在 FX 线程上更新
+stage.setBundleLocale(Locale.FRANCE);
+```
+
+---
+
+## 可本地化容器
+
+| 类 | 扩展 | 备注 |
+|---|---|---|
+| `LocalizableStage` | `Stage` | 所有顶层窗口。涵盖标准窗口、模态对话框（`initModality()`）和无装饰窗口（`initStyle()`）。包键 `"stageProperties"` 使用 `StagePropertyBundle`。 |
+| `LocalizablePopup` | `Popup` | 浮动非所有者窗口。`updateLocaleSpecificValues()` 在基类中是 no-op — 子类化以添加区域设置特定的弹出内容。 |
+
+---
+
+## Resourceful 组件
+
+每个 Resourceful `Node` 的基本本地化属性集：**name, style (CSS), accessible text, accessible help, accessible role description**（来自 `NodePropertyBundle`）。
+
+**按钮和标签**
+
+| 类 | 扩展 | 额外的本地化属性 |
+|---|---|---|
+| `ResourcefulButton` | `Button` | text, graphic, tooltip |
+| `ResourcefulCheckBox` | `CheckBox` | text, graphic, tooltip |
+| `ResourcefulRadioButton` | `RadioButton` | text, graphic, tooltip |
+| `ResourcefulToggleButton` | `ToggleButton` | text, graphic, tooltip |
+| `ResourcefulHyperlink` | `Hyperlink` | text, graphic, tooltip |
+| `ResourcefulLabel` | `Label` | text, graphic, tooltip |
+
+**文本输入**
+
+| 类 | 扩展 | 额外的本地化属性 |
+|---|---|---|
+| `ResourcefulTextField` | `TextField` | prompt text, tooltip |
+| `ResourcefulPasswordField` | `PasswordField` | prompt text, tooltip |
+| `ResourcefulTextArea` | `TextArea` | prompt text, tooltip |
+
+**数据和选择**
+
+| 类 | 扩展 | 额外的本地化属性 |
+|---|---|---|
+| `ResourcefulComboBox` | `ComboBox` | prompt text, item values (string array), tooltip |
+| `ResourcefulChoiceBox` | `ChoiceBox` | item values (string array) |
+| `ResourcefulListView` | `ListView` | tooltip |
+| `ResourcefulTableView` | `TableView` | tooltip |
+| `ResourcefulTreeView` | `TreeView` | tooltip |
+| `ResourcefulTreeTableView` | `TreeTableView` | tooltip |
+| `ResourcefulSpinner` | `Spinner` | tooltip |
+| `ResourcefulSlider` | `Slider` | tooltip |
+| `ResourcefulProgressBar` | `ProgressBar` | tooltip |
+| `ResourcefulProgressIndicator` | `ProgressIndicator` | tooltip |
+| `ResourcefulScrollBar` | `ScrollBar` | tooltip |
+
+**面板和容器**
+
+| 类 | 扩展 | 额外的本地化属性 |
+|---|---|---|
+| `ResourcefulScrollPane` | `ScrollPane` | tooltip |
+| `ResourcefulSplitPane` | `SplitPane` | tooltip |
+| `ResourcefulTabPane` | `TabPane` | tooltip |
+| `ResourcefulTitledPane` | `TitledPane` | title text, graphic, tooltip |
+| `ResourcefulAccordion` | `Accordion` | tooltip |
+| `ResourcefulMenuBar` | `MenuBar` | tooltip |
+| `ResourcefulToolBar` | `ToolBar` | tooltip |
+| `ResourcefulSeparator` | `Separator` | tooltip |
+| `ResourcefulPagination` | `Pagination` | tooltip |
+| `ResourcefulHTMLEditor` | `HTMLEditor` | tooltip |
+
+**非 Node 组件**（MenuItem、Tab、TableColumn、Tooltip 不扩展 Node）
+
+| 类 | 扩展 | 本地化属性 |
+|---|---|---|
+| `ResourcefulMenuItem` | `MenuItem` | text, graphic |
+| `ResourcefulMenu` | `Menu` | text, graphic |
+| `ResourcefulCheckMenuItem` | `CheckMenuItem` | text, graphic |
+| `ResourcefulRadioMenuItem` | `RadioMenuItem` | text, graphic |
+| `ResourcefulTab` | `Tab` | title text, graphic, tooltip |
+| `ResourcefulTableColumn` | `TableColumn` | header text, graphic |
+| `ResourcefulTooltip` | `Tooltip` | text |
+
+---
+
+## 省略的组件
+
+<Aside type="note" title="ColorPicker 和 DatePicker">
+`ColorPicker` 和 `DatePicker` 被有意排除在外。
+
+`ColorPickerSkin` 和 `DatePickerSkin` 都在内部调用 `Locale.getDefault()` 来获取区域设置敏感的文本。JavaFX 没有提供向这些皮肤注入显式区域设置的 API。唯一的解决方法是 `Locale.setDefault()`，这是一个 JVM 范围的操作。库永远不应该调用 `Locale.setDefault()` — 这样做将是一个未记录的全局副作用，会静默破坏应用程序中其他所有区域设置敏感的代码。
+
+将 `ColorPicker` 或 `DatePicker` 包装为 Resourceful 组件只会产生部分本地化：工具提示将遵循包区域设置，但皮肤自身的文本（"自定义颜色..."标签、月/星期名称标题）将继续使用 JVM 默认值。这种不一致会产生误导。
+</Aside>
+
+---
+
+## 包中的字体和图形
+
+**字体**通过 `Style` 键存储为 CSS 样式字符串，并通过 `Node.setStyle()` 应用。这使得区域设置特定字体（如 CJK 字体）的配置变得简单：
+
+```json
+{
+    "header": {
+        "type": "dev.javai18n.fx.LabeledPropertyBundle",
+        "Text": "ファイルエクスプローラー",
+        "Style": "-fx-font: bold 14pt 'Hiragino Sans'"
+    }
+}
+```
+
+**图形**存储为路径或 URL 字符串。`FXImageResourceLoader` 在 `setAttribute()` 时解析它并返回 `javafx.scene.image.Image`；组件在调用 `setGraphic()` 之前将其包装在 `new ImageView(image)` 中。
+
+---
+
+## 属性包
+
+| 包 | 扩展 | 字段 |
+|---|---|---|
+| `NodePropertyBundle` | — | name, style (CSS), accessible text, accessible help, accessible role description |
+| `ControlPropertyBundle` | `NodePropertyBundle` | + tooltip text |
+| `LabeledPropertyBundle` | `ControlPropertyBundle` | + text, graphic |
+| `ButtonBasePropertyBundle` | `LabeledPropertyBundle` | （类型标记 — 无额外键） |
+| `TextInputPropertyBundle` | `ControlPropertyBundle` | + prompt text |
+| `ComboBoxPropertyBundle` | `ControlPropertyBundle` | + prompt text, values (string array) |
+| `ChoiceBoxPropertyBundle` | `NodePropertyBundle` | + values (string array) |
+| `TitledPanePropertyBundle` | `ControlPropertyBundle` | + title text, graphic |
+| `StagePropertyBundle` | `NodePropertyBundle` | + title, icon images (list) |
+| `MenuItemPropertyBundle` | — | text, graphic |
+| `TabPropertyBundle` | — | title text, graphic, tooltip text |
+| `TableColumnPropertyBundle` | — | header text, graphic |
+| `TooltipPropertyBundle` | — | text |
+
+---
+
+## 测试说明
+
+`LocalizationDelegate` 在对象构造时从 `Locale.getDefault()` 初始化其区域设置。Maven Surefire 的 `-Duser.language` 标志**不会**更改派生 JVM 中的 `Locale.getDefault()`。
+
+**规则：** 在调用 `updateLocaleSpecificValues()` 之前，始终在测试工厂方法中固定区域设置：
+
+```java
+public static TestComponentSource create() {
+    TestComponentSource source = new TestComponentSource();
+    source.setBundleLocale(Locale.ROOT); // 在任何区域设置相关工作之前
+    return source;
+}
+```
+
+完整说明请参见[完整指南](/guides/surefire-locale-trap/)。
+
+---
+
+<CardGrid>
+  <LinkCard title="i18n-core" description="基础库" href="/libraries/core/" />
+  <LinkCard title="i18n-swing" description="Swing 绑定" href="/libraries/swing/" />
+</CardGrid>

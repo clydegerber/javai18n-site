@@ -1,8 +1,228 @@
 ---
 title: i18n-fx
-description: i18n-core フレームワークの JavaFX バインディング。
+description: ロケール対応のJavaFXコンポーネント。アプリケーションのロケールが変わると、アプリケーションスレッド上でテキスト、グラフィック、スタイル、ツールチップ、アクセシビリティ属性を自動的に再適用します。
 ---
 
-**i18n-fx** の完全なドキュメントは英語で提供されています。
+import { LinkCard, CardGrid, Aside } from '@astrojs/starlight/components';
 
-[Read in English →](/libraries/fx/)
+`i18n-fx`は全ての標準JavaFXコントロールのResourcefulラッパーを提供します。各コンポーネントは、アプリケーションのロケールが変わるとJavaFXアプリケーションスレッド上で全てのローカライズ可能なプロパティを自動的に再適用します。
+
+**アーティファクト:** `dev.javai18n:i18n-fx` · **必要環境:** Java 21+ · [Javadocを見る →](/docs/fx/)
+
+```xml
+<dependency>
+    <groupId>dev.javai18n</groupId>
+    <artifactId>i18n-fx</artifactId>
+    <version>1.0</version>
+</dependency>
+```
+
+```java
+module my.module {
+    requires dev.javai18n.fx;
+}
+```
+
+---
+
+## クイックスタート
+
+**1. LocalizableStageを拡張する**
+
+```java
+public class MyStage extends LocalizableStage {
+    static {
+        MyModuleRegistrar.ensureRegistered();
+    }
+
+    @Override
+    public Locale[] getAvailableLocales() {
+        return new Locale[]{ Locale.ROOT, Locale.FRANCE };
+    }
+}
+```
+
+**2. リソースバンドルを定義する**
+
+`MyStageBundle.json`:
+```json
+{
+    "okButton": {
+        "type": "dev.javai18n.fx.ButtonBasePropertyBundle",
+        "Text": "OK"
+    }
+}
+```
+
+`MyStageBundle_fr.json`:
+```json
+{
+    "okButton": {
+        "type": "dev.javai18n.fx.ButtonBasePropertyBundle",
+        "Text": "D'accord"
+    }
+}
+```
+
+**3. Resourcefulコンポーネントを作成する**
+
+```java
+MyStage stage = MyStage.create();
+Resource okResource = new Resource(stage, "okButton");
+ResourcefulButton okButton = ResourcefulButton.create(okResource);
+
+// UIをフランス語に切り替える — 全ての添付コンポーネントがFXスレッド上で更新される
+stage.setBundleLocale(Locale.FRANCE);
+```
+
+---
+
+## ローカライズ可能なコンテナ
+
+| クラス | 拡張 | 備考 |
+|---|---|---|
+| `LocalizableStage` | `Stage` | 全てのトップレベルウィンドウ。標準ウィンドウ、モーダルダイアログ（`initModality()`）、装飾なしウィンドウ（`initStyle()`）をカバー。バンドルキー`"stageProperties"`は`StagePropertyBundle`を使用。 |
+| `LocalizablePopup` | `Popup` | フローティング非所有ウィンドウ。`updateLocaleSpecificValues()`は基底クラスではno-op — サブクラス化してロケール固有のポップアップコンテンツを追加。 |
+
+---
+
+## Resourcefulコンポーネント
+
+各Resourceful `Node`のローカライズプロパティのベースセット：**name, style (CSS), accessible text, accessible help, accessible role description**（`NodePropertyBundle`より）。
+
+**ボタンとラベル**
+
+| クラス | 拡張 | 追加のローカライズプロパティ |
+|---|---|---|
+| `ResourcefulButton` | `Button` | text, graphic, tooltip |
+| `ResourcefulCheckBox` | `CheckBox` | text, graphic, tooltip |
+| `ResourcefulRadioButton` | `RadioButton` | text, graphic, tooltip |
+| `ResourcefulToggleButton` | `ToggleButton` | text, graphic, tooltip |
+| `ResourcefulHyperlink` | `Hyperlink` | text, graphic, tooltip |
+| `ResourcefulLabel` | `Label` | text, graphic, tooltip |
+
+**テキスト入力**
+
+| クラス | 拡張 | 追加のローカライズプロパティ |
+|---|---|---|
+| `ResourcefulTextField` | `TextField` | prompt text, tooltip |
+| `ResourcefulPasswordField` | `PasswordField` | prompt text, tooltip |
+| `ResourcefulTextArea` | `TextArea` | prompt text, tooltip |
+
+**データと選択**
+
+| クラス | 拡張 | 追加のローカライズプロパティ |
+|---|---|---|
+| `ResourcefulComboBox` | `ComboBox` | prompt text, item values (string array), tooltip |
+| `ResourcefulChoiceBox` | `ChoiceBox` | item values (string array) |
+| `ResourcefulListView` | `ListView` | tooltip |
+| `ResourcefulTableView` | `TableView` | tooltip |
+| `ResourcefulTreeView` | `TreeView` | tooltip |
+| `ResourcefulTreeTableView` | `TreeTableView` | tooltip |
+| `ResourcefulSpinner` | `Spinner` | tooltip |
+| `ResourcefulSlider` | `Slider` | tooltip |
+| `ResourcefulProgressBar` | `ProgressBar` | tooltip |
+| `ResourcefulProgressIndicator` | `ProgressIndicator` | tooltip |
+| `ResourcefulScrollBar` | `ScrollBar` | tooltip |
+
+**ペインとコンテナ**
+
+| クラス | 拡張 | 追加のローカライズプロパティ |
+|---|---|---|
+| `ResourcefulScrollPane` | `ScrollPane` | tooltip |
+| `ResourcefulSplitPane` | `SplitPane` | tooltip |
+| `ResourcefulTabPane` | `TabPane` | tooltip |
+| `ResourcefulTitledPane` | `TitledPane` | title text, graphic, tooltip |
+| `ResourcefulAccordion` | `Accordion` | tooltip |
+| `ResourcefulMenuBar` | `MenuBar` | tooltip |
+| `ResourcefulToolBar` | `ToolBar` | tooltip |
+| `ResourcefulSeparator` | `Separator` | tooltip |
+| `ResourcefulPagination` | `Pagination` | tooltip |
+| `ResourcefulHTMLEditor` | `HTMLEditor` | tooltip |
+
+**非Nodeコンポーネント**（MenuItem、Tab、TableColumn、TooltipはNodeを拡張しない）
+
+| クラス | 拡張 | ローカライズプロパティ |
+|---|---|---|
+| `ResourcefulMenuItem` | `MenuItem` | text, graphic |
+| `ResourcefulMenu` | `Menu` | text, graphic |
+| `ResourcefulCheckMenuItem` | `CheckMenuItem` | text, graphic |
+| `ResourcefulRadioMenuItem` | `RadioMenuItem` | text, graphic |
+| `ResourcefulTab` | `Tab` | title text, graphic, tooltip |
+| `ResourcefulTableColumn` | `TableColumn` | header text, graphic |
+| `ResourcefulTooltip` | `Tooltip` | text |
+
+---
+
+## 省略されたコンポーネント
+
+<Aside type="note" title="ColorPickerとDatePicker">
+`ColorPicker`と`DatePicker`は意図的に除外されています。
+
+`ColorPickerSkin`と`DatePickerSkin`はいずれも内部で`Locale.getDefault()`を呼び出してロケール依存のテキストを取得します。JavaFXはこれらのスキンに明示的なロケールを注入するAPIを提供していません。唯一の回避策は`Locale.setDefault()`ですが、これはJVM全体の操作です。ライブラリは`Locale.setDefault()`を呼び出してはなりません — そうすることはアプリケーション内の他のロケール依存コードを静かに壊す、文書化されていないグローバルな副作用になります。
+
+`ColorPicker`や`DatePicker`をResourcefulコンポーネントとしてラップすると、部分的なローカライズしか得られません：ツールチップはバンドルロケールに従いますが、スキン自身のテキスト（「カスタムカラー...」ラベル、月/曜日名ヘッダー）はJVMデフォルトを使い続けます。この不一致は誤解を招くことになります。
+</Aside>
+
+---
+
+## バンドルのフォントとグラフィック
+
+**フォント**は`Style`キーを通じてCSSスタイル文字列として保存され、`Node.setStyle()`で適用されます。これにより、CJK書体などのロケール固有フォントの設定が簡単になります：
+
+```json
+{
+    "header": {
+        "type": "dev.javai18n.fx.LabeledPropertyBundle",
+        "Text": "ファイルエクスプローラー",
+        "Style": "-fx-font: bold 14pt 'Hiragino Sans'"
+    }
+}
+```
+
+**グラフィック**はパスまたはURL文字列として保存されます。`FXImageResourceLoader`が`setAttribute()`時にそれを解決して`javafx.scene.image.Image`を返し、コンポーネントは`setGraphic()`を呼び出す前に`new ImageView(image)`でラップします。
+
+---
+
+## プロパティバンドル
+
+| バンドル | 拡張 | フィールド |
+|---|---|---|
+| `NodePropertyBundle` | — | name, style (CSS), accessible text, accessible help, accessible role description |
+| `ControlPropertyBundle` | `NodePropertyBundle` | + tooltip text |
+| `LabeledPropertyBundle` | `ControlPropertyBundle` | + text, graphic |
+| `ButtonBasePropertyBundle` | `LabeledPropertyBundle` | （型マーカー — 追加キーなし） |
+| `TextInputPropertyBundle` | `ControlPropertyBundle` | + prompt text |
+| `ComboBoxPropertyBundle` | `ControlPropertyBundle` | + prompt text, values (string array) |
+| `ChoiceBoxPropertyBundle` | `NodePropertyBundle` | + values (string array) |
+| `TitledPanePropertyBundle` | `ControlPropertyBundle` | + title text, graphic |
+| `StagePropertyBundle` | `NodePropertyBundle` | + title, icon images (list) |
+| `MenuItemPropertyBundle` | — | text, graphic |
+| `TabPropertyBundle` | — | title text, graphic, tooltip text |
+| `TableColumnPropertyBundle` | — | header text, graphic |
+| `TooltipPropertyBundle` | — | text |
+
+---
+
+## テストに関する注意事項
+
+`LocalizationDelegate`はオブジェクト構築時に`Locale.getDefault()`からlocaleを初期化します。Maven Surefireの`-Duser.language`フラグはフォークされたJVMの`Locale.getDefault()`を**変更しません**。
+
+**ルール:** `updateLocaleSpecificValues()`を呼び出す前に、テストファクトリーメソッドで常にロケールを固定してください：
+
+```java
+public static TestComponentSource create() {
+    TestComponentSource source = new TestComponentSource();
+    source.setBundleLocale(Locale.ROOT); // ロケール依存の作業より前に
+    return source;
+}
+```
+
+詳細な説明は[完全ガイド](/guides/surefire-locale-trap/)を参照してください。
+
+---
+
+<CardGrid>
+  <LinkCard title="i18n-core" description="基盤ライブラリ" href="/libraries/core/" />
+  <LinkCard title="i18n-swing" description="Swingバインディング" href="/libraries/swing/" />
+</CardGrid>

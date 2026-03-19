@@ -1,8 +1,228 @@
 ---
 title: i18n-fx
-description: i18n-core 프레임워크를 위한 JavaFX 바인딩.
+description: 로케일 인식 JavaFX 컴포넌트. 애플리케이션 로케일이 변경될 때 애플리케이션 스레드에서 텍스트, 그래픽, 스타일, 툴팁, 접근성 속성을 자동으로 재적용합니다.
 ---
 
-**i18n-fx**의 전체 문서는 영어로 제공됩니다.
+import { LinkCard, CardGrid, Aside } from '@astrojs/starlight/components';
 
-[Read in English →](/libraries/fx/)
+`i18n-fx`는 모든 표준 JavaFX 컨트롤의 Resourceful 래퍼를 제공합니다. 각 컴포넌트는 애플리케이션 로케일이 변경될 때 JavaFX 애플리케이션 스레드에서 모든 지역화 가능한 속성을 자동으로 재적용합니다.
+
+**아티팩트:** `dev.javai18n:i18n-fx` · **요구 사항:** Java 21+ · [Javadoc 보기 →](/docs/fx/)
+
+```xml
+<dependency>
+    <groupId>dev.javai18n</groupId>
+    <artifactId>i18n-fx</artifactId>
+    <version>1.0</version>
+</dependency>
+```
+
+```java
+module my.module {
+    requires dev.javai18n.fx;
+}
+```
+
+---
+
+## 빠른 시작
+
+**1. LocalizableStage 확장**
+
+```java
+public class MyStage extends LocalizableStage {
+    static {
+        MyModuleRegistrar.ensureRegistered();
+    }
+
+    @Override
+    public Locale[] getAvailableLocales() {
+        return new Locale[]{ Locale.ROOT, Locale.FRANCE };
+    }
+}
+```
+
+**2. 리소스 번들 정의**
+
+`MyStageBundle.json`:
+```json
+{
+    "okButton": {
+        "type": "dev.javai18n.fx.ButtonBasePropertyBundle",
+        "Text": "OK"
+    }
+}
+```
+
+`MyStageBundle_fr.json`:
+```json
+{
+    "okButton": {
+        "type": "dev.javai18n.fx.ButtonBasePropertyBundle",
+        "Text": "D'accord"
+    }
+}
+```
+
+**3. Resourceful 컴포넌트 생성**
+
+```java
+MyStage stage = MyStage.create();
+Resource okResource = new Resource(stage, "okButton");
+ResourcefulButton okButton = ResourcefulButton.create(okResource);
+
+// 전체 UI를 프랑스어로 전환 — 첨부된 모든 컴포넌트가 FX 스레드에서 업데이트됨
+stage.setBundleLocale(Locale.FRANCE);
+```
+
+---
+
+## 지역화 가능한 컨테이너
+
+| 클래스 | 확장 | 비고 |
+|---|---|---|
+| `LocalizableStage` | `Stage` | 모든 최상위 창. 표준 창, 모달 대화상자（`initModality()`）, 장식 없는 창（`initStyle()`）을 포함. 번들 키 `"stageProperties"`는 `StagePropertyBundle` 사용. |
+| `LocalizablePopup` | `Popup` | 부유하는 비소유 창. `updateLocaleSpecificValues()`는 기본 클래스에서 no-op — 서브클래스로 로케일별 팝업 콘텐츠 추가. |
+
+---
+
+## Resourceful 컴포넌트
+
+모든 Resourceful `Node`의 기본 지역화 속성 세트: **name, style (CSS), accessible text, accessible help, accessible role description** (`NodePropertyBundle` 기반).
+
+**버튼 및 레이블**
+
+| 클래스 | 확장 | 추가 지역화 속성 |
+|---|---|---|
+| `ResourcefulButton` | `Button` | text, graphic, tooltip |
+| `ResourcefulCheckBox` | `CheckBox` | text, graphic, tooltip |
+| `ResourcefulRadioButton` | `RadioButton` | text, graphic, tooltip |
+| `ResourcefulToggleButton` | `ToggleButton` | text, graphic, tooltip |
+| `ResourcefulHyperlink` | `Hyperlink` | text, graphic, tooltip |
+| `ResourcefulLabel` | `Label` | text, graphic, tooltip |
+
+**텍스트 입력**
+
+| 클래스 | 확장 | 추가 지역화 속성 |
+|---|---|---|
+| `ResourcefulTextField` | `TextField` | prompt text, tooltip |
+| `ResourcefulPasswordField` | `PasswordField` | prompt text, tooltip |
+| `ResourcefulTextArea` | `TextArea` | prompt text, tooltip |
+
+**데이터 및 선택**
+
+| 클래스 | 확장 | 추가 지역화 속성 |
+|---|---|---|
+| `ResourcefulComboBox` | `ComboBox` | prompt text, item values (string array), tooltip |
+| `ResourcefulChoiceBox` | `ChoiceBox` | item values (string array) |
+| `ResourcefulListView` | `ListView` | tooltip |
+| `ResourcefulTableView` | `TableView` | tooltip |
+| `ResourcefulTreeView` | `TreeView` | tooltip |
+| `ResourcefulTreeTableView` | `TreeTableView` | tooltip |
+| `ResourcefulSpinner` | `Spinner` | tooltip |
+| `ResourcefulSlider` | `Slider` | tooltip |
+| `ResourcefulProgressBar` | `ProgressBar` | tooltip |
+| `ResourcefulProgressIndicator` | `ProgressIndicator` | tooltip |
+| `ResourcefulScrollBar` | `ScrollBar` | tooltip |
+
+**패널 및 컨테이너**
+
+| 클래스 | 확장 | 추가 지역화 속성 |
+|---|---|---|
+| `ResourcefulScrollPane` | `ScrollPane` | tooltip |
+| `ResourcefulSplitPane` | `SplitPane` | tooltip |
+| `ResourcefulTabPane` | `TabPane` | tooltip |
+| `ResourcefulTitledPane` | `TitledPane` | title text, graphic, tooltip |
+| `ResourcefulAccordion` | `Accordion` | tooltip |
+| `ResourcefulMenuBar` | `MenuBar` | tooltip |
+| `ResourcefulToolBar` | `ToolBar` | tooltip |
+| `ResourcefulSeparator` | `Separator` | tooltip |
+| `ResourcefulPagination` | `Pagination` | tooltip |
+| `ResourcefulHTMLEditor` | `HTMLEditor` | tooltip |
+
+**비-Node 컴포넌트** (MenuItem, Tab, TableColumn, Tooltip은 Node를 확장하지 않음)
+
+| 클래스 | 확장 | 지역화 속성 |
+|---|---|---|
+| `ResourcefulMenuItem` | `MenuItem` | text, graphic |
+| `ResourcefulMenu` | `Menu` | text, graphic |
+| `ResourcefulCheckMenuItem` | `CheckMenuItem` | text, graphic |
+| `ResourcefulRadioMenuItem` | `RadioMenuItem` | text, graphic |
+| `ResourcefulTab` | `Tab` | title text, graphic, tooltip |
+| `ResourcefulTableColumn` | `TableColumn` | header text, graphic |
+| `ResourcefulTooltip` | `Tooltip` | text |
+
+---
+
+## 제외된 컴포넌트
+
+<Aside type="note" title="ColorPicker와 DatePicker">
+`ColorPicker`와 `DatePicker`는 의도적으로 제외되었습니다.
+
+`ColorPickerSkin`과 `DatePickerSkin` 모두 내부적으로 `Locale.getDefault()`를 호출하여 로케일 민감한 텍스트를 가져옵니다. JavaFX는 이러한 스킨에 명시적인 로케일을 주입하는 API를 제공하지 않습니다. 유일한 해결 방법은 `Locale.setDefault()`인데, 이는 JVM 전체 작업입니다. 라이브러리는 절대 `Locale.setDefault()`를 호출해서는 안 됩니다 — 그렇게 하면 애플리케이션의 다른 로케일 민감한 코드를 조용히 망가뜨리는 문서화되지 않은 전역 부작용이 됩니다.
+
+`ColorPicker`나 `DatePicker`를 Resourceful 컴포넌트로 래핑하면 부분적인 지역화만 가능합니다: 툴팁은 번들 로케일을 따르지만, 스킨 자체의 텍스트("Custom Color…" 레이블, 월/요일 헤더)는 JVM 기본값을 계속 사용합니다. 이 불일치는 오해를 불러일으킬 것입니다.
+</Aside>
+
+---
+
+## 번들의 폰트와 그래픽
+
+**폰트**는 `Style` 키를 통해 CSS 스타일 문자열로 저장되고 `Node.setStyle()`로 적용됩니다. 이를 통해 CJK 서체 같은 로케일별 폰트를 간편하게 설정할 수 있습니다:
+
+```json
+{
+    "header": {
+        "type": "dev.javai18n.fx.LabeledPropertyBundle",
+        "Text": "ファイルエクスプローラー",
+        "Style": "-fx-font: bold 14pt 'Hiragino Sans'"
+    }
+}
+```
+
+**그래픽**은 경로 또는 URL 문자열로 저장됩니다. `FXImageResourceLoader`가 `setAttribute()` 시점에 이를 해석하여 `javafx.scene.image.Image`를 반환하고, 컴포넌트는 `setGraphic()`을 호출하기 전에 `new ImageView(image)`로 래핑합니다.
+
+---
+
+## 속성 번들
+
+| 번들 | 확장 | 필드 |
+|---|---|---|
+| `NodePropertyBundle` | — | name, style (CSS), accessible text, accessible help, accessible role description |
+| `ControlPropertyBundle` | `NodePropertyBundle` | + tooltip text |
+| `LabeledPropertyBundle` | `ControlPropertyBundle` | + text, graphic |
+| `ButtonBasePropertyBundle` | `LabeledPropertyBundle` | （타입 마커 — 추가 키 없음） |
+| `TextInputPropertyBundle` | `ControlPropertyBundle` | + prompt text |
+| `ComboBoxPropertyBundle` | `ControlPropertyBundle` | + prompt text, values (string array) |
+| `ChoiceBoxPropertyBundle` | `NodePropertyBundle` | + values (string array) |
+| `TitledPanePropertyBundle` | `ControlPropertyBundle` | + title text, graphic |
+| `StagePropertyBundle` | `NodePropertyBundle` | + title, icon images (list) |
+| `MenuItemPropertyBundle` | — | text, graphic |
+| `TabPropertyBundle` | — | title text, graphic, tooltip text |
+| `TableColumnPropertyBundle` | — | header text, graphic |
+| `TooltipPropertyBundle` | — | text |
+
+---
+
+## 테스트 참고 사항
+
+`LocalizationDelegate`는 객체 구성 시점에 `Locale.getDefault()`에서 로케일을 초기화합니다. Maven Surefire의 `-Duser.language` 플래그는 포크된 JVM에서 `Locale.getDefault()`를 **변경하지 않습니다**.
+
+**규칙:** `updateLocaleSpecificValues()`를 호출하기 전에 테스트 팩토리 메서드에서 항상 로케일을 고정하세요:
+
+```java
+public static TestComponentSource create() {
+    TestComponentSource source = new TestComponentSource();
+    source.setBundleLocale(Locale.ROOT); // 로케일 의존 작업 전에
+    return source;
+}
+```
+
+자세한 설명은 [전체 가이드](/guides/surefire-locale-trap/)를 참조하세요.
+
+---
+
+<CardGrid>
+  <LinkCard title="i18n-core" description="기반 라이브러리" href="/libraries/core/" />
+  <LinkCard title="i18n-swing" description="Swing 바인딩" href="/libraries/swing/" />
+</CardGrid>

@@ -1,0 +1,296 @@
+<h1>i18n-core</h1>
+<p>A Java internationalization framework that:</p>
+<ul>
+<li>Enables developers to designate Locale-sensitive objects via the Localizable and Resourceful interfaces</li>
+<li>Extends the standard <code>ResourceBundle</code> API with JSON and XML resource bundles to serve complex, typed objects without code or compilation</li>
+<li>Supports polymorphic resource inheritance to enable re-use of localized content</li>
+<li>Provides locale change events for dynamic Locale selection</li>
+<li>Supports ResourceBundle deployment in either classpath or module mode</li>
+</ul>
+<h2>Design Philosophy</h2>
+<h3>Get it right the first time</h3>
+<p>Too often, software is built for a local market first, then reworked to support internationalization, then localized for additional markets. That middle step is rework, and rework often produces a lower quality result at higher cost than getting it right the first time. An internationalization framework should make it natural to build global software from the start, so that internationalization is part of the design rather than a retrofit.</p>
+<h3>Capture the designer's intent</h3>
+<p>Designers need a vocabulary for expressing what is locale-sensitive and what is not. The <code>Localizable</code> and <code>Resourceful</code> interfaces provide that vocabulary. Marking a class as <code>Localizable</code> declares that it has locale-dependent behavior and can serve as a source of localized resources. Marking an object as <code>Resourceful</code> declares that it depends on an external source for its localized content. These distinctions are visible in the design, not buried in implementation details.</p>
+<h3>Leverage class context for correct translations</h3>
+<p>A single English word may require different translations depending on context. The word &quot;cancel&quot; on a button that dismisses a dialog has a different meaning than &quot;cancel&quot; on a radio button that voids a financial instrument. Translators need context to choose the right term, and the class hierarchy provides that context naturally.</p>
+<p>Polymorphic properties allow resource bundles to follow the same inheritance rules as the classes they serve. A <code>ResourceBundle</code> for class <code>Foo extends Bar</code> first searches <code>Foo</code>'s resources, then falls back to <code>Bar</code>'s resources, mirroring method resolution. This enables appropriate reuse: shared translations are defined once in a base class, while subclasses override only what their specific context requires.</p>
+<h3>Maximize reuse without sacrificing quality</h3>
+<p>Reusing localized resources saves time and money, but reusing them out of context results in poor translations. The polymorphic property mechanism strikes the right balance. Resources are inherited by default, so common translations are never duplicated. But each class can override any resource to provide a translation that fits its specific context. If two classes send the same message, that may be an opportunity for further abstraction in the design.</p>
+<h3>Localize complex types, without code or compilation</h3>
+<p><code>PropertyResourceBundle</code> supports only strings. <code>ListResourceBundle</code> supports arbitrary objects but requires Java code and a compilation step for every locale. JSON and XML resource bundles eliminate this trade-off: they can represent complex typed objects (images, structured settings, grouped properties) while remaining editable by translators and localizers without a development environment. Adding a new locale or changing a tooltip is an edit to a resource file, not a code change.</p>
+<h3>Support dynamic locale selection</h3>
+<p>Applications, particularly multilingual web applications, may need to change locale at runtime. The <code>Localizable</code> interface includes a <code>LocaleEvent</code> mechanism so that when one object changes its locale, all interested listeners can update themselves automatically.</p>
+<h3>Deploy ResourceBundles on the classpath as well as via JPMS</h3>
+<p>Deployment of ResourceBundles in modular applications requires the use of the ResourceBundleProvider service API. This can cause rework when changing the deployment model. The framework supports use of ResourceBundles in either deployment model, so long as the additional module declarations and service configuration are provided for module deployment.</p>
+<h2>Requirements</h2>
+<ul>
+<li>Java 17 or later</li>
+<li>Jackson Databind (provided as a transitive dependency)</li>
+</ul>
+<h2>Installation</h2>
+<h3>Maven</h3>
+<pre><code class="language-xml">&lt;dependency&gt;
+    &lt;groupId&gt;dev.javai18n&lt;/groupId&gt;
+    &lt;artifactId&gt;i18n-core&lt;/artifactId&gt;
+    &lt;version&gt;1.4.0&lt;/version&gt;
+&lt;/dependency&gt;
+</code></pre>
+<h3>Module Declaration</h3>
+<pre><code class="language-java">module my.module
+{
+    requires dev.javai18n.core;
+}
+</code></pre>
+<h2>Quick Start</h2>
+<h3>1. Define a Localizable class</h3>
+<pre><code class="language-java">public class MyComponent extends LocalizableImpl
+{
+    static
+    {
+        // Required once per module — registers a callback
+        // so the library can load resource bundles from
+        // this module's context.
+        // The callback argument must specify a module singleton
+        // implementation of the GetResourceBundleCallback
+        // interface.
+        GetResourceBundleRegistrar
+            .registerGetResourceBundleCallback(callback);
+    }
+
+    public String getGreeting()
+    {
+        return getResourceBundle().getString(&quot;greeting&quot;);
+    }
+}
+</code></pre>
+<h3>2. Create a resource bundle</h3>
+<p>By convention, the library appends <code>Bundle</code> to the class name when searching for resources. For <code>com.example.MyComponent</code>, it searches for <code>com/example/MyComponentBundle</code> in these formats (in order):</p>
+<ol>
+<li>Java class</li>
+<li>JSON (<code>.json</code>)</li>
+<li>XML (<code>.xml</code>)</li>
+<li>Properties (<code>.properties</code>)</li>
+</ol>
+<p><strong>MyComponentBundle.properties:</strong></p>
+<pre><code class="language-properties">greeting=Hello!
+</code></pre>
+<p><strong>MyComponentBundle_fr.properties:</strong></p>
+<pre><code class="language-properties">greeting=Bonjour!
+</code></pre>
+<h3>3. Use it</h3>
+<pre><code class="language-java">MyComponent comp = new MyComponent();
+
+comp.setBundleLocale(Locale.ENGLISH);
+comp.getGreeting();  // &quot;Hello!&quot;
+
+comp.setBundleLocale(Locale.FRENCH);
+comp.getGreeting();  // &quot;Bonjour!&quot;
+</code></pre>
+<h2>Resource Bundle Formats</h2>
+<h3>Properties</h3>
+<p>Standard Java <code>.properties</code> files with string key-value pairs.</p>
+<h3>JSON</h3>
+<p>JSON resource bundles support strings, numbers, booleans, arrays, and custom typed objects:</p>
+<pre><code class="language-json">{
+    &quot;greeting&quot;: &quot;Hello!&quot;,
+    &quot;count&quot;: 42,
+    &quot;colors&quot;: [&quot;red&quot;, &quot;green&quot;, &quot;blue&quot;],
+    &quot;settings&quot;:
+    {
+        &quot;type&quot;: &quot;com.example.AppSettings&quot;,
+        &quot;theme&quot;: &quot;dark&quot;,
+        &quot;fontSize&quot;: 14
+    }
+}
+</code></pre>
+<h3>XML</h3>
+<p>XML resource bundles use a superset of the standard Java properties DTD:</p>
+<pre><code class="language-xml">&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;!DOCTYPE properties PUBLIC &quot;-//dev.javai18n//DTD Properties//EN&quot; &quot;dev/javai18n/core/properties.dtd&quot;&gt;
+&lt;properties&gt;
+    &lt;entry key=&quot;greeting&quot;&gt;Hello!&lt;/entry&gt;
+    &lt;entry key=&quot;colors&quot;&gt;
+        &lt;array&gt;
+            &lt;item&gt;red&lt;/item&gt;
+            &lt;item&gt;green&lt;/item&gt;
+            &lt;item&gt;blue&lt;/item&gt;
+        &lt;/array&gt;
+    &lt;/entry&gt;
+    &lt;entry key=&quot;settings&quot;&gt;
+        &lt;object type=&quot;com.example.AppSettings&quot;&gt;
+            &lt;entry key=&quot;theme&quot;&gt;dark&lt;/entry&gt;
+            &lt;entry key=&quot;fontSize&quot;&gt;14&lt;/entry&gt;
+        &lt;/object&gt;
+    &lt;/entry&gt;
+&lt;/properties&gt;
+</code></pre>
+<h3>Custom Objects via AttributeCollection</h3>
+<p>To use typed objects in JSON or XML bundles, implement the <code>AttributeCollection</code> interface and register the package:</p>
+<pre><code class="language-java">public class AppSettings
+        implements AttributeCollection
+{
+
+    private String theme;
+    private int fontSize;
+
+    // public no-arg constructor required
+    public AppSettings() {}
+
+    @Override
+    public void setAttribute(
+            String name, Object value)
+    {
+        switch (name)
+        {
+            case &quot;theme&quot; -&gt;
+                this.theme = (String) value;
+            case &quot;fontSize&quot; -&gt;
+                this.fontSize = (Integer) value;
+        }
+    }
+
+    public String getTheme() { return theme; }
+    public int getFontSize() { return fontSize; }
+}
+
+// Register before loading any resource bundles
+// that reference this package
+AttributeCollectionResourceBundle.registerAttributeCollectionPackage(&quot;com.example&quot;);
+</code></pre>
+<h2>Core Concepts</h2>
+<h3>Localizable and Resourceful</h3>
+<p>The <code>Localizable</code> interface provides <code>getBundleLocale()</code>, <code>setBundleLocale()</code>, <code>getResourceBundle()</code>, and fires <code>LocaleEvent</code>s when the object's locale changes. Use <code>LocalizableImpl</code> or <code>LocalizationDelegate</code> as base implementations.</p>
+<p>The <code>Resourceful</code> interface marks objects that receive their localized resources from an external <code>Resource</code>. A <code>Resource</code> encapsulates a <code>Localizable</code> source and a string key, providing <code>getString()</code>, <code>getObject()</code>, and <code>getStringArray()</code> accessors. This is useful for reusable components like buttons and labels that appear in many contexts and cannot provide their own localized resources.</p>
+<p>Some objects may be both Localizable and Resourceful. For example, a menu that manages its own locale but also needs external resources for its label.</p>
+<h3>NestedResourceBundle</h3>
+<p>A <code>NestedResourceBundle</code> wraps a standard <code>ResourceBundle</code> (the <em>delegate</em>) and links to an optional <em>superBundle</em> representing the next level up in a nesting hierarchy. When a key is looked up:</p>
+<ol>
+<li>The delegate is searched first.</li>
+<li>If not found, the locale fallback parent chain is walked, searching each parent's delegate.</li>
+<li>If still not found, the lookup continues into the superBundle, repeating from step 1 at the next level.</li>
+</ol>
+<p>This is a general-purpose nesting mechanism. It does not dictate what the hierarchy represents; it simply provides a multi-level fallback search across linked ResourceBundles.</p>
+<h3>Polymorphic Resource Inheritance</h3>
+<p><code>LocalizationDelegate</code> uses <code>NestedResourceBundle</code> to build a resource hierarchy that mirrors the class hierarchy. When <code>getNestedResourceBundle()</code> is called, it walks from the concrete class up through each superclass that implements <code>Localizable</code>, loads a <code>ResourceBundle</code> for each class (via the registered <code>GetResourceBundleCallback</code>), and links them together as nested levels. The most derived class is at the top; the base class is at the bottom.</p>
+<p>For class <code>Foo extends Bar</code>, the resulting structure looks like this:</p>
+<pre><code>FooBundle_fr_CA  -&gt;  FooBundle_fr  -&gt;  FooBundle
+       |                                   |
+BarBundle_fr_CA  -&gt;  BarBundle_fr  -&gt;  BarBundle
+</code></pre>
+<p>Horizontal arrows represent locale fallback (the standard <code>ResourceBundle</code> parent chain). Vertical arrows represent the superBundle link between nesting levels. A key lookup starts at <code>FooBundle_fr_CA</code>, walks across to <code>FooBundle</code>, then drops down to <code>BarBundle_fr_CA</code> and walks across to <code>BarBundle</code>.</p>
+<p>This means subclasses inherit all parent resources by default and can override any of them simply by defining the same key in their own bundle.</p>
+<h3>Locale Change Events</h3>
+<pre><code class="language-java">public class MyListener implements LocaleEventListener
+{
+    public void processLocaleEvent(LocaleEvent event)
+    {
+        // Update UI, refresh data, etc.
+    }
+}
+
+MyListener listener = new MyListener();
+
+myLocalizable.addLocaleEventListener(listener);
+
+// fires event and invokes MyListener.processLocaleEvent()
+myLocalizable.setBundleLocale(Locale.JAPANESE);
+</code></pre>
+<h3>Module System Integration</h3>
+<p>For non-modular applications, the AssociativeResourceBundleControl class provides support for loading ResourceBundles from JSON and XML files (as well as java class and .properties files). The AssociativeResourceBundleControlProvider class implements the ResourceBundleControlProvider interface and is referenced in the META-INF/services/java.util.spi.ResourceBundleControlProvider file so that this behavior is the default for non-modular applications.</p>
+<p>JPMS applications will use the AssociativeResourceBundleProvider class, which extends the JDK's AbstractResourceBundleProvider class. The following steps are required in order to make a ResourceBundle (say org/example/MyClassBundle.json - a ResourceBundle associated with the org.example.MyClass class) available in a JPMS application:</p>
+<p><strong>1.</strong> Declare that the module uses and provides an spi interface for the bundle:</p>
+<p>In module-info.java for the JPMS application:</p>
+<pre><code class="language-java">uses org.example.spi.MyClassProvider;
+provides org.example.spi.MyClassProvider with dev.javai18n.core.test.spi.ModuleProviderImpl;
+</code></pre>
+<p><strong>2.</strong> Provide an interface for the provider spi:</p>
+<p>In org/example/spi/MyClassProvider.java:</p>
+<pre><code class="language-java">import java.util.spi.ResourceBundleProvider;
+
+/**
+ * The service provider interface for the MyClass bundle.
+ */
+public interface MyClassProvider extends ResourceBundleProvider {}
+</code></pre>
+<p><strong>3.</strong> Provide an implementation for the provider spi, extending AssociativeResourceBundleProvider:</p>
+<p>In org/example/spi/ModuleProviderImpl.java:</p>
+<pre><code class="language-java">import dev.javai18n.core.AssociativeResourceBundleProvider;
+
+/**
+ * An AssociativeResourceBundleProvider that implements the ResourceBundleProvider interfaces defined in this module.
+ */
+public class ModuleProviderImpl extends AssociativeResourceBundleProvider
+    implements MyClassProvider {}
+</code></pre>
+<p>NOTE: Additional spi implementations in the package can be added to the 'implements' clause, rather than creating an implementation for each interface.</p>
+<p>The AssociativeResourceBundleProvider and AssociativeResourceBundleControl both make use of the AssociativeResourceBundleLocator class to locate and load ResourceBundles.</p>
+<p>In a standard JPMS application, ResourceBundle lookups are restricted to the resources deployed with the module. Since this framework supports polymorphic resource inheritance and classes may extend classes that are defined in a different module, each module must register a <code>GetResourceBundleCallback</code> so the library can load bundles from the correct module context:</p>
+<pre><code class="language-java">module my.app
+{
+    requires dev.javai18n.core;
+}
+
+// In a static initializer or module bootstrap:
+GetResourceBundleRegistrar.registerGetResourceBundleCallback(callback);
+</code></pre>
+<p>Where callback implements the GetResourceBundleCallback interface. Note that only one callback object may be defined per module.</p>
+<p>Editorial comment: The ResourceBundleProvider spi doesn't strike one as elegant design, given the deployment steps required to use it...</p>
+<h2>API Reference</h2>
+<table>
+<thead>
+<tr><th> Class / Interface </th><th> Description </th></tr>
+</thead>
+<tbody>
+<tr><td> <code>Localizable</code> </td><td> Interface for locale-aware objects </td></tr>
+<tr><td> <code>Localizable.LocaleEvent</code> </td><td> Event fired when a <code>Localizable</code> object changes its locale </td></tr>
+<tr><td> <code>Localizable.LocaleEventListener</code> </td><td> Listener interface for <code>LocaleEvent</code>s </td></tr>
+<tr><td> <code>LocalizableImpl</code> </td><td> Base class implementing <code>Localizable</code> </td></tr>
+<tr><td> <code>LocalizableLogger</code> </td><td> A <code>System.Logger</code> that is <code>Localizable</code> </td></tr>
+<tr><td> <code>LocalizationDelegate</code> </td><td> Delegation helper for bundles and polymorphic inheritance support </td></tr>
+<tr><td> <code>Resourceful</code> </td><td> Interface for objects with a <code>Resource</code> </td></tr>
+<tr><td> <code>Resource</code> </td><td> Encapsulates source and key for lookup </td></tr>
+<tr><td> <code>ResourcefulDelegate</code> </td><td> Delegation helper for Resourceful behavior </td></tr>
+<tr><td> <code>NestedResourceBundle</code> </td><td> ResourceBundle hierarchy support </td></tr>
+<tr><td> <code>JsonResourceBundle</code> </td><td> Bundle loaded from JSON </td></tr>
+<tr><td> <code>XMLResourceBundle</code> </td><td> Bundle loaded from XML </td></tr>
+<tr><td> <code>AttributeCollection</code> </td><td> Interface for typed objects from JSON/XML entries </td></tr>
+<tr><td> <code>AttributeCollectionResourceBundle</code> </td><td> Base for JSON/XML bundles </td></tr>
+<tr><td> <code>AssociativeResourceBundleLocator</code> </td><td> Multi-format bundle locator </td></tr>
+<tr><td> <code>AssociativeResourceBundleControl</code> </td><td> <code>ResourceBundle.Control</code> using <code>AssociativeResourceBundleLocator</code> </td></tr>
+<tr><td> <code>AssociativeResourceBundleControlProvider</code> </td><td> <code>ResourceBundleControlProvider</code> using <code>AssociativeResourceBundleControl</code> </td></tr>
+<tr><td> <code>AssociativeResourceBundleProvider</code> </td><td> A <code>ResourceBundleProvider</code> implementation for modular environments </td></tr>
+<tr><td> <code>GetResourceBundleCallback</code> </td><td> Interface for cross-module bundle loading </td></tr>
+<tr><td> <code>GetResourceBundleRegistrar</code> </td><td> Registry for module callbacks </td></tr>
+<tr><td> <code>ModuleResourceBundleCallback</code> </td><td> Default <code>GetResourceBundleCallback</code> implementation </td></tr>
+<tr><td> <code>ResourceStreamLoader</code> </td><td> Helper for loading resources via Modules or ClassLoaders </td></tr>
+<tr><td> <code>NoCallbackRegisteredForModuleException</code> </td><td> An exception generated when no <code>ResourceBundle.getBundle()</code> callback has been registered for a module </td></tr>
+</tbody>
+</table>
+<h2>Building</h2>
+<pre><code class="language-bash">mvn clean package
+</code></pre>
+<p>To build with sources JAR, javadoc JAR, and GPG signing for release:</p>
+<pre><code class="language-bash">mvn -Prelease clean package
+</code></pre>
+<h2>Testing</h2>
+<p>To execute unit tests under JPMS:</p>
+<pre><code class="language-bash">mvn clean test -Ptest-modulepath
+</code></pre>
+<p>To execute unit test on the classpath:</p>
+<pre><code class="language-bash">mvn clean test
+</code></pre>
+<p>You will see some messages on std out that confirm whether the tests are running under JPMS or the classpath:</p>
+<pre><code class="language-bash">[INFO]      [exec] === MODULE DEBUG INFO ===
+[INFO]      [exec] Module isNamed: true
+[INFO]      [exec] Module name: dev.javai18n.core.test
+[INFO]      [exec] Module descriptor: module ...
+[INFO]      [exec] =========================
+[INFO]      [exec] jdk.module.path:...
+[INFO]      [exec] java.class.path:
+[INFO]      [exec] =========================
+[INFO]      [exec]  Running in MODULE mode
+[INFO]      [exec]  Module name: dev.javai18n.core.test
+</code></pre>
+<h2>License</h2>
+<p>This project is licensed under the <a href="LICENSE">Apache License, Version 2.0</a>.</p>
