@@ -34,7 +34,7 @@ This mirrors how Java method dispatch works, and it means a deep hierarchy of re
 
 ## 3. `getBundleLocale` / `setBundleLocale`, not `getLocale` / `setLocale`
 
-`java.awt.Component` has a `getLocale()` / `setLocale()` pair. `javafx.scene.Node` has `getLocale()`. If `Localizable` used the same names, any class that both extends a Swing or JavaFX component and implements `Localizable` would have a naming conflict.
+`java.awt.Component` has a `getLocale()` / `setLocale()` pair. If `Localizable` used the same names, any class that both extends a Swing component and implements `Localizable` would have a naming conflict.
 
 The `getBundleLocale` / `setBundleLocale` naming sidesteps this entirely. It also makes the intent clearer: this locale governs resource bundle selection, not the component's rendering locale (which is typically controlled by the UI toolkit separately).
 

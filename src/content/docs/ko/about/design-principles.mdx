@@ -34,7 +34,7 @@ javai18n의 `LocalizationDelegate`는 구체적인 클래스에서 모든 `Local
 
 ## 3. `getBundleLocale` / `setBundleLocale`（`getLocale` / `setLocale`가 아님）
 
-`java.awt.Component`에는 `getLocale()` / `setLocale()` 쌍이 있습니다. `javafx.scene.Node`에는 `getLocale()`이 있습니다. `Localizable`이 동일한 이름을 사용하면 Swing 또는 JavaFX 컴포넌트를 확장하면서 `Localizable`을 구현하는 클래스에서 이름 충돌이 발생합니다.
+`java.awt.Component`에는 `getLocale()` / `setLocale()` 쌍이 있습니다. `Localizable`이 동일한 이름을 사용하면 Swing 컴포넌트를 확장하면서 `Localizable`을 구현하는 클래스에서 이름 충돌이 발생합니다.
 
 `getBundleLocale` / `setBundleLocale` 이름 지정은 이를 완전히 피합니다. 또한 의도를 더 명확하게 합니다: 이 로케일은 리소스 번들 선택을 관장하는 것이지, 컴포넌트의 렌더링 로케일(일반적으로 UI 툴킷에 의해 별도로 제어됨)이 아닙니다.
 

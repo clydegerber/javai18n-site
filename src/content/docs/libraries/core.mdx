@@ -31,7 +31,7 @@ module my.module {
 
 The locale-event source. Holds the current `Locale`, fires a `LocaleEvent` to all registered `LocaleEventListener`s when `setBundleLocale()` is called, and provides `getResourceBundle()` for direct bundle access.
 
-The interface uses `getBundleLocale` / `setBundleLocale` (not `getLocale` / `setLocale`) to avoid collision with existing methods on `java.awt.Component`, `javafx.scene.Node`, and other common base classes.
+The interface uses `getBundleLocale` / `setBundleLocale` (not `getLocale` / `setLocale`) to avoid collision with existing methods on `java.awt.Component` and other common base classes.
 
 ### `Resourceful`
 

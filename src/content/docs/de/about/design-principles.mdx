@@ -34,7 +34,7 @@ Dies spiegelt die Java-Methodenauflösung wider, und es bedeutet, dass eine tief
 
 ## 3. `getBundleLocale` / `setBundleLocale`, nicht `getLocale` / `setLocale`
 
-`java.awt.Component` hat ein `getLocale()` / `setLocale()`-Paar. `javafx.scene.Node` hat `getLocale()`. Wenn `Localizable` dieselben Namen verwenden würde, hätte jede Klasse, die sowohl eine Swing- oder JavaFX-Komponente erweitert als auch `Localizable` implementiert, einen Namenskonflikt.
+`java.awt.Component` hat ein `getLocale()` / `setLocale()`-Paar. Wenn `Localizable` dieselben Namen verwenden würde, hätte jede Klasse, die eine Swing-Komponente erweitert und `Localizable` implementiert, einen Namenskonflikt.
 
 Die Benennung `getBundleLocale` / `setBundleLocale` umgeht dies vollständig. Sie macht auch die Absicht klarer: Diese Locale steuert die Ressource-Bundle-Auswahl, nicht die Rendering-Locale der Komponente (die typischerweise separat vom UI-Toolkit gesteuert wird).
 

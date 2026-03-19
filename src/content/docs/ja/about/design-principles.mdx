@@ -34,7 +34,7 @@ javai18nの`LocalizationDelegate`はクラス階層を具象クラスから全�
 
 ## 3. `getBundleLocale` / `setBundleLocale`（`getLocale` / `setLocale`ではない）
 
-`java.awt.Component`には`getLocale()` / `setLocale()`ペアがあります。`javafx.scene.Node`には`getLocale()`があります。`Localizable`が同じ名前を使用すると、SwingまたはJavaFXコンポーネントを拡張し`Localizable`を実装するクラスで名前の衝突が発生します。
+`java.awt.Component`には`getLocale()` / `setLocale()`ペアがあります。`Localizable`が同じ名前を使用すると、Swingコンポーネントを拡張し`Localizable`を実装するクラスで名前の衝突が発生します。
 
 `getBundleLocale` / `setBundleLocale`という命名はこれを完全に回避します。また意図もより明確になります：このロケールはリソースバンドルの選択を管理するものであり、コンポーネントのレンダリングロケール（通常はUIツールキットによって別途制御される）ではありません。
 

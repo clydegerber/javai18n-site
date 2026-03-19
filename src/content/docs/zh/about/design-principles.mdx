@@ -34,7 +34,7 @@ javai18n 的 `LocalizationDelegate` 从具体类向上遍历所有 `Localizable`
 
 ## 3. `getBundleLocale` / `setBundleLocale`，而非 `getLocale` / `setLocale`
 
-`java.awt.Component` 有 `getLocale()` / `setLocale()` 对。`javafx.scene.Node` 有 `getLocale()`。如果 `Localizable` 使用相同的名称，任何同时扩展 Swing 或 JavaFX 组件并实现 `Localizable` 的类都会出现命名冲突。
+`java.awt.Component` 有 `getLocale()` / `setLocale()` 对。如果 `Localizable` 使用相同的名称，任何扩展 Swing 组件并实现 `Localizable` 的类都会出现命名冲突。
 
 `getBundleLocale` / `setBundleLocale` 命名完全回避了这个问题。它也使意图更清晰：这个区域设置管理资源包的选择，而不是组件的渲染区域设置（通常由 UI 工具包单独控制）。
 
