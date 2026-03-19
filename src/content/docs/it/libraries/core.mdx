@@ -119,8 +119,10 @@ Una variante di locale ha bisogno solo delle voci per le chiavi che differiscono
 ```java
 // Aggiungere un listener a qualsiasi Localizable
 myFrame.addLocaleEventListener(event -> {
-    // chiamato sul thread UI corretto dal livello i18n-swing / i18n-fx
-    statusBar.setText("Locale: " + event.getLocale().getDisplayName());
+    // Chiamato in modo sincrono sul thread che ha invocato setBundleLocale().
+    // I componenti Resourceful tramite i18n-swing / i18n-fx ricevono dispatch automatico all'EDT / thread JavaFX;
+    // i listener diretti devono gestire il proprio dispatch.
+    statusBar.setText("Locale: " + event.getLocalizableSource().getBundleLocale().getDisplayName());
 });
 
 // Inviare a tutti i listener

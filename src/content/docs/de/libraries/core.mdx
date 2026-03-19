@@ -119,8 +119,10 @@ Eine Locale-Variante benötigt nur Einträge für Schlüssel, die sich untersche
 ```java
 // Listener zu einem beliebigen Localizable hinzufügen
 myFrame.addLocaleEventListener(event -> {
-    // wird auf dem korrekten UI-Thread durch die i18n-swing / i18n-fx-Schicht aufgerufen
-    statusBar.setText("Locale: " + event.getLocale().getDisplayName());
+    // Wird synchron auf dem Thread aufgerufen, der setBundleLocale() aufgerufen hat.
+    // Resourceful-Komponenten über i18n-swing / i18n-fx erhalten automatisches EDT / JavaFX-Thread-Dispatch;
+    // rohe Listener müssen dies selbst übernehmen.
+    statusBar.setText("Locale: " + event.getLocalizableSource().getBundleLocale().getDisplayName());
 });
 
 // An alle Listener senden

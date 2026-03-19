@@ -119,8 +119,10 @@ MyFrame          →  MyFrameBundle.json         (제목을 재정의)
 ```java
 // 임의의 Localizable에 리스너 추가
 myFrame.addLocaleEventListener(event -> {
-    // i18n-swing / i18n-fx 레이어에 의해 올바른 UI 스레드에서 호출됨
-    statusBar.setText("Locale: " + event.getLocale().getDisplayName());
+    // setBundleLocale()를 호출한 스레드에서 동기적으로 호출됩니다.
+    // i18n-swing / i18n-fx를 통한 Resourceful 컴포넌트는 EDT / JavaFX 스레드로 자동 디스패치됩니다;
+    // 직접 리스너는 자체 디스패치를 처리해야 합니다.
+    statusBar.setText("Locale: " + event.getLocalizableSource().getBundleLocale().getDisplayName());
 });
 
 // 모든 리스너에 전송

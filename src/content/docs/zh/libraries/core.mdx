@@ -119,8 +119,10 @@ MyFrame          →  MyFrameBundle.json         (覆盖标题)
 ```java
 // 向任何 Localizable 添加监听器
 myFrame.addLocaleEventListener(event -> {
-    // 由 i18n-swing / i18n-fx 层在正确的 UI 线程上调用
-    statusBar.setText("Locale: " + event.getLocale().getDisplayName());
+    // 在调用 setBundleLocale() 的线程上同步调用。
+    // 通过 i18n-swing / i18n-fx 的 Resourceful 组件会自动分派到 EDT / JavaFX 线程；
+    // 直接监听器必须自行安排线程分派。
+    statusBar.setText("Locale: " + event.getLocalizableSource().getBundleLocale().getDisplayName());
 });
 
 // 向所有监听器触发

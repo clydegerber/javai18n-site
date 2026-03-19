@@ -119,8 +119,10 @@ A locale variant only needs entries for keys that differ — keys absent from th
 ```java
 // Add a listener to any Localizable
 myFrame.addLocaleEventListener(event -> {
-    // called on the correct UI thread by the i18n-swing / i18n-fx layer
-    statusBar.setText("Locale: " + event.getLocale().getDisplayName());
+    // Called synchronously on the thread that invoked setBundleLocale().
+    // Resourceful components via i18n-swing / i18n-fx get automatic EDT / JavaFX thread dispatch;
+    // raw listeners must arrange their own.
+    statusBar.setText("Locale: " + event.getLocalizableSource().getBundleLocale().getDisplayName());
 });
 
 // Fire to all listeners
