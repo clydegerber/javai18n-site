@@ -1,8 +1,115 @@
 ---
-title: Surefire 区域设置陷阱
-description: 为什么 -Duser.language 在 Maven 测试中不起作用。
+title: "Surefire 区域设置陷阱：为什么 -Duser.language 不起作用"
+description: 为什么向 Maven 传递 -Duser.language=fr 不会改变测试 JVM 中的 Locale.getDefault()，以及如何编写对区域设置健壮的测试。
 ---
 
-本指南提供英文版本。
+import { Aside } from '@astrojs/starlight/components';
 
-[Read in English →](/guides/surefire-locale-trap/)
+如果你曾经写过一个在英语开发机器上通过但在具有不同 OS 区域设置的 CI 服务器上失败的测试——或者反过来——你可能已经遇到了这个陷阱。
+
+---
+
+## 症状
+
+你有一个构建可本地化对象然后断言其资源包中英语字符串值的测试：
+
+```java
+@Test
+void testInitialProperties() {
+    MyFrame frame = new MyFrame();
+    assertEquals("File", frame.getResourceBundle().getString("fileMenu"));
+}
+```
+
+测试在你的机器上通过。在配置了 `LANG=fr_FR.UTF-8` 的 CI 运行器上，它失败并显示：
+
+```
+expected: <File> but was: <Fichier>
+```
+
+你向 Maven Surefire 配置添加了 `-Duser.language=en`。测试仍然失败。
+
+---
+
+## 为什么 `-Duser.language` 没有帮助
+
+JVM 在启动时从 OS 区域设置中解析一次 `Locale.getDefault()`，并在任何应用程序代码运行之前将结果存储在内部。
+
+Maven Surefire 派生一个新的 JVM 来运行测试。那个派生的 JVM 在 Surefire 通过 `System.setProperty()` 注入 `-D` 系统属性时，已经从 OS 初始化了其默认区域设置。此时 `Locale.getDefault()` 已经被 JVM 内部调用并缓存。
+
+`System.setProperty("user.language", "en")` 改变了系统属性，但 `Locale.getDefault()` 在启动后不会重新读取 `user.language`。它返回 JVM 在启动时初始化的区域设置。
+
+结果：Maven 命令行或 `<argLine>` 中的 `-Duser.language=fr` 对派生测试 JVM 中的 `Locale.getDefault()` **没有任何影响**。
+
+<Aside type="note">
+有一个例外：如果你通过 Surefire 的 `<argLine>` 将 `-Duser.language` 作为实际的 **JVM 启动参数**传递，它会包含在启动派生进程的 `java` 命令中，因此在区域设置初始化之前被读取。然而，来自 Maven 属性的 `<argLine>` 值（例如 `-Duser.language=${user.language}`）在父 Maven JVM 中求值后作为字符串传递，这再次在子 JVM 的区域设置设置之前运行——这条路径可以工作，但很脆弱且文档不足。
+</Aside>
+
+---
+
+## 为什么这特别影响 `LocalizationDelegate`
+
+`LocalizationDelegate` 在对象构造时从 `Locale.getDefault()` 初始化其区域设置字段：
+
+```java
+private volatile Locale locale = Locale.getDefault();
+```
+
+这是正确的行为：新构造的 `Localizable` 应该以应用程序的默认区域设置开始。但这意味着如果在测试时 `Locale.getDefault()` 返回非英语区域设置，则在明确调用 `setBundleLocale()` 之前构造的任何 `Localizable` 对象都将以该非英语区域设置加载其包。对英语字符串的断言将失败。
+
+---
+
+## 解决方案
+
+**在仅限测试的 `Localizable` 工厂方法中，在任何依赖区域设置的工作之前调用 `setBundleLocale(Locale.ROOT)`：**
+
+```java
+public static TestComponentSource create() {
+    TestComponentSource source = new TestComponentSource();
+    source.setBundleLocale(Locale.ROOT); // 在 updateLocaleSpecificValues() 之前固定
+    return source;
+}
+```
+
+调用 `setBundleLocale()` 会覆盖构造时 `Locale.getDefault()` 返回的值。由于它在 `updateLocaleSpecificValues()` 之前被调用，后续所有依赖区域设置的操作都会看到 `Locale.ROOT`。
+
+**在测试中直接调用 `ResourceBundle.getBundle()` 时，始终传递显式区域设置：**
+
+```java
+// ✗ 使用 Locale.getDefault() — 依赖区域设置，在非英语系统上可能失败
+ResourceBundle rb = ResourceBundle.getBundle("com.example.MyFrameBundle");
+
+// ✓ 显式区域设置 — 无论 OS 设置如何都是确定性的
+ResourceBundle rb = ResourceBundle.getBundle("com.example.MyFrameBundle", Locale.ROOT);
+```
+
+---
+
+## 规则
+
+> 在任何断言资源包中特定字符串值的测试中，在构造 `Localizable` 对象或调用 `getBundle()` 之前，始终将区域设置固定到显式值——`Locale.ROOT`、`Locale.ENGLISH`，或字符串所在的任何区域设置。
+
+永远不要在断言包内容的测试中依赖 `Locale.getDefault()`。它是 JVM 初始化的产物，而不是受控的测试输入。
+
+---
+
+## 测试 `Locale.getDefault()` 行为怎么办？
+
+某些测试合法地测试新构造的 `Localizable` 以 `Locale.getDefault()` 开始的契约。这些测试故意依赖区域设置，不应固定区域设置——那样会破坏其目的。
+
+该规则仅适用于断言特定字符串值的测试。断言*使用了哪个区域设置*（而非*返回了什么字符串*）的测试无需固定也可以。
+
+---
+
+## 验证区域设置健壮性
+
+要确认你的测试对区域设置是健壮的，使用 JVM 启动参数形式在显式的非英语区域设置下运行它们：
+
+```xml
+<!-- pom.xml Surefire 配置 -->
+<configuration>
+    <argLine>-Duser.language=fr -Duser.country=FR</argLine>
+</configuration>
+```
+
+当作为字面量（而非属性引用）在 `<argLine>` 中传递时，这些标志是启动派生进程的 `java` 命令的一部分，在区域设置初始化之前处理。如果你的测试在 `en` 和 `fr` 下都通过，它们就是对区域设置健壮的。

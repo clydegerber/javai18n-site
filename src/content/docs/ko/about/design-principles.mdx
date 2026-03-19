@@ -1,8 +1,93 @@
 ---
 title: 설계 원칙
-description: javai18n 라이브러리의 설계 결정 사항.
+description: javai18n 라이브러리 뒤의 결정들 — API가 이렇게 설계된 이유와 명시적으로 피하려는 문제들.
 ---
 
-설계 원칙은 영어로 제공됩니다.
+import { Aside } from '@astrojs/starlight/components';
 
-[Read in English →](/about/design-principles/)
+javai18n 라이브러리는 소수의 명시적인 결정을 중심으로 구축되어 있습니다. 이 페이지에서는 그 결정들이 무엇이고 왜 그렇게 결정했는지 설명합니다.
+
+---
+
+## 1. 로케일 이벤트 소스는 컴포넌트와 분리되어 있다
+
+표준 Swing 및 JavaFX API에는 "로케일을 변경하면 컴포넌트가 스스로 업데이트된다"는 내장 개념이 없습니다. 일반적인 패턴은 로케일 변경 후 UI를 재구성하거나, 애플리케이션 전반에 `setTitle(bundle.getString("title"))` 호출을 흩어 놓는 것입니다.
+
+javai18n은 다른 모델을 사용합니다: **Localizable** 객체(일반적으로 최상위 프레임 또는 스테이지)가 현재 로케일을 유지하고, `setBundleLocale()`이 호출될 때 등록된 모든 `LocaleEventListener`에 `LocaleEvent`를 전송합니다. 각 **Resourceful** 컴포넌트는 리스너입니다. 한 번의 호출이 모든 곳에 전파됩니다.
+
+이 분리는 여러 결과를 가져옵니다:
+- 애플리케이션은 UI를 재구성하지 않고 로케일을 전환할 수 있습니다
+- 컴포넌트가 스스로 등록 및 등록 해제하므로 관리할 중앙 레지스트리가 없습니다
+- 동일한 전파 모델이 모든 UI 툴킷에서 작동합니다（`i18n-core`는 UI 의존성이 없습니다）
+
+---
+
+## 2. 번들은 클래스 계층을 따른다
+
+표준 `ResourceBundle` 조회는 평평합니다: 각 클래스가 자체 번들을 로드하고, 서브클래스 번들과 부모 번들 사이에 자동 연결이 없습니다. 즉, `JButton`을 확장하는 `MyButton`은 기본 항목을 복제하거나 완전히 상속을 포기해야 합니다.
+
+javai18n의 `LocalizationDelegate`는 구체적인 클래스에서 모든 `Localizable` 슈퍼클래스까지 클래스 계층을 올라가며 각 클래스에 대한 번들을 로드합니다. 이 번들들은 `NestedResourceBundle` 체인으로 연결됩니다. 키 조회는 구체적인 클래스 번들을 먼저 검색한 다음 체인을 올라갑니다. 서브클래스 번들에는 재정의하는 항목만 있으면 됩니다.
+
+이것은 Java 메서드 디스패치의 동작 방식을 반영하며, 재사용 가능한 컴포넌트의 깊은 계층이 중복 없이 기본 번들을 공유할 수 있음을 의미합니다.
+
+---
+
+## 3. `getBundleLocale` / `setBundleLocale`（`getLocale` / `setLocale`가 아님）
+
+`java.awt.Component`에는 `getLocale()` / `setLocale()` 쌍이 있습니다. `javafx.scene.Node`에는 `getLocale()`이 있습니다. `Localizable`이 동일한 이름을 사용하면 Swing 또는 JavaFX 컴포넌트를 확장하면서 `Localizable`을 구현하는 클래스에서 이름 충돌이 발생합니다.
+
+`getBundleLocale` / `setBundleLocale` 이름 지정은 이를 완전히 피합니다. 또한 의도를 더 명확하게 합니다: 이 로케일은 리소스 번들 선택을 관장하는 것이지, 컴포넌트의 렌더링 로케일(일반적으로 UI 툴킷에 의해 별도로 제어됨)이 아닙니다.
+
+---
+
+## 4. 코드 생성 없는 타입 지정 번들
+
+많은 국제화 프레임워크는 번들 항목에 대한 타입 지정 접근자를 생성하기 위해 애노테이션 프로세서, 코드 생성 단계 또는 빌드 플러그인이 필요합니다. 이것은 툴체인에 대한 컴파일 타임 의존성을 만들고 새로운 지역화 속성 추가에는 생성된 소스 코드 수정이 필요합니다.
+
+javai18n은 대신 `AttributeCollection`을 사용합니다. `AttributeCollection`은 공개 no-arg 생성자와 `setAttribute(String, Object)` 메서드를 가진 일반 Java 클래스입니다. JSON 또는 XML 역직렬화기는 번들 파일의 각 항목에 대해 `setAttribute()`를 호출합니다. 새로운 속성 추가는 필드와 `setAttribute()`의 케이스를 추가하는 것을 의미합니다—빌드 플러그인도, 생성된 소스 코드도, 추가 컴파일 단계도 없습니다.
+
+트레이드오프는 `setAttribute()`가 역직렬화 레이어에서 문자열로 타입이 지정된다는 점입니다. 실제로는 이것이 제한됩니다: 각 `AttributeCollection` 서브클래스는 고정된 알려진 키 집합을 정의하고, 알 수 없는 키는 예외를 던지는 대신 무시됩니다.
+
+---
+
+## 5. 모든 로케일 이벤트 디스패치는 올바른 UI 스레드에서 발생한다
+
+각 `Resourceful` 컴포넌트의 `updateLocaleSpecificValues()` 메서드는 컴포넌트 속성을 설정합니다—`setText()`, `setIcon()`, `setToolTipText()` 등. 이러한 호출은 이벤트 디스패치 스레드(Swing) 또는 JavaFX 애플리케이션 스레드에서 발생해야 합니다.
+
+javai18n은 델리게이트 레이어에서 이를 강제합니다:
+- `SwingResourcefulDelegate`는 로케일 이벤트 전달을 `SwingUtilities.invokeLater()`로 래핑합니다
+- `FXResourcefulDelegate`는 `Platform.runLater()`로 래핑합니다
+
+애플리케이션 코드는 스레드 마샬링에 대해 생각할 필요가 없습니다. 어떤 스레드에서든 `setBundleLocale()`을 호출하는 것은 안전합니다.
+
+---
+
+## 6. 라이브러리는 절대 `Locale.setDefault()`를 호출하지 않는다
+
+`Locale.setDefault()`는 JVM 전체 작업입니다. 라이브러리 내부에서 호출하는 것은 문서화되지 않은 전역 부작용이 됩니다: 동일한 JVM 내에서 `Locale.getDefault()`에 의존하는 `DateFormat`, `NumberFormat`, `ResourceBundle` 조회, 서드파티 컴포넌트를 조용히 망가뜨릴 수 있습니다.
+
+javai18n은 전적으로 객체별 번들 로케일로 동작합니다. 애플리케이션 로케일은 전역이 아닌 각 `LocalizationDelegate` 인스턴스에 저장됩니다. 여러 독립적인 창이 동시에 다른 로케일을 가질 수 있습니다.
+
+이것이 `ColorPicker`와 `DatePicker`가 [i18n-fx에 없는](/libraries/fx/#omitted-components) 이유이기도 합니다: 그들의 JavaFX 스킨이 내부적으로 `Locale.getDefault()`를 호출하며, 이들에 영향을 미치는 유일한 방법은 `Locale.setDefault()`가 될 것입니다.
+
+---
+
+## 7. JPMS는 일급 배포 대상이다
+
+많은 라이브러리는 Java 플랫폼 모듈 시스템을 나중에 생각하는 것으로 취급합니다. javai18n은 처음부터 JPMS를 염두에 두고 설계되었습니다.
+
+클래스패스와 모듈 패스 배포는 동일한 소스 코드를 공유하고 CI에서 테스트됩니다. 주요 차이점은 번들 로딩입니다: 클래스패스에서는 `AssociativeResourceBundleControl`이 `ResourceBundle.Control`을 통해 로딩을 처리합니다. 모듈 패스에서는 `AssociativeResourceBundleProvider`가 `AbstractResourceBundleProvider`를 구현하고, 각 모듈은 `module-info.java`의 `provides` 지시문을 통해 번들을 등록합니다.
+
+`GetResourceBundleCallback` / `GetResourceBundleRegistrar` 메커니즘은 JPMS의 특정 제한을 처리하기 위해 존재합니다: `ResourceBundle.getBundle(name, locale, module)`이 모듈 경계를 넘어 예상대로 동작하지 않습니다. 각 모듈은 자체 번들 조회를 수행하는 콜백을 등록하고, `LocalizationDelegate`는 `ResourceBundle.getBundle()`을 직접 호출하는 대신 등록된 콜백을 호출합니다.
+
+---
+
+## 8. 하나의 컴포넌트, 하나의 리소스 키
+
+각 Resourceful 컴포넌트는 단일 `Resource`—`(Localizable 소스, String 키)` 쌍으로 구성됩니다. 키는 번들의 하나의 `AttributeCollection`에 매핑되며, 해당 컴포넌트의 모든 지역화 가능한 속성(텍스트, 아이콘, 니모닉, 툴팁 등)을 담습니다.
+
+이는 번들 파일이 애플리케이션의 모든 지역화 가능한 문자열의 권위 있는 목록이 됨을 의미합니다. 컴포넌트를 추가하려면 번들에 하나의 항목을 추가하기만 하면 됩니다. 번역가는 분산된 조각이 아닌 컴포넌트당 하나의 항목을 봅니다.
+
+<Aside type="tip">
+`i18n-swing`과 `i18n-fx`의 데모 애플리케이션이 이것을 실제로 보여줍니다: 파일 탐색기 UI의 모든 레이블, 버튼, 열 헤더, 메뉴 항목, 대화 상자 메시지는 정확히 하나의 번들 키에 해당합니다.
+</Aside>

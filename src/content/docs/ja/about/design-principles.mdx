@@ -1,8 +1,93 @@
 ---
 title: 設計原則
-description: javai18n ライブラリの設計上の決定。
+description: javai18nライブラリの設計上の決定 — APIがこのように形成された理由と、意図的に避けようとした問題。
 ---
 
-設計原則は英語で提供されています。
+import { Aside } from '@astrojs/starlight/components';
 
-[Read in English →](/about/design-principles/)
+javai18nライブラリは少数の明示的な決定に基づいて構築されています。このページではそれらの決定と、その背景にある理由を説明します。
+
+---
+
+## 1. ロケールイベントソースはコンポーネントと分離されている
+
+SwingとJavaFXの標準APIには「ロケールを変更してコンポーネントが自己更新する」という組み込みの概念がありません。一般的なパターンはロケール変更後にUIを再構築するか、アプリケーション全体に`setTitle(bundle.getString("title"))`の呼び出しを散りばめることです。
+
+javai18nは異なるモデルを使用します：**Localizable**オブジェクト（通常はトップレベルのフレームまたはステージ）が現在のロケールを保持し、`setBundleLocale()`が呼ばれると登録済みの全`LocaleEventListener`に`LocaleEvent`を送信します。各**Resourceful**コンポーネントはリスナーです。一度の呼び出しで全体に伝播します。
+
+この分離にはいくつかの重要な結果があります：
+- アプリケーションはUIを再構築せずにロケールを切り替えられる
+- コンポーネントは自己登録・登録解除するため、管理すべき中央レジストリがない
+- 同じ伝播モデルがあらゆるUIツールキットで機能する（`i18n-core`はUI依存性がない）
+
+---
+
+## 2. バンドルはクラス階層に従う
+
+標準の`ResourceBundle`解決はフラットです：各クラスは独自のバンドルを読み込み、サブクラスバンドルと親バンドルの間に自動的な接続はありません。つまり`JButton`を拡張する`MyButton`は基本エントリを複製するか、継承を完全に諦めるかのどちらかです。
+
+javai18nの`LocalizationDelegate`はクラス階層を具象クラスから全ての`Localizable`スーパークラスまで遡り、見つかった各クラスのバンドルを読み込みます。これらのバンドルは`NestedResourceBundle`チェーンにリンクされます。キー解決は具象クラスバンドルを最初に検索し、チェーンを遡ります。サブクラスバンドルは上書きするエントリのみが必要です。
+
+これはJavaのメソッドディスパッチの仕組みを反映しており、再利用可能なコンポーネントの深い階層が重複なしで基本バンドルを共有できることを意味します。
+
+---
+
+## 3. `getBundleLocale` / `setBundleLocale`（`getLocale` / `setLocale`ではない）
+
+`java.awt.Component`には`getLocale()` / `setLocale()`ペアがあります。`javafx.scene.Node`には`getLocale()`があります。`Localizable`が同じ名前を使用すると、SwingまたはJavaFXコンポーネントを拡張し`Localizable`を実装するクラスで名前の衝突が発生します。
+
+`getBundleLocale` / `setBundleLocale`という命名はこれを完全に回避します。また意図もより明確になります：このロケールはリソースバンドルの選択を管理するものであり、コンポーネントのレンダリングロケール（通常はUIツールキットによって別途制御される）ではありません。
+
+---
+
+## 4. コード生成なしの型付きバンドル
+
+多くの国際化フレームワークはバンドルエントリの型付きアクセサを生成するためにアノテーションプロセッサ、コード生成ステップ、またはビルドプラグインを必要とします。これはツールチェーンへのコンパイル時依存性を生み出し、新しいローカライズプロパティの追加には生成されたソースコードの変更が必要になります。
+
+javai18nは代わりに`AttributeCollection`を使用します。`AttributeCollection`は公開のno-argコンストラクタと`setAttribute(String, Object)`メソッドを持つ通常のJavaクラスです。JSONまたはXMLデシリアライザはバンドルファイルの各エントリに対して`setAttribute()`を呼び出します。新しいプロパティを追加するには、フィールドと`setAttribute()`のケースを追加するだけで十分です。ビルドプラグインも、生成されたソースコードも、追加のコンパイルステップも不要です。
+
+トレードオフは、デシリアライゼーション層で`setAttribute()`が文字列型である点です。実際にはこれは限定的です：各`AttributeCollection`サブクラスは固定の既知キーセットを定義し、不明なキーは例外をスローするのではなく無視されます。
+
+---
+
+## 5. 全てのロケールイベントディスパッチは正しいUIスレッドで行われる
+
+各`Resourceful`コンポーネントの`updateLocaleSpecificValues()`メソッドはコンポーネントプロパティを設定します（`setText()`、`setIcon()`、`setToolTipText()`など）。これらの呼び出しはイベントディスパッチスレッド（Swing）またはJavaFXアプリケーションスレッドで行われる必要があります。
+
+javai18nはデリゲート層でこれを強制します：
+- `SwingResourcefulDelegate`はロケールイベント配信を`SwingUtilities.invokeLater()`でラップする
+- `FXResourcefulDelegate`は`Platform.runLater()`でラップする
+
+アプリケーションコードはスレッドマーシャリングについて考える必要がありません。任意のスレッドから`setBundleLocale()`を呼び出すことは安全です。
+
+---
+
+## 6. ライブラリは`Locale.setDefault()`を絶対に呼び出さない
+
+`Locale.setDefault()`はJVM全体の操作です。ライブラリの内部から呼び出すことは、文書化されていないグローバルな副作用になります：同じJVM内の`Locale.getDefault()`に依存する`DateFormat`、`NumberFormat`、`ResourceBundle`ルックアップ、サードパーティコンポーネントを静かに破壊する可能性があります。
+
+javai18nはオブジェクトごとのバンドルロケールのみで動作します。アプリケーションロケールはグローバルではなく各`LocalizationDelegate`インスタンスに保存されます。複数の独立したウィンドウが同時に異なるロケールを持つことができます。
+
+これが`ColorPicker`と`DatePicker`が[i18n-fxに存在しない](/libraries/fx/#省略されたコンポーネント)理由でもあります：それらのJavaFXスキンは内部で`Locale.getDefault()`を呼び出しており、影響を与える唯一の方法は`Locale.setDefault()`になります。
+
+---
+
+## 7. JPMSは第一級のデプロイメントターゲット
+
+多くのライブラリはJavaプラットフォームモジュールシステムを後付けとして扱います。javai18nは最初からJPMSを念頭に設計されています。
+
+クラスパスとモジュールパスのデプロイメントは同じソースコードを共有し、CIでテストされます。主な相違点はバンドルの読み込みです：クラスパスでは`AssociativeResourceBundleControl`が`ResourceBundle.Control`でロードを処理します。モジュールパスでは`AssociativeResourceBundleProvider`が`AbstractResourceBundleProvider`を実装し、各モジュールは`module-info.java`の`provides`ディレクティブでバンドルを登録します。
+
+`GetResourceBundleCallback` / `GetResourceBundleRegistrar`メカニズムはJPMSの特定の制約を処理するために存在します：`ResourceBundle.getBundle(name, locale, module)`はモジュール境界をまたいで期待通りに動作しません。各モジュールは独自のバンドルルックアップを実行するコールバックを登録し、`LocalizationDelegate`は`ResourceBundle.getBundle()`を直接呼び出す代わりに登録されたコールバックを呼び出します。
+
+---
+
+## 8. 1コンポーネント、1リソースキー
+
+各Resourcefulコンポーネントは単一の`Resource`—`(Localizableソース、String キー)`ペア—で構築されます。キーはバンドル内の1つの`AttributeCollection`にマップし、そのコンポーネントの全てのローカライズ可能なプロパティ（テキスト、アイコン、ニーモニック、ツールチップなど）を運びます。
+
+これはバンドルファイルがアプリケーション内の全てのローカライズ可能な文字列の権威あるインベントリになることを意味します。コンポーネントを追加するにはバンドルに1つのエントリを追加するだけです。翻訳者はコンポーネントごとに1つのエントリを見るだけで、断片が散らばることはありません。
+
+<Aside type="tip">
+`i18n-swing`と`i18n-fx`のデモアプリケーションはこれを実践しています：ファイルエクスプローラーUIの全てのラベル、ボタン、カラムヘッダー、メニュー項目、ダイアログメッセージは正確に1つのバンドルキーに対応します。
+</Aside>

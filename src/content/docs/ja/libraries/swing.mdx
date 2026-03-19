@@ -1,8 +1,233 @@
 ---
 title: i18n-swing
-description: i18n-core フレームワークの Swing バインディング。
+description: ロケール対応のSwingコンポーネント。アプリケーションのロケールが変わると、EDT上でテキスト、アイコン、ニーモニック、ツールチップ、アクセシビリティ属性を自動的に再適用します。
 ---
 
-**i18n-swing** の完全なドキュメントは英語で提供されています。
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-[Read in English →](/libraries/swing/)
+`i18n-swing`は全ての標準Swingコンポーネントのドロップイン代替品を提供します。各`Resourceful*`クラスは対応するSwingコンポーネントを拡張し、アプリケーションのロケールが変わるとイベントディスパッチスレッド（EDT）上で全てのローカライズ可能なプロパティを自動的に再適用します。
+
+**アーティファクト:** `dev.javai18n:i18n-swing` · **必要環境:** Java 17+ · [Javadocを見る →](/docs/swing/)
+
+```xml
+<dependency>
+    <groupId>dev.javai18n</groupId>
+    <artifactId>i18n-swing</artifactId>
+    <version>1.2.2</version>
+</dependency>
+```
+
+```java
+module my.module {
+    requires dev.javai18n.swing;
+}
+```
+
+---
+
+## クイックスタート
+
+**1. ローカライズ可能なコンテナを拡張する**
+
+```java
+public class MyFrame extends LocalizableJFrame {
+    static {
+        MyModuleRegistrar.ensureRegistered();
+    }
+
+    @Override
+    public Locale[] getAvailableLocales() {
+        return new Locale[]{ Locale.ROOT, Locale.FRANCE };
+    }
+}
+```
+
+**2. リソースバンドルを定義する**
+
+`MyFrameBundle.json`:
+```json
+{
+    "okButton": {
+        "type": "dev.javai18n.swing.AbstractButtonPropertyBundle",
+        "Text": "OK",
+        "Mnemonic": 79
+    }
+}
+```
+
+`MyFrameBundle_fr.json`:
+```json
+{
+    "okButton": {
+        "type": "dev.javai18n.swing.AbstractButtonPropertyBundle",
+        "Text": "D'accord",
+        "Mnemonic": 68
+    }
+}
+```
+
+**3. Resourcefulコンポーネントを作成する**
+
+```java
+MyFrame frame = MyFrame.create();
+Resource okResource = new Resource(frame, "okButton");
+ResourcefulJButton okButton = ResourcefulJButton.create(okResource);
+
+// UIをフランス語に切り替える — 全ての添付コンポーネントがEDT上で更新される
+frame.setBundleLocale(Locale.FRANCE);
+```
+
+---
+
+## ローカライズ可能なコンテナ
+
+これらのクラスは、保持する全てのResourcefulコンポーネントのロケールイベントソースとして機能します。
+
+| クラス | 拡張 | 備考 |
+|---|---|---|
+| `LocalizableJFrame` | `JFrame` | 標準アプリケーションフレーム；バンドルキー`"windowProperties"`は`FramePropertyBundle`を使用 |
+| `LocalizableJDialog` | `JDialog` | モーダルまたは非モーダルダイアログ；バンドルキー`"windowProperties"`は`FramePropertyBundle`を使用 |
+| `LocalizableJWindow` | `JWindow` | 装飾なしウィンドウ；バンドルキー`"windowProperties"`は`WindowPropertyBundle`を使用 |
+
+---
+
+## Resourcefulコンポーネント
+
+各Resourcefulコンポーネントのローカライズプロパティのベースセット：**name, tooltip, font, accessible name, accessible description**（`JComponentPropertyBundle`より）。
+
+**ボタンとトグル**
+
+| クラス | 拡張 | 追加のローカライズプロパティ |
+|---|---|---|
+| `ResourcefulJButton` | `JButton` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJCheckBox` | `JCheckBox` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJRadioButton` | `JRadioButton` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJToggleButton` | `JToggleButton` | text, label, mnemonic, 7 icon types |
+
+**メニュー**
+
+| クラス | 拡張 | 追加のローカライズプロパティ |
+|---|---|---|
+| `ResourcefulJMenu` | `JMenu` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJMenuBar` | `JMenuBar` | — |
+| `ResourcefulJMenuItem` | `JMenuItem` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJCheckBoxMenuItem` | `JCheckBoxMenuItem` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJRadioButtonMenuItem` | `JRadioButtonMenuItem` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJPopupMenu` | `JPopupMenu` | — |
+| `ResourcefulJPopupMenuSeparator` | `JPopupMenu.Separator` | — |
+
+**テキストコンポーネント**
+
+| クラス | 拡張 |
+|---|---|
+| `ResourcefulJTextField` | `JTextField` |
+| `ResourcefulJTextArea` | `JTextArea` |
+| `ResourcefulJEditorPane` | `JEditorPane` |
+| `ResourcefulJTextPane` | `JTextPane` |
+| `ResourcefulJPasswordField` | `JPasswordField` |
+| `ResourcefulJFormattedTextField` | `JFormattedTextField` |
+
+**データと選択**
+
+| クラス | 拡張 | 追加のローカライズプロパティ |
+|---|---|---|
+| `ResourcefulJComboBox` | `JComboBox` | item values (string array) |
+| `ResourcefulJList` | `JList` | — |
+| `ResourcefulJSpinner` | `JSpinner` | — |
+| `ResourcefulJSlider` | `JSlider` | — |
+| `ResourcefulJTree` | `JTree` | — |
+| `ResourcefulJTable` | `JTable` | — |
+| `ResourcefulJTableHeader` | `JTableHeader` | — |
+| `ResourcefulJProgressBar` | `JProgressBar` | progress string |
+| `ResourcefulJScrollBar` | `JScrollBar` | — |
+| `ResourcefulJColorChooser` | `JColorChooser` | — |
+| `ResourcefulJFileChooser` | `JFileChooser` | dialog title, approve button text/tooltip |
+
+**ペインとコンテナ**
+
+| クラス | 拡張 | 追加のローカライズプロパティ |
+|---|---|---|
+| `ResourcefulJPanel` | `JPanel` | — |
+| `ResourcefulJScrollPane` | `JScrollPane` | — |
+| `ResourcefulJSplitPane` | `JSplitPane` | — |
+| `ResourcefulJTabbedPane` | `JTabbedPane` | per-tab title, tooltip, icon |
+| `ResourcefulJInternalFrame` | `JInternalFrame` | title, frame icon |
+| `ResourcefulJLayeredPane` | `JLayeredPane` | — |
+| `ResourcefulJDesktopPane` | `JDesktopPane` | — |
+| `ResourcefulJDesktopIcon` | `JDesktopIcon` | — |
+| `ResourcefulJRootPane` | `JRootPane` | — |
+| `ResourcefulJViewport` | `JViewport` | — |
+| `ResourcefulJOptionPane` | `JOptionPane` | dialog title, button option labels |
+
+**レイアウトヘルパー**
+
+| クラス | 拡張 | 追加のローカライズプロパティ |
+|---|---|---|
+| `ResourcefulBox` | `Box` | — |
+| `ResourcefulBoxFiller` | `Box.Filler` | — |
+| `ResourcefulJLabel` | `JLabel` | text, mnemonic, icon, disabled icon |
+| `ResourcefulJSeparator` | `JSeparator` | — |
+| `ResourcefulJToolBar` | `JToolBar` | — |
+| `ResourcefulJToolBarSeparator` | `JToolBar.Separator` | — |
+| `ResourcefulJToolTip` | `JToolTip` | tip text |
+
+**スピナーエディタ**
+
+| クラス | 拡張 |
+|---|---|
+| `ResourcefulJSpinnerDefaultEditor` | `JSpinner.DefaultEditor` |
+| `ResourcefulJSpinnerDateEditor` | `JSpinner.DateEditor` |
+| `ResourcefulJSpinnerNumberEditor` | `JSpinner.NumberEditor` |
+| `ResourcefulJSpinnerListEditor` | `JSpinner.ListEditor` |
+
+**ユーティリティメニュー項目**
+
+| クラス | 拡張 | 説明 |
+|---|---|---|
+| `LocaleJMenuItem` | `ResourcefulJRadioButtonMenuItem` | ロケール名を表示；選択時にアプリケーションロケールを設定；アクティブなロケールのラジオボタンチェックマークを表示 |
+| `LookAndFeelJMenuItem` | `ResourcefulJMenuItem` | Look and Feel名を表示；選択時に適用 |
+
+---
+
+## プロパティバンドル
+
+| バンドル | 拡張 | フィールド |
+|---|---|---|
+| `ComponentPropertyBundle` | — | name, font, accessible name, accessible description |
+| `JComponentPropertyBundle` | `ComponentPropertyBundle` | + tooltip |
+| `AbstractButtonPropertyBundle` | `JComponentPropertyBundle` | + text, label, mnemonic, icon, pressed, selected, disabled, disabled-selected, rollover, rollover-selected icons |
+| `JLabelPropertyBundle` | `JComponentPropertyBundle` | + text, mnemonic, icon, disabled icon |
+| `JComboBoxPropertyBundle` | `JComponentPropertyBundle` | + values (string array) |
+| `JProgressBarPropertyBundle` | `JComponentPropertyBundle` | + progress string |
+| `JInternalFramePropertyBundle` | `JComponentPropertyBundle` | + title, frame icon |
+| `JTabbedPaneTabPropertyBundle` | — | tab title, tab tooltip, tab icon (one entry per tab) |
+| `JOptionPanePropertyBundle` | `JComponentPropertyBundle` | + title, options (string array) |
+| `JFileChooserPropertyBundle` | `JComponentPropertyBundle` | + dialog title, approve button text/tooltip |
+| `JToolTipPropertyBundle` | `JComponentPropertyBundle` | + tip text |
+| `WindowPropertyBundle` | `ComponentPropertyBundle` | + icon images (list) |
+| `FramePropertyBundle` | `WindowPropertyBundle` | + title |
+
+---
+
+## テストに関する注意事項
+
+`LocalizationDelegate`はオブジェクト構築時に`Locale.getDefault()`からlocaleを初期化します。Maven Surefireの`-Duser.language`フラグはフォークされたJVMの`Locale.getDefault()`を**変更しません**。
+
+**ルール:** バンドルから特定の文字列値を検証するテストでは、`Localizable`オブジェクトを構築する前に常にロケールを明示的にピン設定してください：
+
+```java
+TestComponentSource source = TestComponentSource.create();
+// create()は構築直後にsetBundleLocale(Locale.ROOT)を呼び出す
+
+ResourceBundle rb = ResourceBundle.getBundle(
+    "com.example.MyFrameBundle", Locale.ROOT); // 常に明示的なロケールを渡す
+```
+
+詳細な説明は[完全ガイド](/guides/surefire-locale-trap/)を参照してください。
+
+---
+
+<CardGrid>
+  <LinkCard title="i18n-core" description="基盤ライブラリ" href="/libraries/core/" />
+  <LinkCard title="i18n-fx" description="JavaFXバインディング" href="/libraries/fx/" />
+</CardGrid>

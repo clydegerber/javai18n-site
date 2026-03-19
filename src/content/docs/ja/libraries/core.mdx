@@ -1,8 +1,186 @@
 ---
 title: i18n-core
-description: Java でのロケール管理の基盤ライブラリ。
+description: 基盤ライブラリ — 多態的リソース継承、JSON/XMLバンドル、ロケール変更イベント、Java 17+向けの完全なJPMSサポート。
 ---
 
-**i18n-core** の完全なドキュメントは英語で提供されています。
+import { Tabs, TabItem, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-[Read in English →](/libraries/core/)
+`i18n-core`は標準の`ResourceBundle` APIを多態的継承、型付きJSON/XMLバンドル、ロケール変更イベントで拡張します。UI依存性がなく、あらゆるJavaアプリケーションで動作します。
+
+**アーティファクト:** `dev.javai18n:i18n-core` · **必要環境:** Java 17+ · [Javadocを見る →](/docs/core/)
+
+```xml
+<dependency>
+    <groupId>dev.javai18n</groupId>
+    <artifactId>i18n-core</artifactId>
+    <version>1.4.0</version>
+</dependency>
+```
+
+```java
+module my.module {
+    requires dev.javai18n.core;
+}
+```
+
+---
+
+## コア抽象クラス
+
+### `Localizable`
+
+ロケールイベントのソースです。現在の`Locale`を保持し、`setBundleLocale()`が呼ばれると登録済みの全`LocaleEventListener`に`LocaleEvent`を送信し、直接バンドルアクセスのための`getResourceBundle()`を提供します。
+
+このインターフェースは、`java.awt.Component`、`javafx.scene.Node`などの一般的な基底クラスの既存メソッドとの名前衝突を避けるため、`getLocale` / `setLocale`ではなく`getBundleLocale` / `setBundleLocale`を使用します。
+
+### `Resourceful`
+
+`Resource`を所有し、ロケール変更に反応するコンポーネントです。このインターフェースを実装することで、任意のオブジェクトをロケール対応にできます。
+
+### `Resource`
+
+`Localizable`ソースと文字列キーを対にします。`resource.getObject()`を呼び出すと、現在のロケール向けの型付き`AttributeCollection`が返されます。
+
+```java
+Resource okResource = new Resource(myFrame, "okButton");
+AbstractButtonPropertyBundle bundle =
+    (AbstractButtonPropertyBundle) okResource.getObject();
+```
+
+### `AttributeCollection`
+
+JSONまたはXMLリソースファイルからデシリアライズされた型付きプロパティコンテナです。コンポーネントのローカライズされたプロパティを定義するために実装します。コード生成もアノテーションプロセッサも不要で、`setAttribute(String, Object)`メソッドを持つクラスだけが必要です。
+
+---
+
+## リソースバンドルの読み込み
+
+バンドルは完全修飾クラス名に`Bundle`を付加することで検索されます。`com.example.MyFrame`の場合、フレームワークは`com/example/MyFrameBundle`を次の4つの形式で順番に検索します。
+
+| 優先度 | 形式 | ファイル |
+|---|---|---|
+| 1 | Javaクラス | `MyFrameBundle.class` |
+| 2 | JSON | `MyFrameBundle.json` |
+| 3 | XML | `MyFrameBundle.xml` |
+| 4 | Properties | `MyFrameBundle.properties` |
+
+クラスパスとJPMSモジュールパスのどちらのデプロイメントでも同じ読み込み戦略が使用されます。
+
+---
+
+## 多態的継承
+
+バンドルはクラス階層に従います。`LocalizationDelegate`がキーを解決する際、具象クラスから全ての`Localizable`スーパークラスを遡り、`NestedResourceBundle`チェーンを構築します。サブクラスのバンドルには上書きするエントリのみが必要で、それ以外は親に委譲されます。
+
+```
+MyFrame          →  MyFrameBundle.json         (タイトルを上書き)
+  └─ LocalizableJFrame  →  LocalizableJFrameBundle.json  (ウィンドウの基本プロパティ)
+```
+
+---
+
+## JSONバンドルの形式
+
+複数のプロパティを持つバンドルエントリは型付き`AttributeCollection`オブジェクトです。
+
+```json
+{
+    "okButton": {
+        "type": "dev.javai18n.swing.AbstractButtonPropertyBundle",
+        "Text": "OK",
+        "Mnemonic": 79,
+        "ToolTipText": "Confirm and close"
+    },
+    "cancelButton": {
+        "type": "dev.javai18n.swing.AbstractButtonPropertyBundle",
+        "Text": "Cancel",
+        "Mnemonic": 67
+    }
+}
+```
+
+フランス語バリアントには変更点のみを記述します。
+
+```json
+{
+    "okButton": {
+        "type": "dev.javai18n.swing.AbstractButtonPropertyBundle",
+        "Text": "D'accord",
+        "Mnemonic": 68
+    }
+}
+```
+
+---
+
+## ロケール変更イベント
+
+```java
+// 任意のLocalizableにリスナーを追加
+myFrame.addLocaleEventListener(event -> {
+    // i18n-swing / i18n-fx レイヤーによって正しいUIスレッドで呼ばれる
+    statusBar.setText("Locale: " + event.getLocale().getDisplayName());
+});
+
+// 全リスナーに通知
+myFrame.setBundleLocale(Locale.JAPAN);
+```
+
+---
+
+## JPMSモジュール宣言
+
+```java
+module my.module {
+    requires dev.javai18n.core;
+
+    // モジュール内の各Localizableクラスに対して:
+    uses com.example.MyFrameProvider;
+    provides com.example.MyFrameProvider
+        with com.example.spi.ModuleProviderImpl;
+}
+```
+
+モジュールパス上の各`Localizable`クラスには、`ResourceBundleProvider`を拡張する対応するSPIインターフェースが必要です。単一の`ModuleProviderImpl`がモジュール内の全てのインターフェースを実装できます。
+
+---
+
+## クイックスタート
+
+<Tabs>
+<TabItem label="クラスパス">
+
+```java
+public class MyFrame extends LocalizableImpl {
+
+    static {
+        MyModuleRegistrar.ensureRegistered();
+    }
+
+    @Override
+    public Locale[] getAvailableLocales() {
+        return new Locale[]{ Locale.ROOT, Locale.FRANCE };
+    }
+}
+
+// 作成して使用
+MyFrame frame = new MyFrame();
+frame.setBundleLocale(Locale.FRANCE);
+ResourceBundle rb = frame.getResourceBundle();
+```
+
+</TabItem>
+<TabItem label="モジュールパス">
+
+モジュールに`GetResourceBundleCallback`シングルトンを登録し、`module-info.java`に`uses` / `provides`を宣言します。完全な例については、上記の[JPMSセクション](#jpmsモジュール宣言)とリポジトリのテストモジュールを参照してください。
+
+</TabItem>
+</Tabs>
+
+---
+
+<CardGrid>
+  <LinkCard title="i18n-swing" description="Swingコンポーネントバインディング" href="/libraries/swing/" />
+  <LinkCard title="i18n-fx" description="JavaFXコンポーネントバインディング" href="/libraries/fx/" />
+  <LinkCard title="設計原則" description="ライブラリがこのように設計された理由" href="/about/design-principles/" />
+</CardGrid>

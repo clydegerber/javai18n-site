@@ -1,8 +1,186 @@
 ---
 title: i18n-core
-description: Java 로케일 관리를 위한 기반 라이브러리.
+description: 기반 라이브러리 — 다형적 리소스 상속, JSON/XML 번들, 로케일 변경 이벤트, Java 17+를 위한 완전한 JPMS 지원.
 ---
 
-**i18n-core**의 전체 문서는 영어로 제공됩니다.
+import { Tabs, TabItem, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-[Read in English →](/libraries/core/)
+`i18n-core`는 표준 `ResourceBundle` API를 다형적 상속, 타입이 지정된 JSON/XML 번들, 로케일 변경 이벤트로 확장합니다. UI 의존성이 없으며 모든 Java 애플리케이션과 함께 작동합니다.
+
+**아티팩트:** `dev.javai18n:i18n-core` · **요구 사항:** Java 17+ · [Javadoc 보기 →](/docs/core/)
+
+```xml
+<dependency>
+    <groupId>dev.javai18n</groupId>
+    <artifactId>i18n-core</artifactId>
+    <version>1.4.0</version>
+</dependency>
+```
+
+```java
+module my.module {
+    requires dev.javai18n.core;
+}
+```
+
+---
+
+## 핵심 추상화
+
+### `Localizable`
+
+로케일 이벤트 소스입니다. 현재 `Locale`을 유지하고, `setBundleLocale()`이 호출될 때 등록된 모든 `LocaleEventListener`에 `LocaleEvent`를 전송하며, 직접 번들 접근을 위한 `getResourceBundle()`을 제공합니다.
+
+이 인터페이스는 `java.awt.Component`, `javafx.scene.Node` 등의 일반적인 기반 클래스의 기존 메서드와의 이름 충돌을 피하기 위해 `getLocale` / `setLocale` 대신 `getBundleLocale` / `setBundleLocale`을 사용합니다.
+
+### `Resourceful`
+
+`Resource`를 소유하고 로케일 변경에 반응하는 컴포넌트입니다. 이 인터페이스를 구현하여 임의의 객체를 로케일 인식으로 만들 수 있습니다.
+
+### `Resource`
+
+`Localizable` 소스와 문자열 키를 쌍으로 묶습니다. `resource.getObject()`를 호출하면 현재 로케일에 대한 타입이 지정된 `AttributeCollection`이 반환됩니다.
+
+```java
+Resource okResource = new Resource(myFrame, "okButton");
+AbstractButtonPropertyBundle bundle =
+    (AbstractButtonPropertyBundle) okResource.getObject();
+```
+
+### `AttributeCollection`
+
+JSON 또는 XML 리소스 파일에서 역직렬화된 타입이 지정된 속성 컨테이너입니다. 컴포넌트의 지역화된 속성을 정의하기 위해 구현합니다. 코드 생성도 애노테이션 프로세서도 필요 없으며, `setAttribute(String, Object)` 메서드를 가진 클래스만 있으면 됩니다.
+
+---
+
+## 리소스 번들 로딩
+
+번들은 완전한 클래스 이름에 `Bundle`을 추가하여 찾습니다. `com.example.MyFrame`의 경우 프레임워크는 `com/example/MyFrameBundle`을 다음 4가지 형식으로 순서대로 검색합니다.
+
+| 우선순위 | 형식 | 파일 |
+|---|---|---|
+| 1 | Java 클래스 | `MyFrameBundle.class` |
+| 2 | JSON | `MyFrameBundle.json` |
+| 3 | XML | `MyFrameBundle.xml` |
+| 4 | Properties | `MyFrameBundle.properties` |
+
+클래스패스와 JPMS 모듈 패스 배포 모두 동일한 로딩 전략을 사용합니다.
+
+---
+
+## 다형적 상속
+
+번들은 클래스 계층을 따릅니다. `LocalizationDelegate`가 키를 해결할 때 구체적인 클래스에서 모든 `Localizable` 슈퍼클래스까지 올라가며 `NestedResourceBundle` 체인을 구성합니다. 서브클래스 번들에는 재정의하는 항목만 있으면 되고, 나머지는 부모로 전달됩니다.
+
+```
+MyFrame          →  MyFrameBundle.json         (제목을 재정의)
+  └─ LocalizableJFrame  →  LocalizableJFrameBundle.json  (기본 윈도우 속성)
+```
+
+---
+
+## JSON 번들 형식
+
+여러 속성을 가진 번들 항목은 타입이 지정된 `AttributeCollection` 객체입니다.
+
+```json
+{
+    "okButton": {
+        "type": "dev.javai18n.swing.AbstractButtonPropertyBundle",
+        "Text": "OK",
+        "Mnemonic": 79,
+        "ToolTipText": "Confirm and close"
+    },
+    "cancelButton": {
+        "type": "dev.javai18n.swing.AbstractButtonPropertyBundle",
+        "Text": "Cancel",
+        "Mnemonic": 67
+    }
+}
+```
+
+프랑스어 변형은 변경되는 내용만 나열하면 됩니다.
+
+```json
+{
+    "okButton": {
+        "type": "dev.javai18n.swing.AbstractButtonPropertyBundle",
+        "Text": "D'accord",
+        "Mnemonic": 68
+    }
+}
+```
+
+---
+
+## 로케일 변경 이벤트
+
+```java
+// 임의의 Localizable에 리스너 추가
+myFrame.addLocaleEventListener(event -> {
+    // i18n-swing / i18n-fx 레이어에 의해 올바른 UI 스레드에서 호출됨
+    statusBar.setText("Locale: " + event.getLocale().getDisplayName());
+});
+
+// 모든 리스너에 전송
+myFrame.setBundleLocale(Locale.KOREA);
+```
+
+---
+
+## JPMS 모듈 선언
+
+```java
+module my.module {
+    requires dev.javai18n.core;
+
+    // 모듈의 각 Localizable 클래스에 대해:
+    uses com.example.MyFrameProvider;
+    provides com.example.MyFrameProvider
+        with com.example.spi.ModuleProviderImpl;
+}
+```
+
+모듈 패스의 각 `Localizable` 클래스에는 `ResourceBundleProvider`를 확장하는 해당 SPI 인터페이스가 필요합니다. 단일 `ModuleProviderImpl`이 모듈의 모든 인터페이스를 구현할 수 있습니다.
+
+---
+
+## 빠른 시작
+
+<Tabs>
+<TabItem label="클래스패스">
+
+```java
+public class MyFrame extends LocalizableImpl {
+
+    static {
+        MyModuleRegistrar.ensureRegistered();
+    }
+
+    @Override
+    public Locale[] getAvailableLocales() {
+        return new Locale[]{ Locale.ROOT, Locale.FRANCE };
+    }
+}
+
+// 생성 및 사용
+MyFrame frame = new MyFrame();
+frame.setBundleLocale(Locale.FRANCE);
+ResourceBundle rb = frame.getResourceBundle();
+```
+
+</TabItem>
+<TabItem label="모듈 패스">
+
+모듈에 `GetResourceBundleCallback` 싱글톤을 등록한 후 `module-info.java`에 `uses` / `provides`를 선언합니다. 완전한 예제는 위의 [JPMS 섹션](#jpms-모듈-선언)과 저장소의 테스트 모듈을 참조하세요.
+
+</TabItem>
+</Tabs>
+
+---
+
+<CardGrid>
+  <LinkCard title="i18n-swing" description="Swing 컴포넌트 바인딩" href="/libraries/swing/" />
+  <LinkCard title="i18n-fx" description="JavaFX 컴포넌트 바인딩" href="/libraries/fx/" />
+  <LinkCard title="설계 원칙" description="라이브러리가 이렇게 설계된 이유" href="/about/design-principles/" />
+</CardGrid>

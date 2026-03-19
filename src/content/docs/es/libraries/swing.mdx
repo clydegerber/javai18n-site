@@ -1,8 +1,233 @@
 ---
 title: i18n-swing
-description: Bindings Swing para el framework i18n-core.
+description: Componentes Swing conscientes de la configuración regional que reaaplican automáticamente texto, iconos, mnemónicos, tooltips y atributos de accesibilidad en el EDT cuando cambia la configuración regional.
 ---
 
-La documentación completa de **i18n-swing** está disponible en inglés.
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-[Read in English →](/libraries/swing/)
+`i18n-swing` proporciona reemplazos directos para cada componente Swing estándar. Cada clase `Resourceful*` extiende su contraparte Swing estándar y reaaplica automáticamente todas las propiedades localizables en el Event Dispatch Thread (EDT) cuando cambia la configuración regional de la aplicación.
+
+**Artefacto:** `dev.javai18n:i18n-swing` · **Requiere:** Java 17+ · [Ver Javadoc →](/docs/swing/)
+
+```xml
+<dependency>
+    <groupId>dev.javai18n</groupId>
+    <artifactId>i18n-swing</artifactId>
+    <version>1.2.2</version>
+</dependency>
+```
+
+```java
+module my.module {
+    requires dev.javai18n.swing;
+}
+```
+
+---
+
+## Inicio rápido
+
+**1. Extender un contenedor localizable**
+
+```java
+public class MyFrame extends LocalizableJFrame {
+    static {
+        MyModuleRegistrar.ensureRegistered();
+    }
+
+    @Override
+    public Locale[] getAvailableLocales() {
+        return new Locale[]{ Locale.ROOT, Locale.FRANCE };
+    }
+}
+```
+
+**2. Definir un bundle de recursos**
+
+`MyFrameBundle.json`:
+```json
+{
+    "okButton": {
+        "type": "dev.javai18n.swing.AbstractButtonPropertyBundle",
+        "Text": "OK",
+        "Mnemonic": 79
+    }
+}
+```
+
+`MyFrameBundle_fr.json`:
+```json
+{
+    "okButton": {
+        "type": "dev.javai18n.swing.AbstractButtonPropertyBundle",
+        "Text": "D'accord",
+        "Mnemonic": 68
+    }
+}
+```
+
+**3. Crear componentes Resourceful**
+
+```java
+MyFrame frame = MyFrame.create();
+Resource okResource = new Resource(frame, "okButton");
+ResourcefulJButton okButton = ResourcefulJButton.create(okResource);
+
+// Cambiar toda la interfaz al francés — cada componente adjunto se actualiza en el EDT
+frame.setBundleLocale(Locale.FRANCE);
+```
+
+---
+
+## Contenedores localizables
+
+Estas clases sirven como fuente de eventos de configuración regional para todos los componentes Resourceful que poseen.
+
+| Clase | Extiende | Notas |
+|---|---|---|
+| `LocalizableJFrame` | `JFrame` | Ventana de aplicación estándar; clave `"windowProperties"` usa `FramePropertyBundle` |
+| `LocalizableJDialog` | `JDialog` | Diálogo modal o no modal; clave `"windowProperties"` usa `FramePropertyBundle` |
+| `LocalizableJWindow` | `JWindow` | Ventana sin decoración; clave `"windowProperties"` usa `WindowPropertyBundle` |
+
+---
+
+## Componentes Resourceful
+
+El conjunto base de propiedades localizadas para cada componente Resourceful es: **name, tooltip, font, accessible name, accessible description** (de `JComponentPropertyBundle`).
+
+**Botones y conmutadores**
+
+| Clase | Extiende | Propiedades localizadas adicionales |
+|---|---|---|
+| `ResourcefulJButton` | `JButton` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJCheckBox` | `JCheckBox` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJRadioButton` | `JRadioButton` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJToggleButton` | `JToggleButton` | text, label, mnemonic, 7 icon types |
+
+**Menús**
+
+| Clase | Extiende | Propiedades localizadas adicionales |
+|---|---|---|
+| `ResourcefulJMenu` | `JMenu` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJMenuBar` | `JMenuBar` | — |
+| `ResourcefulJMenuItem` | `JMenuItem` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJCheckBoxMenuItem` | `JCheckBoxMenuItem` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJRadioButtonMenuItem` | `JRadioButtonMenuItem` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJPopupMenu` | `JPopupMenu` | — |
+| `ResourcefulJPopupMenuSeparator` | `JPopupMenu.Separator` | — |
+
+**Componentes de texto**
+
+| Clase | Extiende |
+|---|---|
+| `ResourcefulJTextField` | `JTextField` |
+| `ResourcefulJTextArea` | `JTextArea` |
+| `ResourcefulJEditorPane` | `JEditorPane` |
+| `ResourcefulJTextPane` | `JTextPane` |
+| `ResourcefulJPasswordField` | `JPasswordField` |
+| `ResourcefulJFormattedTextField` | `JFormattedTextField` |
+
+**Datos y selección**
+
+| Clase | Extiende | Propiedades localizadas adicionales |
+|---|---|---|
+| `ResourcefulJComboBox` | `JComboBox` | item values (string array) |
+| `ResourcefulJList` | `JList` | — |
+| `ResourcefulJSpinner` | `JSpinner` | — |
+| `ResourcefulJSlider` | `JSlider` | — |
+| `ResourcefulJTree` | `JTree` | — |
+| `ResourcefulJTable` | `JTable` | — |
+| `ResourcefulJTableHeader` | `JTableHeader` | — |
+| `ResourcefulJProgressBar` | `JProgressBar` | progress string |
+| `ResourcefulJScrollBar` | `JScrollBar` | — |
+| `ResourcefulJColorChooser` | `JColorChooser` | — |
+| `ResourcefulJFileChooser` | `JFileChooser` | dialog title, approve button text/tooltip |
+
+**Paneles y contenedores**
+
+| Clase | Extiende | Propiedades localizadas adicionales |
+|---|---|---|
+| `ResourcefulJPanel` | `JPanel` | — |
+| `ResourcefulJScrollPane` | `JScrollPane` | — |
+| `ResourcefulJSplitPane` | `JSplitPane` | — |
+| `ResourcefulJTabbedPane` | `JTabbedPane` | per-tab title, tooltip, icon |
+| `ResourcefulJInternalFrame` | `JInternalFrame` | title, frame icon |
+| `ResourcefulJLayeredPane` | `JLayeredPane` | — |
+| `ResourcefulJDesktopPane` | `JDesktopPane` | — |
+| `ResourcefulJDesktopIcon` | `JDesktopIcon` | — |
+| `ResourcefulJRootPane` | `JRootPane` | — |
+| `ResourcefulJViewport` | `JViewport` | — |
+| `ResourcefulJOptionPane` | `JOptionPane` | dialog title, button option labels |
+
+**Ayudantes de diseño**
+
+| Clase | Extiende | Propiedades localizadas adicionales |
+|---|---|---|
+| `ResourcefulBox` | `Box` | — |
+| `ResourcefulBoxFiller` | `Box.Filler` | — |
+| `ResourcefulJLabel` | `JLabel` | text, mnemonic, icon, disabled icon |
+| `ResourcefulJSeparator` | `JSeparator` | — |
+| `ResourcefulJToolBar` | `JToolBar` | — |
+| `ResourcefulJToolBarSeparator` | `JToolBar.Separator` | — |
+| `ResourcefulJToolTip` | `JToolTip` | tip text |
+
+**Editores de contador**
+
+| Clase | Extiende |
+|---|---|
+| `ResourcefulJSpinnerDefaultEditor` | `JSpinner.DefaultEditor` |
+| `ResourcefulJSpinnerDateEditor` | `JSpinner.DateEditor` |
+| `ResourcefulJSpinnerNumberEditor` | `JSpinner.NumberEditor` |
+| `ResourcefulJSpinnerListEditor` | `JSpinner.ListEditor` |
+
+**Elementos de menú utilitarios**
+
+| Clase | Extiende | Descripción |
+|---|---|---|
+| `LocaleJMenuItem` | `ResourcefulJRadioButtonMenuItem` | Muestra un nombre de configuración regional; establece la configuración regional de la aplicación cuando se selecciona; muestra una marca de verificación de botón de radio para la configuración regional activa |
+| `LookAndFeelJMenuItem` | `ResourcefulJMenuItem` | Muestra un nombre de Look and Feel; lo aplica cuando se selecciona |
+
+---
+
+## Paquetes de propiedades
+
+| Bundle | Extiende | Campos |
+|---|---|---|
+| `ComponentPropertyBundle` | — | name, font, accessible name, accessible description |
+| `JComponentPropertyBundle` | `ComponentPropertyBundle` | + tooltip |
+| `AbstractButtonPropertyBundle` | `JComponentPropertyBundle` | + text, label, mnemonic, icon, pressed, selected, disabled, disabled-selected, rollover, rollover-selected icons |
+| `JLabelPropertyBundle` | `JComponentPropertyBundle` | + text, mnemonic, icon, disabled icon |
+| `JComboBoxPropertyBundle` | `JComponentPropertyBundle` | + values (string array) |
+| `JProgressBarPropertyBundle` | `JComponentPropertyBundle` | + progress string |
+| `JInternalFramePropertyBundle` | `JComponentPropertyBundle` | + title, frame icon |
+| `JTabbedPaneTabPropertyBundle` | — | tab title, tab tooltip, tab icon (one entry per tab) |
+| `JOptionPanePropertyBundle` | `JComponentPropertyBundle` | + title, options (string array) |
+| `JFileChooserPropertyBundle` | `JComponentPropertyBundle` | + dialog title, approve button text/tooltip |
+| `JToolTipPropertyBundle` | `JComponentPropertyBundle` | + tip text |
+| `WindowPropertyBundle` | `ComponentPropertyBundle` | + icon images (list) |
+| `FramePropertyBundle` | `WindowPropertyBundle` | + title |
+
+---
+
+## Notas de prueba
+
+`LocalizationDelegate` inicializa su locale desde `Locale.getDefault()` en el momento de la construcción. El indicador `-Duser.language` de Maven Surefire **no** cambia `Locale.getDefault()` en la JVM bifurcada.
+
+**Regla:** En cualquier prueba que verifique valores de cadenas específicas de un bundle, siempre fije la locale explícitamente antes de construir el objeto `Localizable`:
+
+```java
+TestComponentSource source = TestComponentSource.create();
+// create() llama a setBundleLocale(Locale.ROOT) inmediatamente después de la construcción
+
+ResourceBundle rb = ResourceBundle.getBundle(
+    "com.example.MyFrameBundle", Locale.ROOT); // siempre pasar locale explícita
+```
+
+Consulte la [guía completa](/guides/surefire-locale-trap/) para la explicación detallada.
+
+---
+
+<CardGrid>
+  <LinkCard title="i18n-core" description="Biblioteca base" href="/libraries/core/" />
+  <LinkCard title="i18n-fx" description="Bindings JavaFX" href="/libraries/fx/" />
+</CardGrid>

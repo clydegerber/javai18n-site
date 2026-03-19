@@ -1,8 +1,233 @@
 ---
 title: i18n-swing
-description: i18n-core 프레임워크를 위한 Swing 바인딩.
+description: 로케일 인식 Swing 컴포넌트. 애플리케이션 로케일이 변경될 때 EDT에서 텍스트, 아이콘, 니모닉, 툴팁, 접근성 속성을 자동으로 재적용합니다.
 ---
 
-**i18n-swing**의 전체 문서는 영어로 제공됩니다.
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-[Read in English →](/libraries/swing/)
+`i18n-swing`은 모든 표준 Swing 컴포넌트의 드롭인 대체품을 제공합니다. 각 `Resourceful*` 클래스는 해당 표준 Swing 컴포넌트를 확장하고, 애플리케이션 로케일이 변경될 때 이벤트 디스패치 스레드(EDT)에서 모든 지역화 가능한 속성을 자동으로 재적용합니다.
+
+**아티팩트:** `dev.javai18n:i18n-swing` · **요구 사항:** Java 17+ · [Javadoc 보기 →](/docs/swing/)
+
+```xml
+<dependency>
+    <groupId>dev.javai18n</groupId>
+    <artifactId>i18n-swing</artifactId>
+    <version>1.2.2</version>
+</dependency>
+```
+
+```java
+module my.module {
+    requires dev.javai18n.swing;
+}
+```
+
+---
+
+## 빠른 시작
+
+**1. 지역화 가능한 컨테이너 확장**
+
+```java
+public class MyFrame extends LocalizableJFrame {
+    static {
+        MyModuleRegistrar.ensureRegistered();
+    }
+
+    @Override
+    public Locale[] getAvailableLocales() {
+        return new Locale[]{ Locale.ROOT, Locale.FRANCE };
+    }
+}
+```
+
+**2. 리소스 번들 정의**
+
+`MyFrameBundle.json`:
+```json
+{
+    "okButton": {
+        "type": "dev.javai18n.swing.AbstractButtonPropertyBundle",
+        "Text": "OK",
+        "Mnemonic": 79
+    }
+}
+```
+
+`MyFrameBundle_fr.json`:
+```json
+{
+    "okButton": {
+        "type": "dev.javai18n.swing.AbstractButtonPropertyBundle",
+        "Text": "D'accord",
+        "Mnemonic": 68
+    }
+}
+```
+
+**3. Resourceful 컴포넌트 생성**
+
+```java
+MyFrame frame = MyFrame.create();
+Resource okResource = new Resource(frame, "okButton");
+ResourcefulJButton okButton = ResourcefulJButton.create(okResource);
+
+// 전체 UI를 프랑스어로 전환 — 첨부된 모든 컴포넌트가 EDT에서 업데이트됨
+frame.setBundleLocale(Locale.FRANCE);
+```
+
+---
+
+## 지역화 가능한 컨테이너
+
+이 클래스들은 포함하는 모든 Resourceful 컴포넌트의 로케일 이벤트 소스 역할을 합니다.
+
+| 클래스 | 확장 | 비고 |
+|---|---|---|
+| `LocalizableJFrame` | `JFrame` | 표준 애플리케이션 프레임; 번들 키 `"windowProperties"`는 `FramePropertyBundle` 사용 |
+| `LocalizableJDialog` | `JDialog` | 모달 또는 비모달 대화상자; 번들 키 `"windowProperties"`는 `FramePropertyBundle` 사용 |
+| `LocalizableJWindow` | `JWindow` | 장식 없는 창; 번들 키 `"windowProperties"`는 `WindowPropertyBundle` 사용 |
+
+---
+
+## Resourceful 컴포넌트
+
+모든 Resourceful 컴포넌트의 기본 지역화 속성 세트: **name, tooltip, font, accessible name, accessible description** (`JComponentPropertyBundle` 기반).
+
+**버튼 및 토글**
+
+| 클래스 | 확장 | 추가 지역화 속성 |
+|---|---|---|
+| `ResourcefulJButton` | `JButton` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJCheckBox` | `JCheckBox` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJRadioButton` | `JRadioButton` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJToggleButton` | `JToggleButton` | text, label, mnemonic, 7 icon types |
+
+**메뉴**
+
+| 클래스 | 확장 | 추가 지역화 속성 |
+|---|---|---|
+| `ResourcefulJMenu` | `JMenu` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJMenuBar` | `JMenuBar` | — |
+| `ResourcefulJMenuItem` | `JMenuItem` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJCheckBoxMenuItem` | `JCheckBoxMenuItem` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJRadioButtonMenuItem` | `JRadioButtonMenuItem` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJPopupMenu` | `JPopupMenu` | — |
+| `ResourcefulJPopupMenuSeparator` | `JPopupMenu.Separator` | — |
+
+**텍스트 컴포넌트**
+
+| 클래스 | 확장 |
+|---|---|
+| `ResourcefulJTextField` | `JTextField` |
+| `ResourcefulJTextArea` | `JTextArea` |
+| `ResourcefulJEditorPane` | `JEditorPane` |
+| `ResourcefulJTextPane` | `JTextPane` |
+| `ResourcefulJPasswordField` | `JPasswordField` |
+| `ResourcefulJFormattedTextField` | `JFormattedTextField` |
+
+**데이터 및 선택**
+
+| 클래스 | 확장 | 추가 지역화 속성 |
+|---|---|---|
+| `ResourcefulJComboBox` | `JComboBox` | item values (string array) |
+| `ResourcefulJList` | `JList` | — |
+| `ResourcefulJSpinner` | `JSpinner` | — |
+| `ResourcefulJSlider` | `JSlider` | — |
+| `ResourcefulJTree` | `JTree` | — |
+| `ResourcefulJTable` | `JTable` | — |
+| `ResourcefulJTableHeader` | `JTableHeader` | — |
+| `ResourcefulJProgressBar` | `JProgressBar` | progress string |
+| `ResourcefulJScrollBar` | `JScrollBar` | — |
+| `ResourcefulJColorChooser` | `JColorChooser` | — |
+| `ResourcefulJFileChooser` | `JFileChooser` | dialog title, approve button text/tooltip |
+
+**패널 및 컨테이너**
+
+| 클래스 | 확장 | 추가 지역화 속성 |
+|---|---|---|
+| `ResourcefulJPanel` | `JPanel` | — |
+| `ResourcefulJScrollPane` | `JScrollPane` | — |
+| `ResourcefulJSplitPane` | `JSplitPane` | — |
+| `ResourcefulJTabbedPane` | `JTabbedPane` | per-tab title, tooltip, icon |
+| `ResourcefulJInternalFrame` | `JInternalFrame` | title, frame icon |
+| `ResourcefulJLayeredPane` | `JLayeredPane` | — |
+| `ResourcefulJDesktopPane` | `JDesktopPane` | — |
+| `ResourcefulJDesktopIcon` | `JDesktopIcon` | — |
+| `ResourcefulJRootPane` | `JRootPane` | — |
+| `ResourcefulJViewport` | `JViewport` | — |
+| `ResourcefulJOptionPane` | `JOptionPane` | dialog title, button option labels |
+
+**레이아웃 헬퍼**
+
+| 클래스 | 확장 | 추가 지역화 속성 |
+|---|---|---|
+| `ResourcefulBox` | `Box` | — |
+| `ResourcefulBoxFiller` | `Box.Filler` | — |
+| `ResourcefulJLabel` | `JLabel` | text, mnemonic, icon, disabled icon |
+| `ResourcefulJSeparator` | `JSeparator` | — |
+| `ResourcefulJToolBar` | `JToolBar` | — |
+| `ResourcefulJToolBarSeparator` | `JToolBar.Separator` | — |
+| `ResourcefulJToolTip` | `JToolTip` | tip text |
+
+**스피너 편집기**
+
+| 클래스 | 확장 |
+|---|---|
+| `ResourcefulJSpinnerDefaultEditor` | `JSpinner.DefaultEditor` |
+| `ResourcefulJSpinnerDateEditor` | `JSpinner.DateEditor` |
+| `ResourcefulJSpinnerNumberEditor` | `JSpinner.NumberEditor` |
+| `ResourcefulJSpinnerListEditor` | `JSpinner.ListEditor` |
+
+**유틸리티 메뉴 항목**
+
+| 클래스 | 확장 | 설명 |
+|---|---|---|
+| `LocaleJMenuItem` | `ResourcefulJRadioButtonMenuItem` | 로케일 이름 표시; 선택 시 애플리케이션 로케일 설정; 활성 로케일에 라디오 버튼 체크 표시 |
+| `LookAndFeelJMenuItem` | `ResourcefulJMenuItem` | Look and Feel 이름 표시; 선택 시 적용 |
+
+---
+
+## 속성 번들
+
+| 번들 | 확장 | 필드 |
+|---|---|---|
+| `ComponentPropertyBundle` | — | name, font, accessible name, accessible description |
+| `JComponentPropertyBundle` | `ComponentPropertyBundle` | + tooltip |
+| `AbstractButtonPropertyBundle` | `JComponentPropertyBundle` | + text, label, mnemonic, icon, pressed, selected, disabled, disabled-selected, rollover, rollover-selected icons |
+| `JLabelPropertyBundle` | `JComponentPropertyBundle` | + text, mnemonic, icon, disabled icon |
+| `JComboBoxPropertyBundle` | `JComponentPropertyBundle` | + values (string array) |
+| `JProgressBarPropertyBundle` | `JComponentPropertyBundle` | + progress string |
+| `JInternalFramePropertyBundle` | `JComponentPropertyBundle` | + title, frame icon |
+| `JTabbedPaneTabPropertyBundle` | — | tab title, tab tooltip, tab icon (one entry per tab) |
+| `JOptionPanePropertyBundle` | `JComponentPropertyBundle` | + title, options (string array) |
+| `JFileChooserPropertyBundle` | `JComponentPropertyBundle` | + dialog title, approve button text/tooltip |
+| `JToolTipPropertyBundle` | `JComponentPropertyBundle` | + tip text |
+| `WindowPropertyBundle` | `ComponentPropertyBundle` | + icon images (list) |
+| `FramePropertyBundle` | `WindowPropertyBundle` | + title |
+
+---
+
+## 테스트 참고 사항
+
+`LocalizationDelegate`는 객체 구성 시점에 `Locale.getDefault()`에서 로케일을 초기화합니다. Maven Surefire의 `-Duser.language` 플래그는 포크된 JVM에서 `Locale.getDefault()`를 **변경하지 않습니다**.
+
+**규칙:** 번들에서 특정 문자열 값을 확인하는 모든 테스트에서는 `Localizable` 객체를 구성하기 전에 항상 로케일을 명시적으로 고정하세요:
+
+```java
+TestComponentSource source = TestComponentSource.create();
+// create()는 구성 직후 setBundleLocale(Locale.ROOT)를 호출함
+
+ResourceBundle rb = ResourceBundle.getBundle(
+    "com.example.MyFrameBundle", Locale.ROOT); // 항상 명시적인 로케일 전달
+```
+
+자세한 설명은 [전체 가이드](/guides/surefire-locale-trap/)를 참조하세요.
+
+---
+
+<CardGrid>
+  <LinkCard title="i18n-core" description="기반 라이브러리" href="/libraries/core/" />
+  <LinkCard title="i18n-fx" description="JavaFX 바인딩" href="/libraries/fx/" />
+</CardGrid>

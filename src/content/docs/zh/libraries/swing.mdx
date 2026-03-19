@@ -1,8 +1,233 @@
 ---
 title: i18n-swing
-description: i18n-core 框架的 Swing 绑定。
+description: 区域设置感知的 Swing 组件，当应用程序区域设置更改时，会在 EDT 上自动重新应用文本、图标、助记符、工具提示和无障碍属性。
 ---
 
-**i18n-swing** 的完整文档提供英文版本。
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-[Read in English →](/libraries/swing/)
+`i18n-swing` 为每个标准 Swing 组件提供直接替代品。每个 `Resourceful*` 类扩展其对应的标准 Swing 组件，并在应用程序区域设置更改时自动在事件分发线程（EDT）上重新应用所有可本地化属性。
+
+**构件：** `dev.javai18n:i18n-swing` · **要求：** Java 17+ · [查看 Javadoc →](/docs/swing/)
+
+```xml
+<dependency>
+    <groupId>dev.javai18n</groupId>
+    <artifactId>i18n-swing</artifactId>
+    <version>1.2.2</version>
+</dependency>
+```
+
+```java
+module my.module {
+    requires dev.javai18n.swing;
+}
+```
+
+---
+
+## 快速入门
+
+**1. 扩展可本地化容器**
+
+```java
+public class MyFrame extends LocalizableJFrame {
+    static {
+        MyModuleRegistrar.ensureRegistered();
+    }
+
+    @Override
+    public Locale[] getAvailableLocales() {
+        return new Locale[]{ Locale.ROOT, Locale.FRANCE };
+    }
+}
+```
+
+**2. 定义资源包**
+
+`MyFrameBundle.json`:
+```json
+{
+    "okButton": {
+        "type": "dev.javai18n.swing.AbstractButtonPropertyBundle",
+        "Text": "OK",
+        "Mnemonic": 79
+    }
+}
+```
+
+`MyFrameBundle_fr.json`:
+```json
+{
+    "okButton": {
+        "type": "dev.javai18n.swing.AbstractButtonPropertyBundle",
+        "Text": "D'accord",
+        "Mnemonic": 68
+    }
+}
+```
+
+**3. 创建 Resourceful 组件**
+
+```java
+MyFrame frame = MyFrame.create();
+Resource okResource = new Resource(frame, "okButton");
+ResourcefulJButton okButton = ResourcefulJButton.create(okResource);
+
+// 将整个 UI 切换到法语 — 每个附加组件在 EDT 上更新
+frame.setBundleLocale(Locale.FRANCE);
+```
+
+---
+
+## 可本地化容器
+
+这些类作为其所拥有的所有 Resourceful 组件的区域设置事件源。
+
+| 类 | 扩展 | 备注 |
+|---|---|---|
+| `LocalizableJFrame` | `JFrame` | 标准应用程序框架；包键 `"windowProperties"` 使用 `FramePropertyBundle` |
+| `LocalizableJDialog` | `JDialog` | 模态或非模态对话框；包键 `"windowProperties"` 使用 `FramePropertyBundle` |
+| `LocalizableJWindow` | `JWindow` | 无装饰窗口；包键 `"windowProperties"` 使用 `WindowPropertyBundle` |
+
+---
+
+## Resourceful 组件
+
+每个 Resourceful 组件的基本本地化属性集：**name, tooltip, font, accessible name, accessible description**（来自 `JComponentPropertyBundle`）。
+
+**按钮和开关**
+
+| 类 | 扩展 | 额外的本地化属性 |
+|---|---|---|
+| `ResourcefulJButton` | `JButton` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJCheckBox` | `JCheckBox` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJRadioButton` | `JRadioButton` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJToggleButton` | `JToggleButton` | text, label, mnemonic, 7 icon types |
+
+**菜单**
+
+| 类 | 扩展 | 额外的本地化属性 |
+|---|---|---|
+| `ResourcefulJMenu` | `JMenu` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJMenuBar` | `JMenuBar` | — |
+| `ResourcefulJMenuItem` | `JMenuItem` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJCheckBoxMenuItem` | `JCheckBoxMenuItem` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJRadioButtonMenuItem` | `JRadioButtonMenuItem` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJPopupMenu` | `JPopupMenu` | — |
+| `ResourcefulJPopupMenuSeparator` | `JPopupMenu.Separator` | — |
+
+**文本组件**
+
+| 类 | 扩展 |
+|---|---|
+| `ResourcefulJTextField` | `JTextField` |
+| `ResourcefulJTextArea` | `JTextArea` |
+| `ResourcefulJEditorPane` | `JEditorPane` |
+| `ResourcefulJTextPane` | `JTextPane` |
+| `ResourcefulJPasswordField` | `JPasswordField` |
+| `ResourcefulJFormattedTextField` | `JFormattedTextField` |
+
+**数据和选择**
+
+| 类 | 扩展 | 额外的本地化属性 |
+|---|---|---|
+| `ResourcefulJComboBox` | `JComboBox` | item values (string array) |
+| `ResourcefulJList` | `JList` | — |
+| `ResourcefulJSpinner` | `JSpinner` | — |
+| `ResourcefulJSlider` | `JSlider` | — |
+| `ResourcefulJTree` | `JTree` | — |
+| `ResourcefulJTable` | `JTable` | — |
+| `ResourcefulJTableHeader` | `JTableHeader` | — |
+| `ResourcefulJProgressBar` | `JProgressBar` | progress string |
+| `ResourcefulJScrollBar` | `JScrollBar` | — |
+| `ResourcefulJColorChooser` | `JColorChooser` | — |
+| `ResourcefulJFileChooser` | `JFileChooser` | dialog title, approve button text/tooltip |
+
+**面板和容器**
+
+| 类 | 扩展 | 额外的本地化属性 |
+|---|---|---|
+| `ResourcefulJPanel` | `JPanel` | — |
+| `ResourcefulJScrollPane` | `JScrollPane` | — |
+| `ResourcefulJSplitPane` | `JSplitPane` | — |
+| `ResourcefulJTabbedPane` | `JTabbedPane` | per-tab title, tooltip, icon |
+| `ResourcefulJInternalFrame` | `JInternalFrame` | title, frame icon |
+| `ResourcefulJLayeredPane` | `JLayeredPane` | — |
+| `ResourcefulJDesktopPane` | `JDesktopPane` | — |
+| `ResourcefulJDesktopIcon` | `JDesktopIcon` | — |
+| `ResourcefulJRootPane` | `JRootPane` | — |
+| `ResourcefulJViewport` | `JViewport` | — |
+| `ResourcefulJOptionPane` | `JOptionPane` | dialog title, button option labels |
+
+**布局助手**
+
+| 类 | 扩展 | 额外的本地化属性 |
+|---|---|---|
+| `ResourcefulBox` | `Box` | — |
+| `ResourcefulBoxFiller` | `Box.Filler` | — |
+| `ResourcefulJLabel` | `JLabel` | text, mnemonic, icon, disabled icon |
+| `ResourcefulJSeparator` | `JSeparator` | — |
+| `ResourcefulJToolBar` | `JToolBar` | — |
+| `ResourcefulJToolBarSeparator` | `JToolBar.Separator` | — |
+| `ResourcefulJToolTip` | `JToolTip` | tip text |
+
+**数字选择器编辑器**
+
+| 类 | 扩展 |
+|---|---|
+| `ResourcefulJSpinnerDefaultEditor` | `JSpinner.DefaultEditor` |
+| `ResourcefulJSpinnerDateEditor` | `JSpinner.DateEditor` |
+| `ResourcefulJSpinnerNumberEditor` | `JSpinner.NumberEditor` |
+| `ResourcefulJSpinnerListEditor` | `JSpinner.ListEditor` |
+
+**实用菜单项**
+
+| 类 | 扩展 | 描述 |
+|---|---|---|
+| `LocaleJMenuItem` | `ResourcefulJRadioButtonMenuItem` | 显示区域设置名称；选中时设置应用程序区域设置；为活动区域设置显示单选按钮勾选标记 |
+| `LookAndFeelJMenuItem` | `ResourcefulJMenuItem` | 显示外观名称；选中时应用 |
+
+---
+
+## 属性包
+
+| 包 | 扩展 | 字段 |
+|---|---|---|
+| `ComponentPropertyBundle` | — | name, font, accessible name, accessible description |
+| `JComponentPropertyBundle` | `ComponentPropertyBundle` | + tooltip |
+| `AbstractButtonPropertyBundle` | `JComponentPropertyBundle` | + text, label, mnemonic, icon, pressed, selected, disabled, disabled-selected, rollover, rollover-selected icons |
+| `JLabelPropertyBundle` | `JComponentPropertyBundle` | + text, mnemonic, icon, disabled icon |
+| `JComboBoxPropertyBundle` | `JComponentPropertyBundle` | + values (string array) |
+| `JProgressBarPropertyBundle` | `JComponentPropertyBundle` | + progress string |
+| `JInternalFramePropertyBundle` | `JComponentPropertyBundle` | + title, frame icon |
+| `JTabbedPaneTabPropertyBundle` | — | tab title, tab tooltip, tab icon (one entry per tab) |
+| `JOptionPanePropertyBundle` | `JComponentPropertyBundle` | + title, options (string array) |
+| `JFileChooserPropertyBundle` | `JComponentPropertyBundle` | + dialog title, approve button text/tooltip |
+| `JToolTipPropertyBundle` | `JComponentPropertyBundle` | + tip text |
+| `WindowPropertyBundle` | `ComponentPropertyBundle` | + icon images (list) |
+| `FramePropertyBundle` | `WindowPropertyBundle` | + title |
+
+---
+
+## 测试说明
+
+`LocalizationDelegate` 在对象构造时从 `Locale.getDefault()` 初始化其区域设置。Maven Surefire 的 `-Duser.language` 标志**不会**更改派生 JVM 中的 `Locale.getDefault()`。
+
+**规则：** 在任何断言包中特定字符串值的测试中，在构造 `Localizable` 对象之前始终显式固定区域设置：
+
+```java
+TestComponentSource source = TestComponentSource.create();
+// create() 在构造后立即调用 setBundleLocale(Locale.ROOT)
+
+ResourceBundle rb = ResourceBundle.getBundle(
+    "com.example.MyFrameBundle", Locale.ROOT); // 始终传递显式区域设置
+```
+
+完整说明请参见[完整指南](/guides/surefire-locale-trap/)。
+
+---
+
+<CardGrid>
+  <LinkCard title="i18n-core" description="基础库" href="/libraries/core/" />
+  <LinkCard title="i18n-fx" description="JavaFX 绑定" href="/libraries/fx/" />
+</CardGrid>

@@ -1,8 +1,226 @@
 ---
 title: i18n-fx
-description: Binding JavaFX per il framework i18n-core.
+description: Componenti JavaFX consapevoli della locale che riapplicano automaticamente testo, grafica, stili, tooltip e attributi di accessibilità sul thread dell'applicazione quando cambia la locale.
 ---
 
-La documentazione completa di **i18n-fx** è disponibile in inglese.
+import { LinkCard, CardGrid, Aside } from '@astrojs/starlight/components';
 
-[Read in English →](/libraries/fx/)
+`i18n-fx` fornisce wrapper Resourceful per ogni controllo JavaFX standard. Ogni componente riapplica automaticamente tutte le proprietà localizzabili sul thread dell'applicazione JavaFX quando cambia la locale dell'applicazione.
+
+**Artefatto:** `dev.javai18n:i18n-fx` · **Richiede:** Java 21+ · [Vedi Javadoc →](/docs/fx/)
+
+```xml
+<dependency>
+    <groupId>dev.javai18n</groupId>
+    <artifactId>i18n-fx</artifactId>
+    <version>1.0</version>
+</dependency>
+```
+
+```java
+module my.module {
+    requires dev.javai18n.fx;
+}
+```
+
+---
+
+## Avvio rapido
+
+**1. Estendere LocalizableStage**
+
+```java
+public class MyStage extends LocalizableStage {
+    static {
+        MyModuleRegistrar.ensureRegistered();
+    }
+
+    @Override
+    public Locale[] getAvailableLocales() {
+        return new Locale[]{ Locale.ROOT, Locale.FRANCE };
+    }
+}
+```
+
+**2. Definire un bundle di risorse**
+
+`MyStageBundle.json`:
+```json
+{
+    "okButton": {
+        "type": "dev.javai18n.fx.ButtonBasePropertyBundle",
+        "Text": "OK"
+    }
+}
+```
+
+`MyStageBundle_fr.json`:
+```json
+{
+    "okButton": {
+        "type": "dev.javai18n.fx.ButtonBasePropertyBundle",
+        "Text": "D'accord"
+    }
+}
+```
+
+**3. Creare componenti Resourceful**
+
+```java
+MyStage stage = MyStage.create();
+Resource okResource = new Resource(stage, "okButton");
+ResourcefulButton okButton = ResourcefulButton.create(okResource);
+
+// Cambiare l'intera interfaccia al francese — ogni componente collegato si aggiorna sul thread FX
+stage.setBundleLocale(Locale.FRANCE);
+```
+
+---
+
+## Contenitori localizzabili
+
+| Classe | Estende | Note |
+|---|---|---|
+| `LocalizableStage` | `Stage` | Tutte le finestre di primo livello. Copre finestre standard, dialoghi modali (`initModality()`) e finestre senza decorazioni (`initStyle()`). Chiave `"stageProperties"` usa `StagePropertyBundle`. |
+| `LocalizablePopup` | `Popup` | Finestra flottante senza proprietario. `updateLocaleSpecificValues()` è un no-op nella classe base — estendete per aggiungere contenuto popup specifico della locale. |
+
+---
+
+## Componenti Resourceful
+
+L'insieme base di proprietà localizzate per ogni `Node` Resourceful è: **name, style (CSS), accessible text, accessible help, accessible role description** (da `NodePropertyBundle`).
+
+**Pulsanti e label**
+
+| Classe | Estende | Proprietà localizzate aggiuntive |
+|---|---|---|
+| `ResourcefulButton` | `Button` | text, graphic, tooltip |
+| `ResourcefulCheckBox` | `CheckBox` | text, graphic, tooltip |
+| `ResourcefulRadioButton` | `RadioButton` | text, graphic, tooltip |
+| `ResourcefulToggleButton` | `ToggleButton` | text, graphic, tooltip |
+| `ResourcefulHyperlink` | `Hyperlink` | text, graphic, tooltip |
+| `ResourcefulLabel` | `Label` | text, graphic, tooltip |
+
+**Input di testo**
+
+| Classe | Estende | Proprietà localizzate aggiuntive |
+|---|---|---|
+| `ResourcefulTextField` | `TextField` | prompt text, tooltip |
+| `ResourcefulPasswordField` | `PasswordField` | prompt text, tooltip |
+| `ResourcefulTextArea` | `TextArea` | prompt text, tooltip |
+
+**Dati e selezione**
+
+| Classe | Estende | Proprietà localizzate aggiuntive |
+|---|---|---|
+| `ResourcefulComboBox` | `ComboBox` | prompt text, item values (string array), tooltip |
+| `ResourcefulChoiceBox` | `ChoiceBox` | item values (string array) |
+| `ResourcefulListView` | `ListView` | tooltip |
+| `ResourcefulTableView` | `TableView` | tooltip |
+| `ResourcefulTreeView` | `TreeView` | tooltip |
+| `ResourcefulTreeTableView` | `TreeTableView` | tooltip |
+| `ResourcefulSpinner` | `Spinner` | tooltip |
+| `ResourcefulSlider` | `Slider` | tooltip |
+| `ResourcefulProgressBar` | `ProgressBar` | tooltip |
+| `ResourcefulProgressIndicator` | `ProgressIndicator` | tooltip |
+| `ResourcefulScrollBar` | `ScrollBar` | tooltip |
+
+**Pannelli e contenitori**
+
+| Classe | Estende | Proprietà localizzate aggiuntive |
+|---|---|---|
+| `ResourcefulScrollPane` | `ScrollPane` | tooltip |
+| `ResourcefulSplitPane` | `SplitPane` | tooltip |
+| `ResourcefulTabPane` | `TabPane` | tooltip |
+| `ResourcefulTitledPane` | `TitledPane` | title text, graphic, tooltip |
+| `ResourcefulAccordion` | `Accordion` | tooltip |
+| `ResourcefulMenuBar` | `MenuBar` | tooltip |
+| `ResourcefulToolBar` | `ToolBar` | tooltip |
+| `ResourcefulSeparator` | `Separator` | tooltip |
+| `ResourcefulPagination` | `Pagination` | tooltip |
+| `ResourcefulHTMLEditor` | `HTMLEditor` | tooltip |
+
+**Componenti non-Node** (MenuItem, Tab, TableColumn, Tooltip non estendono Node)
+
+| Classe | Estende | Proprietà localizzate |
+|---|---|---|
+| `ResourcefulMenuItem` | `MenuItem` | text, graphic |
+| `ResourcefulMenu` | `Menu` | text, graphic |
+| `ResourcefulCheckMenuItem` | `CheckMenuItem` | text, graphic |
+| `ResourcefulRadioMenuItem` | `RadioMenuItem` | text, graphic |
+| `ResourcefulTab` | `Tab` | title text, graphic, tooltip |
+| `ResourcefulTableColumn` | `TableColumn` | header text, graphic |
+| `ResourcefulTooltip` | `Tooltip` | text |
+
+---
+
+## Componenti omessi
+
+<Aside type="note" title="ColorPicker e DatePicker">
+`ColorPicker` e `DatePicker` sono intenzionalmente assenti.
+
+Sia `ColorPickerSkin` che `DatePickerSkin` recuperano testo sensibile alla locale chiamando internamente `Locale.getDefault()`. JavaFX non fornisce API per iniettare una locale esplicita in questi skin. L'unica soluzione alternativa è `Locale.setDefault()`, un'operazione a livello di tutta la JVM. Una libreria non deve mai chiamare `Locale.setDefault()` — farlo sarebbe un effetto collaterale globale non documentato che interromperebbe silenziosamente qualsiasi altro codice sensibile alla locale nell'applicazione.
+</Aside>
+
+---
+
+## Font e grafica nei bundle
+
+**Il font** è memorizzato come stringa di stile CSS tramite la chiave `Style` e applicato tramite `Node.setStyle()`. Questo rende semplice configurare font specifici della locale — come i caratteri CJK:
+
+```json
+{
+    "header": {
+        "type": "dev.javai18n.fx.LabeledPropertyBundle",
+        "Text": "ファイルエクスプローラー",
+        "Style": "-fx-font: bold 14pt 'Hiragino Sans'"
+    }
+}
+```
+
+**La grafica** è memorizzata come stringa di percorso o URL. `FXImageResourceLoader` la risolve al momento di `setAttribute()` e restituisce un `javafx.scene.image.Image`; il componente lo avvolge in `new ImageView(image)` prima di chiamare `setGraphic()`.
+
+---
+
+## Bundle di proprietà
+
+| Bundle | Estende | Campi |
+|---|---|---|
+| `NodePropertyBundle` | — | name, style (CSS), accessible text, accessible help, accessible role description |
+| `ControlPropertyBundle` | `NodePropertyBundle` | + tooltip text |
+| `LabeledPropertyBundle` | `ControlPropertyBundle` | + text, graphic |
+| `ButtonBasePropertyBundle` | `LabeledPropertyBundle` | (marcatore di tipo — nessuna chiave aggiuntiva) |
+| `TextInputPropertyBundle` | `ControlPropertyBundle` | + prompt text |
+| `ComboBoxPropertyBundle` | `ControlPropertyBundle` | + prompt text, values (string array) |
+| `ChoiceBoxPropertyBundle` | `NodePropertyBundle` | + values (string array) |
+| `TitledPanePropertyBundle` | `ControlPropertyBundle` | + title text, graphic |
+| `StagePropertyBundle` | `NodePropertyBundle` | + title, icon images (list) |
+| `MenuItemPropertyBundle` | — | text, graphic |
+| `TabPropertyBundle` | — | title text, graphic, tooltip text |
+| `TableColumnPropertyBundle` | — | header text, graphic |
+| `TooltipPropertyBundle` | — | text |
+
+---
+
+## Note sui test
+
+`LocalizationDelegate` inizializza la sua locale da `Locale.getDefault()` al momento della costruzione. Il flag `-Duser.language` di Maven Surefire **non** cambia `Locale.getDefault()` nella JVM biforcata.
+
+**Regola:** Fissate sempre la locale nei metodi factory di test prima di chiamare `updateLocaleSpecificValues()`:
+
+```java
+public static TestComponentSource create() {
+    TestComponentSource source = new TestComponentSource();
+    source.setBundleLocale(Locale.ROOT); // prima di qualsiasi lavoro dipendente dalla locale
+    return source;
+}
+```
+
+Consultate la [guida completa](/guides/surefire-locale-trap/) per la spiegazione dettagliata.
+
+---
+
+<CardGrid>
+  <LinkCard title="i18n-core" description="Libreria base" href="/libraries/core/" />
+  <LinkCard title="i18n-swing" description="Binding Swing" href="/libraries/swing/" />
+</CardGrid>

@@ -1,8 +1,186 @@
 ---
 title: i18n-core
-description: Java 区域设置管理的基础库。
+description: 基础库 — 多态资源继承、JSON/XML 包、区域设置变更事件以及对 Java 17+ 的完整 JPMS 支持。
 ---
 
-**i18n-core** 的完整文档提供英文版本。
+import { Tabs, TabItem, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-[Read in English →](/libraries/core/)
+`i18n-core` 通过多态继承、类型化 JSON/XML 包和区域设置变更事件扩展了标准 `ResourceBundle` API。它没有 UI 依赖，可与任何 Java 应用程序配合使用。
+
+**构件：** `dev.javai18n:i18n-core` · **要求：** Java 17+ · [查看 Javadoc →](/docs/core/)
+
+```xml
+<dependency>
+    <groupId>dev.javai18n</groupId>
+    <artifactId>i18n-core</artifactId>
+    <version>1.4.0</version>
+</dependency>
+```
+
+```java
+module my.module {
+    requires dev.javai18n.core;
+}
+```
+
+---
+
+## 核心抽象
+
+### `Localizable`
+
+区域设置事件源。保存当前 `Locale`，在调用 `setBundleLocale()` 时向所有已注册的 `LocaleEventListener` 发送 `LocaleEvent`，并提供 `getResourceBundle()` 用于直接访问包。
+
+该接口使用 `getBundleLocale` / `setBundleLocale`（而非 `getLocale` / `setLocale`），以避免与 `java.awt.Component`、`javafx.scene.Node` 和其他常见基类上的现有方法发生命名冲突。
+
+### `Resourceful`
+
+拥有 `Resource` 并响应区域设置变更的组件。实现此接口可使任意对象具备区域设置感知能力。
+
+### `Resource`
+
+将 `Localizable` 源与字符串键配对。调用 `resource.getObject()` 返回当前区域设置的类型化 `AttributeCollection`。
+
+```java
+Resource okResource = new Resource(myFrame, "okButton");
+AbstractButtonPropertyBundle bundle =
+    (AbstractButtonPropertyBundle) okResource.getObject();
+```
+
+### `AttributeCollection`
+
+从 JSON 或 XML 资源文件反序列化的类型化属性容器。实现它以定义组件的本地化属性。无需代码生成，无需注解处理器——只需一个带有 `setAttribute(String, Object)` 方法的类。
+
+---
+
+## 资源包加载
+
+通过在完全限定类名后附加 `Bundle` 来定位包。对于 `com.example.MyFrame`，框架按顺序以四种格式搜索 `com/example/MyFrameBundle`：
+
+| 优先级 | 格式 | 文件 |
+|---|---|---|
+| 1 | Java 类 | `MyFrameBundle.class` |
+| 2 | JSON | `MyFrameBundle.json` |
+| 3 | XML | `MyFrameBundle.xml` |
+| 4 | Properties | `MyFrameBundle.properties` |
+
+类路径和 JPMS 模块路径部署均使用相同的加载策略。
+
+---
+
+## 多态继承
+
+包遵循类层次结构。当 `LocalizationDelegate` 解析键时，它从具体类向上遍历每个 `Localizable` 超类，构建 `NestedResourceBundle` 链。子类包只需包含它覆盖的条目——其余的会传递给父类。
+
+```
+MyFrame          →  MyFrameBundle.json         (覆盖标题)
+  └─ LocalizableJFrame  →  LocalizableJFrameBundle.json  (基础窗口属性)
+```
+
+---
+
+## JSON 包格式
+
+携带多个属性的包条目是类型化的 `AttributeCollection` 对象：
+
+```json
+{
+    "okButton": {
+        "type": "dev.javai18n.swing.AbstractButtonPropertyBundle",
+        "Text": "OK",
+        "Mnemonic": 79,
+        "ToolTipText": "Confirm and close"
+    },
+    "cancelButton": {
+        "type": "dev.javai18n.swing.AbstractButtonPropertyBundle",
+        "Text": "Cancel",
+        "Mnemonic": 67
+    }
+}
+```
+
+法语变体只需列出变更的内容：
+
+```json
+{
+    "okButton": {
+        "type": "dev.javai18n.swing.AbstractButtonPropertyBundle",
+        "Text": "D'accord",
+        "Mnemonic": 68
+    }
+}
+```
+
+---
+
+## 区域设置变更事件
+
+```java
+// 向任何 Localizable 添加监听器
+myFrame.addLocaleEventListener(event -> {
+    // 由 i18n-swing / i18n-fx 层在正确的 UI 线程上调用
+    statusBar.setText("Locale: " + event.getLocale().getDisplayName());
+});
+
+// 向所有监听器触发
+myFrame.setBundleLocale(Locale.CHINA);
+```
+
+---
+
+## JPMS 模块声明
+
+```java
+module my.module {
+    requires dev.javai18n.core;
+
+    // 对模块中的每个 Localizable 类：
+    uses com.example.MyFrameProvider;
+    provides com.example.MyFrameProvider
+        with com.example.spi.ModuleProviderImpl;
+}
+```
+
+模块路径上的每个 `Localizable` 类都需要一个扩展 `ResourceBundleProvider` 的对应 SPI 接口。单个 `ModuleProviderImpl` 可以实现模块中所有此类接口。
+
+---
+
+## 快速入门
+
+<Tabs>
+<TabItem label="类路径">
+
+```java
+public class MyFrame extends LocalizableImpl {
+
+    static {
+        MyModuleRegistrar.ensureRegistered();
+    }
+
+    @Override
+    public Locale[] getAvailableLocales() {
+        return new Locale[]{ Locale.ROOT, Locale.FRANCE };
+    }
+}
+
+// 创建并使用
+MyFrame frame = new MyFrame();
+frame.setBundleLocale(Locale.FRANCE);
+ResourceBundle rb = frame.getResourceBundle();
+```
+
+</TabItem>
+<TabItem label="模块路径">
+
+在模块中注册 `GetResourceBundleCallback` 单例，然后在 `module-info.java` 中声明 `uses` / `provides`。完整示例请参见上方的 [JPMS 部分](#jpms-模块声明)和仓库中的测试模块。
+
+</TabItem>
+</Tabs>
+
+---
+
+<CardGrid>
+  <LinkCard title="i18n-swing" description="Swing 组件绑定" href="/libraries/swing/" />
+  <LinkCard title="i18n-fx" description="JavaFX 组件绑定" href="/libraries/fx/" />
+  <LinkCard title="设计原则" description="库为何如此设计" href="/about/design-principles/" />
+</CardGrid>

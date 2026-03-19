@@ -1,8 +1,93 @@
 ---
 title: Principios de diseño
-description: Las decisiones detrás de las bibliotecas javai18n.
+description: Las decisiones detrás de las bibliotecas javai18n — por qué la API está diseñada así y qué problemas intenta explícitamente no crear.
 ---
 
-Los principios de diseño están disponibles en inglés.
+import { Aside } from '@astrojs/starlight/components';
 
-[Read in English →](/about/design-principles/)
+Las bibliotecas javai18n están construidas alrededor de un pequeño conjunto de decisiones explícitas. Esta página explica cuáles son esas decisiones y por qué se tomaron.
+
+---
+
+## 1. La fuente de eventos de configuración regional está separada de los componentes
+
+En las APIs estándar de Swing y JavaFX no hay un concepto integrado de "cambiar la configuración regional y hacer que los componentes se actualicen solos". El patrón habitual es reconstruir la interfaz después de un cambio de configuración regional, o distribuir llamadas `setTitle(bundle.getString("title"))` por toda la aplicación.
+
+javai18n usa un modelo diferente: un objeto **Localizable** (típicamente la ventana o stage de nivel superior) mantiene la configuración regional actual y dispara un `LocaleEvent` a cada `LocaleEventListener` registrado cuando se llama a `setBundleLocale()`. Cada componente **Resourceful** es un listener. Una llamada se propaga a todas partes.
+
+Este desacoplamiento tiene varias consecuencias:
+- La aplicación puede cambiar de configuración regional sin reconstruir ninguna interfaz
+- Los componentes se registran y desregistran solos; no hay un registro central que gestionar
+- El mismo modelo de propagación funciona para cualquier toolkit de interfaz — `i18n-core` no tiene dependencia de interfaz
+
+---
+
+## 2. Los bundles siguen la jerarquía de clases
+
+La resolución estándar de `ResourceBundle` es plana: cada clase carga su propio bundle, y no hay conexión automática entre el bundle de una subclase y el bundle de su clase padre. Esto significa que un `MyButton` que extiende `JButton` debe duplicar las entradas base o renunciar completamente a la herencia.
+
+El `LocalizationDelegate` de javai18n recorre la jerarquía de clases desde la clase concreta hasta todas las superclases `Localizable`, cargando un bundle para cada clase que encuentra. Estos bundles se enlazan en una cadena `NestedResourceBundle`. La búsqueda de claves busca primero en el bundle de la clase concreta, luego sube por la cadena. Un bundle de subclase solo necesita las entradas que anula.
+
+Esto refleja cómo funciona el despacho de métodos de Java, y significa que una jerarquía profunda de componentes reutilizables puede compartir un bundle base sin duplicación.
+
+---
+
+## 3. `getBundleLocale` / `setBundleLocale`, no `getLocale` / `setLocale`
+
+`java.awt.Component` tiene un par `getLocale()` / `setLocale()`. `javafx.scene.Node` tiene `getLocale()`. Si `Localizable` usara los mismos nombres, cualquier clase que extienda un componente Swing o JavaFX e implemente `Localizable` tendría un conflicto de nombres.
+
+El nombre `getBundleLocale` / `setBundleLocale` evita esto por completo. También hace que la intención sea más clara: esta configuración regional gobierna la selección del bundle de recursos, no la configuración regional de renderizado del componente (que generalmente es controlada por el toolkit de interfaz por separado).
+
+---
+
+## 4. Bundles tipados sin generación de código
+
+Muchos frameworks de internacionalización requieren un procesador de anotaciones, un paso de generación de código o un plugin de build para producir accesores tipados para las entradas del bundle. Esto crea una dependencia en tiempo de compilación de la cadena de herramientas y significa que agregar una nueva propiedad localizada requiere modificar código fuente generado.
+
+javai18n usa `AttributeCollection` en su lugar. Una `AttributeCollection` es una clase Java simple con un constructor público sin argumentos y un método `setAttribute(String, Object)`. El deserializador JSON o XML llama a `setAttribute()` para cada entrada en el archivo bundle. Agregar una nueva propiedad significa agregar un campo y un caso en `setAttribute()` — sin plugin de build, sin código fuente generado, sin paso de compilación adicional.
+
+El compromiso es que `setAttribute()` está tipado como cadena en la capa de deserialización. En la práctica, esto está acotado: cada subclase de `AttributeCollection` define un conjunto fijo de claves conocidas, y las claves desconocidas se ignoran en lugar de lanzar una excepción.
+
+---
+
+## 5. Todo el despacho de eventos de configuración regional ocurre en el hilo UI correcto
+
+El método `updateLocaleSpecificValues()` de cada componente `Resourceful` establece propiedades de componentes — `setText()`, `setIcon()`, `setToolTipText()`, etc. Estas llamadas deben ocurrir en el Event Dispatch Thread (Swing) o el JavaFX Application Thread.
+
+javai18n lo impone en la capa de delegado:
+- `SwingResourcefulDelegate` envuelve la entrega de eventos de locale en `SwingUtilities.invokeLater()`
+- `FXResourcefulDelegate` la envuelve en `Platform.runLater()`
+
+El código de la aplicación nunca necesita pensar en el marshalling de hilos. Llamar a `setBundleLocale()` desde cualquier hilo es seguro.
+
+---
+
+## 6. La biblioteca nunca llama a `Locale.setDefault()`
+
+`Locale.setDefault()` es una operación a nivel de toda la JVM. Llamarla desde dentro de una biblioteca sería un efecto secundario global no documentado: podría silenciosamente romper `DateFormat`, `NumberFormat`, resoluciones de `ResourceBundle` y componentes de terceros en cualquier parte de la misma JVM que dependan de `Locale.getDefault()`.
+
+javai18n opera enteramente con locales de bundle por objeto. La locale de la aplicación se almacena en cada instancia de `LocalizationDelegate`, no en un global. Múltiples ventanas independientes pueden tener diferentes configuraciones regionales simultáneamente.
+
+Esta es también la razón por la que `ColorPicker` y `DatePicker` están [ausentes de i18n-fx](/libraries/fx/#omitted-components): sus skins de JavaFX llaman internamente a `Locale.getDefault()`, y la única forma de influir en ellos sería `Locale.setDefault()`.
+
+---
+
+## 7. JPMS es un objetivo de despliegue de primera clase
+
+Muchas bibliotecas tratan el Sistema de Módulos de la Plataforma Java como una idea de última hora — algo que agregar después de que la versión de classpath funciona. javai18n fue diseñado con JPMS desde el principio.
+
+Los despliegues en classpath y module-path comparten el mismo código fuente y se prueban en CI. La divergencia clave es la carga de bundles: en el classpath, `AssociativeResourceBundleControl` maneja la carga mediante `ResourceBundle.Control`. En el module path, `AssociativeResourceBundleProvider` implementa `AbstractResourceBundleProvider`, y cada módulo registra sus bundles mediante directivas `provides` en `module-info.java`.
+
+El mecanismo `GetResourceBundleCallback` / `GetResourceBundleRegistrar` existe específicamente para manejar una restricción en JPMS: `ResourceBundle.getBundle(name, locale, module)` no se comporta como se espera a través de los límites de módulos. Cada módulo registra un callback que realiza sus propias búsquedas de bundle, y `LocalizationDelegate` llama al callback registrado en lugar de llamar a `ResourceBundle.getBundle()` directamente.
+
+---
+
+## 8. Un componente, una clave de recurso
+
+Cada componente Resourceful se construye con un único `Resource` — un par `(fuente Localizable, clave String)`. La clave se mapea a una `AttributeCollection` en el bundle, que lleva todas las propiedades localizables de ese componente (texto, icono, mnemónico, tooltip, etc.).
+
+Esto significa que el archivo bundle es el inventario autoritativo de cada cadena localizable en la aplicación. Agregar un componente requiere agregar una entrada al bundle. Los traductores ven una entrada por componente, no fragmentos dispersos.
+
+<Aside type="tip">
+Las aplicaciones de demostración en `i18n-swing` y `i18n-fx` muestran esto en la práctica: cada etiqueta, botón, encabezado de columna, elemento de menú y mensaje de diálogo en la interfaz del explorador de archivos corresponde exactamente a una clave de bundle.
+</Aside>

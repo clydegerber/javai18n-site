@@ -1,8 +1,186 @@
 ---
 title: i18n-core
-description: Die Basisbibliothek für Locale-Verwaltung in Java.
+description: Die Basisbibliothek — polymorphe Ressourcenvererbung, JSON/XML-Bundles, Locale-Änderungsereignisse und vollständige JPMS-Unterstützung für Java 17+.
 ---
 
-Die vollständige Dokumentation von **i18n-core** ist auf Englisch verfügbar.
+import { Tabs, TabItem, LinkCard, CardGrid } from '@astrojs/starlight/components';
 
-[Read in English →](/libraries/core/)
+`i18n-core` erweitert die Standard-`ResourceBundle`-API um polymorphe Vererbung, typisierte JSON/XML-Bundles und Locale-Änderungsereignisse. Die Bibliothek hat keine UI-Abhängigkeit und funktioniert mit jeder Java-Anwendung.
+
+**Artefakt:** `dev.javai18n:i18n-core` · **Erfordert:** Java 17+ · [Javadoc ansehen →](/docs/core/)
+
+```xml
+<dependency>
+    <groupId>dev.javai18n</groupId>
+    <artifactId>i18n-core</artifactId>
+    <version>1.4.0</version>
+</dependency>
+```
+
+```java
+module my.module {
+    requires dev.javai18n.core;
+}
+```
+
+---
+
+## Kernabstraktionen
+
+### `Localizable`
+
+Die Locale-Ereignisquelle. Hält die aktuelle `Locale`, sendet ein `LocaleEvent` an alle registrierten `LocaleEventListener`, wenn `setBundleLocale()` aufgerufen wird, und stellt `getResourceBundle()` für direkten Bundle-Zugriff bereit.
+
+Die Schnittstelle verwendet `getBundleLocale` / `setBundleLocale` (nicht `getLocale` / `setLocale`), um Namenskonflikte mit vorhandenen Methoden von `java.awt.Component`, `javafx.scene.Node` und anderen häufigen Basisklassen zu vermeiden.
+
+### `Resourceful`
+
+Eine Komponente, die eine `Resource` besitzt und auf Locale-Änderungen reagiert. Implementieren Sie diese Schnittstelle, um ein beliebiges Objekt locale-bewusst zu machen.
+
+### `Resource`
+
+Verbindet eine `Localizable`-Quelle mit einem String-Schlüssel. Der Aufruf von `resource.getObject()` gibt die typisierte `AttributeCollection` für die aktuelle Locale zurück.
+
+```java
+Resource okResource = new Resource(myFrame, "okButton");
+AbstractButtonPropertyBundle bundle =
+    (AbstractButtonPropertyBundle) okResource.getObject();
+```
+
+### `AttributeCollection`
+
+Ein typisierter Property-Container, der aus einer JSON- oder XML-Ressourcendatei deserialisiert wird. Implementieren Sie ihn, um die lokalisierten Eigenschaften einer Komponente zu definieren. Keine Code-Generierung, keine Annotation-Prozessoren — nur eine Klasse mit einer `setAttribute(String, Object)`-Methode.
+
+---
+
+## Laden von Ressource-Bundles
+
+Bundles werden gefunden, indem `Bundle` an den vollqualifizierten Klassennamen angehängt wird. Für `com.example.MyFrame` sucht das Framework nach `com/example/MyFrameBundle` in vier Formaten, in dieser Reihenfolge:
+
+| Priorität | Format | Datei |
+|---|---|---|
+| 1 | Java-Klasse | `MyFrameBundle.class` |
+| 2 | JSON | `MyFrameBundle.json` |
+| 3 | XML | `MyFrameBundle.xml` |
+| 4 | Properties | `MyFrameBundle.properties` |
+
+Sowohl Classpath- als auch JPMS-Modulpfad-Deployments verwenden dieselbe Ladestrategie.
+
+---
+
+## Polymorphe Vererbung
+
+Bundles folgen der Klassenhierarchie. Wenn `LocalizationDelegate` einen Schlüssel auflöst, traversiert er von der konkreten Klasse aufwärts durch alle `Localizable`-Oberklassen und erstellt eine `NestedResourceBundle`-Kette. Ein Unterklassen-Bundle benötigt nur die Einträge, die es überschreibt — alles andere wird an die Elternklasse weitergegeben.
+
+```
+MyFrame          →  MyFrameBundle.json         (überschreibt Titel)
+  └─ LocalizableJFrame  →  LocalizableJFrameBundle.json  (Basis-Fenstereigenschaften)
+```
+
+---
+
+## JSON-Bundle-Format
+
+Bundle-Einträge mit mehreren Eigenschaften sind typisierte `AttributeCollection`-Objekte:
+
+```json
+{
+    "okButton": {
+        "type": "dev.javai18n.swing.AbstractButtonPropertyBundle",
+        "Text": "OK",
+        "Mnemonic": 79,
+        "ToolTipText": "Confirm and close"
+    },
+    "cancelButton": {
+        "type": "dev.javai18n.swing.AbstractButtonPropertyBundle",
+        "Text": "Cancel",
+        "Mnemonic": 67
+    }
+}
+```
+
+Die französische Variante listet nur auf, was sich ändert:
+
+```json
+{
+    "okButton": {
+        "type": "dev.javai18n.swing.AbstractButtonPropertyBundle",
+        "Text": "D'accord",
+        "Mnemonic": 68
+    }
+}
+```
+
+---
+
+## Locale-Änderungsereignisse
+
+```java
+// Listener zu einem beliebigen Localizable hinzufügen
+myFrame.addLocaleEventListener(event -> {
+    // wird auf dem korrekten UI-Thread durch die i18n-swing / i18n-fx-Schicht aufgerufen
+    statusBar.setText("Locale: " + event.getLocale().getDisplayName());
+});
+
+// An alle Listener senden
+myFrame.setBundleLocale(Locale.JAPAN);
+```
+
+---
+
+## JPMS-Moduldeklaration
+
+```java
+module my.module {
+    requires dev.javai18n.core;
+
+    // Für jede Localizable-Klasse in Ihrem Modul:
+    uses com.example.MyFrameProvider;
+    provides com.example.MyFrameProvider
+        with com.example.spi.ModuleProviderImpl;
+}
+```
+
+Jede `Localizable`-Klasse auf dem Modulpfad erfordert eine entsprechende SPI-Schnittstelle, die `ResourceBundleProvider` erweitert. Ein einzelner `ModuleProviderImpl` kann alle solchen Schnittstellen im Modul implementieren.
+
+---
+
+## Schnellstart
+
+<Tabs>
+<TabItem label="Classpath">
+
+```java
+public class MyFrame extends LocalizableImpl {
+
+    static {
+        MyModuleRegistrar.ensureRegistered();
+    }
+
+    @Override
+    public Locale[] getAvailableLocales() {
+        return new Locale[]{ Locale.ROOT, Locale.FRANCE };
+    }
+}
+
+// Erstellen und verwenden
+MyFrame frame = new MyFrame();
+frame.setBundleLocale(Locale.FRANCE);
+ResourceBundle rb = frame.getResourceBundle();
+```
+
+</TabItem>
+<TabItem label="Modulpfad">
+
+Registrieren Sie einen `GetResourceBundleCallback`-Singleton in Ihrem Modul und deklarieren Sie `uses` / `provides` in `module-info.java`. Siehe den [JPMS-Abschnitt](#jpms-moduldeklaration) oben und das Testmodul im Repository für ein vollständiges Beispiel.
+
+</TabItem>
+</Tabs>
+
+---
+
+<CardGrid>
+  <LinkCard title="i18n-swing" description="Swing-Komponentenbindungen" href="/libraries/swing/" />
+  <LinkCard title="i18n-fx" description="JavaFX-Komponentenbindungen" href="/libraries/fx/" />
+  <LinkCard title="Designprinzipien" description="Warum die Bibliothek so aufgebaut ist" href="/about/design-principles/" />
+</CardGrid>
