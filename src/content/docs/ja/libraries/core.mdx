@@ -99,14 +99,15 @@ MyFrame          →  MyFrameBundle.json         (タイトルを上書き)
 }
 ```
 
-フランス語バリアントには変更点のみを記述します。
+ロケールバリアントには、異なるキーのエントリのみ含める必要があります — バリアントに存在しないキーはデフォルトバンドルにフォールバックします。ただし、含まれているエントリはすべての属性を提供する必要があります。属性が欠けている場合は `null` に解決され、同じキーのデフォルトロケールの値にはなりません。
 
 ```json
 {
     "okButton": {
         "type": "dev.javai18n.swing.AbstractButtonPropertyBundle",
         "Text": "D'accord",
-        "Mnemonic": 68
+        "Mnemonic": 68,
+        "ToolTipText": "Confirmer et fermer"
     }
 }
 ```

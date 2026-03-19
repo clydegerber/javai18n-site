@@ -99,14 +99,15 @@ Bundle entries that carry multiple properties are typed `AttributeCollection` ob
 }
 ```
 
-The French variant only needs to list what changes:
+A locale variant only needs entries for keys that differ — keys absent from the variant fall back to the default bundle. Any entry that is present, however, must supply all of its attributes; missing attributes resolve to `null`, not to the default locale's value for that attribute:
 
 ```json
 {
     "okButton": {
         "type": "dev.javai18n.swing.AbstractButtonPropertyBundle",
         "Text": "D'accord",
-        "Mnemonic": 68
+        "Mnemonic": 68,
+        "ToolTipText": "Confirmer et fermer"
     }
 }
 ```

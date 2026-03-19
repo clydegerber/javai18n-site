@@ -99,14 +99,15 @@ Les entrées de bundle portant plusieurs propriétés sont des objets `Attribute
 }
 ```
 
-La variante française ne liste que ce qui change :
+Une variante de locale n'a besoin que des entrées pour les clés qui diffèrent — les clés absentes de la variante sont retrouvées dans le bundle par défaut. Cependant, toute entrée présente doit fournir tous ses attributs ; les attributs manquants prennent la valeur `null`, et non celle du bundle par défaut pour la même clé :
 
 ```json
 {
     "okButton": {
         "type": "dev.javai18n.swing.AbstractButtonPropertyBundle",
         "Text": "D'accord",
-        "Mnemonic": 68
+        "Mnemonic": 68,
+        "ToolTipText": "Confirmer et fermer"
     }
 }
 ```

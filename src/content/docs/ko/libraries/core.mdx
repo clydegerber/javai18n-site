@@ -99,14 +99,15 @@ MyFrame          →  MyFrameBundle.json         (제목을 재정의)
 }
 ```
 
-프랑스어 변형은 변경되는 내용만 나열하면 됩니다.
+로케일 변형은 다른 키에 대한 항목만 필요합니다 — 변형에 없는 키는 기본 번들로 폴백됩니다. 그러나 포함된 모든 항목은 모든 속성을 제공해야 합니다. 누락된 속성은 해당 키의 기본 로케일 값이 아닌 `null`로 처리됩니다.
 
 ```json
 {
     "okButton": {
         "type": "dev.javai18n.swing.AbstractButtonPropertyBundle",
         "Text": "D'accord",
-        "Mnemonic": 68
+        "Mnemonic": 68,
+        "ToolTipText": "Confirmer et fermer"
     }
 }
 ```

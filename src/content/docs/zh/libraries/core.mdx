@@ -99,14 +99,15 @@ MyFrame          →  MyFrameBundle.json         (覆盖标题)
 }
 ```
 
-法语变体只需列出变更的内容：
+语言变体只需包含不同键的条目 — 变体中缺少的键将回退到默认包。但是，任何存在的条目都必须提供其所有属性；缺少的属性将解析为 `null`，而不是该键在默认语言变体中的值：
 
 ```json
 {
     "okButton": {
         "type": "dev.javai18n.swing.AbstractButtonPropertyBundle",
         "Text": "D'accord",
-        "Mnemonic": 68
+        "Mnemonic": 68,
+        "ToolTipText": "Confirmer et fermer"
     }
 }
 ```

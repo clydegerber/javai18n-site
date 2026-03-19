@@ -99,14 +99,15 @@ Las entradas del bundle con múltiples propiedades son objetos `AttributeCollect
 }
 ```
 
-La variante francesa solo necesita listar lo que cambia:
+Una variante de locale solo necesita entradas para las claves que difieren — las claves ausentes de la variante se obtienen del bundle predeterminado. Sin embargo, cualquier entrada presente debe proporcionar todos sus atributos; los atributos faltantes se resuelven como `null`, no al valor del locale predeterminado para esa clave:
 
 ```json
 {
     "okButton": {
         "type": "dev.javai18n.swing.AbstractButtonPropertyBundle",
         "Text": "D'accord",
-        "Mnemonic": 68
+        "Mnemonic": 68,
+        "ToolTipText": "Confirmer et fermer"
     }
 }
 ```

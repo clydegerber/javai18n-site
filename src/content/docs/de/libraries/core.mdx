@@ -99,14 +99,15 @@ Bundle-Einträge mit mehreren Eigenschaften sind typisierte `AttributeCollection
 }
 ```
 
-Die französische Variante listet nur auf, was sich ändert:
+Eine Locale-Variante benötigt nur Einträge für Schlüssel, die sich unterscheiden — fehlende Schlüssel fallen auf das Standard-Bundle zurück. Jeder vorhandene Eintrag muss jedoch alle seine Attribute angeben; fehlende Attribute lösen sich zu `null` auf, nicht zum Wert des Standard-Locale für denselben Schlüssel:
 
 ```json
 {
     "okButton": {
         "type": "dev.javai18n.swing.AbstractButtonPropertyBundle",
         "Text": "D'accord",
-        "Mnemonic": 68
+        "Mnemonic": 68,
+        "ToolTipText": "Confirmer et fermer"
     }
 }
 ```

@@ -99,14 +99,15 @@ Le voci del bundle con più proprietà sono oggetti `AttributeCollection` tipizz
 }
 ```
 
-La variante francese deve elencare solo ciò che cambia:
+Una variante di locale ha bisogno solo delle voci per le chiavi che differiscono — le chiavi assenti dalla variante vengono recuperate dal bundle predefinito. Tuttavia, ogni voce presente deve fornire tutti i suoi attributi; gli attributi mancanti vengono risolti come `null`, non al valore del locale predefinito per quella chiave:
 
 ```json
 {
     "okButton": {
         "type": "dev.javai18n.swing.AbstractButtonPropertyBundle",
         "Text": "D'accord",
-        "Mnemonic": 68
+        "Mnemonic": 68,
+        "ToolTipText": "Confirmer et fermer"
     }
 }
 ```
