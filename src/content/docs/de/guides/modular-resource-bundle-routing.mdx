@@ -1,0 +1,103 @@
+---
+title: "Komponentenbewusstes ResourceBundle-Routing in Java-Anwendungen mit mehreren Modulen"
+description: Wie zwei Einschränkungen der Locale-Varianten-Technik für ResourceBundle-Lookups über JPMS-Modulgrenzen hinweg behoben werden können, und warum nach der Korrektur ein expliziter ServiceLoader-Aufruf erforderlich ist.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Gunnar Morlings Artikel [Resource Bundle Lookups in Modular Java Applications](https://www.morling.dev/blog/resource-bundle-lookups-in-modular-java-applications/) beschreibt eine elegante Technik, um `ResourceBundle`-Lookups über JPMS-Modulgrenzen hinweg zu routen. Beim Entwurf der JPMS-Modulstruktur für `i18n-core` stieß ich auf zwei Aspekte der Technik, die einer Überarbeitung wert waren, und habe diese Änderungen hier dokumentiert. Der geänderte Code ist unter [https://github.com/clydegerber/modular-resource-bundles/tree/improved-component-routing](https://github.com/clydegerber/modular-resource-bundles/tree/improved-component-routing) verfügbar, falls Sie den Ausführungen folgen möchten.
+
+---
+
+## Hintergrund
+
+Javas `ResourceBundle`-API existiert bereits vor dem Modulsystem, und das Laden von Bundles aus anderen Modulen als dem des Aufrufers ist nicht ohne Weiteres möglich. Wenn Modul A `ResourceBundle.getBundle("com.example.Messages")` aufruft und das eigentliche Bundle in Modul B liegt, muss Modul B seine Ressourcen explizit für A öffnen — oder sie über ein Service-Interface bereitstellen.
+
+Gunnars Artikel arbeitet dieses Problem in einer Multi-Modul-Golfanwendung durch. Eine zentrale `ErrorHandler`-Klasse im `core`-Modul muss lokalisierte Meldungen abrufen, die in separaten `greenkeeping`- und `tournament`-Modulen gespeichert sind. Die Lösung verwendet je nach Art des Anwendungsstarts zwei verschiedene Mechanismen:
+
+- **Classpath-Modus**: `ResourceBundle.Control` (über den `ResourceBundleControlProvider`-SPI) fängt den Lookup ab und leitet ihn an die internen Pakete des entsprechenden Moduls weiter.
+- **Modulpfad-Modus**: `ResourceBundleProvider`-Implementierungen in jedem Modul reagieren auf Service-Lookups und geben das passende Bundle zurück.
+
+Beide Mechanismen sind über einen einzigen Einstiegspunkt `ErrorHandler.getErrorMessage(String key, UserContext context)` miteinander verknüpft.
+
+---
+
+## Zwei Einschränkungen der ursprünglichen Technik
+
+**1. Der Ressourcenschlüssel ist mit einem Modulbezeichner überladen.**
+
+In der ursprünglichen Implementierung wird erwartet, dass der Aufrufer einen Schlüssel wie `"greenkeeping.greenclosed"` übergibt, wobei das Präfix `"greenkeeping."` angibt, welchem Modul die Meldung gehört. Der `ErrorHandler` extrahiert dieses Präfix vor der Durchführung des Lookups.
+
+Das funktioniert, bedeutet aber, dass der Aufrufer die Modulstruktur kennen muss, um den Schlüssel korrekt zu konstruieren. Wenn man den Komponentenbezeichner als eigenständigen Parameter behandelt — `getErrorMessage(String component, String key, UserContext context)` — wird die Absicht explizit und diese implizite Kopplung entfällt.
+
+**2. Die `Locale`-Variante wird zweckentfremdet, um den Komponentenbezeichner zu transportieren.**
+
+Javas `Locale` besteht aus drei Teilen: Sprache, Land und *Variante*. Die Variante ist für Unterscheidungen wie Schrift (Kyrillisch vs. Lateinisch) oder regionale Dialekte vorgesehen. In der ursprünglichen Technik wird der Komponentenbezeichner in die Variante kodiert — zum Beispiel `new Locale("en", "US", "greenkeeping")` — damit `ResourceBundle.Control`-Implementierungen ihn während des Lookups extrahieren können.
+
+Das ist clever, belegt aber ein Feld, das möglicherweise tatsächlich für seinen vorgesehenen Zweck benötigt wird. Eine Anwendung, die Locale-Varianten auch für die Schriftauswahl benötigt, hätte hier einen Konflikt.
+
+---
+
+## Was sich geändert hat
+
+Die Änderungen befinden sich in zwei Commits auf dem Branch `improved-component-routing`.
+
+**Commit 1 — Einführung des `component`-Parameters**
+
+`ErrorHandler.getErrorMessage()` nimmt nun ein explizites `component`-Argument entgegen:
+
+```java
+public String getErrorMessage(String component, String key, UserContext context)
+```
+
+Der Bundle-Basisname wird aus der Komponente zusammengesetzt:
+
+```java
+String bundleName = "dev.morling.links." + component + ".LinksMessages";
+```
+
+Die Locale wird ausschließlich zur Sprachauswahl verwendet — die Variante wird nicht mehr gesetzt.
+
+**Commit 2 — Vereinfachung der Provider und Controls**
+
+Da der Bundle-Name nun die Komponente identifiziert, müssen die Provider und Controls keine Komponente mehr aus der Locale-Variante extrahieren. Sie leiten den Lookup einfach vom öffentlichen Bundle-Namen zum internen Paket des Moduls um:
+
+- `GreenKeepingMessagesProvider.getBundle()` und `TournamentMessagesProvider.getBundle()` ersetzen `.LinksMessages` durch `.internal.LinksMessages` im Basisnamen.
+- `LinksMessagesControl.toBundleName()` macht dasselbe für den Classpath-Fall.
+
+Der Nachrichtenschlüssel-Lookup verwendet `component + "." + key`, um dem vorhandenen Properties-Dateiformat zu entsprechen (z. B. `greenkeeping.greenclosed`).
+
+---
+
+## Warum im Modulpfad-Modus ein expliziter `ServiceLoader`-Aufruf erforderlich ist
+
+Dies ist die wichtigste — und am wenigsten offensichtliche — Konsequenz der Änderung.
+
+In der ursprünglichen Implementierung ruft `ErrorHandler` `ResourceBundle.getBundle("dev.morling.links.core.LinksMessages")` auf. Wenn dieser Aufruf aus einem benannten Modul erfolgt, wendet das JDK eine Namenskonvention an, um ein Service-Interface abzuleiten: Es fügt `.spi.` vor dem letzten Element des Bundle-Namens ein und hängt `Provider` an, was `dev.morling.links.core.spi.LinksMessagesProvider` ergibt. Anschließend konsultiert es den `ServiceLoader` automatisch nach Implementierungen dieses Interfaces — ein expliziter `ServiceLoader`-Aufruf in `ErrorHandler` ist nicht erforderlich.
+
+Nach der Änderung lautet der Bundle-Name `dev.morling.links.greenkeeping.LinksMessages`. Die gleiche Konvention angewandt ergibt `dev.morling.links.greenkeeping.spi.LinksMessagesProvider`. Da kein Provider dieses Interface implementiert, findet der implizite Lookup nichts.
+
+Die Provider, die `dev.morling.links.core.spi.LinksMessagesProvider` implementieren, sind weiterhin verfügbar, aber der automatische Mechanismus des JDK verbindet sie nicht mehr mit dem neuen Bundle-Namen. Die Lösung besteht darin, `ServiceLoader` in der Modulpfad-Version von `ErrorHandler` explizit aufzurufen:
+
+```java
+for (LinksMessagesProvider provider : ServiceLoader.load(LinksMessagesProvider.class)) {
+    ResourceBundle bundle = provider.getBundle(bundleName, context.getLocale());
+    if (bundle != null) {
+        return "[User: " + context.getName() + "] " + bundle.getString(component + "." + key);
+    }
+}
+```
+
+<Aside type="note">
+Man könnte fragen: Warum nicht in jedem Modul ein eigenes `LinksMessagesProvider`-Interface veröffentlichen (z. B. `dev.morling.links.greenkeeping.spi.LinksMessagesProvider`) und den impliziten JDK-Lookup wiederherstellen? Die Antwort lautet, dass das `core`-Modul `uses dev.morling.links.greenkeeping.spi.LinksMessagesProvider` deklarieren müsste, was auch ein `requires` für das `greenkeeping`-Modul erfordert. Da `greenkeeping` aber bereits `core` per `requires` einbindet, entsteht eine zirkuläre Abhängigkeit. Ein einziges gemeinsames Provider-Interface, das in `core` definiert ist, ist der richtige Ansatz.
+</Aside>
+
+---
+
+## Eine Anmerkung zur Entwurfsverantwortung
+
+Die hier beschriebenen Änderungen beheben die beiden Einschränkungen, ohne die Gesamtarchitektur zu verändern: Ein zentraler `ErrorHandler` in `core` greift auf die `greenkeeping`- und `tournament`-Module zu, um übersetzte Meldungen abzurufen.
+
+Es lohnt sich zu fragen, ob dieser zentrale Rückgriff selbst das richtige Design ist. Eine Alternative würde jedem Modul die Verantwortung übertragen, seine eigenen übersetzten Meldungen zu erzeugen. Das `core`-Modul würde gemeinsame Formatierung, Protokollierung und die Übersetzung gemeinsamer Elemente (wie das Präfix `"[User: X]"`) übernehmen, während jedes Komponentenmodul eine Methode bereitstellt, um seine eigenen Fehlermeldungen in der passenden Locale abzurufen. Das kehrt die Abhängigkeit um: Anstatt dass `core` aus den Modulen zieht, setzt der Aufrufer die endgültige Meldung aus Komponenten zusammen.
+
+Ob dieses Design vorzuziehen ist, hängt davon ab, wie viel Kontrolle die zentrale Komponente über das endgültige Nachrichtenformat benötigt. Wenn jedoch das Ziel ist, Module wirklich eigenständig zu halten, ist es eine Überlegung wert.
