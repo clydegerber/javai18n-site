@@ -48,6 +48,11 @@ export default defineConfig({
 							label: 'i18n-fx',
 							slug: 'libraries/fx',
 						},
+						{
+							label: 'icui18n',
+							badge: { text: 'C++', variant: 'note' },
+							slug: 'libraries/icui18n',
+						},
 					],
 				},
 				{
