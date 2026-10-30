@@ -66,7 +66,7 @@ export default defineConfig({
 						ko: '가이드',
 						zh: '指南',
 					},
-					autogenerate: { directory: 'guides' },
+					items: [{ autogenerate: { directory: 'guides' } }],
 				},
 				{
 					label: 'About',
