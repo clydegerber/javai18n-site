@@ -50,7 +50,7 @@ export default defineConfig({
 						},
 						{
 							label: 'icui18n',
-							badge: { text: 'C++', variant: 'note' },
+							badge: { text: 'C++', variant: 'default' },
 							slug: 'libraries/icui18n',
 						},
 					],
@@ -97,6 +97,9 @@ export default defineConfig({
 				},
 			],
 			customCss: ['./src/styles/custom.css'],
+			components: {
+				Hero: './src/components/Hero.astro',
+			},
 		}),
 	],
 });

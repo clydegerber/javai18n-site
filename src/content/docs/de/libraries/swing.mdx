@@ -1,11 +1,9 @@
 ---
 title: i18n-swing
-description: Locale-bewusste Swing-Komponenten, die automatisch Text, Icons, Mnemonics, Tooltips und Barrierefreiheitsattribute auf dem EDT neu anwenden, wenn sich die Anwendungslocale ändert.
+description: Swing-Komponenten, die Texte, Icons, Mnemonics, Tooltips und Barrierefreiheitstexte im Event Dispatch Thread neu laden, wenn sich das Locale ihres Fensters ändert. Java 17+.
 ---
 
-import { LinkCard, CardGrid } from '@astrojs/starlight/components';
-
-`i18n-swing` bietet Drop-in-Ersatz für jede Standard-Swing-Komponente. Jede `Resourceful*`-Klasse erweitert ihr Standard-Swing-Gegenstück und wendet automatisch alle lokalisierbaren Eigenschaften auf dem Event Dispatch Thread (EDT) neu an, wenn sich die Anwendungslocale ändert.
+`i18n-swing` bietet eine `Resourceful`-Unterklasse jeder Standard-Swing-Komponente sowie `Localizable`-Versionen von `JFrame`, `JDialog` und `JWindow`. Ändert sich das Locale eines Fensters, lädt jede daran angebundene Komponente ihre lokalisierbaren Eigenschaften im Event Dispatch Thread neu.
 
 **Artefakt:** `dev.javai18n:i18n-swing` · **Erfordert:** Java 17+ · [Javadoc ansehen →](/docs/swing/)
 
@@ -22,8 +20,6 @@ module my.module {
     requires dev.javai18n.swing;
 }
 ```
-
----
 
 ## Schnellstart
 
@@ -73,11 +69,9 @@ MyFrame frame = MyFrame.create();
 Resource okResource = new Resource(frame, "okButton");
 ResourcefulJButton okButton = ResourcefulJButton.create(okResource);
 
-// Gesamte Benutzeroberfläche auf Französisch umschalten — jede angehängte Komponente wird auf dem EDT aktualisiert
+// Jede an frame angebundene Komponente lädt ihre französischen Werte im EDT neu
 frame.setBundleLocale(Locale.FRANCE);
 ```
-
----
 
 ## Lokalisierbare Container
 
@@ -89,7 +83,17 @@ Diese Klassen dienen als Locale-Ereignisquelle für alle Resourceful-Komponenten
 | `LocalizableJDialog` | `JDialog` | Modaler oder nicht-modaler Dialog; Bundle-Schlüssel `"windowProperties"` verwendet `FramePropertyBundle` |
 | `LocalizableJWindow` | `JWindow` | Fenster ohne Dekoration; Bundle-Schlüssel `"windowProperties"` verwendet `WindowPropertyBundle` |
 
----
+## Ein Locale pro Fenster
+
+Jedes `Localizable`-Fenster behält sein eigenes Locale, und Komponenten folgen der Quelle, mit der sie erzeugt wurden. Zwei Frames können gleichzeitig zwei Sprachen zeigen:
+
+```java
+MyFrame english = MyFrame.create();
+MyFrame french = MyFrame.create();
+french.setBundleLocale(Locale.FRENCH);   // english bleibt unverändert
+```
+
+Ein Dialog kann eine eigene `Localizable`-Quelle sein, oder seine Komponenten verwenden den Eigentümer-Frame als Quelle und wechseln mit ihm die Sprache.
 
 ## Resourceful-Komponenten
 
@@ -187,8 +191,6 @@ Der Basissatz lokalisierter Eigenschaften für jede Resourceful-Komponente umfas
 | `LocaleJMenuItem` | `ResourcefulJRadioButtonMenuItem` | Zeigt einen Locale-Namen an; setzt die Anwendungslocale bei Auswahl; zeigt ein Optionsfeld-Häkchen für die aktive Locale |
 | `LookAndFeelJMenuItem` | `ResourcefulJMenuItem` | Zeigt einen Look-and-Feel-Namen an; wendet ihn bei Auswahl an |
 
----
-
 ## Eigenschafts-Bundles
 
 | Bundle | Erweitert | Felder |
@@ -207,11 +209,18 @@ Der Basissatz lokalisierter Eigenschaften für jede Resourceful-Komponente umfas
 | `WindowPropertyBundle` | `ComponentPropertyBundle` | + icon images (list) |
 | `FramePropertyBundle` | `WindowPropertyBundle` | + title |
 
----
+## Demo-Anwendung
+
+Die Testquellen enthalten einen Datei-Explorer, der die meisten Komponenten dieser Seite verwendet: einen Verzeichnisbaum, eine sortierbare Dateitabelle, Tabs, ein internes Fenster, ein Kontextmenü und lokalisierte Dialoge. Über das Menü „Einstellungen“ lassen sich Locale und Look and Feel während der Laufzeit wechseln. Aus einem Klon des Repositorys:
+
+```bash
+mvn test-compile exec:java -Dexec.classpathScope=test \
+    -Dexec.mainClass=dev.javai18n.swing.test.TestSwingApp
+```
 
 ## Hinweise zum Testen
 
-`LocalizationDelegate` initialisiert seine Locale aus `Locale.getDefault()` zum Zeitpunkt der Objektkonstruktion. Das Maven-Surefire-Flag `-Duser.language` ändert `Locale.getDefault()` in der geforkten JVM **nicht** — es wird über `System.setProperty()` weitergegeben, nachdem die Standard-Locale der JVM bereits gesetzt wurde.
+`LocalizationDelegate` initialisiert sein Locale bei der Konstruktion aus `Locale.getDefault()`. Der Parameter `-Duser.language` von Maven Surefire ändert `Locale.getDefault()` in der geforkten JVM **nicht**. Surefire übergibt ihn mit `System.setProperty()`, nachdem das Standard-Locale der JVM bereits festgelegt wurde.
 
 **Regel:** Pinnen Sie in jedem Test, der spezifische String-Werte aus einem Bundle prüft, die Locale explizit, bevor Sie das `Localizable`-Objekt konstruieren:
 
@@ -225,9 +234,4 @@ ResourceBundle rb = ResourceBundle.getBundle(
 
 Vollständige Erklärung im [Leitfaden](/guides/surefire-locale-trap/).
 
----
-
-<CardGrid>
-  <LinkCard title="i18n-core" description="Basisbibliothek" href="/libraries/core/" />
-  <LinkCard title="i18n-fx" description="JavaFX-Bindungen" href="/libraries/fx/" />
-</CardGrid>
+Siehe auch: [i18n-core](/de/libraries/core/) · [i18n-fx](/de/libraries/fx/)

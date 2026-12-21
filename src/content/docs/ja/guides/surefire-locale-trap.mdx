@@ -7,8 +7,6 @@ import { Aside } from '@astrojs/starlight/components';
 
 英語の開発環境ではパスするのにOSロケールが異なるCIサーバーで失敗するテスト（またはその逆）を書いたことがあれば、おそらくこの落とし穴に遭遇しています。
 
----
-
 ## 症状
 
 ローカライズ可能なオブジェクトを構築し、リソースバンドルから英語の文字列値を検証するテストがあるとします。
@@ -29,8 +27,6 @@ expected: <File> but was: <Fichier>
 
 Maven Surefireの設定に`-Duser.language=en`を追加しても、テストはまだ失敗します。
 
----
-
 ## `-Duser.language`が効かない理由
 
 JVMは起動時にOSのロケール設定から`Locale.getDefault()`を一度だけ解決し、アプリケーションコードが実行される前に結果を内部に保存します。
@@ -45,8 +41,6 @@ Maven Surefireはテストを実行するために新しいJVMをフォークし
 例外があります：SurefireのargLineで`-Duser.language`を実際の**JVM起動引数**として渡すと、フォークを開始する`java`コマンドに含まれるためロケールの初期化前に読み込まれます。ただし、MavenプロパティからのargLine値（例：`-Duser.language=${user.language}`）は親のMaven JVMで評価されてから文字列として渡されるため、子JVMのロケールが設定される前に実行されます。このパスは機能する場合がありますが、脆弱でドキュメントが不十分です。
 </Aside>
 
----
-
 ## `LocalizationDelegate`に特有の影響
 
 `LocalizationDelegate`はオブジェクト構築時に`Locale.getDefault()`からlocaleフィールドを初期化します。
@@ -56,8 +50,6 @@ private volatile Locale locale = Locale.getDefault();
 ```
 
 これは正しい動作です：新しく構築された`Localizable`はアプリケーションのデフォルトロケールで開始する必要があります。しかし、テスト時に`Locale.getDefault()`が英語以外のロケールを返す場合、`setBundleLocale()`の明示的な呼び出しの前に構築された`Localizable`オブジェクトはその非英語ロケールでバンドルを読み込みます。英語文字列に対するアサーションは失敗します。
-
----
 
 ## 解決策
 
@@ -83,23 +75,17 @@ ResourceBundle rb = ResourceBundle.getBundle("com.example.MyFrameBundle");
 ResourceBundle rb = ResourceBundle.getBundle("com.example.MyFrameBundle", Locale.ROOT);
 ```
 
----
-
 ## ルール
 
 > バンドルから特定の文字列値を検証するテストでは、`Localizable`オブジェクトの構築または`getBundle()`の呼び出しの前に、常にロケールを明示的な値（`Locale.ROOT`、`Locale.ENGLISH`、または文字列が含まれるロケール）にピン設定してください。
 
 バンドルの内容を検証するテストで`Locale.getDefault()`に依存しないでください。これはJVM初期化のアーティファクトであり、制御されたテスト入力ではありません。
 
----
-
 ## `Locale.getDefault()`の動作をテストする場合
 
 新しく構築された`Localizable`が`Locale.getDefault()`で開始するという契約を検証する正当なテストもあります。そのようなテストは意図的にロケール依存であり、ロケールをピン設定すべきではありません（それでは目的が損なわれます）。
 
 このルールは特定の文字列値を検証するテストにのみ適用されます。*返された文字列*ではなく*使用されたロケール*を検証するテストはピン設定なしで問題ありません。
-
----
 
 ## ロケールの堅牢性を確認する
 

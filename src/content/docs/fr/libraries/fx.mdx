@@ -1,11 +1,11 @@
 ---
 title: i18n-fx
-description: Composants JavaFX sensibles à la locale qui réappliquent automatiquement texte, graphiques, styles, infobulles et attributs d'accessibilité sur le thread d'application lors d'un changement de locale.
+description: Contrôles JavaFX qui rechargent leurs textes, graphiques, styles, infobulles et chaînes d'accessibilité sur l'Application Thread quand la locale de leur stage change. Java 25+.
 ---
 
-import { LinkCard, CardGrid, Aside } from '@astrojs/starlight/components';
+import { Aside } from '@astrojs/starlight/components';
 
-`i18n-fx` fournit des wrappers Resourceful pour chaque contrôle JavaFX standard. Chaque composant réapplique automatiquement toutes les propriétés localisables sur le thread d'application JavaFX lors d'un changement de locale.
+`i18n-fx` fournit une version `Resourceful` de chaque contrôle JavaFX standard, ainsi que des éléments de menu, onglets, colonnes de tableau et infobulles, et un stage et un popup `Localizable`. Quand la locale d'un stage change, chaque composant qui lui est rattaché recharge ses propriétés localisables sur l'Application Thread de JavaFX.
 
 **Artefact :** `dev.javai18n:i18n-fx` · **Requiert :** Java 25+ · [Voir la Javadoc →](/docs/fx/)
 
@@ -22,8 +22,6 @@ module my.module {
     requires dev.javai18n.fx;
 }
 ```
-
----
 
 ## Démarrage rapide
 
@@ -71,11 +69,9 @@ MyStage stage = MyStage.create();
 Resource okResource = new Resource(stage, "okButton");
 ResourcefulButton okButton = ResourcefulButton.create(okResource);
 
-// Basculer toute l'interface vers le français — chaque composant attaché se met à jour sur le thread FX
+// Chaque composant rattaché à stage recharge ses valeurs françaises sur le thread FX
 stage.setBundleLocale(Locale.FRANCE);
 ```
-
----
 
 ## Conteneurs localisables
 
@@ -83,8 +79,6 @@ stage.setBundleLocale(Locale.FRANCE);
 |---|---|---|
 | `LocalizableStage` | `Stage` | Toutes les fenêtres de premier niveau. Couvre les fenêtres standard, les dialogues modaux (`initModality()`) et les fenêtres sans décoration (`initStyle()`). Clé `"stageProperties"` utilise `StagePropertyBundle`. |
 | `LocalizablePopup` | `Popup` | Fenêtre flottante sans propriétaire. `updateLocaleSpecificValues()` est un no-op dans la classe de base — sous-classez pour ajouter du contenu de popup spécifique à la locale. |
-
----
 
 ## Composants Resourceful
 
@@ -152,21 +146,62 @@ Les propriétés localisées de base pour chaque `Node` Resourceful sont : **nam
 | `ResourcefulTableColumn` | `TableColumn` | header text, graphic |
 | `ResourcefulTooltip` | `Tooltip` | text |
 
----
+## FXML
+
+Chaque composant Resourceful a un constructeur public sans argument, ce qui permet à `FXMLLoader` de le créer. Il n'a alors aucune ressource. Après le chargement, le contrôleur donne à chaque composant sa `Resource` en appelant une fois `initialize(Resource)` :
+
+```xml
+<?import dev.javai18n.fx.ResourcefulButton?>
+...
+<ResourcefulButton fx:id="submitButton"/>
+```
+
+```java
+public class ContactController {
+    @FXML private ResourcefulButton submitButton;
+
+    public void postLoad(LocalizableStage stage) {
+        submitButton.initialize(new Resource(stage, "submitButton"));
+    }
+}
+```
+
+```java
+FXMLLoader loader = new FXMLLoader(getClass().getResource("Contact.fxml"));
+Parent root = loader.load();
+loader.<ContactController>getController().postLoad(stage);
+```
+
+Ensuite, les composants suivent la locale du stage comme les autres. Un second appel à `initialize` lève une `IllegalStateException`.
+
+## Swing et JavaFX ensemble
+
+Si i18n-swing est aussi sur le classpath ou le module path, des composants Swing et des contrôles JavaFX peuvent partager une source `Localizable`. Un `ResourcefulJLabel` placé dans un `SwingNode` peut utiliser le stage comme source :
+
+```java
+SwingNode swingNode = new SwingNode();
+SwingUtilities.invokeLater(() -> {
+    JPanel panel = new JPanel();
+    panel.add(ResourcefulJLabel.create(new Resource(stage, "swingLabel")));
+    swingNode.setContent(panel);
+});
+```
+
+Quand la locale du stage change, le libellé Swing se met à jour sur l'Event Dispatch Thread et les contrôles JavaFX du stage sur l'Application Thread. Les contrôles JavaFX placés dans un `JFXPanel` à l'intérieur d'une fenêtre Swing fonctionnent de la même façon. Le bundle du stage contient les entrées des deux boîtes à outils, chacune avec son propre `type`.
 
 ## Composants non inclus
 
 <Aside type="note" title="ColorPicker et DatePicker">
-`ColorPicker` et `DatePicker` sont intentionnellement absents.
+`ColorPicker` et `DatePicker` sont absents volontairement.
 
-`ColorPickerSkin` et `DatePickerSkin` récupèrent du texte sensible à la locale en appelant `Locale.getDefault()` en interne. JavaFX ne fournit aucune API pour injecter une locale explicite dans ces skins. Le seul contournement est `Locale.setDefault()`, qui est une opération à l'échelle de la JVM. Une bibliothèque ne doit jamais appeler `Locale.setDefault()` — cela constituerait un effet de bord global non documenté qui casserait silencieusement tout autre code sensible à la locale dans l'application.
+`ColorPickerSkin` et `DatePickerSkin` obtiennent tous deux leur texte dépendant de la locale en appelant `Locale.getDefault()` en interne. JavaFX ne fournit aucune API pour donner une locale explicite à ces skins. Le seul contournement est `Locale.setDefault()`, une opération qui touche toute la JVM. Une bibliothèque ne devrait pas appeler `Locale.setDefault()` : cela changerait la locale de tout autre code sensible à la locale dans l'application, sans le dire.
+
+Envelopper `ColorPicker` ou `DatePicker` en composants Resourceful ne donnerait qu'une localisation partielle : l'infobulle suivrait la locale du bundle, mais le texte propre au skin (le libellé « Couleur personnalisée… », les en-têtes de mois et de jours) continuerait d'utiliser la locale par défaut de la JVM. Cette incohérence serait trompeuse.
 </Aside>
-
----
 
 ## Polices et graphiques dans les bundles
 
-**La police** est stockée sous forme de chaîne de style CSS via la clé `Style` et appliquée via `Node.setStyle()`. Cela rend les polices spécifiques à une locale — comme les caractères CJK — faciles à configurer :
+**La police** est stockée sous forme de chaîne de style CSS via la clé `Style` et appliquée par `Node.setStyle()`. Une locale peut ainsi utiliser sa propre police, par exemple une police CJK :
 
 ```json
 {
@@ -179,8 +214,6 @@ Les propriétés localisées de base pour chaque `Node` Resourceful sont : **nam
 ```
 
 **Le graphique** est stocké sous forme de chaîne de chemin ou d'URL. `FXImageResourceLoader` le résout au moment de `setAttribute()` et retourne une `javafx.scene.image.Image` ; le composant l'enveloppe dans `new ImageView(image)` avant d'appeler `setGraphic()`.
-
----
 
 ## Bundles de propriétés
 
@@ -200,7 +233,13 @@ Les propriétés localisées de base pour chaque `Node` Resourceful sont : **nam
 | `TableColumnPropertyBundle` | — | header text, graphic |
 | `TooltipPropertyBundle` | — | text |
 
----
+## Application de démonstration
+
+Les sources de test contiennent un explorateur de fichiers construit avec ces composants : une arborescence de répertoires, un tableau de fichiers triable, un menu contextuel, des onglets d'aperçu et de propriétés, un formulaire de contact FXML et une fenêtre qui mêle Swing et JavaFX. Le menu Préférences change la locale pendant l'exécution. Depuis un clone du dépôt :
+
+```bash
+mvn test-compile -Prun-demo
+```
 
 ## Notes de test
 
@@ -218,9 +257,4 @@ public static TestComponentSource create() {
 
 Consultez le [guide complet](/guides/surefire-locale-trap/) pour l'explication détaillée.
 
----
-
-<CardGrid>
-  <LinkCard title="i18n-core" description="Bibliothèque de base" href="/libraries/core/" />
-  <LinkCard title="i18n-swing" description="Liaisons Swing" href="/libraries/swing/" />
-</CardGrid>
+Voir aussi : [i18n-core](/fr/libraries/core/) · [i18n-swing](/fr/libraries/swing/)

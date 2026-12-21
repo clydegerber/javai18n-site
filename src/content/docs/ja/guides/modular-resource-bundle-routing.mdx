@@ -7,8 +7,6 @@ import { Aside } from '@astrojs/starlight/components';
 
 Gunnar Morlingの記事 [Resource Bundle Lookups in Modular Java Applications](https://www.morling.dev/blog/resource-bundle-lookups-in-modular-java-applications/) では、JPMSモジュール境界を越えて `ResourceBundle` ルックアップをルーティングするエレガントな手法が紹介されています。`i18n-core` のJPMSモジュール構造を設計する中で、この手法には再考の余地がある点が2つあることに気づき、その変更をここに記録しました。変更済みのコードは [https://github.com/clydegerber/modular-resource-bundles/tree/improved-component-routing](https://github.com/clydegerber/modular-resource-bundles/tree/improved-component-routing) で公開していますので、参照しながら読み進めてください。
 
----
-
 ## 背景
 
 JavaのResourceBundle APIはモジュールシステムより以前に設計されており、呼び出し元以外のモジュールからバンドルをロードすることは単純ではありません。モジュールAが `ResourceBundle.getBundle("com.example.Messages")` を呼び出し、実際のバンドルがモジュールBに存在する場合、モジュールBはそのリソースをAに対して明示的にオープンするか、サービスインターフェースを通じて提供する必要があります。
@@ -19,8 +17,6 @@ Gunnarの記事では、マルチモジュールのゴルフアプリケーシ�
 - **モジュールパスモード**: 各モジュールの `ResourceBundleProvider` 実装がサービスルックアップに応答し、適切なバンドルを返します。
 
 両方のメカニズムは、単一の `ErrorHandler.getErrorMessage(String key, UserContext context)` エントリーポイントを通じて連携します。
-
----
 
 ## 元の手法における2つの制限
 
@@ -35,8 +31,6 @@ Gunnarの記事では、マルチモジュールのゴルフアプリケーシ�
 Javaの `Locale` には3つの要素があります：言語、国、そして*バリアント*です。バリアントは、文字体系（キリル文字対ラテン文字）や地域方言といった区別のために設けられています。元の手法では、コンポーネント識別子がバリアントにエンコードされます — たとえば `new Locale("en", "US", "greenkeeping")` — これにより `ResourceBundle.Control` の実装がルックアップ時にコンポーネントを抽出できます。
 
 これは巧妙な方法ですが、本来の目的のために必要になる可能性のあるフィールドを占有してしまいます。文字体系の選択にもロケールバリアントが必要なアプリケーションでは、競合が発生します。
-
----
 
 ## 変更内容
 
@@ -67,8 +61,6 @@ String bundleName = "dev.morling.links." + component + ".LinksMessages";
 
 メッセージキーのルックアップでは `component + "." + key` を使用して、既存のプロパティファイル形式（例：`greenkeeping.greenclosed`）に合わせます。
 
----
-
 ## モジュールモードで明示的なServiceLoader呼び出しが必要な理由
 
 これは変更による最も重要で、かつ最も気づきにくい影響です。
@@ -91,8 +83,6 @@ for (LinksMessagesProvider provider : ServiceLoader.load(LinksMessagesProvider.c
 <Aside type="note">
 こう思う方もいるかもしれません：各モジュールが独自の `LinksMessagesProvider` インターフェース（例：`dev.morling.links.greenkeeping.spi.LinksMessagesProvider`）を公開し、JDKの暗黙的なルックアップを復元すればよいのではないか、と。しかし、その場合 `core` モジュールは `uses dev.morling.links.greenkeeping.spi.LinksMessagesProvider` を宣言しなければならず、それには `greenkeeping` モジュールを `requires` することも必要になります。しかし `greenkeeping` はすでに `core` を `requires` しており、循環依存が生じます。`core` 内で定義された単一の共有プロバイダインターフェースが正しいアプローチです。
 </Aside>
-
----
 
 ## 設計上の責任についての注記
 

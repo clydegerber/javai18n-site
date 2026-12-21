@@ -7,8 +7,6 @@ import { Aside } from '@astrojs/starlight/components';
 
 Gunnar Morling's article [Resource Bundle Lookups in Modular Java Applications](https://www.morling.dev/blog/resource-bundle-lookups-in-modular-java-applications/) describes an elegant technique for routing `ResourceBundle` lookups across JPMS module boundaries. While designing the JPMS module structure for `i18n-core`, I found two aspects of the technique worth reconsidering, and I've documented those changes here. The modified code is available at [https://github.com/clydegerber/modular-resource-bundles/tree/improved-component-routing](https://github.com/clydegerber/modular-resource-bundles/tree/improved-component-routing), if you'd like to follow along.
 
----
-
 ## Background
 
 Java's `ResourceBundle` API predates the module system, and loading bundles from modules other than the caller's is not straightforward. If module A calls `ResourceBundle.getBundle("com.example.Messages")` and the actual bundle resides in module B, module B must explicitly open its resources to A — or provide them through a service interface.
@@ -19,8 +17,6 @@ Gunnar's article works through this problem in a multi-module golf application. 
 - **Module path mode**: `ResourceBundleProvider` implementations in each module respond to service lookups and return the appropriate bundle.
 
 Both mechanisms are wired together through a single `ErrorHandler.getErrorMessage(String key, UserContext context)` entry point.
-
----
 
 ## Two limitations of the original technique
 
@@ -35,8 +31,6 @@ This works, but it means the caller must understand the module structure to cons
 Java's `Locale` has three parts: language, country, and *variant*. The variant is intended for distinctions like script (Cyrillic vs. Latin) or regional dialect. In the original technique, the component identifier is encoded into the variant — for example, `new Locale("en", "US", "greenkeeping")` — so that `ResourceBundle.Control` implementations can extract it during lookup.
 
 This is clever, but it occupies a field that may genuinely be needed for its intended purpose. An application that also needs locale variants for script selection would have a conflict.
-
----
 
 ## What changed
 
@@ -67,8 +61,6 @@ Since the bundle name now identifies the component, the providers and controls n
 
 The message key lookup uses `component + "." + key` to match the existing properties file format (e.g., `greenkeeping.greenclosed`).
 
----
-
 ## Why explicit `ServiceLoader` invocation is required in module mode
 
 This is the most important — and least obvious — consequence of the change.
@@ -91,8 +83,6 @@ for (LinksMessagesProvider provider : ServiceLoader.load(LinksMessagesProvider.c
 <Aside type="note">
 One might ask: why not have each module publish its own `LinksMessagesProvider` interface (e.g., `dev.morling.links.greenkeeping.spi.LinksMessagesProvider`) and restore the implicit JDK lookup? The answer is that the `core` module would have to declare `uses dev.morling.links.greenkeeping.spi.LinksMessagesProvider`, which requires it to also `requires` the `greenkeeping` module. But `greenkeeping` already `requires` `core` — a circular dependency. A single shared provider interface defined in `core` is the right approach.
 </Aside>
-
----
 
 ## A note on design responsibility
 

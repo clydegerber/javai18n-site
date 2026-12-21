@@ -1,92 +1,137 @@
 ---
 title: javai18n
-description: 适用于 Swing 和 JavaFX 的区域感知 Java 组件，在应用程序区域设置更改时立即自动更新。
+description: Java 国际化库。i18n-core 为 ResourceBundle 增加了沿类层次结构的继承、JSON 和 XML 资源包以及 locale 事件；i18n-swing 和 i18n-fx 在此基础上提供 Swing 和 JavaFX 组件。
 template: splash
 hero:
-  tagline: 跟上节奏的 Java 国际化。适用于 Swing 和 JavaFX 的区域感知组件，在区域设置更改的瞬间更新每个标签、工具提示、图标和无障碍属性——在正确的线程上，无需样板代码。
+  title: "懂得类层次结构的 Java 本地化"
+  tagline: "在 javai18n 中，本地化是类设计的一部分。实现 <code>Localizable</code> 的类拥有自己的 locale 和一个以该类命名的资源包。子类的资源包像其方法一样继承父类的资源包，因此只需包含它改动的键。<code>Resourceful</code> 对象（例如按钮）从其源的资源包中的某个键获取内容，并在源的 locale 改变时重新加载。<code>i18n-core</code> 库提供这一模型，支持 JSON 或 XML 中的类型化条目，可在类路径或模块路径上使用；i18n-swing 和 i18n-fx 将其应用于标准的 Swing 和 JavaFX 组件。"
   actions:
-    - text: 开始使用
+    - text: 从 i18n-core 开始
       link: /zh/libraries/core/
-      icon: right-arrow
-    - text: GitHub
+    - text: GitHub 上的源代码
       link: https://github.com/clydegerber
-      icon: github
-      variant: minimal
 ---
 
-import { Card, CardGrid } from '@astrojs/starlight/components';
+## 库
 
-## 三个库，一种模型
+<ul class="library-list">
+  <li><a href="/zh/libraries/core/">i18n-core</a><span>locale 事件、沿类层次结构继承的资源包，以及带类型化条目的 JSON 和 XML 资源包。不依赖任何 UI。</span><span class="req">Java 17+</span></li>
+  <li><a href="/zh/libraries/swing/">i18n-swing</a><span>Localizable 的框架、对话框和窗口，以及每个标准 Swing 组件对应的 Resourceful 子类。</span><span class="req">Java 17+</span></li>
+  <li><a href="/zh/libraries/fx/">i18n-fx</a><span>Localizable 的 Stage 和 Popup，以及 JavaFX 控件、菜单项、选项卡、表格列和工具提示的 Resourceful 版本。</span><span class="req">Java 25+</span></li>
+  <li><a href="/zh/libraries/icui18n/">icui18n</a><span>同一模型的 C++ 实现，基于 ICU 资源包。</span><span class="req">C++20, ICU4C</span></li>
+</ul>
 
-<CardGrid stagger>
-  <Card title="i18n-core" icon="puzzle">
-    基础库。多态资源继承、JSON/XML 包、区域设置更改事件和完整的 JPMS 支持。可与任何 Java UI 工具包配合使用。
+## 这些库做什么
 
-    [查看库 →](/zh/libraries/core/)
-  </Card>
-  <Card title="i18n-swing" icon="laptop">
-    Swing 绑定。每个标准 Swing 组件（按钮、菜单、表格、对话框）的直接替代品，在区域设置更改时在 EDT 上重新应用所有可本地化属性。
+<div class="features">
+<p class="feature-group"><a href="/zh/libraries/core/">i18n-core</a></p>
+<div>
 
-    [查看库 →](/zh/libraries/swing/)
-  </Card>
-  <Card title="i18n-fx" icon="star">
-    JavaFX 绑定。每个标准 JavaFX 控件（包括 MenuItem、Tab、TableColumn 和 Tooltip）的 Resourceful 包装器，在 JavaFX 应用程序线程上自动更新。
+### Localizable 与 Resourceful
 
-    [查看库 →](/zh/libraries/fx/)
-  </Card>
-</CardGrid>
+`Localizable` 对象拥有一个 locale 和一个资源包，并在 locale 改变时通知其监听器。`Resourceful` 对象从一个 `Resource`（即一个 `Localizable` 源加一个键）获取内容，因此会跟随该源的 locale。可以在任何类上实现这些接口，也可以继承 `LocalizableImpl`。
 
-## 工作原理
+</div>
+<div>
 
-```java
-// 1. 您的窗口是区域设置事件源
-public class MyFrame extends LocalizableJFrame { ... }
+### 资源包沿类层次结构继承
 
-// 2. 组件声明其显示内容
-Resource okResource = new Resource(myFrame, "okButton");
-ResourcefulJButton okButton = ResourcefulJButton.create(okResource);
+子类的资源包只包含它要改动的键。查找时先在子类的资源包中查（包括 locale 回退），再转到父类的资源包，与方法调用的解析顺序相同。
 
-// 3. 一次调用更新所有内容
-myFrame.setBundleLocale(Locale.CHINA);
-// → 附加到 myFrame 的每个 Resourceful 组件
-//   在 EDT 上重新应用其中文文本、助记键、
-//   图标、工具提示和无障碍属性
+</div>
+<div>
+
+### 类路径或模块路径，同一套代码
+
+同样的类和资源包文件既可以从类路径加载，也可以作为 JPMS 模块加载。改用模块只需添加 `module-info.java` 和提供者声明，代码和资源包保持不变。每个测试套件都在两种模式下运行。
+
+</div>
+<div>
+
+### 本地化日志
+
+`LocalizableLogger` 是一个以资源包键作为消息的 `System.Logger`。修改它的 locale 就会改变日志输出的语言。在你自己的模块中继承它，即可记录你自己的消息。
+
+</div>
+<div>
+
+### JSON 和 XML 中的类型化条目
+
+资源包条目可以是一个对象，例如把按钮的文本、助记符、图标和工具提示放在一起。不生成任何代码，Java 类资源包和 `.properties` 资源包也照常可用。
+
+</div>
+<div>
+
+### locale 变化是事件
+
+在窗口上调用 `setBundleLocale()`，会向所有附加到该窗口的组件发送 `LocaleEvent`，每个组件各自重新加载属性。无需重建任何界面。
+
+</div>
+<p class="feature-group"><a href="/zh/libraries/swing/">i18n-swing</a></p>
+<div>
+
+### 每个窗口一个 locale
+
+locale 属于每个 `Localizable` 对象，而不属于 JVM，因此两个窗口可以同时显示两种语言。这些库从不调用 `Locale.setDefault()`。
+
+</div>
+<div>
+
+### 更新在 UI 线程上执行
+
+Swing 组件在事件分派线程上更新，JavaFX 控件在应用程序线程上更新，无论 locale 是在哪个线程上修改的。
+
+</div>
+<p class="feature-group"><a href="/zh/libraries/fx/">i18n-fx</a></p>
+<div>
+
+### FXML
+
+每个 i18n-fx 组件都有供 `FXMLLoader` 使用的无参构造函数。加载完成后，控制器调用 `initialize(Resource)` 为每个组件关联资源。
+
+</div>
+<div>
+
+### 同一应用中的 Swing 和 JavaFX
+
+`SwingNode` 中的 Swing 组件和 `JFXPanel` 中的 JavaFX 控件，可以和周围的一切一样从同一个窗口获取资源。一次 locale 变化会同时更新两个工具包，各自在自己的线程上进行。
+
+</div>
+</div>
+
+## 运行示例
+
+i18n-swing 和 i18n-fx 的测试源码中各有一个文件浏览器。运行时可以通过“首选项”菜单切换语言，所有标签、菜单、列标题和对话框都来自资源包。Swing 版本还可以切换外观；JavaFX 版本还能打开一个 FXML 表单和一个混合 Swing 与 JavaFX 的窗口。要运行其中任一个，请克隆对应仓库并执行：
+
+```bash
+# i18n-swing
+mvn test-compile exec:java -Dexec.classpathScope=test \
+    -Dexec.mainClass=dev.javai18n.swing.test.TestSwingApp
+
+# i18n-fx
+mvn test-compile -Prun-demo
 ```
-
-## 主要特性
-
-<CardGrid>
-  <Card title="事件驱动" icon="forward-slash">
-    单次调用 `setBundleLocale()` 即可向每个已注册组件发送 `LocaleEvent`。无需轮询，无需手动刷新。
-  </Card>
-  <Card title="多态包" icon="seti:json">
-    包遵循类层次结构。子类继承父类条目，仅覆盖发生变化的内容。
-  </Card>
-  <Card title="无全局副作用" icon="warning">
-    该库从不调用 `Locale.setDefault()`。每个对象的包区域设置不会影响 JVM 的其余部分。
-  </Card>
-  <Card title="线程安全设计" icon="approve-check-circle">
-    所有区域设置事件分发都被编排到 EDT（Swing）或 JavaFX 应用程序线程上。无需调用 `SwingUtilities.invokeLater()`。
-  </Card>
-</CardGrid>
 
 ## 安装
 
+三个 Java 库都发布在 Maven Central 的 `dev.javai18n` 下。Swing 和 JavaFX 库会自动引入 i18n-core。
+
 ```xml
+<!-- 仅 core -->
 <dependency>
     <groupId>dev.javai18n</groupId>
     <artifactId>i18n-core</artifactId>
     <version>1.4.7</version>
 </dependency>
 
-<!-- Swing 绑定 (Java 17+) -->
+<!-- Swing（Java 17+） -->
 <dependency>
     <groupId>dev.javai18n</groupId>
     <artifactId>i18n-swing</artifactId>
     <version>1.2.9</version>
 </dependency>
 
-<!-- JavaFX 绑定 (Java 25+) -->
+<!-- JavaFX（Java 25+） -->
 <dependency>
     <groupId>dev.javai18n</groupId>
     <artifactId>i18n-fx</artifactId>

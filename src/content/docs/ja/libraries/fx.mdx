@@ -1,11 +1,11 @@
 ---
 title: i18n-fx
-description: ロケール対応のJavaFXコンポーネント。アプリケーションのロケールが変わると、アプリケーションスレッド上でテキスト、グラフィック、スタイル、ツールチップ、アクセシビリティ属性を自動的に再適用します。
+description: ステージのロケールが変わると、テキスト、グラフィック、スタイル、ツールチップ、アクセシビリティ文字列をアプリケーションスレッドで読み込み直すJavaFXコントロール。Java 25+。
 ---
 
-import { LinkCard, CardGrid, Aside } from '@astrojs/starlight/components';
+import { Aside } from '@astrojs/starlight/components';
 
-`i18n-fx`は全ての標準JavaFXコントロールのResourcefulラッパーを提供します。各コンポーネントは、アプリケーションのロケールが変わるとJavaFXアプリケーションスレッド上で全てのローカライズ可能なプロパティを自動的に再適用します。
+`i18n-fx`は、標準JavaFXコントロールそれぞれの`Resourceful`版に加え、メニュー項目、タブ、テーブル列、ツールチップ、そして`Localizable`なステージとポップアップを提供します。ステージのロケールが変わると、そのステージに結び付いたすべてのコンポーネントが、ローカライズ可能なプロパティをJavaFXアプリケーションスレッドで読み込み直します。
 
 **アーティファクト:** `dev.javai18n:i18n-fx` · **必要環境:** Java 25+ · [Javadocを見る →](/docs/fx/)
 
@@ -22,8 +22,6 @@ module my.module {
     requires dev.javai18n.fx;
 }
 ```
-
----
 
 ## クイックスタート
 
@@ -71,11 +69,9 @@ MyStage stage = MyStage.create();
 Resource okResource = new Resource(stage, "okButton");
 ResourcefulButton okButton = ResourcefulButton.create(okResource);
 
-// UIをフランス語に切り替える — 全ての添付コンポーネントがFXスレッド上で更新される
+// stageに結び付いたすべてのコンポーネントが、FXスレッドでフランス語の値を読み込み直す
 stage.setBundleLocale(Locale.FRANCE);
 ```
-
----
 
 ## ローカライズ可能なコンテナ
 
@@ -83,8 +79,6 @@ stage.setBundleLocale(Locale.FRANCE);
 |---|---|---|
 | `LocalizableStage` | `Stage` | 全てのトップレベルウィンドウ。標準ウィンドウ、モーダルダイアログ（`initModality()`）、装飾なしウィンドウ（`initStyle()`）をカバー。バンドルキー`"stageProperties"`は`StagePropertyBundle`を使用。 |
 | `LocalizablePopup` | `Popup` | フローティング非所有ウィンドウ。`updateLocaleSpecificValues()`は基底クラスではno-op — サブクラス化してロケール固有のポップアップコンテンツを追加。 |
-
----
 
 ## Resourcefulコンポーネント
 
@@ -152,23 +146,62 @@ stage.setBundleLocale(Locale.FRANCE);
 | `ResourcefulTableColumn` | `TableColumn` | header text, graphic |
 | `ResourcefulTooltip` | `Tooltip` | text |
 
----
+## FXML
+
+Resourcefulコンポーネントにはすべて引数なしのpublicコンストラクタがあり、`FXMLLoader`で生成できます。この時点ではリソースを持っていません。読み込み後、コントローラが`initialize(Resource)`を1回呼んで、各コンポーネントに`Resource`を与えます。
+
+```xml
+<?import dev.javai18n.fx.ResourcefulButton?>
+...
+<ResourcefulButton fx:id="submitButton"/>
+```
+
+```java
+public class ContactController {
+    @FXML private ResourcefulButton submitButton;
+
+    public void postLoad(LocalizableStage stage) {
+        submitButton.initialize(new Resource(stage, "submitButton"));
+    }
+}
+```
+
+```java
+FXMLLoader loader = new FXMLLoader(getClass().getResource("Contact.fxml"));
+Parent root = loader.load();
+loader.<ContactController>getController().postLoad(stage);
+```
+
+以降、これらのコンポーネントはほかのコンポーネントと同じようにステージのロケールに従います。`initialize`を2回呼ぶと`IllegalStateException`がスローされます。
+
+## SwingとJavaFXの併用
+
+i18n-swingもクラスパスまたはモジュールパスにあれば、SwingコンポーネントとJavaFXコントロールで`Localizable`ソースを共有できます。`SwingNode`内の`ResourcefulJLabel`は、ステージをソースとして使えます。
+
+```java
+SwingNode swingNode = new SwingNode();
+SwingUtilities.invokeLater(() -> {
+    JPanel panel = new JPanel();
+    panel.add(ResourcefulJLabel.create(new Resource(stage, "swingLabel")));
+    swingNode.setContent(panel);
+});
+```
+
+ステージのロケールが変わると、Swingのラベルはイベントディスパッチスレッドで、ステージのJavaFXコントロールはアプリケーションスレッドで更新されます。Swingウィンドウ内の`JFXPanel`に置いたJavaFXコントロールも同じように動作します。ステージのバンドルには両方のツールキットのエントリが入り、それぞれ独自の`type`を持ちます。
 
 ## 省略されたコンポーネント
 
 <Aside type="note" title="ColorPickerとDatePicker">
-`ColorPicker`と`DatePicker`は意図的に除外されています。
+`ColorPicker`と`DatePicker`は意図的に含めていません。
 
-`ColorPickerSkin`と`DatePickerSkin`はいずれも内部で`Locale.getDefault()`を呼び出してロケール依存のテキストを取得します。JavaFXはこれらのスキンに明示的なロケールを注入するAPIを提供していません。唯一の回避策は`Locale.setDefault()`ですが、これはJVM全体の操作です。ライブラリは`Locale.setDefault()`を呼び出してはなりません — そうすることはアプリケーション内の他のロケール依存コードを静かに壊す、文書化されていないグローバルな副作用になります。
+`ColorPickerSkin`と`DatePickerSkin`は、どちらも内部で`Locale.getDefault()`を呼んでロケール依存のテキストを取得します。JavaFXには、これらのスキンに明示的なロケールを渡すAPIがありません。回避策は`Locale.setDefault()`しかなく、これはJVM全体に影響する操作です。ライブラリが`Locale.setDefault()`を呼ぶべきではありません。アプリケーション内のほかのロケール依存コードのロケールまで、知らせずに変えてしまうからです。
 
-`ColorPicker`や`DatePicker`をResourcefulコンポーネントとしてラップすると、部分的なローカライズしか得られません：ツールチップはバンドルロケールに従いますが、スキン自身のテキスト（「カスタムカラー...」ラベル、月/曜日名ヘッダー）はJVMデフォルトを使い続けます。この不一致は誤解を招くことになります。
+`ColorPicker`や`DatePicker`をResourcefulコンポーネントとして包んでも、ローカライズは部分的にしかなりません。ツールチップはバンドルのロケールに従っても、スキン自身のテキスト（「カスタムカラー…」のラベルや月・曜日の見出し）はJVMのデフォルトロケールのままです。この不一致は誤解を招きます。
 </Aside>
-
----
 
 ## バンドルのフォントとグラフィック
 
-**フォント**は`Style`キーを通じてCSSスタイル文字列として保存され、`Node.setStyle()`で適用されます。これにより、CJK書体などのロケール固有フォントの設定が簡単になります：
+**フォント**は`Style`キーを通じてCSSスタイル文字列として保存され、`Node.setStyle()`で適用されます。これにより、ロケールごとにCJKフォントなど専用のフォントを使えます。
 
 ```json
 {
@@ -181,8 +214,6 @@ stage.setBundleLocale(Locale.FRANCE);
 ```
 
 **グラフィック**はパスまたはURL文字列として保存されます。`FXImageResourceLoader`が`setAttribute()`時にそれを解決して`javafx.scene.image.Image`を返し、コンポーネントは`setGraphic()`を呼び出す前に`new ImageView(image)`でラップします。
-
----
 
 ## プロパティバンドル
 
@@ -202,7 +233,13 @@ stage.setBundleLocale(Locale.FRANCE);
 | `TableColumnPropertyBundle` | — | header text, graphic |
 | `TooltipPropertyBundle` | — | text |
 
----
+## デモアプリケーション
+
+テストソースには、これらのコンポーネントで作ったファイルエクスプローラーが含まれています。ディレクトリツリー、並べ替えできるファイルテーブル、コンテキストメニュー、プレビューとプロパティのタブ、FXMLの問い合わせフォーム、SwingとJavaFXを混在させたウィンドウがあります。実行中に「設定」メニューからロケールを切り替えられます。リポジトリのクローンから次を実行します。
+
+```bash
+mvn test-compile -Prun-demo
+```
 
 ## テストに関する注意事項
 
@@ -220,9 +257,4 @@ public static TestComponentSource create() {
 
 詳細な説明は[完全ガイド](/guides/surefire-locale-trap/)を参照してください。
 
----
-
-<CardGrid>
-  <LinkCard title="i18n-core" description="基盤ライブラリ" href="/libraries/core/" />
-  <LinkCard title="i18n-swing" description="Swingバインディング" href="/libraries/swing/" />
-</CardGrid>
+関連項目：[i18n-core](/ja/libraries/core/) · [i18n-swing](/ja/libraries/swing/)

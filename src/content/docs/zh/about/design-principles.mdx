@@ -1,13 +1,11 @@
 ---
 title: 设计原则
-description: javai18n 库背后的决策 — API 为何如此设计，以及它明确试图避免的问题。
+description: javai18n 各个库背后的设计决定：API 为什么是这个样子，以及它力求避免哪些问题。
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
 javai18n 库围绕一小组明确的决策构建。本页解释这些决策是什么以及它们背后的原因。
-
----
 
 ## 1. 区域设置事件源与组件分离
 
@@ -15,44 +13,36 @@ javai18n 库围绕一小组明确的决策构建。本页解释这些决策是�
 
 javai18n 使用不同的模型：**Localizable** 对象（通常是顶层框架或舞台）持有当前区域设置，并在调用 `setBundleLocale()` 时向每个已注册的 `LocaleEventListener` 发送 `LocaleEvent`。每个 **Resourceful** 组件都是一个监听器。一次调用传播到所有地方。
 
-这种解耦有几个重要后果：
-- 应用程序可以在不重建任何 UI 的情况下切换区域设置
-- 组件自己注册和注销；没有需要管理的中央注册表
-- 相同的传播模型适用于任何 UI 工具包——`i18n-core` 没有 UI 依赖
-
----
+这种解耦带来几个结果：
+- 应用无需重建界面即可切换 locale
+- 组件自行注册和注销，没有需要维护的中央注册表
+- 由于 `i18n-core` 不依赖 UI，同一传播模型适用于任何 UI 工具包
 
 ## 2. 包遵循类层次结构
 
-标准 `ResourceBundle` 查找是扁平的：每个类加载自己的包，子类包和父类包之间没有自动连接。这意味着扩展 `JButton` 的 `MyButton` 必须要么复制基本条目，要么完全放弃继承。
+标准的 `ResourceBundle` 查找是扁平的：每个类加载自己的资源包，子类的资源包与父类的资源包之间没有自动关联。因此，继承 `JButton` 的 `MyButton` 要么复制基础条目，要么放弃继承。
 
 javai18n 的 `LocalizationDelegate` 从具体类向上遍历所有 `Localizable` 超类，为找到的每个类加载一个包。这些包链接成 `NestedResourceBundle` 链。键查找首先搜索具体类包，然后沿链向上。子类包只需要它覆盖的条目——其余的传递给父类。
 
 这反映了 Java 方法分派的工作方式，意味着可重用组件的深层层次结构可以共享基本包而无需重复。
 
----
-
 ## 3. `getBundleLocale` / `setBundleLocale`，而非 `getLocale` / `setLocale`
 
 `java.awt.Component` 有 `getLocale()` / `setLocale()` 对。如果 `Localizable` 使用相同的名称，任何扩展 Swing 组件并实现 `Localizable` 的类都会出现命名冲突。
 
-`getBundleLocale` / `setBundleLocale` 命名完全回避了这个问题。它也使意图更清晰：这个区域设置管理资源包的选择，而不是组件的渲染区域设置（通常由 UI 工具包单独控制）。
-
----
+`getBundleLocale` / `setBundleLocale` 这两个名字避开了冲突，也说明了这个 locale 的用途：它决定选用哪个资源包，而不是组件的渲染 locale（后者通常由 UI 工具包单独控制）。
 
 ## 4. 无需代码生成的类型化包
 
 许多国际化框架需要注解处理器、代码生成步骤或构建插件来为包条目生成类型化访问器。这造成了对工具链的编译时依赖，意味着添加新的本地化属性需要修改生成的源代码。
 
-javai18n 使用 `AttributeCollection` 代替。`AttributeCollection` 是一个带有公共无参构造函数和 `setAttribute(String, Object)` 方法的普通 Java 类。JSON 或 XML 反序列化器为包文件中的每个条目调用 `setAttribute()`。添加新属性意味着在 `setAttribute()` 中添加字段和案例——没有构建插件，没有生成的源代码，没有额外的编译步骤。
+javai18n 改用 `AttributeCollection`。`AttributeCollection` 是一个普通的 Java 类，带有公共无参构造函数和 `setAttribute(String, Object)` 方法。JSON 或 XML 反序列化器会为资源包文件中的每个条目调用 `setAttribute()`。添加新属性只需添加一个字段，并在 `setAttribute()` 中加一个分支。没有需要保持同步的构建插件或生成的源代码。
 
 权衡是 `setAttribute()` 在反序列化层是字符串类型的。实际上这是有限的：每个 `AttributeCollection` 子类定义了一组固定的已知键，未知键被忽略而不是抛出异常。
 
----
-
 ## 5. 所有区域设置事件分发都在正确的 UI 线程上发生
 
-每个 `Resourceful` 组件的 `updateLocaleSpecificValues()` 方法设置组件属性——`setText()`、`setIcon()`、`setToolTipText()` 等。这些调用必须在事件分发线程（Swing）或 JavaFX 应用程序线程上发生。
+每个 `Resourceful` 组件的 `updateLocaleSpecificValues()` 方法都会设置组件属性，例如 `setText()`、`setIcon()` 和 `setToolTipText()`。这些调用必须在事件分派线程（Swing）或 JavaFX 应用程序线程上进行。
 
 javai18n 在委托层强制执行这一点：
 - `SwingResourcefulDelegate` 将区域设置事件传递包装在 `SwingUtilities.invokeLater()` 中
@@ -60,31 +50,27 @@ javai18n 在委托层强制执行这一点：
 
 应用程序代码永远不需要考虑线程编组。从任何线程调用 `setBundleLocale()` 都是安全的。
 
----
-
 ## 6. 库永远不调用 `Locale.setDefault()`
 
 `Locale.setDefault()` 是 JVM 范围的操作。从库内部调用它将是未记录的全局副作用：它可能悄无声息地破坏同一 JVM 中依赖 `Locale.getDefault()` 的 `DateFormat`、`NumberFormat`、`ResourceBundle` 查找和第三方组件。
 
-javai18n 完全使用每对象的包区域设置操作。应用程序区域设置存储在每个 `LocalizationDelegate` 实例中，而不是全局变量。多个独立窗口可以同时具有不同的区域设置。
+javai18n 改为在每个对象中保存资源包 locale。应用的 locale 存储在每个 `LocalizationDelegate` 实例中，而不是全局变量里。多个相互独立的窗口可以同时使用不同的 locale。
 
 这也是 `ColorPicker` 和 `DatePicker` [在 i18n-fx 中缺席](/libraries/fx/#omitted-components)的原因：它们的 JavaFX 皮肤在内部调用 `Locale.getDefault()`，影响它们的唯一方法是 `Locale.setDefault()`。
 
----
+## 7. 类路径和模块路径共用一套代码
 
-## 7. JPMS 是一流的部署目标
+把应用从类路径迁移到 JPMS 模块，不应该意味着重写它加载资源的方式。同样的类和资源包文件在两种部署方式下都能工作；模块只是多了一些声明。
 
-许多库将 Java 平台模块系统视为事后想法。javai18n 从一开始就以 JPMS 为设计目标。
+不同之处在于如何找到资源包。在类路径上，`AssociativeResourceBundleControl` 通过 `ResourceBundle.Control` 加载资源包，它由 i18n-core 内的服务文件注册到 JDK。在模块路径上，JDK 只通过 `ResourceBundleProvider` 服务查找模块的资源包，因此每个模块要为每个 `Localizable` 类声明一个提供者接口，并用 `AssociativeResourceBundleProvider` 的子类来实现。两条路径使用同一个定位器，所以格式和查找顺序完全相同。
 
-类路径和模块路径部署共享相同的源代码，并在 CI 中测试。关键差异在于包加载：在类路径上，`AssociativeResourceBundleControl` 通过 `ResourceBundle.Control` 处理加载。在模块路径上，`AssociativeResourceBundleProvider` 实现 `AbstractResourceBundleProvider`，每个模块通过 `module-info.java` 中的 `provides` 指令注册其包。
+之所以有 `GetResourceBundleCallback` / `GetResourceBundleRegistrar` 机制，是因为 `ResourceBundle.getBundle(name, locale, module)` 跨越模块边界时的行为不符合预期。每个模块注册一个执行自身资源包查找的回调，`LocalizationDelegate` 则调用层次结构中每个类所属模块的回调。在类路径上，一切都位于同一个未命名模块中，因此整个应用只需一个回调。
 
-`GetResourceBundleCallback` / `GetResourceBundleRegistrar` 机制的存在是为了处理 JPMS 中的特定限制：`ResourceBundle.getBundle(name, locale, module)` 在模块边界上的行为不符合预期。每个模块注册一个执行自己包查找的回调，`LocalizationDelegate` 调用注册的回调而不是直接调用 `ResourceBundle.getBundle()`。
-
----
+三个库在每次发布前都会在两种模式下运行完整的测试套件。
 
 ## 8. 一个组件，一个资源键
 
-每个 Resourceful 组件都使用单个 `Resource`——`(Localizable 源, String 键)` 对构造。键映射到包中的一个 `AttributeCollection`，它携带该组件的所有可本地化属性（文本、图标、助记符、工具提示等）。
+每个 Resourceful 组件都用一个 `Resource` 构造，即一个 `(Localizable source, String key)` 对。键对应资源包中的一个 `AttributeCollection`，其中包含该组件的全部可本地化属性（文本、图标、助记符、工具提示等）。
 
 这意味着包文件是应用程序中每个可本地化字符串的权威清单。添加组件需要向包添加一个条目。翻译人员看到每个组件一个条目，而不是分散的片段。
 

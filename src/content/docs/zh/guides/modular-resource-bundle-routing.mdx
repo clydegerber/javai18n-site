@@ -7,8 +7,6 @@ import { Aside } from '@astrojs/starlight/components';
 
 Gunnar Morling 的文章 [Resource Bundle Lookups in Modular Java Applications](https://www.morling.dev/blog/resource-bundle-lookups-in-modular-java-applications/) 描述了一种跨 JPMS 模块边界路由 `ResourceBundle` 查找的优雅技术。在为 `i18n-core` 设计 JPMS 模块结构时，我发现该技术有两个方面值得重新考虑，并将相关改动记录于此。修改后的代码可在 [https://github.com/clydegerber/modular-resource-bundles/tree/improved-component-routing](https://github.com/clydegerber/modular-resource-bundles/tree/improved-component-routing) 获取，欢迎对照参阅。
 
----
-
 ## 背景
 
 Java 的 `ResourceBundle` API 早于模块系统出现，从调用方模块以外的模块加载资源包并不简单。如果模块 A 调用 `ResourceBundle.getBundle("com.example.Messages")`，而实际的资源包位于模块 B，则模块 B 必须显式地向 A 开放其资源——或者通过服务接口提供资源。
@@ -19,8 +17,6 @@ Gunnar 的文章通过一个多模块高尔夫应用程序来解决这个问题�
 - **模块路径模式**：每个模块中的 `ResourceBundleProvider` 实现响应服务查找并返回对应的资源包。
 
 两种机制通过单一入口 `ErrorHandler.getErrorMessage(String key, UserContext context)` 统一串联。
-
----
 
 ## 原始技术的两个局限性
 
@@ -35,8 +31,6 @@ Gunnar 的文章通过一个多模块高尔夫应用程序来解决这个问题�
 Java 的 `Locale` 由三部分组成：语言、国家和*变体*。变体字段的本意是用于区分书写系统（如西里尔字母与拉丁字母）或地区方言等。在原始技术中，组件标识符被编码进变体字段——例如 `new Locale("en", "US", "greenkeeping")`——以便 `ResourceBundle.Control` 实现在查找时能够提取它。
 
 这种做法颇具创意，但占用了一个本可用于其原本用途的字段。如果应用程序同时需要使用区域变体来进行书写系统的选择，就会产生冲突。
-
----
 
 ## 具体改动
 
@@ -67,8 +61,6 @@ String bundleName = "dev.morling.links." + component + ".LinksMessages";
 
 消息键的查找使用 `component + "." + key` 以匹配现有的属性文件格式（例如 `greenkeeping.greenclosed`）。
 
----
-
 ## 为什么模块模式下需要显式调用 ServiceLoader
 
 这是此次改动最重要——也最不易察觉——的后果。
@@ -91,8 +83,6 @@ for (LinksMessagesProvider provider : ServiceLoader.load(LinksMessagesProvider.c
 <Aside type="note">
 有人可能会问：为什么不让每个模块发布自己的 `LinksMessagesProvider` 接口（例如 `dev.morling.links.greenkeeping.spi.LinksMessagesProvider`），从而恢复 JDK 的隐式查找？原因在于，`core` 模块必须声明 `uses dev.morling.links.greenkeeping.spi.LinksMessagesProvider`，而这要求它同时 `requires` `greenkeeping` 模块。但 `greenkeeping` 已经 `requires` 了 `core`——这将形成循环依赖。在 `core` 中定义单一共享的提供者接口才是正确的做法。
 </Aside>
-
----
 
 ## 关于设计职责的思考
 

@@ -1,9 +1,9 @@
 ---
 title: i18n-core
-description: La libreria base — ereditarietà polimorfica delle risorse, bundle JSON/XML, eventi di cambio locale e supporto JPMS completo per Java 17+.
+description: La libreria di base. Bundle che seguono la gerarchia delle classi, bundle JSON e XML con voci tipizzate, eventi di cambio di locale e distribuzione su classpath o module path. Java 17+.
 ---
 
-import { Tabs, TabItem, LinkCard, CardGrid } from '@astrojs/starlight/components';
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 
 `i18n-core` estende l'API standard di `ResourceBundle` con ereditarietà polimorfica, bundle JSON/XML tipizzati ed eventi di cambio locale. Non ha dipendenze dall'interfaccia utente e funziona con qualsiasi applicazione Java.
 
@@ -22,8 +22,6 @@ module my.module {
     requires dev.javai18n.core;
 }
 ```
-
----
 
 ## Astrazioni principali
 
@@ -49,9 +47,7 @@ AbstractButtonPropertyBundle bundle =
 
 ### `AttributeCollection`
 
-Un contenitore di proprietà tipizzate deserializzato da un file di risorse JSON o XML. Implementatelo per definire le proprietà localizzate di un componente. Nessuna generazione di codice, nessun processore di annotazioni — solo una classe con un metodo `setAttribute(String, Object)`.
-
----
+Un insieme di proprietà tipizzate deserializzato da un file di risorse JSON o XML. Implementatela per definire le proprietà localizzate di un componente. È una classe ordinaria con un costruttore pubblico senza argomenti e un metodo `setAttribute(String, Object)`; non viene generato nulla in fase di build.
 
 ## Caricamento dei bundle di risorse
 
@@ -64,20 +60,16 @@ I bundle vengono localizzati aggiungendo `Bundle` al nome di classe completament
 | 3 | XML | `MyFrameBundle.xml` |
 | 4 | Properties | `MyFrameBundle.properties` |
 
-I deployment su classpath e su module-path JPMS utilizzano la stessa strategia di caricamento.
-
----
+La ricerca è la stessa sul classpath e sul module path.
 
 ## Ereditarietà polimorfica
 
-I bundle seguono la gerarchia delle classi. Quando `LocalizationDelegate` risolve una chiave, risale dalla classe concreta attraverso ogni superclasse `Localizable`, costruendo una catena `NestedResourceBundle`. Un bundle di sottoclasse necessita solo delle voci che sovrascrive — tutto il resto si propaga al genitore.
+I bundle seguono la gerarchia delle classi. Quando `LocalizationDelegate` risolve una chiave, risale dalla classe concreta attraverso ogni superclasse `Localizable` e costruisce una catena di `NestedResourceBundle`. Il bundle di una sottoclasse ha bisogno solo delle voci che ridefinisce. Ogni altra chiave viene cercata nel bundle del genitore.
 
 ```
 MyFrame          →  MyFrameBundle.json         (sovrascrive il titolo)
   └─ LocalizableJFrame  →  LocalizableJFrameBundle.json  (proprietà base della finestra)
 ```
-
----
 
 ## Formato bundle JSON
 
@@ -99,7 +91,7 @@ Le voci del bundle con più proprietà sono oggetti `AttributeCollection` tipizz
 }
 ```
 
-Una variante di locale ha bisogno solo delle voci per le chiavi che differiscono — le chiavi assenti dalla variante vengono recuperate dal bundle predefinito. Tuttavia, ogni voce presente deve fornire tutti i suoi attributi; gli attributi mancanti vengono risolti come `null`, non al valore del locale predefinito per quella chiave:
+Una variante di locale ha bisogno solo delle voci per le chiavi che cambiano. Le chiavi assenti dalla variante ricadono sul bundle predefinito. Ogni voce presente deve però fornire tutti i suoi attributi; un attributo mancante vale `null`, non il valore di quell'attributo nel locale predefinito:
 
 ```json
 {
@@ -111,8 +103,6 @@ Una variante di locale ha bisogno solo delle voci per le chiavi che differiscono
     }
 }
 ```
-
----
 
 ## Eventi di cambio locale
 
@@ -129,24 +119,71 @@ myFrame.addLocaleEventListener(event -> {
 myFrame.setBundleLocale(Locale.JAPAN);
 ```
 
----
+## Classpath e module path
 
-## Dichiarazione del modulo JPMS
+Le stesse classi `Localizable` e gli stessi file di bundle funzionano sia che l'applicazione giri sul classpath sia come moduli JPMS. Cambiano solo le dichiarazioni di distribuzione.
+
+**Sul classpath** non c'è altro da dichiarare. i18n-core registra un `ResourceBundleControlProvider` tramite `META-INF/services`, quindi la ricerca standard di `ResourceBundle` riconosce già i bundle JSON e XML.
+
+**Sul module path**, il JDK trova i bundle di un modulo solo tramite servizi `ResourceBundleProvider`. Per ogni classe `Localizable`, dichiarate un'interfaccia provider ed elencatela in `module-info.java`. Una sola classe può implementare tutte le interfacce provider del modulo:
 
 ```java
 module my.module {
     requires dev.javai18n.core;
 
-    // Per ogni classe Localizable nel vostro modulo:
-    uses com.example.MyFrameProvider;
-    provides com.example.MyFrameProvider
+    uses com.example.spi.MyFrameProvider;
+    provides com.example.spi.MyFrameProvider
         with com.example.spi.ModuleProviderImpl;
 }
 ```
 
-Ogni classe `Localizable` sul module path richiede un'interfaccia SPI corrispondente che estenda `ResourceBundleProvider`. Un singolo `ModuleProviderImpl` può implementare tutte tali interfacce nel modulo.
+```java
+public interface MyFrameProvider extends ResourceBundleProvider {}
 
----
+public class ModuleProviderImpl extends AssociativeResourceBundleProvider
+        implements MyFrameProvider {}
+```
+
+Sul module path, ogni modulo registra inoltre un unico `GetResourceBundleCallback` prima che venga caricato il suo primo bundle. Sul classpath tutte le classi condividono un unico modulo senza nome, servito dal callback di i18n-core stesso. Poiché i bundle seguono la gerarchia delle classi, una classe del vostro modulo può estendere una classe di i18n-swing o i18n-fx, e il bundle di ogni livello viene caricato dal modulo che lo possiede.
+
+i18n-core, i18n-swing e i18n-fx eseguono la loro suite di test completa in entrambe le modalità prima di ogni rilascio.
+
+## Logging localizzato
+
+`LocalizableLogger` implementa sia `System.Logger` sia `Localizable`. I suoi messaggi di log sono chiavi del suo resource bundle, quindi l'output viene scritto nel locale del logger, e una chiamata a `setBundleLocale()` lo cambia.
+
+Per registrare i vostri messaggi, createne una sottoclasse nel vostro modulo e datele un bundle. Il bundle della sottoclasse eredita i messaggi del framework, come ogni bundle eredita da quello della classe genitore:
+
+```java
+public class AppLogger extends LocalizableLogger {
+    static {
+        MyModuleRegistrar.ensureRegistered();
+    }
+
+    public static AppLogger create(String name) {
+        AppLogger logger = new AppLogger(name);
+        logger.logger = System.LoggerFinder.getLoggerFinder().getLocalizedLogger(
+                name, logger.getResourceBundle(), AppLogger.class.getModule());
+        return logger;
+    }
+
+    protected AppLogger(String name) {
+        super(name);
+    }
+}
+```
+
+```properties
+# AppLoggerBundle_it.properties
+file.opened=Aperto {0}
+```
+
+```java
+AppLogger log = AppLogger.create("com.example");
+log.log(System.Logger.Level.INFO, "file.opened", path);
+```
+
+`SwingLogger` di i18n-swing e `FXLogger` di i18n-fx sono costruiti in questo modo.
 
 ## Avvio rapido
 
@@ -175,15 +212,9 @@ ResourceBundle rb = frame.getResourceBundle();
 </TabItem>
 <TabItem label="Module path">
 
-Registrate un singleton `GetResourceBundleCallback` nel vostro modulo, quindi dichiarate `uses` / `provides` in `module-info.java`. Consultate la [sezione JPMS](#dichiarazione-del-modulo-jpms) sopra e il modulo di test nel repository per un esempio completo.
+Registrate un singleton `GetResourceBundleCallback` nel vostro modulo, poi dichiarate `uses` / `provides` in `module-info.java`. Vedere [Classpath e module path](#classpath-e-module-path) sopra e il modulo di test nel repository per un esempio completo.
 
 </TabItem>
 </Tabs>
 
----
-
-<CardGrid>
-  <LinkCard title="i18n-swing" description="Binding per componenti Swing" href="/libraries/swing/" />
-  <LinkCard title="i18n-fx" description="Binding per componenti JavaFX" href="/libraries/fx/" />
-  <LinkCard title="Principi di progettazione" description="Perché la libreria è costruita così" href="/about/design-principles/" />
-</CardGrid>
+Vedere anche: [i18n-swing](/it/libraries/swing/) · [i18n-fx](/it/libraries/fx/) · [Principi di progettazione](/it/about/design-principles/)

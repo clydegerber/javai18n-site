@@ -7,8 +7,6 @@ import { Aside } from '@astrojs/starlight/components';
 
 如果你曾经写过一个在英语开发机器上通过但在具有不同 OS 区域设置的 CI 服务器上失败的测试——或者反过来——你可能已经遇到了这个陷阱。
 
----
-
 ## 症状
 
 你有一个构建可本地化对象然后断言其资源包中英语字符串值的测试：
@@ -29,8 +27,6 @@ expected: <File> but was: <Fichier>
 
 你向 Maven Surefire 配置添加了 `-Duser.language=en`。测试仍然失败。
 
----
-
 ## 为什么 `-Duser.language` 没有帮助
 
 JVM 在启动时从 OS 区域设置中解析一次 `Locale.getDefault()`，并在任何应用程序代码运行之前将结果存储在内部。
@@ -45,8 +41,6 @@ Maven Surefire 派生一个新的 JVM 来运行测试。那个派生的 JVM 在 
 有一个例外：如果你通过 Surefire 的 `<argLine>` 将 `-Duser.language` 作为实际的 **JVM 启动参数**传递，它会包含在启动派生进程的 `java` 命令中，因此在区域设置初始化之前被读取。然而，来自 Maven 属性的 `<argLine>` 值（例如 `-Duser.language=${user.language}`）在父 Maven JVM 中求值后作为字符串传递，这再次在子 JVM 的区域设置设置之前运行——这条路径可以工作，但很脆弱且文档不足。
 </Aside>
 
----
-
 ## 为什么这特别影响 `LocalizationDelegate`
 
 `LocalizationDelegate` 在对象构造时从 `Locale.getDefault()` 初始化其区域设置字段：
@@ -56,8 +50,6 @@ private volatile Locale locale = Locale.getDefault();
 ```
 
 这是正确的行为：新构造的 `Localizable` 应该以应用程序的默认区域设置开始。但这意味着如果在测试时 `Locale.getDefault()` 返回非英语区域设置，则在明确调用 `setBundleLocale()` 之前构造的任何 `Localizable` 对象都将以该非英语区域设置加载其包。对英语字符串的断言将失败。
-
----
 
 ## 解决方案
 
@@ -83,23 +75,17 @@ ResourceBundle rb = ResourceBundle.getBundle("com.example.MyFrameBundle");
 ResourceBundle rb = ResourceBundle.getBundle("com.example.MyFrameBundle", Locale.ROOT);
 ```
 
----
-
 ## 规则
 
 > 在任何断言资源包中特定字符串值的测试中，在构造 `Localizable` 对象或调用 `getBundle()` 之前，始终将区域设置固定到显式值——`Locale.ROOT`、`Locale.ENGLISH`，或字符串所在的任何区域设置。
 
 永远不要在断言包内容的测试中依赖 `Locale.getDefault()`。它是 JVM 初始化的产物，而不是受控的测试输入。
 
----
-
 ## 测试 `Locale.getDefault()` 行为怎么办？
 
 某些测试合法地测试新构造的 `Localizable` 以 `Locale.getDefault()` 开始的契约。这些测试故意依赖区域设置，不应固定区域设置——那样会破坏其目的。
 
 该规则仅适用于断言特定字符串值的测试。断言*使用了哪个区域设置*（而非*返回了什么字符串*）的测试无需固定也可以。
-
----
 
 ## 验证区域设置健壮性
 

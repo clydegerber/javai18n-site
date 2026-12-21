@@ -1,11 +1,9 @@
 ---
 title: i18n-swing
-description: ロケール対応のSwingコンポーネント。アプリケーションのロケールが変わると、EDT上でテキスト、アイコン、ニーモニック、ツールチップ、アクセシビリティ属性を自動的に再適用します。
+description: ウィンドウのロケールが変わると、テキスト、アイコン、ニーモニック、ツールチップ、アクセシビリティ文字列をイベントディスパッチスレッドで読み込み直すSwingコンポーネント。Java 17+。
 ---
 
-import { LinkCard, CardGrid } from '@astrojs/starlight/components';
-
-`i18n-swing`は全ての標準Swingコンポーネントのドロップイン代替品を提供します。各`Resourceful*`クラスは対応するSwingコンポーネントを拡張し、アプリケーションのロケールが変わるとイベントディスパッチスレッド（EDT）上で全てのローカライズ可能なプロパティを自動的に再適用します。
+`i18n-swing`は、標準Swingコンポーネントそれぞれの`Resourceful`サブクラスと、`JFrame`、`JDialog`、`JWindow`の`Localizable`版を提供します。ウィンドウのロケールが変わると、そのウィンドウに結び付いたすべてのコンポーネントが、ローカライズ可能なプロパティをイベントディスパッチスレッドで読み込み直します。
 
 **アーティファクト:** `dev.javai18n:i18n-swing` · **必要環境:** Java 17+ · [Javadocを見る →](/docs/swing/)
 
@@ -22,8 +20,6 @@ module my.module {
     requires dev.javai18n.swing;
 }
 ```
-
----
 
 ## クイックスタート
 
@@ -73,11 +69,9 @@ MyFrame frame = MyFrame.create();
 Resource okResource = new Resource(frame, "okButton");
 ResourcefulJButton okButton = ResourcefulJButton.create(okResource);
 
-// UIをフランス語に切り替える — 全ての添付コンポーネントがEDT上で更新される
+// frameに結び付いたすべてのコンポーネントが、EDTでフランス語の値を読み込み直す
 frame.setBundleLocale(Locale.FRANCE);
 ```
-
----
 
 ## ローカライズ可能なコンテナ
 
@@ -89,7 +83,17 @@ frame.setBundleLocale(Locale.FRANCE);
 | `LocalizableJDialog` | `JDialog` | モーダルまたは非モーダルダイアログ；バンドルキー`"windowProperties"`は`FramePropertyBundle`を使用 |
 | `LocalizableJWindow` | `JWindow` | 装飾なしウィンドウ；バンドルキー`"windowProperties"`は`WindowPropertyBundle`を使用 |
 
----
+## ウィンドウごとのロケール
+
+`Localizable`なウィンドウはそれぞれ自分のロケールを持ち、コンポーネントは生成時に指定したソースに従います。2つのフレームで同時に別の言語を表示できます。
+
+```java
+MyFrame english = MyFrame.create();
+MyFrame french = MyFrame.create();
+french.setBundleLocale(Locale.FRENCH);   // englishは変わらない
+```
+
+ダイアログは独自の`Localizable`ソースにすることも、コンポーネントのソースとしてオーナーのフレームを使い、フレームと一緒に言語を切り替えることもできます。
 
 ## Resourcefulコンポーネント
 
@@ -187,8 +191,6 @@ frame.setBundleLocale(Locale.FRANCE);
 | `LocaleJMenuItem` | `ResourcefulJRadioButtonMenuItem` | ロケール名を表示；選択時にアプリケーションロケールを設定；アクティブなロケールのラジオボタンチェックマークを表示 |
 | `LookAndFeelJMenuItem` | `ResourcefulJMenuItem` | Look and Feel名を表示；選択時に適用 |
 
----
-
 ## プロパティバンドル
 
 | バンドル | 拡張 | フィールド |
@@ -207,11 +209,18 @@ frame.setBundleLocale(Locale.FRANCE);
 | `WindowPropertyBundle` | `ComponentPropertyBundle` | + icon images (list) |
 | `FramePropertyBundle` | `WindowPropertyBundle` | + title |
 
----
+## デモアプリケーション
+
+テストソースには、このページのほとんどのコンポーネントを使ったファイルエクスプローラーが含まれています。ディレクトリツリー、並べ替えできるファイルテーブル、タブ、内部フレーム、コンテキストメニュー、ローカライズされたダイアログがあります。実行中に「設定」メニューからロケールとルック・アンド・フィールを切り替えられます。リポジトリのクローンから次を実行します。
+
+```bash
+mvn test-compile exec:java -Dexec.classpathScope=test \
+    -Dexec.mainClass=dev.javai18n.swing.test.TestSwingApp
+```
 
 ## テストに関する注意事項
 
-`LocalizationDelegate`はオブジェクト構築時に`Locale.getDefault()`からlocaleを初期化します。Maven Surefireの`-Duser.language`フラグはフォークされたJVMの`Locale.getDefault()`を**変更しません**。
+`LocalizationDelegate`は、生成時に`Locale.getDefault()`からロケールを初期化します。Maven Surefireの`-Duser.language`は、フォークされたJVMの`Locale.getDefault()`を変更**しません**。SurefireはJVMのデフォルトロケールが決まった後で、`System.setProperty()`によってこの値を渡すからです。
 
 **ルール:** バンドルから特定の文字列値を検証するテストでは、`Localizable`オブジェクトを構築する前に常にロケールを明示的にピン設定してください：
 
@@ -225,9 +234,4 @@ ResourceBundle rb = ResourceBundle.getBundle(
 
 詳細な説明は[完全ガイド](/guides/surefire-locale-trap/)を参照してください。
 
----
-
-<CardGrid>
-  <LinkCard title="i18n-core" description="基盤ライブラリ" href="/libraries/core/" />
-  <LinkCard title="i18n-fx" description="JavaFXバインディング" href="/libraries/fx/" />
-</CardGrid>
+関連項目：[i18n-core](/ja/libraries/core/) · [i18n-fx](/ja/libraries/fx/)

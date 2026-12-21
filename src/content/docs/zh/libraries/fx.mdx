@@ -1,11 +1,11 @@
 ---
 title: i18n-fx
-description: 区域设置感知的 JavaFX 组件，当应用程序区域设置更改时，会在应用程序线程上自动重新应用文本、图形、样式、工具提示和无障碍属性。
+description: Stage 的 locale 改变时，在应用程序线程上重新加载文本、图形、样式、工具提示和无障碍字符串的 JavaFX 控件。Java 25+。
 ---
 
-import { LinkCard, CardGrid, Aside } from '@astrojs/starlight/components';
+import { Aside } from '@astrojs/starlight/components';
 
-`i18n-fx` 为每个标准 JavaFX 控件提供 Resourceful 包装器。每个组件在应用程序区域设置更改时，会在 JavaFX 应用程序线程上自动重新应用所有可本地化属性。
+`i18n-fx` 为每个标准 JavaFX 控件提供了 `Resourceful` 版本，另外还有菜单项、选项卡、表格列和工具提示，以及 `Localizable` 的 Stage 和 Popup。Stage 的 locale 改变时，附加到它的每个组件都会在 JavaFX 应用程序线程上重新加载其可本地化属性。
 
 **构件：** `dev.javai18n:i18n-fx` · **要求：** Java 25+ · [查看 Javadoc →](/docs/fx/)
 
@@ -22,8 +22,6 @@ module my.module {
     requires dev.javai18n.fx;
 }
 ```
-
----
 
 ## 快速入门
 
@@ -71,11 +69,9 @@ MyStage stage = MyStage.create();
 Resource okResource = new Resource(stage, "okButton");
 ResourcefulButton okButton = ResourcefulButton.create(okResource);
 
-// 将整个 UI 切换到法语 — 每个附加组件在 FX 线程上更新
+// 附加到 stage 的每个组件都在 FX 线程上重新加载法语值
 stage.setBundleLocale(Locale.FRANCE);
 ```
-
----
 
 ## 可本地化容器
 
@@ -83,8 +79,6 @@ stage.setBundleLocale(Locale.FRANCE);
 |---|---|---|
 | `LocalizableStage` | `Stage` | 所有顶层窗口。涵盖标准窗口、模态对话框（`initModality()`）和无装饰窗口（`initStyle()`）。包键 `"stageProperties"` 使用 `StagePropertyBundle`。 |
 | `LocalizablePopup` | `Popup` | 浮动非所有者窗口。`updateLocaleSpecificValues()` 在基类中是 no-op — 子类化以添加区域设置特定的弹出内容。 |
-
----
 
 ## Resourceful 组件
 
@@ -152,23 +146,62 @@ stage.setBundleLocale(Locale.FRANCE);
 | `ResourcefulTableColumn` | `TableColumn` | header text, graphic |
 | `ResourcefulTooltip` | `Tooltip` | text |
 
----
+## FXML
+
+每个 Resourceful 组件都有公共无参构造函数，因此可以由 `FXMLLoader` 创建。此时它还没有资源。加载完成后，控制器调用一次 `initialize(Resource)`，为每个组件提供 `Resource`：
+
+```xml
+<?import dev.javai18n.fx.ResourcefulButton?>
+...
+<ResourcefulButton fx:id="submitButton"/>
+```
+
+```java
+public class ContactController {
+    @FXML private ResourcefulButton submitButton;
+
+    public void postLoad(LocalizableStage stage) {
+        submitButton.initialize(new Resource(stage, "submitButton"));
+    }
+}
+```
+
+```java
+FXMLLoader loader = new FXMLLoader(getClass().getResource("Contact.fxml"));
+Parent root = loader.load();
+loader.<ContactController>getController().postLoad(stage);
+```
+
+此后这些组件会像其他组件一样跟随 Stage 的 locale。第二次调用 `initialize` 会抛出 `IllegalStateException`。
+
+## Swing 与 JavaFX 混用
+
+如果 i18n-swing 也在类路径或模块路径上，Swing 组件和 JavaFX 控件就可以共享同一个 `Localizable` 源。`SwingNode` 中的 `ResourcefulJLabel` 可以使用 Stage 作为源：
+
+```java
+SwingNode swingNode = new SwingNode();
+SwingUtilities.invokeLater(() -> {
+    JPanel panel = new JPanel();
+    panel.add(ResourcefulJLabel.create(new Resource(stage, "swingLabel")));
+    swingNode.setContent(panel);
+});
+```
+
+Stage 的 locale 改变时，Swing 标签在事件分派线程上更新，Stage 中的 JavaFX 控件在应用程序线程上更新。放在 Swing 窗口内 `JFXPanel` 中的 JavaFX 控件也以同样的方式工作。Stage 的资源包同时包含两个工具包的条目，每个条目都有自己的 `type`。
 
 ## 省略的组件
 
 <Aside type="note" title="ColorPicker 和 DatePicker">
-`ColorPicker` 和 `DatePicker` 被有意排除在外。
+`ColorPicker` 和 `DatePicker` 是有意不提供的。
 
-`ColorPickerSkin` 和 `DatePickerSkin` 都在内部调用 `Locale.getDefault()` 来获取区域设置敏感的文本。JavaFX 没有提供向这些皮肤注入显式区域设置的 API。唯一的解决方法是 `Locale.setDefault()`，这是一个 JVM 范围的操作。库永远不应该调用 `Locale.setDefault()` — 这样做将是一个未记录的全局副作用，会静默破坏应用程序中其他所有区域设置敏感的代码。
+`ColorPickerSkin` 和 `DatePickerSkin` 都在内部调用 `Locale.getDefault()` 来获取与 locale 相关的文本。JavaFX 没有提供为这些皮肤指定 locale 的 API。唯一的办法是调用 `Locale.setDefault()`，而这会影响整个 JVM。库不应该调用 `Locale.setDefault()`：那会在不声不响中改变应用里所有其他依赖 locale 的代码的 locale。
 
-将 `ColorPicker` 或 `DatePicker` 包装为 Resourceful 组件只会产生部分本地化：工具提示将遵循包区域设置，但皮肤自身的文本（"自定义颜色..."标签、月/星期名称标题）将继续使用 JVM 默认值。这种不一致会产生误导。
+把 `ColorPicker` 或 `DatePicker` 包装成 Resourceful 组件只能做到部分本地化：工具提示会跟随资源包的 locale，但皮肤自身的文本（“自定义颜色…”标签、月份和星期标题）仍会使用 JVM 默认 locale。这种不一致会造成误导。
 </Aside>
-
----
 
 ## 包中的字体和图形
 
-**字体**通过 `Style` 键存储为 CSS 样式字符串，并通过 `Node.setStyle()` 应用。这使得区域设置特定字体（如 CJK 字体）的配置变得简单：
+**字体**通过 `Style` 键以 CSS 样式字符串的形式存储，并通过 `Node.setStyle()` 应用。这样每个 locale 都可以使用自己的字体，例如 CJK 字体：
 
 ```json
 {
@@ -181,8 +214,6 @@ stage.setBundleLocale(Locale.FRANCE);
 ```
 
 **图形**存储为路径或 URL 字符串。`FXImageResourceLoader` 在 `setAttribute()` 时解析它并返回 `javafx.scene.image.Image`；组件在调用 `setGraphic()` 之前将其包装在 `new ImageView(image)` 中。
-
----
 
 ## 属性包
 
@@ -202,7 +233,13 @@ stage.setBundleLocale(Locale.FRANCE);
 | `TableColumnPropertyBundle` | — | header text, graphic |
 | `TooltipPropertyBundle` | — | text |
 
----
+## 演示应用
+
+测试源码中包含一个用这些组件构建的文件浏览器：目录树、可排序的文件表格、上下文菜单、预览和属性选项卡、一个 FXML 联系表单，以及一个混合 Swing 与 JavaFX 的窗口。运行时可以通过“首选项”菜单切换 locale。在仓库的克隆中执行：
+
+```bash
+mvn test-compile -Prun-demo
+```
 
 ## 测试说明
 
@@ -220,9 +257,4 @@ public static TestComponentSource create() {
 
 完整说明请参见[完整指南](/guides/surefire-locale-trap/)。
 
----
-
-<CardGrid>
-  <LinkCard title="i18n-core" description="基础库" href="/libraries/core/" />
-  <LinkCard title="i18n-swing" description="Swing 绑定" href="/libraries/swing/" />
-</CardGrid>
+另请参阅：[i18n-core](/zh/libraries/core/) · [i18n-swing](/zh/libraries/swing/)

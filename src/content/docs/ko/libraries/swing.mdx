@@ -1,11 +1,9 @@
 ---
 title: i18n-swing
-description: 로케일 인식 Swing 컴포넌트. 애플리케이션 로케일이 변경될 때 EDT에서 텍스트, 아이콘, 니모닉, 툴팁, 접근성 속성을 자동으로 재적용합니다.
+description: 창의 로케일이 바뀌면 텍스트, 아이콘, 니모닉, 툴팁, 접근성 문자열을 이벤트 디스패치 스레드에서 다시 불러오는 Swing 컴포넌트. Java 17+.
 ---
 
-import { LinkCard, CardGrid } from '@astrojs/starlight/components';
-
-`i18n-swing`은 모든 표준 Swing 컴포넌트의 드롭인 대체품을 제공합니다. 각 `Resourceful*` 클래스는 해당 표준 Swing 컴포넌트를 확장하고, 애플리케이션 로케일이 변경될 때 이벤트 디스패치 스레드(EDT)에서 모든 지역화 가능한 속성을 자동으로 재적용합니다.
+`i18n-swing`은 모든 표준 Swing 컴포넌트의 `Resourceful` 하위 클래스와 `JFrame`, `JDialog`, `JWindow`의 `Localizable` 버전을 제공합니다. 창의 로케일이 바뀌면 그 창에 연결된 모든 컴포넌트가 지역화 가능한 속성을 이벤트 디스패치 스레드에서 다시 불러옵니다.
 
 **아티팩트:** `dev.javai18n:i18n-swing` · **요구 사항:** Java 17+ · [Javadoc 보기 →](/docs/swing/)
 
@@ -22,8 +20,6 @@ module my.module {
     requires dev.javai18n.swing;
 }
 ```
-
----
 
 ## 빠른 시작
 
@@ -73,11 +69,9 @@ MyFrame frame = MyFrame.create();
 Resource okResource = new Resource(frame, "okButton");
 ResourcefulJButton okButton = ResourcefulJButton.create(okResource);
 
-// 전체 UI를 프랑스어로 전환 — 첨부된 모든 컴포넌트가 EDT에서 업데이트됨
+// frame에 연결된 모든 컴포넌트가 EDT에서 프랑스어 값을 다시 불러온다
 frame.setBundleLocale(Locale.FRANCE);
 ```
-
----
 
 ## 지역화 가능한 컨테이너
 
@@ -89,7 +83,17 @@ frame.setBundleLocale(Locale.FRANCE);
 | `LocalizableJDialog` | `JDialog` | 모달 또는 비모달 대화상자; 번들 키 `"windowProperties"`는 `FramePropertyBundle` 사용 |
 | `LocalizableJWindow` | `JWindow` | 장식 없는 창; 번들 키 `"windowProperties"`는 `WindowPropertyBundle` 사용 |
 
----
+## 창마다 다른 로케일
+
+`Localizable` 창은 각자 자신의 로케일을 가지며, 컴포넌트는 생성할 때 지정한 소스를 따릅니다. 두 프레임이 동시에 서로 다른 언어를 보여 줄 수 있습니다.
+
+```java
+MyFrame english = MyFrame.create();
+MyFrame french = MyFrame.create();
+french.setBundleLocale(Locale.FRENCH);   // english는 그대로
+```
+
+대화상자는 자체 `Localizable` 소스가 될 수도 있고, 컴포넌트가 소유자 프레임을 소스로 사용해 프레임과 함께 언어를 바꿀 수도 있습니다.
 
 ## Resourceful 컴포넌트
 
@@ -187,8 +191,6 @@ frame.setBundleLocale(Locale.FRANCE);
 | `LocaleJMenuItem` | `ResourcefulJRadioButtonMenuItem` | 로케일 이름 표시; 선택 시 애플리케이션 로케일 설정; 활성 로케일에 라디오 버튼 체크 표시 |
 | `LookAndFeelJMenuItem` | `ResourcefulJMenuItem` | Look and Feel 이름 표시; 선택 시 적용 |
 
----
-
 ## 속성 번들
 
 | 번들 | 확장 | 필드 |
@@ -207,11 +209,18 @@ frame.setBundleLocale(Locale.FRANCE);
 | `WindowPropertyBundle` | `ComponentPropertyBundle` | + icon images (list) |
 | `FramePropertyBundle` | `WindowPropertyBundle` | + title |
 
----
+## 데모 애플리케이션
+
+테스트 소스에는 이 페이지의 컴포넌트 대부분을 사용하는 파일 탐색기가 들어 있습니다. 디렉터리 트리, 정렬 가능한 파일 테이블, 탭, 내부 프레임, 컨텍스트 메뉴, 지역화된 대화상자가 있습니다. 실행 중에 환경설정 메뉴에서 로케일과 룩앤필을 바꿀 수 있습니다. 저장소를 클론한 곳에서 다음을 실행하세요.
+
+```bash
+mvn test-compile exec:java -Dexec.classpathScope=test \
+    -Dexec.mainClass=dev.javai18n.swing.test.TestSwingApp
+```
 
 ## 테스트 참고 사항
 
-`LocalizationDelegate`는 객체 구성 시점에 `Locale.getDefault()`에서 로케일을 초기화합니다. Maven Surefire의 `-Duser.language` 플래그는 포크된 JVM에서 `Locale.getDefault()`를 **변경하지 않습니다**.
+`LocalizationDelegate`는 생성될 때 `Locale.getDefault()`로 로케일을 초기화합니다. Maven Surefire의 `-Duser.language`는 포크된 JVM의 `Locale.getDefault()`를 바꾸지 **않습니다**. Surefire는 JVM의 기본 로케일이 이미 정해진 뒤에 `System.setProperty()`로 이 값을 넘기기 때문입니다.
 
 **규칙:** 번들에서 특정 문자열 값을 확인하는 모든 테스트에서는 `Localizable` 객체를 구성하기 전에 항상 로케일을 명시적으로 고정하세요:
 
@@ -225,9 +234,4 @@ ResourceBundle rb = ResourceBundle.getBundle(
 
 자세한 설명은 [전체 가이드](/guides/surefire-locale-trap/)를 참조하세요.
 
----
-
-<CardGrid>
-  <LinkCard title="i18n-core" description="기반 라이브러리" href="/libraries/core/" />
-  <LinkCard title="i18n-fx" description="JavaFX 바인딩" href="/libraries/fx/" />
-</CardGrid>
+함께 보기: [i18n-core](/ko/libraries/core/) · [i18n-fx](/ko/libraries/fx/)

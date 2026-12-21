@@ -1,9 +1,9 @@
 ---
 title: i18n-core
-description: 基盤ライブラリ — 多態的リソース継承、JSON/XMLバンドル、ロケール変更イベント、Java 17+向けの完全なJPMSサポート。
+description: 基盤ライブラリ。クラス階層に沿ったバンドル、型付きエントリを持つJSON・XMLバンドル、ロケール変更イベント、クラスパスとモジュールパスの両方への配置。Java 17+。
 ---
 
-import { Tabs, TabItem, LinkCard, CardGrid } from '@astrojs/starlight/components';
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 
 `i18n-core`は標準の`ResourceBundle` APIを多態的継承、型付きJSON/XMLバンドル、ロケール変更イベントで拡張します。UI依存性がなく、あらゆるJavaアプリケーションで動作します。
 
@@ -22,8 +22,6 @@ module my.module {
     requires dev.javai18n.core;
 }
 ```
-
----
 
 ## コア抽象クラス
 
@@ -49,9 +47,7 @@ AbstractButtonPropertyBundle bundle =
 
 ### `AttributeCollection`
 
-JSONまたはXMLリソースファイルからデシリアライズされた型付きプロパティコンテナです。コンポーネントのローカライズされたプロパティを定義するために実装します。コード生成もアノテーションプロセッサも不要で、`setAttribute(String, Object)`メソッドを持つクラスだけが必要です。
-
----
+JSONまたはXMLのリソースファイルからデシリアライズされる、型付きプロパティの集まりです。コンポーネントのローカライズされたプロパティを定義するために実装します。引数なしのpublicコンストラクタと`setAttribute(String, Object)`メソッドを持つ普通のクラスで、ビルド時に生成されるものはありません。
 
 ## リソースバンドルの読み込み
 
@@ -64,20 +60,16 @@ JSONまたはXMLリソースファイルからデシリアライズされた型�
 | 3 | XML | `MyFrameBundle.xml` |
 | 4 | Properties | `MyFrameBundle.properties` |
 
-クラスパスとJPMSモジュールパスのどちらのデプロイメントでも同じ読み込み戦略が使用されます。
-
----
+検索方法はクラスパスでもモジュールパスでも同じです。
 
 ## 多態的継承
 
-バンドルはクラス階層に従います。`LocalizationDelegate`がキーを解決する際、具象クラスから全ての`Localizable`スーパークラスを遡り、`NestedResourceBundle`チェーンを構築します。サブクラスのバンドルには上書きするエントリのみが必要で、それ以外は親に委譲されます。
+バンドルはクラス階層に沿います。`LocalizationDelegate`はキーを解決するとき、具象クラスからすべての`Localizable`スーパークラスをたどり、`NestedResourceBundle`のチェーンを作ります。サブクラスのバンドルには上書きするエントリだけが必要で、それ以外のキーは親クラスのバンドルで検索されます。
 
 ```
 MyFrame          →  MyFrameBundle.json         (タイトルを上書き)
   └─ LocalizableJFrame  →  LocalizableJFrameBundle.json  (ウィンドウの基本プロパティ)
 ```
-
----
 
 ## JSONバンドルの形式
 
@@ -99,7 +91,7 @@ MyFrame          →  MyFrameBundle.json         (タイトルを上書き)
 }
 ```
 
-ロケールバリアントには、異なるキーのエントリのみ含める必要があります — バリアントに存在しないキーはデフォルトバンドルにフォールバックします。ただし、含まれているエントリはすべての属性を提供する必要があります。属性が欠けている場合は `null` に解決され、同じキーのデフォルトロケールの値にはなりません。
+ロケールのバリアントには、値が異なるキーのエントリだけが必要です。バリアントにないキーはデフォルトのバンドルにフォールバックします。ただし、存在するエントリはすべての属性を指定しなければなりません。指定しなかった属性はデフォルトロケールの値ではなく`null`になります。
 
 ```json
 {
@@ -111,8 +103,6 @@ MyFrame          →  MyFrameBundle.json         (タイトルを上書き)
     }
 }
 ```
-
----
 
 ## ロケール変更イベント
 
@@ -129,24 +119,71 @@ myFrame.addLocaleEventListener(event -> {
 myFrame.setBundleLocale(Locale.JAPAN);
 ```
 
----
+## クラスパスとモジュールパス
 
-## JPMSモジュール宣言
+アプリケーションをクラスパスで動かしても、JPMSモジュールとして動かしても、同じ`Localizable`クラスと同じバンドルファイルが使えます。違うのは配置のための宣言だけです。
+
+**クラスパスでは**、追加の宣言は不要です。i18n-coreは`META-INF/services`を通じて`ResourceBundleControlProvider`を登録するので、標準の`ResourceBundle`検索がそのままJSONとXMLのバンドルを扱えます。
+
+**モジュールパスでは**、JDKはモジュールのバンドルを`ResourceBundleProvider`サービス経由でしか見つけません。`Localizable`クラスごとにプロバイダインタフェースを宣言し、`module-info.java`に記載します。モジュール内のプロバイダインタフェースは1つのクラスでまとめて実装できます。
 
 ```java
 module my.module {
     requires dev.javai18n.core;
 
-    // モジュール内の各Localizableクラスに対して:
-    uses com.example.MyFrameProvider;
-    provides com.example.MyFrameProvider
+    uses com.example.spi.MyFrameProvider;
+    provides com.example.spi.MyFrameProvider
         with com.example.spi.ModuleProviderImpl;
 }
 ```
 
-モジュールパス上の各`Localizable`クラスには、`ResourceBundleProvider`を拡張する対応するSPIインターフェースが必要です。単一の`ModuleProviderImpl`がモジュール内の全てのインターフェースを実装できます。
+```java
+public interface MyFrameProvider extends ResourceBundleProvider {}
 
----
+public class ModuleProviderImpl extends AssociativeResourceBundleProvider
+        implements MyFrameProvider {}
+```
+
+モジュールパスでは、各モジュールが最初のバンドルを読み込む前に`GetResourceBundleCallback`を1つ登録します。クラスパスではすべてのクラスが1つの名前のないモジュールを共有し、i18n-core自身のコールバックがそれを処理します。バンドルはクラス階層に従うため、モジュール内のクラスがi18n-swingやi18n-fxのクラスを継承しても、各階層のバンドルはそれを所有するモジュールから読み込まれます。
+
+i18n-core、i18n-swing、i18n-fxは、リリースのたびに両方のモードで全テストスイートを実行しています。
+
+## ローカライズされたログ
+
+`LocalizableLogger`は`System.Logger`と`Localizable`の両方を実装します。ログメッセージはリソースバンドルのキーなので、ログはロガーのロケールで出力され、`setBundleLocale()`を呼ぶとその言語が切り替わります。
+
+独自のメッセージを記録するには、自分のモジュールでサブクラスを作り、バンドルを用意します。サブクラスのバンドルは、ほかのバンドルが親クラスのバンドルを継承するのと同じように、フレームワーク自身のメッセージを継承します。
+
+```java
+public class AppLogger extends LocalizableLogger {
+    static {
+        MyModuleRegistrar.ensureRegistered();
+    }
+
+    public static AppLogger create(String name) {
+        AppLogger logger = new AppLogger(name);
+        logger.logger = System.LoggerFinder.getLoggerFinder().getLocalizedLogger(
+                name, logger.getResourceBundle(), AppLogger.class.getModule());
+        return logger;
+    }
+
+    protected AppLogger(String name) {
+        super(name);
+    }
+}
+```
+
+```properties
+# AppLoggerBundle_ja.properties
+file.opened={0} を開きました
+```
+
+```java
+AppLogger log = AppLogger.create("com.example");
+log.log(System.Logger.Level.INFO, "file.opened", path);
+```
+
+i18n-swingの`SwingLogger`とi18n-fxの`FXLogger`も、この方法で作られています。
 
 ## クイックスタート
 
@@ -175,15 +212,9 @@ ResourceBundle rb = frame.getResourceBundle();
 </TabItem>
 <TabItem label="モジュールパス">
 
-モジュールに`GetResourceBundleCallback`シングルトンを登録し、`module-info.java`に`uses` / `provides`を宣言します。完全な例については、上記の[JPMSセクション](#jpmsモジュール宣言)とリポジトリのテストモジュールを参照してください。
+モジュール内で`GetResourceBundleCallback`のシングルトンを登録し、`module-info.java`で`uses` / `provides`を宣言します。完全な例は、上の[クラスパスとモジュールパス](#クラスパスとモジュールパス)とリポジトリのテストモジュールを参照してください。
 
 </TabItem>
 </Tabs>
 
----
-
-<CardGrid>
-  <LinkCard title="i18n-swing" description="Swingコンポーネントバインディング" href="/libraries/swing/" />
-  <LinkCard title="i18n-fx" description="JavaFXコンポーネントバインディング" href="/libraries/fx/" />
-  <LinkCard title="設計原則" description="ライブラリがこのように設計された理由" href="/about/design-principles/" />
-</CardGrid>
+関連項目：[i18n-swing](/ja/libraries/swing/) · [i18n-fx](/ja/libraries/fx/) · [設計原則](/ja/about/design-principles/)

@@ -1,101 +1,137 @@
 ---
 title: javai18n
-description: Locale-bewusste Java-Komponenten für Swing und JavaFX, die sich sofort aktualisieren, wenn die Anwendungslocale geändert wird.
+description: Java-Bibliotheken zur Internationalisierung. i18n-core erweitert ResourceBundle um Vererbung entlang der Klassenhierarchie, JSON- und XML-Bundles und Locale-Ereignisse; i18n-swing und i18n-fx bauen darauf Swing- und JavaFX-Komponenten auf.
 template: splash
 hero:
-  tagline: Java-Internationalisierung, die Schritt hält. Locale-bewusste Swing- und JavaFX-Komponenten, die jede Beschriftung, jeden Tooltip, jedes Symbol und jedes Barrierefreiheitsattribut sofort aktualisieren, wenn sich die Locale ändert — auf dem richtigen Thread, ohne Boilerplate.
+  title: "Java-Lokalisierung, die Ihre Klassenhierarchie kennt"
+  tagline: "In javai18n ist Lokalisierung Teil Ihres Klassendesigns. Eine Klasse, die <code>Localizable</code> implementiert, erhält ein eigenes Locale und ein nach der Klasse benanntes Resource Bundle. Das Bundle einer Unterklasse erbt vom Bundle der Elternklasse, so wie ihre Methoden erben, und enthält daher nur die Schlüssel, die es ändert. Ein <code>Resourceful</code>-Objekt, etwa eine Schaltfläche, bezieht seinen Inhalt aus einem Schlüssel im Bundle seiner Quelle und lädt ihn neu, wenn sich das Locale der Quelle ändert. Die Bibliothek <code>i18n-core</code> stellt dieses Modell bereit, mit typisierten Einträgen in JSON oder XML, auf dem Classpath wie auf dem Modulpfad; i18n-swing und i18n-fx wenden es auf die Standardkomponenten von Swing und JavaFX an."
   actions:
-    - text: Loslegen
+    - text: Mit i18n-core beginnen
       link: /de/libraries/core/
-      icon: right-arrow
-    - text: GitHub
+    - text: Quellcode auf GitHub
       link: https://github.com/clydegerber
-      icon: github
-      variant: minimal
 ---
 
-import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+## Bibliotheken
 
-## Drei Bibliotheken, ein Modell
+<ul class="library-list">
+  <li><a href="/de/libraries/core/">i18n-core</a><span>Locale-Ereignisse, Bundles, die der Klassenhierarchie folgen, und JSON- und XML-Bundles mit typisierten Einträgen. Keine UI-Abhängigkeit.</span><span class="req">Java 17+</span></li>
+  <li><a href="/de/libraries/swing/">i18n-swing</a><span>Localizable Frames, Dialoge und Fenster sowie eine Resourceful-Unterklasse jeder Standard-Swing-Komponente.</span><span class="req">Java 17+</span></li>
+  <li><a href="/de/libraries/fx/">i18n-fx</a><span>Localizable Stages und Popups sowie Resourceful-Versionen der JavaFX-Controls, Menüeinträge, Tabs, Tabellenspalten und Tooltips.</span><span class="req">Java 25+</span></li>
+  <li><a href="/de/libraries/icui18n/">icui18n</a><span>Dasselbe Modell in C++, aufgebaut auf ICU-Resource-Bundles.</span><span class="req">C++20, ICU4C</span></li>
+</ul>
 
-<CardGrid stagger>
-  <Card title="i18n-core" icon="puzzle">
-    Das Fundament. Polymorphe Ressourcenvererbung, JSON/XML-Bundles, Locale-Änderungsereignisse und vollständige JPMS-Unterstützung. Funktioniert mit jedem Java-UI-Toolkit oder ohne.
+## Was die Bibliotheken tun
 
-    [Bibliothek ansehen →](/de/libraries/core/)
-  </Card>
-  <Card title="i18n-swing" icon="laptop">
-    Swing-Bindings. Direkter Ersatz für jede Standard-Swing-Komponente — Schaltflächen, Menüs, Tabellen, Dialoge — die alle lokalisierbaren Eigenschaften auf dem EDT neu anwenden, wenn sich die Locale ändert.
+<div class="features">
+<p class="feature-group"><a href="/de/libraries/core/">i18n-core</a></p>
+<div>
 
-    [Bibliothek ansehen →](/de/libraries/swing/)
-  </Card>
-  <Card title="i18n-fx" icon="star">
-    JavaFX-Bindings. Resourceful-Wrapper für jedes Standard-JavaFX-Control — einschließlich MenuItem, Tab, TableColumn und Tooltip — automatisch auf dem Application Thread aktualisiert.
+### Localizable und Resourceful
 
-    [Bibliothek ansehen →](/de/libraries/fx/)
-  </Card>
-</CardGrid>
+Ein `Localizable`-Objekt besitzt ein Locale und ein Resource Bundle und benachrichtigt seine Listener, wenn sich das Locale ändert. Ein `Resourceful`-Objekt bezieht seinen Inhalt aus einer `Resource`, also einer `Localizable`-Quelle und einem Schlüssel, und folgt damit dem Locale dieser Quelle. Implementieren Sie die Interfaces in einer beliebigen Klasse oder erweitern Sie `LocalizableImpl`.
 
-## So funktioniert es
+</div>
+<div>
 
-```java
-// 1. Ihr Frame ist die Locale-Ereignisquelle
-public class MeinFrame extends LocalizableJFrame { ... }
+### Bundles erben entlang der Klassenhierarchie
 
-// 2. Komponenten deklarieren, was sie anzeigen
-Resource okResource = new Resource(meinFrame, "okButton");
-ResourcefulJButton okButton = ResourcefulJButton.create(okResource);
+Das Bundle einer Unterklasse enthält nur die Schlüssel, die sie ändert. Die Suche prüft das Bundle der Unterklasse samt Locale-Fallback, bevor sie zum Bundle der Elternklasse übergeht, so wie ein Methodenaufruf aufgelöst wird.
 
-// 3. Ein Aufruf aktualisiert alles
-meinFrame.setBundleLocale(Locale.GERMANY);
-// → jede an meinFrame angehängte Resourceful-Komponente
-//   wendet ihren deutschen Text, Mnemonik, Symbol, Tooltip
-//   und Barrierefreiheitsattribute auf dem EDT erneut an
+</div>
+<div>
+
+### Classpath oder Modulpfad, derselbe Code
+
+Dieselben Klassen und Bundle-Dateien laden über den Classpath oder als JPMS-Module. Der Umstieg auf Module fügt eine `module-info.java` und Provider-Deklarationen hinzu; Code und Bundles bleiben, wie sie sind. Jede Testsuite läuft in beiden Modi.
+
+</div>
+<div>
+
+### Lokalisiertes Logging
+
+`LocalizableLogger` ist ein `System.Logger`, dessen Meldungen Bundle-Schlüssel sind. Ändert man sein Locale, ändert sich die Sprache der Log-Ausgabe. Leiten Sie in Ihrem eigenen Modul davon ab, um Ihre eigenen Meldungen zu loggen.
+
+</div>
+<div>
+
+### Typisierte Einträge in JSON und XML
+
+Ein Bundle-Eintrag kann ein Objekt sein, etwa Text, Mnemonic, Icon und Tooltip eines Buttons zusammen. Es wird kein Code generiert, und Bundles als Java-Klassen und `.properties`-Dateien funktionieren weiterhin.
+
+</div>
+<div>
+
+### Locale-Wechsel sind Ereignisse
+
+Ein Aufruf von `setBundleLocale()` an einem Fenster sendet ein `LocaleEvent` an jede daran angebundene Komponente, und jede Komponente lädt ihre eigenen Eigenschaften neu. Nichts muss neu aufgebaut werden.
+
+</div>
+<p class="feature-group"><a href="/de/libraries/swing/">i18n-swing</a></p>
+<div>
+
+### Ein Locale pro Fenster
+
+Das Locale gehört zu jedem `Localizable`-Objekt, nicht zur JVM, deshalb können zwei Fenster gleichzeitig zwei Sprachen zeigen. Die Bibliotheken rufen nie `Locale.setDefault()` auf.
+
+</div>
+<div>
+
+### Aktualisierungen laufen im UI-Thread
+
+Swing-Komponenten aktualisieren sich im Event Dispatch Thread, JavaFX-Controls im Application Thread, egal welcher Thread das Locale geändert hat.
+
+</div>
+<p class="feature-group"><a href="/de/libraries/fx/">i18n-fx</a></p>
+<div>
+
+### FXML
+
+Jede i18n-fx-Komponente hat einen Konstruktor ohne Argumente für `FXMLLoader`. Nach dem Laden weist der Controller jeder Komponente ihre Ressource zu, indem er `initialize(Resource)` aufruft.
+
+</div>
+<div>
+
+### Swing und JavaFX in einer Anwendung
+
+Swing-Komponenten in einem `SwingNode` und JavaFX-Controls in einem `JFXPanel` können ihre Ressourcen aus demselben Fenster beziehen wie alles um sie herum. Ein einziger Locale-Wechsel aktualisiert beide Toolkits, jedes in seinem eigenen Thread.
+
+</div>
+</div>
+
+## In Aktion sehen
+
+i18n-swing und i18n-fx enthalten in ihren Testquellen jeweils einen Datei-Explorer. Seine Sprache lässt sich während der Laufzeit über das Menü „Einstellungen“ wechseln, und jede Beschriftung, jedes Menü, jede Spaltenüberschrift und jeder Dialog stammt aus Bundles. Die Swing-Version kann außerdem das Look and Feel wechseln; die JavaFX-Version öffnet zusätzlich ein FXML-Formular und ein Fenster, das Swing und JavaFX mischt. Um eine der beiden zu starten, klonen Sie das Repository und führen aus:
+
+```bash
+# i18n-swing
+mvn test-compile exec:java -Dexec.classpathScope=test \
+    -Dexec.mainClass=dev.javai18n.swing.test.TestSwingApp
+
+# i18n-fx
+mvn test-compile -Prun-demo
 ```
-
-## Hauptmerkmale
-
-<CardGrid>
-  <Card title="Ereignisgesteuert" icon="forward-slash">
-    Ein einziger `setBundleLocale()`-Aufruf sendet ein `LocaleEvent` an jede registrierte Komponente. Kein Polling, kein manuelles Aktualisieren.
-  </Card>
-  <Card title="Polymorphe Bundles" icon="seti:json">
-    Bundles folgen der Klassenhierarchie. Unterklassen erben Elterneinträge und überschreiben nur, was sich ändert.
-  </Card>
-  <Card title="JSON- und XML-Bundles" icon="document">
-    Umfangreiche, typisierte Bundle-Einträge ohne Codegenerierung. Eine `AttributeCollection` mit Text, Symbolpfad, Mnemonik und Tooltip ist ein einfaches JSON-Objekt in Ihrer Ressourcendatei.
-  </Card>
-  <Card title="Thread-sicher by Design" icon="approve-check-circle">
-    Die gesamte Locale-Ereigniszustellung wird auf dem EDT (Swing) oder dem JavaFX Application Thread verarbeitet. Kein `SwingUtilities.invokeLater()` erforderlich.
-  </Card>
-  <Card title="JPMS nativ" icon="setting">
-    Classpath- und Module-Path-Deployments werden unterstützt und getestet. Das Modulsystem ist kein nachträglicher Gedanke.
-  </Card>
-  <Card title="Keine globalen Seiteneffekte" icon="warning">
-    Die Bibliothek ruft niemals `Locale.setDefault()` auf. Objektspezifische Bundle-Locales lassen den Rest Ihrer JVM unberührt.
-  </Card>
-</CardGrid>
 
 ## Installation
 
-Alle drei Bibliotheken sind auf Maven Central unter `dev.javai18n` verfügbar.
+Alle drei Java-Bibliotheken liegen auf Maven Central unter `dev.javai18n`. Die Swing- und JavaFX-Bibliotheken bringen i18n-core mit.
 
 ```xml
-<!-- Fundament (transitiv von den UI-Bindings einbezogen) -->
+<!-- Nur Core -->
 <dependency>
     <groupId>dev.javai18n</groupId>
     <artifactId>i18n-core</artifactId>
     <version>1.4.7</version>
 </dependency>
 
-<!-- Swing-Bindings (Java 17+) -->
+<!-- Swing (Java 17+) -->
 <dependency>
     <groupId>dev.javai18n</groupId>
     <artifactId>i18n-swing</artifactId>
     <version>1.2.9</version>
 </dependency>
 
-<!-- JavaFX-Bindings (Java 25+) -->
+<!-- JavaFX (Java 25+) -->
 <dependency>
     <groupId>dev.javai18n</groupId>
     <artifactId>i18n-fx</artifactId>

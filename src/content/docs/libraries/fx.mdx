@@ -1,11 +1,11 @@
 ---
 title: i18n-fx
-description: Locale-aware JavaFX components that automatically re-apply text, graphics, styles, tooltips, and accessibility attributes on the Application Thread when the application locale changes.
+description: JavaFX controls that reload their text, graphics, styles, tooltips and accessibility strings on the Application Thread when their stage's locale changes. Java 25+.
 ---
 
-import { LinkCard, CardGrid, Aside } from '@astrojs/starlight/components';
+import { Aside } from '@astrojs/starlight/components';
 
-`i18n-fx` provides Resourceful wrappers for every standard JavaFX control. Each component automatically re-applies all localizable properties on the JavaFX Application Thread when the application locale changes.
+`i18n-fx` has a `Resourceful` version of each standard JavaFX control, plus menu items, tabs, table columns and tooltips, and a `Localizable` stage and popup. When a stage's locale changes, every component attached to it reloads its localizable properties on the JavaFX Application Thread.
 
 **Artifact:** `dev.javai18n:i18n-fx` · **Requires:** Java 25+ · [View Javadoc →](/docs/fx/)
 
@@ -22,8 +22,6 @@ module my.module {
     requires dev.javai18n.fx;
 }
 ```
-
----
 
 ## Quick start
 
@@ -71,11 +69,9 @@ MyStage stage = MyStage.create();
 Resource okResource = new Resource(stage, "okButton");
 ResourcefulButton okButton = ResourcefulButton.create(okResource);
 
-// Switch the entire UI to French — every attached component updates on the FX thread
+// Every component attached to stage reloads its French values on the FX thread
 stage.setBundleLocale(Locale.FRANCE);
 ```
-
----
 
 ## Localizable containers
 
@@ -83,8 +79,6 @@ stage.setBundleLocale(Locale.FRANCE);
 |---|---|---|
 | `LocalizableStage` | `Stage` | All top-level windows. Covers standard windows, modal dialogs (`initModality()`), and undecorated windows (`initStyle()`). Bundle key `"stageProperties"` uses `StagePropertyBundle`. |
 | `LocalizablePopup` | `Popup` | Floating unowned window. `updateLocaleSpecificValues()` is a no-op in the base class — subclass to add locale-specific popup content. |
-
----
 
 ## Resourceful components
 
@@ -152,23 +146,62 @@ The base set of localized properties for every Resourceful `Node` is: **name, st
 | `ResourcefulTableColumn` | `TableColumn` | header text, graphic |
 | `ResourcefulTooltip` | `Tooltip` | text |
 
----
+## FXML
+
+Every Resourceful component has a public no-argument constructor, so `FXMLLoader` can create it. It has no resource at that point. After loading, the controller gives each component its `Resource` by calling `initialize(Resource)` once:
+
+```xml
+<?import dev.javai18n.fx.ResourcefulButton?>
+...
+<ResourcefulButton fx:id="submitButton"/>
+```
+
+```java
+public class ContactController {
+    @FXML private ResourcefulButton submitButton;
+
+    public void postLoad(LocalizableStage stage) {
+        submitButton.initialize(new Resource(stage, "submitButton"));
+    }
+}
+```
+
+```java
+FXMLLoader loader = new FXMLLoader(getClass().getResource("Contact.fxml"));
+Parent root = loader.load();
+loader.<ContactController>getController().postLoad(stage);
+```
+
+From then on the components follow the stage's locale like any others. Calling `initialize` a second time throws `IllegalStateException`.
+
+## Swing and JavaFX together
+
+With i18n-swing also on the class path or module path, Swing components and JavaFX controls can share a `Localizable` source. A `ResourcefulJLabel` inside a `SwingNode` can use the stage as its source:
+
+```java
+SwingNode swingNode = new SwingNode();
+SwingUtilities.invokeLater(() -> {
+    JPanel panel = new JPanel();
+    panel.add(ResourcefulJLabel.create(new Resource(stage, "swingLabel")));
+    swingNode.setContent(panel);
+});
+```
+
+When the stage's locale changes, the Swing label updates on the Event Dispatch Thread and the stage's JavaFX controls on the Application Thread. JavaFX controls in a `JFXPanel` inside a Swing window work the same way. The stage's bundle holds the entries for both toolkits, each with its own `type`.
 
 ## Omitted components
 
 <Aside type="note" title="ColorPicker and DatePicker">
 `ColorPicker` and `DatePicker` are intentionally absent.
 
-Both `ColorPickerSkin` and `DatePickerSkin` retrieve locale-sensitive text by calling `Locale.getDefault()` internally. JavaFX provides no API to inject an explicit locale into these skins. The only workaround is `Locale.setDefault()`, which is a JVM-wide operation. A library must never call `Locale.setDefault()` — doing so would be an undocumented global side effect that silently breaks any other locale-sensitive code in the application.
+Both `ColorPickerSkin` and `DatePickerSkin` retrieve locale-sensitive text by calling `Locale.getDefault()` internally. JavaFX provides no API to inject an explicit locale into these skins. The only workaround is `Locale.setDefault()`, which is a JVM-wide operation. A library should not call `Locale.setDefault()`: it would change the locale for every other piece of locale-sensitive code in the application without saying so.
 
 Wrapping `ColorPicker` or `DatePicker` as Resourceful components would produce only partial localization: the tooltip would follow the bundle locale, but the skin's own text (the "Custom Color…" label, month/day-name headers) would continue to use the JVM default. This inconsistency would be misleading.
 </Aside>
 
----
-
 ## Fonts and graphics in bundles
 
-**Font** is stored as a CSS style string via the `Style` key and applied via `Node.setStyle()`. This makes locale-specific fonts — such as CJK typefaces — straightforward to configure:
+**Font** is stored as a CSS style string via the `Style` key and applied via `Node.setStyle()`. This lets a locale use its own font, such as a CJK typeface:
 
 ```json
 {
@@ -181,8 +214,6 @@ Wrapping `ColorPicker` or `DatePicker` as Resourceful components would produce o
 ```
 
 **Graphic** is stored as a path or URL string. `FXImageResourceLoader` resolves it at `setAttribute()` time and returns a `javafx.scene.image.Image`; the component wraps it in `new ImageView(image)` before calling `setGraphic()`.
-
----
 
 ## Property bundles
 
@@ -202,7 +233,13 @@ Wrapping `ColorPicker` or `DatePicker` as Resourceful components would produce o
 | `TableColumnPropertyBundle` | — | header text, graphic |
 | `TooltipPropertyBundle` | — | text |
 
----
+## Demo application
+
+The test sources include a file explorer built from these components: a directory tree, a sortable file table, a context menu, preview and properties tabs, an FXML contact form, and a window that mixes Swing and JavaFX. The Preferences menu changes the locale while it runs. From a clone of the repository:
+
+```bash
+mvn test-compile -Prun-demo
+```
 
 ## Testing notes
 
@@ -220,9 +257,4 @@ public static TestComponentSource create() {
 
 See the [full guide](/guides/surefire-locale-trap/) for the complete explanation.
 
----
-
-<CardGrid>
-  <LinkCard title="i18n-core" description="Foundation library" href="/libraries/core/" />
-  <LinkCard title="i18n-swing" description="Swing bindings" href="/libraries/swing/" />
-</CardGrid>
+See also: [i18n-core](/libraries/core/) · [i18n-swing](/libraries/swing/)

@@ -7,8 +7,6 @@ import { Aside } from '@astrojs/starlight/components';
 
 Se avete mai scritto un test che supera la verifica sulla vostra macchina di sviluppo in inglese ma fallisce su un server CI con una locale del SO diversa — o viceversa — avete probabilmente incontrato questa trappola.
 
----
-
 ## Il sintomo
 
 Avete un test che costruisce un oggetto localizzabile e poi verifica un valore di stringa in inglese dal suo bundle di risorse:
@@ -29,8 +27,6 @@ expected: <File> but was: <Fichier>
 
 Aggiungete `-Duser.language=en` alla vostra configurazione Maven Surefire. Il test fallisce ancora.
 
----
-
 ## Perché `-Duser.language` non aiuta
 
 La JVM risolve `Locale.getDefault()` una volta all'avvio, dalle impostazioni della locale del SO. Memorizza il risultato internamente prima che venga eseguito qualsiasi codice dell'applicazione.
@@ -45,8 +41,6 @@ Il risultato: `-Duser.language=fr` nella riga di comando Maven o in `<argLine>` 
 C'è un'eccezione: se passate `-Duser.language` come **argomento di lancio JVM** tramite `<argLine>` di Surefire, è incluso nel comando `java` che avvia il fork ed è quindi letto prima dell'inizializzazione della locale. Tuttavia, i valori `<argLine>` che provengono da proprietà Maven (es. `-Duser.language=${user.language}`) vengono valutati nella JVM Maven padre e poi passati come stringa, il che viene eseguito nuovamente prima che la locale della JVM figlia sia impostata — questo percorso può funzionare, ma è fragile e scarsamente documentato.
 </Aside>
 
----
-
 ## Perché questo colpisce specificamente `LocalizationDelegate`
 
 `LocalizationDelegate` inizializza il suo campo locale da `Locale.getDefault()` al momento della costruzione dell'oggetto:
@@ -56,8 +50,6 @@ private volatile Locale locale = Locale.getDefault();
 ```
 
 Questo è il comportamento corretto: un `Localizable` appena costruito dovrebbe iniziare con la locale predefinita dell'applicazione. Ma significa che se `Locale.getDefault()` restituisce una locale non inglese al momento dei test, qualsiasi oggetto `Localizable` costruito prima di una chiamata esplicita a `setBundleLocale()` caricherà il suo bundle in quella locale non inglese. Un'asserzione su una stringa inglese fallirà quindi.
-
----
 
 ## La soluzione
 
@@ -83,23 +75,17 @@ ResourceBundle rb = ResourceBundle.getBundle("com.example.MyFrameBundle");
 ResourceBundle rb = ResourceBundle.getBundle("com.example.MyFrameBundle", Locale.ROOT);
 ```
 
----
-
 ## La regola
 
 > In qualsiasi test che verifica valori di stringa specifici da un bundle di risorse, fissate sempre la locale a un valore esplicito — `Locale.ROOT`, `Locale.ENGLISH`, o qualsiasi locale in cui si trovano le stringhe — prima di costruire l'oggetto `Localizable` o chiamare `getBundle()`.
 
 Non affidarsi mai a `Locale.getDefault()` nei test che verificano il contenuto del bundle. È un artefatto di inizializzazione della JVM, non un input di test controllato.
 
----
-
 ## E i test del comportamento di `Locale.getDefault()`?
 
 Alcuni test verificano legittimamente il contratto che un `Localizable` appena costruito inizia con `Locale.getDefault()`. Questi test sono intenzionalmente dipendenti dalla locale e non dovrebbero fissare la locale — ciò vanificherebbe il loro scopo.
 
 La regola si applica solo ai test che verificano valori di stringa specifici. I test che verificano *quale locale è stata usata* (non *quale stringa è stata restituita*) vanno bene senza fissare.
-
----
 
 ## Verificare la robustezza alla locale
 

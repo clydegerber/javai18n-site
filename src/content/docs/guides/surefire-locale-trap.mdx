@@ -7,8 +7,6 @@ import { Aside } from '@astrojs/starlight/components';
 
 If you have ever written a test that passes on your English development machine but fails on a CI server with a different OS locale — or vice versa — you have probably encountered this trap.
 
----
-
 ## The symptom
 
 You have a test that constructs a localizable object and then asserts an English string value from its resource bundle:
@@ -29,8 +27,6 @@ expected: <File> but was: <Fichier>
 
 You add `-Duser.language=en` to your Maven Surefire configuration. The test still fails.
 
----
-
 ## Why `-Duser.language` doesn't help
 
 The JVM resolves `Locale.getDefault()` once, at startup, from OS locale settings. It stores the result internally before any application code runs.
@@ -45,8 +41,6 @@ The result: `-Duser.language=fr` on the Maven command line or in `<argLine>` has
 There is one exception: if you pass `-Duser.language` as an actual **JVM launch argument** via Surefire's `<argLine>`, it is included in the `java` command that starts the fork and is therefore read before locale initialization. However, `<argLine>` values that come from Maven properties (e.g. `-Duser.language=${user.language}`) are evaluated in the parent Maven JVM and then passed as a string, which again runs before the child JVM's locale is set — so this path can work, but it is fragile and poorly documented.
 </Aside>
 
----
-
 ## Why this bites `LocalizationDelegate` specifically
 
 `LocalizationDelegate` initializes its locale field from `Locale.getDefault()` at the point of object construction:
@@ -56,8 +50,6 @@ private volatile Locale locale = Locale.getDefault();
 ```
 
 This is the correct behavior: a freshly constructed `Localizable` should start with the application's default locale. But it means that if `Locale.getDefault()` returns a non-English locale at test time, any `Localizable` object constructed before an explicit `setBundleLocale()` call will load its bundle in that non-English locale. An assertion against an English string will then fail.
-
----
 
 ## The fix
 
@@ -83,23 +75,17 @@ ResourceBundle rb = ResourceBundle.getBundle("com.example.MyFrameBundle");
 ResourceBundle rb = ResourceBundle.getBundle("com.example.MyFrameBundle", Locale.ROOT);
 ```
 
----
-
 ## The rule
 
 > In any test that asserts specific string values from a resource bundle, always pin the locale to an explicit value — `Locale.ROOT`, `Locale.ENGLISH`, or whichever locale the strings are in — before constructing the `Localizable` object or calling `getBundle()`.
 
 Never rely on `Locale.getDefault()` in tests that assert bundle content. It is a JVM-initialization artifact, not a controlled test input.
 
----
-
 ## What about testing `Locale.getDefault()` behavior?
 
 Some tests legitimately test the contract that a freshly constructed `Localizable` starts with `Locale.getDefault()`. Those tests are intentionally locale-dependent and should not pin the locale — that would defeat the purpose.
 
 The rule applies only to tests that assert specific string values. Tests that assert *which locale was used* (not *what string was returned*) are fine without pinning.
-
----
 
 ## Verifying the fix across locales
 

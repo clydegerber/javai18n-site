@@ -1,13 +1,11 @@
 ---
 title: Principes de conception
-description: Les décisions qui ont façonné les bibliothèques javai18n — pourquoi l'API est conçue ainsi et quels problèmes elle cherche explicitement à éviter.
+description: Les décisions derrière les bibliothèques javai18n, pourquoi l'API a cette forme, et les problèmes qu'elle cherche à ne pas créer.
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
 Les bibliothèques javai18n reposent sur un petit ensemble de décisions explicites. Cette page explique ces décisions et les raisons qui les ont motivées.
-
----
 
 ## 1. La source d'événements de locale est séparée des composants
 
@@ -16,43 +14,35 @@ Dans les APIs Swing et JavaFX standard, il n'existe pas de concept intégré per
 javai18n utilise un modèle différent : un objet **Localizable** (typiquement la fenêtre ou le stage de premier niveau) détient la locale courante et émet un `LocaleEvent` à chaque `LocaleEventListener` enregistré quand `setBundleLocale()` est appelé. Chaque composant **Resourceful** est un écouteur. Un seul appel se propage partout.
 
 Ce découplage a plusieurs conséquences :
-- L'application peut changer de locale sans reconstruire aucune interface
+- L'application peut changer de locale sans reconstruire l'interface
 - Les composants s'enregistrent et se désenregistrent eux-mêmes ; il n'y a pas de registre central à gérer
-- Le même modèle de propagation fonctionne avec n'importe quel toolkit UI — `i18n-core` n'a aucune dépendance sur une interface graphique
-
----
+- Le même modèle de propagation fonctionne pour n'importe quelle boîte à outils graphique, car `i18n-core` n'a aucune dépendance d'interface
 
 ## 2. Les bundles suivent la hiérarchie des classes
 
-La résolution standard de `ResourceBundle` est plate : chaque classe charge son propre bundle, et il n'y a pas de connexion automatique entre le bundle d'une sous-classe et le bundle de sa classe parente. Cela signifie qu'un `MyButton` qui étend `JButton` doit soit dupliquer les entrées de base, soit renoncer totalement à l'héritage.
+La recherche standard de `ResourceBundle` est plate : chaque classe charge son propre bundle, et rien ne relie automatiquement le bundle d'une sous-classe à celui de son parent. Un `MyButton` qui étend `JButton` doit donc soit dupliquer les entrées de base, soit se passer d'héritage.
 
 Le `LocalizationDelegate` de javai18n remonte la hiérarchie des classes depuis la classe concrète jusqu'à toutes les superclasses `Localizable`, chargeant un bundle pour chaque classe trouvée. Ces bundles sont liés dans une chaîne `NestedResourceBundle`. La résolution des clés cherche d'abord dans le bundle de la classe concrète, puis remonte la chaîne. Un bundle de sous-classe n'a besoin que des entrées qu'il surcharge.
 
 Cela reflète le fonctionnement de la résolution des méthodes Java, et signifie qu'une hiérarchie profonde de composants réutilisables peut partager un bundle de base sans duplication.
 
----
-
 ## 3. `getBundleLocale` / `setBundleLocale`, pas `getLocale` / `setLocale`
 
 `java.awt.Component` dispose d'une paire `getLocale()` / `setLocale()`. Si `Localizable` utilisait les mêmes noms, toute classe qui étend un composant Swing et implémente `Localizable` aurait un conflit de nommage.
 
-Le nommage `getBundleLocale` / `setBundleLocale` évite entièrement ce problème. Il rend aussi l'intention plus claire : cette locale gouverne la sélection du bundle de ressources, pas la locale de rendu du composant (qui est typiquement contrôlée séparément par le toolkit UI).
-
----
+Les noms `getBundleLocale` / `setBundleLocale` évitent le conflit. Ils disent aussi à quoi sert la locale : elle gouverne le choix des bundles de ressources, pas la locale de rendu du composant (généralement contrôlée séparément par la boîte à outils graphique).
 
 ## 4. Bundles typés sans génération de code
 
 De nombreux frameworks d'internationalisation nécessitent un processeur d'annotations, une étape de génération de code ou un plugin de build pour produire des accesseurs typés pour les entrées de bundle. Cela crée une dépendance à la compilation sur la chaîne d'outils et signifie qu'ajouter une nouvelle propriété localisée nécessite de modifier du code source généré.
 
-javai18n utilise `AttributeCollection` à la place. Une `AttributeCollection` est une classe Java ordinaire avec un constructeur sans argument public et une méthode `setAttribute(String, Object)`. Le désérialiseur JSON ou XML appelle `setAttribute()` pour chaque entrée dans le fichier bundle. Ajouter une nouvelle propriété signifie ajouter un champ et un cas dans `setAttribute()` — pas de plugin de build, pas de code source généré, pas d'étape de compilation supplémentaire.
+javai18n utilise plutôt `AttributeCollection`. Une `AttributeCollection` est une classe Java ordinaire avec un constructeur public sans argument et une méthode `setAttribute(String, Object)`. Le désérialiseur JSON ou XML appelle `setAttribute()` pour chaque entrée du fichier de bundle. Ajouter une propriété revient à ajouter un champ et un cas dans `setAttribute()`. Il n'y a ni plugin de build ni source générée à maintenir en phase.
 
 Le compromis est que `setAttribute()` est à type chaîne au niveau de la couche de désérialisation. En pratique, cela est limité : chaque sous-classe d'`AttributeCollection` définit un ensemble fixe de clés connues, et les clés inconnues sont ignorées plutôt que de lever une exception.
 
----
-
 ## 5. Tout le dispatch d'événements de locale se fait sur le bon thread UI
 
-La méthode `updateLocaleSpecificValues()` de chaque composant `Resourceful` définit des propriétés de composant — `setText()`, `setIcon()`, `setToolTipText()`, etc. Ces appels doivent se produire sur le thread de distribution d'événements (EDT pour Swing) ou le thread d'application JavaFX.
+La méthode `updateLocaleSpecificValues()` de chaque composant `Resourceful` définit des propriétés de composant comme `setText()`, `setIcon()` et `setToolTipText()`. Ces appels doivent avoir lieu sur l'Event Dispatch Thread (Swing) ou sur l'Application Thread de JavaFX.
 
 javai18n l'impose au niveau de la couche délégué :
 - `SwingResourcefulDelegate` enveloppe la livraison des événements de locale dans `SwingUtilities.invokeLater()`
@@ -60,31 +50,27 @@ javai18n l'impose au niveau de la couche délégué :
 
 Le code applicatif n'a jamais besoin de penser à la gestion des threads. Appeler `setBundleLocale()` depuis n'importe quel thread est sûr.
 
----
-
 ## 6. La bibliothèque n'appelle jamais `Locale.setDefault()`
 
 `Locale.setDefault()` est une opération à l'échelle de la JVM. L'appeler depuis l'intérieur d'une bibliothèque serait un effet de bord global non documenté : cela pourrait casser silencieusement `DateFormat`, `NumberFormat`, les résolutions de `ResourceBundle` et des composants tiers n'importe où dans la même JVM qui dépendent de `Locale.getDefault()`.
 
-javai18n opère entièrement avec des locales de bundle par objet. La locale de l'application est stockée dans chaque instance de `LocalizationDelegate`, pas dans un global. Plusieurs fenêtres indépendantes peuvent avoir des locales différentes simultanément.
+javai18n garde plutôt une locale de bundle dans chaque objet. La locale de l'application est stockée dans chaque instance de `LocalizationDelegate`, pas dans une variable globale. Plusieurs fenêtres indépendantes peuvent avoir des locales différentes en même temps.
 
-C'est aussi pourquoi `ColorPicker` et `DatePicker` sont [absents d'i18n-fx](/libraries/fx/#composants-non-inclus) : leurs skins JavaFX appellent `Locale.getDefault()` en interne, et la seule façon de les influencer serait `Locale.setDefault()`.
+C'est aussi pourquoi `ColorPicker` et `DatePicker` sont [absents d'i18n-fx](/fr/libraries/fx/#composants-non-inclus) : leurs skins JavaFX appellent `Locale.getDefault()` en interne, et la seule façon de les influencer serait `Locale.setDefault()`.
 
----
+## 7. Un seul code pour le classpath et le module path
 
-## 7. JPMS est une cible de déploiement de premier ordre
+Faire passer une application du classpath aux modules JPMS ne devrait pas obliger à réécrire la façon dont elle charge ses ressources. Les mêmes classes et les mêmes fichiers de bundle fonctionnent dans les deux déploiements ; les modules n'ajoutent que des déclarations.
 
-De nombreuses bibliothèques traitent le système de modules de la plateforme Java comme une réflexion après coup — quelque chose à greffer une fois que la version classpath fonctionne. javai18n a été conçu avec JPMS dès le départ.
+Ce qui diffère, c'est la façon de trouver les bundles. Sur le classpath, `AssociativeResourceBundleControl` les charge via `ResourceBundle.Control`, enregistré auprès du JDK par un fichier de service inclus dans i18n-core. Sur le module path, le JDK ne trouve les bundles d'un module que par des services `ResourceBundleProvider` : chaque module déclare donc une interface de fournisseur par classe `Localizable` et les implémente avec une sous-classe d'`AssociativeResourceBundleProvider`. Les deux chemins utilisent le même localisateur, si bien que les formats et l'ordre de recherche sont identiques.
 
-Les déploiements sur classpath et sur module-path partagent le même code source et sont testés en CI. La divergence clé est le chargement des bundles : sur le classpath, `AssociativeResourceBundleControl` gère le chargement via `ResourceBundle.Control`. Sur le module path, `AssociativeResourceBundleProvider` implémente `AbstractResourceBundleProvider`, et chaque module enregistre ses bundles via des directives `provides` dans `module-info.java`.
+Le mécanisme `GetResourceBundleCallback` / `GetResourceBundleRegistrar` existe parce que `ResourceBundle.getBundle(name, locale, module)` ne se comporte pas comme prévu à travers les frontières de modules. Chaque module enregistre un callback qui effectue ses propres recherches de bundles, et `LocalizationDelegate` appelle le callback du module qui possède chaque classe de la hiérarchie. Sur le classpath, tout se trouve dans un seul module sans nom, donc un seul callback sert toute l'application.
 
-Le mécanisme `GetResourceBundleCallback` / `GetResourceBundleRegistrar` existe spécifiquement pour gérer une restriction de JPMS : `ResourceBundle.getBundle(name, locale, module)` ne se comporte pas comme attendu à travers les frontières de modules. Chaque module enregistre un callback qui effectue ses propres résolutions de bundle, et `LocalizationDelegate` appelle le callback enregistré plutôt que d'appeler `ResourceBundle.getBundle()` directement.
-
----
+Les trois bibliothèques exécutent leur suite de tests complète dans les deux modes avant chaque version.
 
 ## 8. Un composant, une clé de ressource
 
-Chaque composant Resourceful est construit avec une seule `Resource` — une paire `(source Localizable, clé String)`. La clé correspond à une `AttributeCollection` dans le bundle, qui porte toutes les propriétés localisables de ce composant (texte, icône, mnémonique, infobulle, etc.).
+Chaque composant Resourceful est construit avec une seule `Resource`, c'est-à-dire une paire `(source Localizable, clé String)`. La clé correspond à une `AttributeCollection` du bundle, qui porte toutes les propriétés localisables du composant (texte, icône, mnémonique, infobulle, etc.).
 
 Cela signifie que le fichier bundle est l'inventaire faisant autorité de toutes les chaînes localisables dans l'application. Ajouter un composant nécessite d'ajouter une entrée dans le bundle. Les traducteurs voient une entrée par composant, pas des fragments épars.
 

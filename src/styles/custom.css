@@ -1,18 +1,199 @@
-/* Custom theme overrides for javai18n.dev */
+/* Theme for javai18n.dev: warm paper and ink, a brick-red accent, serif headings. */
 
 :root {
-	--sl-color-accent-low: #003d5b;
-	--sl-color-accent: #0077b6;
-	--sl-color-accent-high: #90e0ef;
+	--jx-font-display: 'Iowan Old Style', 'Charter', 'Bitstream Charter', 'Sitka Text', Cambria,
+		Georgia, serif;
+	--sl-font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+
+	/* Dark mode */
+	--sl-color-white: #faf7f1;
+	--sl-color-gray-1: #e9e3d8;
+	--sl-color-gray-2: #cfc8bc;
+	--sl-color-gray-3: #8c857a;
+	--sl-color-gray-4: #57514a;
+	--sl-color-gray-5: #36322c;
+	--sl-color-gray-6: #24211d;
+	--sl-color-black: #1a1815;
+	--sl-color-accent-low: #4a2216;
+	--sl-color-accent: #d9734f;
+	--sl-color-accent-high: #f3c2ad;
+	--sl-color-bg-nav: var(--sl-color-black);
+	--sl-color-bg-sidebar: var(--sl-color-black);
 }
 
 :root[data-theme='light'] {
-	--sl-color-accent-low: #caf0f8;
-	--sl-color-accent: #0077b6;
-	--sl-color-accent-high: #03045e;
+	--sl-color-white: #1c1915;
+	--sl-color-gray-1: #2a2620;
+	--sl-color-gray-2: #3d3830;
+	--sl-color-gray-3: #5f584d;
+	--sl-color-gray-4: #958d7f;
+	--sl-color-gray-5: #cfc8ba;
+	--sl-color-gray-6: #ebe6dc;
+	--sl-color-gray-7: #f4f1ea;
+	--sl-color-black: #fbf9f5;
+	--sl-color-accent-low: #f6e2d8;
+	--sl-color-accent: #a63d1f;
+	--sl-color-accent-high: #7a2a12;
+	--sl-color-bg-nav: var(--sl-color-black);
+	--sl-color-bg-sidebar: var(--sl-color-black);
 }
 
-/* Tighten up the hero on the splash page */
-.hero > .sl-flex {
-	gap: 1.5rem;
+/* Header */
+header.header {
+	border-bottom: 1px solid var(--sl-color-gray-6);
+}
+.site-title {
+	font-family: var(--jx-font-display);
+	font-weight: 600;
+	font-size: 1.35rem;
+	color: var(--sl-color-white);
+	letter-spacing: 0;
+}
+
+/* Headings */
+.sl-markdown-content :is(h1, h2, h3, h4),
+h1#_top {
+	font-family: var(--jx-font-display);
+	font-weight: 600;
+	letter-spacing: -0.005em;
+	color: var(--sl-color-white);
+}
+.sl-markdown-content h2 {
+	font-size: var(--sl-text-3xl);
+}
+.sl-markdown-content .sl-heading-wrapper.level-h2 {
+	padding-top: 1.75rem;
+	margin-top: 3rem;
+	border-top: 1px solid var(--sl-color-gray-6);
+}
+.sl-markdown-content h3 {
+	font-size: var(--sl-text-xl);
+}
+
+/* Links in body text */
+.sl-markdown-content a:not(:where(.not-content *)) {
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+
+/* Tables: rules instead of shaded cells */
+.sl-markdown-content table {
+	font-size: var(--sl-text-sm);
+}
+.sl-markdown-content :is(th, td) {
+	background: transparent;
+	border: 0;
+	border-bottom: 1px solid var(--sl-color-gray-6);
+	padding: 0.5rem 1rem 0.5rem 0;
+}
+.sl-markdown-content th {
+	border-bottom-color: var(--sl-color-gray-4);
+	color: var(--sl-color-white);
+	font-weight: 600;
+}
+
+/* Inline code */
+.sl-markdown-content :not(pre) > code {
+	border-radius: 3px;
+	padding: 0.1em 0.3em;
+}
+
+/* Sidebar */
+.sidebar-content a[aria-current='page'] {
+	background: transparent;
+	color: var(--sl-color-text-accent);
+	font-weight: 600;
+	box-shadow: inset 2px 0 0 var(--sl-color-text-accent);
+	border-radius: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Home page                                                           */
+/* ------------------------------------------------------------------ */
+
+[data-has-hero] .sl-markdown-content {
+	max-width: 68rem;
+}
+[data-has-hero] .sl-markdown-content h2 {
+	font-size: var(--sl-text-2xl);
+}
+
+/* The list of libraries */
+.library-list {
+	list-style: none;
+	padding: 0;
+	margin-top: 1rem;
+}
+.library-list li {
+	display: grid;
+	gap: 0.25rem 2rem;
+	padding: 1rem 0;
+	margin: 0;
+	border-bottom: 1px solid var(--sl-color-gray-6);
+}
+@media (min-width: 50rem) {
+	.library-list li {
+		grid-template-columns: 10rem minmax(0, 1fr) 9rem;
+		align-items: baseline;
+	}
+}
+.library-list li > a {
+	font-family: var(--sl-font-mono);
+	font-weight: 600;
+	font-size: var(--sl-text-base);
+	text-decoration: none;
+}
+.library-list li > a:hover {
+	text-decoration: underline;
+}
+.library-list .req {
+	color: var(--sl-color-gray-3);
+	font-size: var(--sl-text-sm);
+}
+@media (min-width: 50rem) {
+	.library-list .req {
+		text-align: right;
+	}
+}
+
+/* Features: plain text in two columns */
+.features {
+	max-width: 46rem;
+	margin-top: 0.5rem;
+}
+.sl-markdown-content .features .feature-group {
+	margin-top: 2.5rem;
+	padding-top: 0.75rem;
+	border-top: 1px solid var(--sl-color-hairline);
+	font-family: var(--sl-font-mono);
+	font-size: var(--sl-text-sm);
+}
+.sl-markdown-content .features .feature-group:first-child {
+	margin-top: 1rem;
+}
+.features .feature-group a {
+	font-weight: 600;
+	text-decoration: none;
+}
+.features .feature-group a:hover {
+	text-decoration: underline;
+}
+.features > div {
+	margin: 0;
+}
+.sl-markdown-content .features h3 {
+	font-size: var(--sl-text-lg);
+	margin-top: 1.5rem;
+}
+.features p {
+	margin-top: 0.4rem;
+	color: var(--sl-color-gray-2);
+}
+
+/* Code inside headings reads as part of the heading */
+.sl-markdown-content :is(h1, h2, h3, h4) code {
+	background: none;
+	padding: 0;
+	font-size: 0.88em;
+	font-weight: 600;
 }

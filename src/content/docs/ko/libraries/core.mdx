@@ -1,9 +1,9 @@
 ---
 title: i18n-core
-description: 기반 라이브러리 — 다형적 리소스 상속, JSON/XML 번들, 로케일 변경 이벤트, Java 17+를 위한 완전한 JPMS 지원.
+description: 기반 라이브러리. 클래스 계층을 따르는 번들, 타입이 있는 항목을 가진 JSON·XML 번들, 로케일 변경 이벤트, 클래스패스와 모듈패스 배포. Java 17+.
 ---
 
-import { Tabs, TabItem, LinkCard, CardGrid } from '@astrojs/starlight/components';
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 
 `i18n-core`는 표준 `ResourceBundle` API를 다형적 상속, 타입이 지정된 JSON/XML 번들, 로케일 변경 이벤트로 확장합니다. UI 의존성이 없으며 모든 Java 애플리케이션과 함께 작동합니다.
 
@@ -22,8 +22,6 @@ module my.module {
     requires dev.javai18n.core;
 }
 ```
-
----
 
 ## 핵심 추상화
 
@@ -49,9 +47,7 @@ AbstractButtonPropertyBundle bundle =
 
 ### `AttributeCollection`
 
-JSON 또는 XML 리소스 파일에서 역직렬화된 타입이 지정된 속성 컨테이너입니다. 컴포넌트의 지역화된 속성을 정의하기 위해 구현합니다. 코드 생성도 애노테이션 프로세서도 필요 없으며, `setAttribute(String, Object)` 메서드를 가진 클래스만 있으면 됩니다.
-
----
+JSON 또는 XML 리소스 파일에서 역직렬화되는 타입이 있는 속성 묶음입니다. 컴포넌트의 지역화된 속성을 정의하려면 이를 구현합니다. 인수 없는 public 생성자와 `setAttribute(String, Object)` 메서드를 가진 평범한 클래스이며, 빌드할 때 생성되는 것은 없습니다.
 
 ## 리소스 번들 로딩
 
@@ -64,20 +60,16 @@ JSON 또는 XML 리소스 파일에서 역직렬화된 타입이 지정된 속�
 | 3 | XML | `MyFrameBundle.xml` |
 | 4 | Properties | `MyFrameBundle.properties` |
 
-클래스패스와 JPMS 모듈 패스 배포 모두 동일한 로딩 전략을 사용합니다.
-
----
+검색 방식은 클래스패스와 모듈패스에서 같습니다.
 
 ## 다형적 상속
 
-번들은 클래스 계층을 따릅니다. `LocalizationDelegate`가 키를 해결할 때 구체적인 클래스에서 모든 `Localizable` 슈퍼클래스까지 올라가며 `NestedResourceBundle` 체인을 구성합니다. 서브클래스 번들에는 재정의하는 항목만 있으면 되고, 나머지는 부모로 전달됩니다.
+번들은 클래스 계층을 따릅니다. `LocalizationDelegate`는 키를 해석할 때 구체 클래스에서 시작해 모든 `Localizable` 상위 클래스를 거슬러 올라가며 `NestedResourceBundle` 체인을 만듭니다. 하위 클래스의 번들에는 재정의하는 항목만 있으면 되고, 그 밖의 키는 부모 클래스의 번들에서 찾습니다.
 
 ```
 MyFrame          →  MyFrameBundle.json         (제목을 재정의)
   └─ LocalizableJFrame  →  LocalizableJFrameBundle.json  (기본 윈도우 속성)
 ```
-
----
 
 ## JSON 번들 형식
 
@@ -99,7 +91,7 @@ MyFrame          →  MyFrameBundle.json         (제목을 재정의)
 }
 ```
 
-로케일 변형은 다른 키에 대한 항목만 필요합니다 — 변형에 없는 키는 기본 번들로 폴백됩니다. 그러나 포함된 모든 항목은 모든 속성을 제공해야 합니다. 누락된 속성은 해당 키의 기본 로케일 값이 아닌 `null`로 처리됩니다.
+로케일 변형에는 값이 다른 키의 항목만 있으면 됩니다. 변형에 없는 키는 기본 번들로 폴백합니다. 다만 존재하는 항목은 모든 속성을 지정해야 합니다. 빠진 속성은 기본 로케일의 값이 아니라 `null`이 됩니다.
 
 ```json
 {
@@ -111,8 +103,6 @@ MyFrame          →  MyFrameBundle.json         (제목을 재정의)
     }
 }
 ```
-
----
 
 ## 로케일 변경 이벤트
 
@@ -129,24 +119,71 @@ myFrame.addLocaleEventListener(event -> {
 myFrame.setBundleLocale(Locale.KOREA);
 ```
 
----
+## 클래스패스와 모듈패스
 
-## JPMS 모듈 선언
+애플리케이션을 클래스패스에서 실행하든 JPMS 모듈로 실행하든 같은 `Localizable` 클래스와 같은 번들 파일이 동작합니다. 달라지는 것은 배포 선언뿐입니다.
+
+**클래스패스에서는** 따로 선언할 것이 없습니다. i18n-core가 `META-INF/services`를 통해 `ResourceBundleControlProvider`를 등록하므로, 표준 `ResourceBundle` 검색이 JSON과 XML 번들을 바로 이해합니다.
+
+**모듈패스에서는** JDK가 모듈의 번들을 `ResourceBundleProvider` 서비스를 통해서만 찾습니다. `Localizable` 클래스마다 프로바이더 인터페이스를 선언하고 `module-info.java`에 적습니다. 한 클래스가 모듈의 모든 프로바이더 인터페이스를 구현할 수 있습니다.
 
 ```java
 module my.module {
     requires dev.javai18n.core;
 
-    // 모듈의 각 Localizable 클래스에 대해:
-    uses com.example.MyFrameProvider;
-    provides com.example.MyFrameProvider
+    uses com.example.spi.MyFrameProvider;
+    provides com.example.spi.MyFrameProvider
         with com.example.spi.ModuleProviderImpl;
 }
 ```
 
-모듈 패스의 각 `Localizable` 클래스에는 `ResourceBundleProvider`를 확장하는 해당 SPI 인터페이스가 필요합니다. 단일 `ModuleProviderImpl`이 모듈의 모든 인터페이스를 구현할 수 있습니다.
+```java
+public interface MyFrameProvider extends ResourceBundleProvider {}
 
----
+public class ModuleProviderImpl extends AssociativeResourceBundleProvider
+        implements MyFrameProvider {}
+```
+
+모듈패스에서는 각 모듈이 첫 번들을 불러오기 전에 `GetResourceBundleCallback`을 하나 등록합니다. 클래스패스에서는 모든 클래스가 하나의 이름 없는 모듈을 공유하며, i18n-core 자체의 콜백이 이를 처리합니다. 번들이 클래스 계층을 따르므로, 여러분 모듈의 클래스가 i18n-swing이나 i18n-fx의 클래스를 상속해도 각 단계의 번들은 그것을 소유한 모듈에서 불러옵니다.
+
+i18n-core, i18n-swing, i18n-fx는 릴리스마다 두 모드에서 전체 테스트 스위트를 실행합니다.
+
+## 지역화된 로깅
+
+`LocalizableLogger`는 `System.Logger`와 `Localizable`을 모두 구현합니다. 로그 메시지가 리소스 번들의 키이므로 로그는 로거의 로케일로 기록되고, `setBundleLocale()`을 호출하면 그 언어가 바뀝니다.
+
+자신만의 메시지를 기록하려면 모듈에서 하위 클래스를 만들고 번들을 마련하세요. 하위 클래스의 번들은 다른 번들이 부모 클래스의 번들을 상속하듯 프레임워크의 메시지를 상속합니다.
+
+```java
+public class AppLogger extends LocalizableLogger {
+    static {
+        MyModuleRegistrar.ensureRegistered();
+    }
+
+    public static AppLogger create(String name) {
+        AppLogger logger = new AppLogger(name);
+        logger.logger = System.LoggerFinder.getLoggerFinder().getLocalizedLogger(
+                name, logger.getResourceBundle(), AppLogger.class.getModule());
+        return logger;
+    }
+
+    protected AppLogger(String name) {
+        super(name);
+    }
+}
+```
+
+```properties
+# AppLoggerBundle_ko.properties
+file.opened={0} 파일을 열었습니다
+```
+
+```java
+AppLogger log = AppLogger.create("com.example");
+log.log(System.Logger.Level.INFO, "file.opened", path);
+```
+
+i18n-swing의 `SwingLogger`와 i18n-fx의 `FXLogger`도 이렇게 만들어졌습니다.
 
 ## 빠른 시작
 
@@ -175,15 +212,9 @@ ResourceBundle rb = frame.getResourceBundle();
 </TabItem>
 <TabItem label="모듈 패스">
 
-모듈에 `GetResourceBundleCallback` 싱글톤을 등록한 후 `module-info.java`에 `uses` / `provides`를 선언합니다. 완전한 예제는 위의 [JPMS 섹션](#jpms-모듈-선언)과 저장소의 테스트 모듈을 참조하세요.
+모듈에 `GetResourceBundleCallback` 싱글턴을 등록한 다음 `module-info.java`에 `uses` / `provides`를 선언합니다. 전체 예제는 위의 [클래스패스와 모듈패스](#클래스패스와-모듈패스)와 저장소의 테스트 모듈을 참고하세요.
 
 </TabItem>
 </Tabs>
 
----
-
-<CardGrid>
-  <LinkCard title="i18n-swing" description="Swing 컴포넌트 바인딩" href="/libraries/swing/" />
-  <LinkCard title="i18n-fx" description="JavaFX 컴포넌트 바인딩" href="/libraries/fx/" />
-  <LinkCard title="설계 원칙" description="라이브러리가 이렇게 설계된 이유" href="/about/design-principles/" />
-</CardGrid>
+함께 보기: [i18n-swing](/ko/libraries/swing/) · [i18n-fx](/ko/libraries/fx/) · [설계 원칙](/ko/about/design-principles/)
