@@ -1,0 +1,106 @@
+import { defineRouteMiddleware } from '@astrojs/starlight/route-data';
+import { getCollection } from 'astro:content';
+
+const SITE = 'https://javai18n.dev';
+const GITHUB = 'https://github.com/clydegerber';
+const LICENSE = 'https://www.apache.org/licenses/LICENSE-2.0';
+
+/** Maps the hreflang values Starlight writes to locale prefixes ('' is English). */
+const HREFLANG_PREFIX: Record<string, string> = { en: '', 'zh-CN': 'zh' };
+
+/** Structured data for each library page, keyed by its slug without a locale prefix. */
+const LIBRARIES: Record<string, Record<string, unknown>> = {
+	'libraries/core': {
+		name: 'i18n-core',
+		codeRepository: `${GITHUB}/i18n-core`,
+		programmingLanguage: 'Java',
+		runtimePlatform: 'Java 17+',
+	},
+	'libraries/swing': {
+		name: 'i18n-swing',
+		codeRepository: `${GITHUB}/i18n-swing`,
+		programmingLanguage: 'Java',
+		runtimePlatform: 'Java 17+',
+	},
+	'libraries/fx': {
+		name: 'i18n-fx',
+		codeRepository: `${GITHUB}/i18n-fx`,
+		programmingLanguage: 'Java',
+		runtimePlatform: 'Java 25+',
+	},
+	'libraries/icui18n': {
+		name: 'icui18n',
+		codeRepository: `${GITHUB}/icui18n`,
+		programmingLanguage: 'C++',
+	},
+};
+
+let docIds: Promise<Set<string>> | undefined;
+
+/** The ids of every page in the docs collection, translations included. */
+function getDocIds(): Promise<Set<string>> {
+	docIds ??= getCollection('docs').then((entries) => new Set(entries.map((e) => e.id)));
+	return docIds;
+}
+
+/** The id a page with the given base slug has in the locale with the given prefix. */
+function localizedId(prefix: string, base: string): string {
+	if ('' === prefix) return base;
+	return '' === base ? prefix : `${prefix}/${base}`;
+}
+
+export const onRequest = defineRouteMiddleware(async (context) => {
+	const route = context.locals.starlightRoute;
+	const prefix = route.locale ?? '';
+	const base = '' === prefix ? route.id : route.id.slice(prefix.length).replace(/^\//, '');
+	const ids = await getDocIds();
+
+	// Only advertise translations that exist. Starlight links every locale, including
+	// pages that fall back to the English text.
+	route.head = route.head.filter((tag) => {
+		const hreflang = tag.attrs?.hreflang;
+		if ('link' !== tag.tag || 'alternate' !== tag.attrs?.rel || 'string' !== typeof hreflang) return true;
+		// Every locale has a home page, and the English one's collection id is not ''.
+		if ('x-default' === hreflang || '' === base) return true;
+		return ids.has(localizedId(HREFLANG_PREFIX[hreflang] ?? hreflang, base));
+	});
+
+	// A fallback page repeats the English text, so the English page is the canonical one.
+	if (route.isFallback) {
+		const englishUrl = new URL('' === base ? '/' : `/${base}/`, SITE).href;
+		for (const tag of route.head) {
+			if ('link' === tag.tag && 'canonical' === tag.attrs?.rel) tag.attrs.href = englishUrl;
+			if ('meta' === tag.tag && 'og:url' === tag.attrs?.property) tag.attrs.content = englishUrl;
+		}
+		return;
+	}
+
+	const pageUrl = new URL(context.url.pathname, SITE).href;
+	let data: Record<string, unknown> | undefined;
+	if ('' === base) {
+		data = {
+			'@context': 'https://schema.org',
+			'@type': 'WebSite',
+			name: 'javai18n',
+			url: pageUrl,
+			inLanguage: route.lang,
+			description: route.entry.data.description,
+		};
+	} else if (base in LIBRARIES) {
+		data = {
+			'@context': 'https://schema.org',
+			'@type': 'SoftwareSourceCode',
+			...LIBRARIES[base],
+			url: pageUrl,
+			description: route.entry.data.description,
+			license: LICENSE,
+		};
+	}
+	if (undefined !== data) {
+		route.head.push({
+			tag: 'script',
+			attrs: { type: 'application/ld+json' },
+			content: JSON.stringify(data),
+		});
+	}
+});

@@ -10,7 +10,15 @@ export default defineConfig({
 			title: 'javai18n',
 			description: 'Locale-aware Java components that update instantly when your application locale changes.',
 			social: [
-				{ icon: 'github', label: 'GitHub', href: 'https://github.com/clydegerber' },
+				{ icon: 'github', label: 'GitHub', href: 'https://github.com/clydegerber?tab=repositories&q=i18n' },
+			],
+			head: [
+				// The social card. Its source is design/og-card.html, rendered at 1200x630.
+				{ tag: 'meta', attrs: { property: 'og:image', content: 'https://javai18n.dev/og-image.png' } },
+				{ tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
+				{ tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
+				{ tag: 'meta', attrs: { property: 'og:image:alt', content: 'Java internationalization by design: i18n-core, i18n-swing, i18n-fx and icui18n' } },
+				{ tag: 'meta', attrs: { name: 'twitter:image', content: 'https://javai18n.dev/og-image.png' } },
 			],
 			defaultLocale: 'root',
 			locales: {
@@ -97,6 +105,7 @@ export default defineConfig({
 				},
 			],
 			customCss: ['./src/styles/custom.css'],
+			routeMiddleware: './src/routeData.ts',
 			components: {
 				Hero: './src/components/Hero.astro',
 			},
