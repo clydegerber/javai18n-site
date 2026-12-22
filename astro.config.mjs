@@ -1,11 +1,33 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import sitemap from '@astrojs/sitemap';
+
+const locales = {
+	root: { label: 'English', lang: 'en' },
+	fr:   { label: 'Français', lang: 'fr' },
+	de:   { label: 'Deutsch', lang: 'de' },
+	es:   { label: 'Español', lang: 'es' },
+	it:   { label: 'Italiano', lang: 'it' },
+	ja:   { label: '日本語', lang: 'ja' },
+	ko:   { label: '한국어', lang: 'ko' },
+	zh:   { label: '中文', lang: 'zh-CN' },
+};
 
 // https://astro.build/config
 export default defineConfig({
 	site: 'https://javai18n.dev',
 	integrations: [
+		// Starlight adds this sitemap itself unless the site configures one. It is configured
+		// here, with the same languages, so that it also lists the demo, which is a plain page
+		// in public/ that Starlight does not know about.
+		sitemap({
+			i18n: {
+				defaultLocale: 'root',
+				locales: Object.fromEntries(Object.entries(locales).map(([key, { lang }]) => [key, lang])),
+			},
+			customPages: ['https://javai18n.dev/demo/'],
+		}),
 		starlight({
 			title: 'javai18n',
 			description: 'Locale-aware Java components that update instantly when your application locale changes.',
@@ -21,16 +43,7 @@ export default defineConfig({
 				{ tag: 'meta', attrs: { name: 'twitter:image', content: 'https://javai18n.dev/og-image.png' } },
 			],
 			defaultLocale: 'root',
-			locales: {
-				root: { label: 'English', lang: 'en' },
-				fr:   { label: 'Français', lang: 'fr' },
-				de:   { label: 'Deutsch', lang: 'de' },
-				es:   { label: 'Español', lang: 'es' },
-				it:   { label: 'Italiano', lang: 'it' },
-				ja:   { label: '日本語', lang: 'ja' },
-				ko:   { label: '한국어', lang: 'ko' },
-				zh:   { label: '中文', lang: 'zh-CN' },
-			},
+			locales,
 			sidebar: [
 				{
 					label: 'Libraries',
