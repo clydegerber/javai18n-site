@@ -230,7 +230,11 @@ Quando un componente e la sua sorgente vengono eliminati insieme, come i compone
 
 ## Applicazione dimostrativa
 
-I sorgenti di test includono un esploratore di file che usa la maggior parte dei componenti di questa pagina: un albero di directory, una tabella di file ordinabile, schede, un frame interno, un menu contestuale e dialoghi localizzati. Il menu Preferenze cambia locale e look and feel durante l'esecuzione. Da un clone del repository:
+I sorgenti di test includono un esploratore di file che usa la maggior parte dei componenti di questa pagina: un albero di directory, una tabella di file ordinabile, schede, un frame interno, un menu contestuale e dialoghi localizzati. Il menu Preferenze cambia locale e look and feel durante l'esecuzione.
+
+[Provate l'esploratore di file nel vostro browser →](/demo/?lang=it) Funziona su un runtime Java compilato in WebAssembly, quindi non c'è nulla da installare.
+
+Per avviarlo sulla vostra macchina, da un clone del repository:
 
 ```bash
 mvn test-compile exec:java -Dexec.classpathScope=test \

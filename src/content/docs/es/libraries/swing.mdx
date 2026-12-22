@@ -230,7 +230,11 @@ Cuando un componente y su fuente se descartan juntos, como los componentes de un
 
 ## Aplicación de demostración
 
-Las fuentes de prueba incluyen un explorador de archivos que usa la mayoría de los componentes de esta página: un árbol de directorios, una tabla de archivos ordenable, pestañas, un marco interno, un menú contextual y diálogos localizados. El menú Preferencias cambia el locale y el look and feel mientras se ejecuta. Desde un clon del repositorio:
+Las fuentes de prueba incluyen un explorador de archivos que usa la mayoría de los componentes de esta página: un árbol de directorios, una tabla de archivos ordenable, pestañas, un marco interno, un menú contextual y diálogos localizados. El menú Preferencias cambia el locale y el look and feel mientras se ejecuta.
+
+[Pruebe el explorador de archivos en su navegador →](/demo/?lang=es) Se ejecuta sobre un entorno de ejecución de Java compilado a WebAssembly, así que no hay nada que instalar.
+
+Para ejecutarlo en su propio equipo, desde un clon del repositorio:
 
 ```bash
 mvn test-compile exec:java -Dexec.classpathScope=test \

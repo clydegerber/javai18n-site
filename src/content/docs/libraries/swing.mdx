@@ -230,7 +230,11 @@ When a component and its source are discarded together, such as the components o
 
 ## Demo application
 
-The test sources include a file explorer that uses most of the components on this page: a directory tree, a sortable file table, tabs, an internal frame, a context menu and localized dialogs. The Preferences menu changes the locale and the look and feel while it runs. From a clone of the repository:
+The test sources include a file explorer that uses most of the components on this page: a directory tree, a sortable file table, tabs, an internal frame, a context menu and localized dialogs. The Preferences menu changes the locale and the look and feel while it runs.
+
+[Try the file explorer in your browser →](/demo/?lang=en) It runs on a Java runtime compiled to WebAssembly, so there is nothing to install.
+
+To run it on your own machine, from a clone of the repository:
 
 ```bash
 mvn test-compile exec:java -Dexec.classpathScope=test \

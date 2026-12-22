@@ -230,7 +230,11 @@ Quand un composant et sa source sont abandonnés ensemble, comme les composants 
 
 ## Application de démonstration
 
-Les sources de test contiennent un explorateur de fichiers qui utilise la plupart des composants de cette page : une arborescence de répertoires, un tableau de fichiers triable, des onglets, une fenêtre interne, un menu contextuel et des dialogues localisés. Le menu Préférences change la locale et le look and feel pendant l'exécution. Depuis un clone du dépôt :
+Les sources de test contiennent un explorateur de fichiers qui utilise la plupart des composants de cette page : une arborescence de répertoires, un tableau de fichiers triable, des onglets, une fenêtre interne, un menu contextuel et des dialogues localisés. Le menu Préférences change la locale et le look and feel pendant l'exécution.
+
+[Essayez l'explorateur de fichiers dans votre navigateur →](/demo/?lang=fr) Il tourne sur un environnement d'exécution Java compilé en WebAssembly, il n'y a donc rien à installer.
+
+Pour le lancer sur votre machine, depuis un clone du dépôt :
 
 ```bash
 mvn test-compile exec:java -Dexec.classpathScope=test \

@@ -230,7 +230,11 @@ Werden eine Komponente und ihre Quelle gemeinsam verworfen, etwa die Komponenten
 
 ## Demo-Anwendung
 
-Die Testquellen enthalten einen Datei-Explorer, der die meisten Komponenten dieser Seite verwendet: einen Verzeichnisbaum, eine sortierbare Dateitabelle, Tabs, ein internes Fenster, ein Kontextmenü und lokalisierte Dialoge. Über das Menü „Einstellungen“ lassen sich Locale und Look and Feel während der Laufzeit wechseln. Aus einem Klon des Repositorys:
+Die Testquellen enthalten einen Datei-Explorer, der die meisten Komponenten dieser Seite verwendet: einen Verzeichnisbaum, eine sortierbare Dateitabelle, Tabs, ein internes Fenster, ein Kontextmenü und lokalisierte Dialoge. Über das Menü „Einstellungen“ lassen sich Locale und Look and Feel während der Laufzeit wechseln.
+
+[Probieren Sie den Datei-Explorer in Ihrem Browser aus →](/demo/?lang=de) Er läuft auf einer nach WebAssembly kompilierten Java-Laufzeitumgebung, es muss also nichts installiert werden.
+
+Um ihn auf Ihrem eigenen Rechner zu starten, aus einem Klon des Repositorys:
 
 ```bash
 mvn test-compile exec:java -Dexec.classpathScope=test \
