@@ -22,7 +22,9 @@ rm -rf "$OUT"
 mkdir -p "$OUT" "$WORK/launcher"
 cp "$WORK"/deps/*.jar "$OUT/"
 cp "$SWING"/target/i18n-swing-*[0-9].jar "$OUT/"
-(cd "$SWING/target/test-classes" && jar cf "$OUT/i18n-swing-demo.jar" .)
+# The macOS app icons are only for the packaged desktop app.
+(cd "$SWING/target/test-classes" && jar cf "$OUT/i18n-swing-demo.jar" \
+    $(find . -type f ! -name 'app-icon.*' | sort))
 
 javac --release 17 -d "$WORK/launcher" \
     -cp "$OUT/i18n-swing-demo.jar:$(ls "$OUT"/*.jar | tr '\n' ':')" \
@@ -30,6 +32,14 @@ javac --release 17 -d "$WORK/launcher" \
 (cd "$WORK/launcher" && jar cf "$OUT/browser-demo.jar" .)
 
 chmod 644 "$OUT"/*.jar
+
+# Name each jar after its contents, so a rebuilt jar gets a new URL and no browser or
+# CheerpJ cache can serve the old one.
+for jar in "$OUT"/*.jar
+do
+    hash=$(shasum -a 256 "$jar" | cut -c1-10)
+    mv "$jar" "${jar%.jar}-$hash.jar"
+done
 
 # The page reads the class path from here, so it never names versions itself.
 (cd "$OUT" && ls *.jar | sort | awk 'BEGIN { printf "[" } { printf "%s\"%s\"", (NR > 1 ? "," : ""), $0 } END { print "]" }') > "$OUT/classpath.json"

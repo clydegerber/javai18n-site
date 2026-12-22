@@ -221,7 +221,8 @@
     status.textContent = t.loading;
     try
     {
-      const jars = await (await fetch('/demo/lib/classpath.json')).json();
+      // The jar names change with every build, so always fetch the current list.
+      const jars = await (await fetch('/demo/lib/classpath.json', { cache: 'no-cache' })).json();
       await loadScript('https://cjrtnc.leaningtech.com/5.1/loader.js');
       await cheerpjInit({ version: 17, javaProperties: localeProperties() });
       document.getElementById('launch').style.display = 'none';
