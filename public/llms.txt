@@ -1,0 +1,41 @@
+# javai18n
+
+> Open-source Java internationalization libraries, published to Maven Central under the group `dev.javai18n` and licensed Apache-2.0. The i18n-core library is designed around two interfaces: `Localizable`, implemented by objects that own a locale and a resource bundle and announce locale changes to listeners, and `Resourceful`, implemented by objects that take their content from a `Resource` (a `Localizable` source plus a key). Bundles can optionally form a hierarchy that mirrors the class hierarchy, bundle entries can be typed objects in JSON or XML, and the same code works on the class path or the JPMS module path. i18n-swing and i18n-fx apply this design to Swing and JavaFX components; icui18n brings the same model to C++ on ICU.
+
+Maven coordinates (check Maven Central for the latest versions):
+
+- `dev.javai18n:i18n-core` (Java 17+, no UI dependency; depends on Jackson 3)
+- `dev.javai18n:i18n-swing` (Java 17+)
+- `dev.javai18n:i18n-fx` (Java 25+)
+
+JPMS module names: `dev.javai18n.core`, `dev.javai18n.swing`, `dev.javai18n.fx`.
+
+## Libraries
+
+- [i18n-core](https://javai18n.dev/libraries/core/): the Localizable, Resource and Resourceful types, optional bundle inheritance, class path and module path setup, locale-change events, localized logging, and JSON and XML bundles with typed entries
+- [i18n-swing](https://javai18n.dev/libraries/swing/): Localizable frames, dialogs and windows and a Resourceful subclass of each standard Swing component; updates run on the Event Dispatch Thread
+- [i18n-fx](https://javai18n.dev/libraries/fx/): Localizable stages and popups and Resourceful JavaFX controls, menu items, tabs, table columns and tooltips; FXML support; Swing and JavaFX in one application
+- [icui18n](https://javai18n.dev/libraries/icui18n/): the same model in C++20 on ICU resource bundles
+
+## API reference
+
+- [i18n-core Javadoc](https://javai18n.dev/docs/core/)
+- [i18n-swing Javadoc](https://javai18n.dev/docs/swing/)
+- [i18n-fx Javadoc](https://javai18n.dev/docs/fx/)
+
+## Guides
+
+- [Component-aware ResourceBundle routing in multi-module Java applications](https://javai18n.dev/guides/modular-resource-bundle-routing/)
+- [The Surefire locale trap: why -Duser.language doesn't work](https://javai18n.dev/guides/surefire-locale-trap/)
+- [Design principles](https://javai18n.dev/about/design-principles/): why the API is shaped the way it is
+
+## Source
+
+- [i18n-core on GitHub](https://github.com/clydegerber/i18n-core)
+- [i18n-swing on GitHub](https://github.com/clydegerber/i18n-swing)
+- [i18n-fx on GitHub](https://github.com/clydegerber/i18n-fx)
+- [icui18n on GitHub](https://github.com/clydegerber/icui18n)
+
+## Optional
+
+- The site is also available in French, German, Spanish, Italian, Japanese, Korean and Chinese under /fr/, /de/, /es/, /it/, /ja/, /ko/ and /zh/.

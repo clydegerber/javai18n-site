@@ -1,0 +1,7 @@
+# javai18n.dev documents open-source (Apache-2.0) libraries. All crawlers,
+# including search engines and AI crawlers, are welcome.
+
+User-agent: *
+Allow: /
+
+Sitemap: https://javai18n.dev/sitemap-index.xml
