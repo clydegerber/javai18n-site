@@ -17,6 +17,8 @@ package demo;
 
 import java.awt.Frame;
 import java.awt.GraphicsEnvironment;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -24,6 +26,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 import dev.javai18n.swing.SwingModuleRegistrar;
 import dev.javai18n.swing.test.AppFrame;
 
@@ -47,6 +50,24 @@ public class BrowserDemo
             // labels. Here the window should keep filling the page, so once the menu
             // action has finished, maximize it again.
             frame.addLocaleEventListener(event -> SwingUtilities.invokeLater(() -> fillPage(frame)));
+            // A look-and-feel change packs the window too.
+            UIManager.addPropertyChangeListener(event ->
+            {
+                if ("lookAndFeel".equals(event.getPropertyName()))
+                {
+                    SwingUtilities.invokeLater(() -> fillPage(frame));
+                }
+            });
+            // The demo's Exit command only disposes the window. End the program so that
+            // the page can tell it has closed.
+            frame.addWindowListener(new WindowAdapter()
+            {
+                @Override
+                public void windowClosed(WindowEvent e)
+                {
+                    System.exit(0);
+                }
+            });
             frame.setVisible(true);
         });
     }
@@ -57,6 +78,7 @@ public class BrowserDemo
         frame.setBounds(GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds());
         frame.setExtendedState(Frame.MAXIMIZED_BOTH);
         frame.validate();
+        frame.repaint();
     }
 
     /**

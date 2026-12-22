@@ -43,6 +43,7 @@
     <h1>Try the i18n-swing demo in your browser</h1>
     <p>This is the file explorer from i18n-swing's test sources, running in your browser on a Java 17 runtime compiled to WebAssembly. It starts in your browser's language if the demo has it. Change the language from the Preferences menu while it runs, and every menu, label, column header, tooltip and date follows.</p>
     <p class="note">The first start downloads the Java runtime and the demo and takes about ten seconds. The explorer browses files kept in your browser's storage, not your computer's.</p>
+    <p id="closed" class="note" hidden><b>The demo has closed.</b></p>
     <button id="go" type="button">Launch the demo</button>
     <div id="status" role="status"></div>
   </div>
@@ -79,8 +80,28 @@
     return props;
   }
 
-  go.addEventListener('click', async () =>
+  let launched = false;
+
+  // Brings the launch screen back after the program ends.
+  function showClosed()
   {
+    document.getElementById('display').style.display = 'none';
+    document.getElementById('launch').style.display = 'flex';
+    document.getElementById('closed').hidden = false;
+    go.textContent = 'Launch again';
+    go.disabled = false;
+    status.textContent = '';
+  }
+
+  async function launch()
+  {
+    // CheerpJ runs Java once per page, so a second launch reloads the page.
+    if (launched)
+    {
+      location.assign('/demo/?launch');
+      return;
+    }
+    launched = true;
     go.disabled = true;
     status.textContent = 'Loading the Java runtime…';
     try
@@ -94,13 +115,22 @@
       cheerpjCreateDisplay(-1, -1, display);
       const classPath = jars.map(j => '/app/demo/lib/' + j).join(':');
       await cheerpjRunMain('demo.BrowserDemo', classPath);
+      showClosed();
     }
     catch (e)
     {
+      launched = false;
       go.disabled = false;
       status.textContent = 'The demo could not start: ' + e.message;
     }
-  });
+  }
+
+  go.addEventListener('click', launch);
+  if (new URLSearchParams(location.search).has('launch'))
+  {
+    history.replaceState(null, '', '/demo/');
+    launch();
+  }
 </script>
 </body>
 </html>
