@@ -1,0 +1,122 @@
+---
+title: "Comment ce site utilise i18n-core"
+description: "Les textes de l'interface de ce site, de l'introduction de la page d'accueil à la barre latérale et à la page de démonstration, proviennent de bundles de ressources i18n-core. Un exemple concret d'héritage de bundles et de repli de locale."
+---
+
+import { FileTree } from '@astrojs/starlight/components';
+
+Ce site est un site statique construit avec Astro, en huit langues. Les textes de son interface proviennent de bundles de ressources `i18n-core` : le titre, l'introduction et les liens de la page d'accueil, les noms des groupes de la barre latérale, et chaque texte de la page de la [démo dans le navigateur](/demo/?lang=fr). Les pages de documentation, plus longues, sont écrites dans un fichier par langue, ce qui convient mieux à la prose que des entrées de bundle.
+
+Un site statique n'exécute aucun Java quand on le lit : les bundles sont donc lus au moment de la construction du site. Un petit programme Java règle tour à tour chaque partie du site sur chaque langue, lit ses textes au moyen d'`i18n-core` et les écrit tous dans un seul fichier JSON, que la construction Astro importe. Le programme tourne sur la machine de l'auteur et son résultat est versionné, si bien que le serveur qui construit le site n'a pas besoin de Java.
+
+## Une classe pour chaque partie du site
+
+Chaque partie du site qui contient du texte est une classe `Localizable`. Les parties partagent une classe de base, si bien que les textes communs se trouvent dans un seul bundle :
+
+```java
+public class SiteText extends LocalizableImpl {}
+
+public class Sidebar extends SiteText {}
+public class HomePage extends SiteText {}
+public class DemoPage extends SiteText {}
+```
+
+Le bundle de chaque classe porte le nom de la classe suivi de `Bundle`, et se trouve à côté d'elle, dans le même paquetage :
+
+<FileTree>
+- src/main/resources/dev/javai18n/site/
+  - SiteTextBundle.json
+  - SidebarBundle.json
+  - SidebarBundle_fr.json
+  - SidebarBundle_de.json
+  - …
+  - HomePageBundle.json
+  - HomePageBundle_fr.json
+  - …
+  - DemoPageBundle.json
+  - DemoPageBundle_fr.json
+  - …
+</FileTree>
+
+Les bundles sans suffixe de langue sont les bundles de base ; ils contiennent le texte anglais. Chaque langue a ses propres bundles `Sidebar`, `HomePage` et `DemoPage`. `SiteText` n'a qu'un bundle de base, car son unique texte est le nom du site, identique dans toutes les langues :
+
+```json title="SiteTextBundle.json"
+{
+  "siteName": "javai18n"
+}
+```
+
+## Héritage : les textes communs en un seul endroit
+
+La page de démonstration affiche le nom du site dans le titre de l'onglet du navigateur, mais `DemoPageBundle.json` ne le contient pas. `DemoPage` étend `SiteText`, donc son bundle trouve aussi toutes les clés de `SiteTextBundle.json`. Le bundle d'une sous-classe ne contient que ses propres textes ; les autres viennent des niveaux supérieurs de la hiérarchie de classes.
+
+## Repli de locale : ce qu'une langue laisse de côté
+
+La page de démonstration crédite CheerpJ, qui exécute Java dans le navigateur, avec les mots « Built with CheerpJ ». Cette mention reste en anglais dans toutes les langues, car c'est celle que demande CheerpJ. `"builtWith"` ne figure donc que dans le bundle de base :
+
+```json title="DemoPageBundle.json (extrait)"
+{
+  "launch": "Launch the demo",
+  "builtWith": "Built with"
+}
+```
+
+```json title="DemoPageBundle_fr.json (extrait)"
+{
+  "launch": "Lancer la démo"
+}
+```
+
+Quand la page de démonstration est réglée sur le français, `launch` vient du bundle français. `builtWith` n'y figure pas : la recherche se replie donc sur le bundle de base et trouve le texte anglais. Aucune langue n'a besoin de recopier un texte qu'elle ne traduit pas.
+
+Le chinois illustre un second type de repli. Les pages chinoises du site sont marquées `zh-CN`, mais les bundles sont nommés avec `_zh`. Quand on lui demande `zh_CN`, la recherche ne trouve pas de bundle `_zh_CN` et se replie sur le bundle `_zh`, comme le fait le `ResourceBundle` standard.
+
+## Le générateur
+
+Le programme qui écrit le fichier JSON règle la locale de chaque objet, puis copie toutes les clés que fournit sa chaîne de bundles. Les clés héritées et celles obtenues par repli sont incluses, car `keySet()` couvre toute la chaîne. Dans les grandes lignes :
+
+```java
+Locale.setDefault(Locale.ROOT);
+
+Map<String, Localizable> parts = Map.of(
+        "sidebar", new Sidebar(),
+        "home", new HomePage(),
+        "demo", new DemoPage());
+
+for (Localizable part : parts.values()) {
+    part.setBundleLocale(Locale.FRENCH);
+    ResourceBundle bundle = part.getResourceBundle();
+    for (String key : bundle.keySet()) {
+        String value = bundle.getString(key);
+        // ... le conserver pour le fichier JSON
+    }
+}
+```
+
+La première ligne compte. Avant de se replier sur le bundle de base, `ResourceBundle` essaie la locale par défaut de la JVM. S'il manquait un bundle à une langue, celle-ci obtiendrait sinon la langue de la machine qui a lancé la construction, au lieu de l'anglais. Régler la locale par défaut sur `Locale.ROOT` rend le résultat identique sur toutes les machines. La [page i18n-core](/fr/libraries/core/) décrit ce repli plus en détail.
+
+Le programme tourne sur le classpath, avec `i18n-core` pour seule dépendance. Rien n'est à enregistrer : `i18n-core` ajoute la prise en charge de JSON et de XML à la recherche standard de `ResourceBundle` au moyen de `META-INF/services`.
+
+## Comment le site lit les textes
+
+Le fichier JSON contient une entrée par langue, et dans chacune une entrée par partie du site :
+
+```json title="src/generated/site-text.json (extrait)"
+{
+  "fr": {
+    "sidebar": {
+      "sidebar.libraries": "Bibliothèques",
+      "siteName": "javai18n"
+    },
+    "demo": {
+      "builtWith": "Built with",
+      "launch": "Lancer la démo",
+      "siteName": "javai18n"
+    }
+  }
+}
+```
+
+La configuration du site en tire les libellés de la barre latérale et leurs traductions. L'introduction de la page d'accueil prend l'entrée de la langue de la page. La page de démonstration contient les textes de toutes les langues et en choisit un dans le navigateur, pour que chaque visiteur la voie dans sa propre langue.
+
+Pour modifier l'un de ces textes, on modifie un bundle, on relance le générateur et on versionne les deux. Les bundles des huit langues sont côte à côte, ce qui permet de voir facilement quand une langue n'est plus en phase avec les autres.

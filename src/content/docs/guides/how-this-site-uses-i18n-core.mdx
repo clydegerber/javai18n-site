@@ -38,7 +38,7 @@ Each class's bundle is named after the class, with `Bundle` appended, and sits b
   - …
 </FileTree>
 
-The bundles without a language suffix are the root bundles, and they hold the English text. Each language has its own `Sidebar`, `HomePage` and `DemoPage` bundle. `SiteText` has only a root bundle, because its one string is the site's name, which is the same in every language:
+The bundles without a language suffix are the base bundles, and they hold the English text. Each language has its own `Sidebar`, `HomePage` and `DemoPage` bundle. `SiteText` has only a base bundle, because its one string is the site's name, which is the same in every language:
 
 ```json title="SiteTextBundle.json"
 {
@@ -52,7 +52,7 @@ The demo page puts the site's name in the browser tab's title, but `DemoPageBund
 
 ## Locale fallback: what a language leaves out
 
-The demo page credits CheerpJ, which runs Java in the browser, with the words "Built with CheerpJ". That credit stays in English in every language, because it is the credit CheerpJ asks for. So `"builtWith"` is only in the root bundle:
+The demo page credits CheerpJ, which runs Java in the browser, with the words "Built with CheerpJ". That credit stays in English in every language, because it is the credit CheerpJ asks for. So `"builtWith"` is only in the base bundle:
 
 ```json title="DemoPageBundle.json (excerpt)"
 {
@@ -67,7 +67,7 @@ The demo page credits CheerpJ, which runs Java in the browser, with the words "B
 }
 ```
 
-When the demo page is set to French, `launch` comes from the French bundle. `builtWith` isn't there, so the lookup falls back to the root bundle and finds the English. No language needs a copy of a string it leaves untranslated.
+When the demo page is set to French, `launch` comes from the French bundle. `builtWith` isn't there, so the lookup falls back to the base bundle and finds the English. No language needs a copy of a string it leaves untranslated.
 
 Chinese shows a second kind of fallback. The site's Chinese pages are marked `zh-CN`, but the bundles are named with `_zh`. Asked for `zh_CN`, the lookup finds no `_zh_CN` bundle and falls back to the `_zh` one, the same way the standard `ResourceBundle` does.
 
@@ -93,7 +93,7 @@ for (Localizable part : parts.values()) {
 }
 ```
 
-The first line matters. Before `ResourceBundle` falls back to the root bundle, it tries the JVM's default locale. If a language were missing a bundle, it would otherwise get the language of whatever machine ran the build, rather than English. Setting the default to `Locale.ROOT` makes the output the same on every machine. The [i18n-core page](/libraries/core/) describes this fallback in more detail.
+The first line matters. Before `ResourceBundle` falls back to the base bundle, it tries the JVM's default locale. If a language were missing a bundle, it would otherwise get the language of whatever machine ran the build, rather than English. Setting the default to `Locale.ROOT` makes the output the same on every machine. The [i18n-core page](/libraries/core/) describes this fallback in more detail.
 
 The program runs on the class path, with `i18n-core` as its only dependency. Nothing has to be registered: `i18n-core` adds JSON and XML support to the standard `ResourceBundle` lookup through `META-INF/services`.
 

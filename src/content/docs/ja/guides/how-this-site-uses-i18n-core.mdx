@@ -1,0 +1,122 @@
+---
+title: "このサイトでのi18n-coreの使い方"
+description: "このサイトのインターフェースのテキストは、ホームページの紹介文からサイドバー、デモページまで、i18n-coreのリソースバンドルから来ています。バンドルの継承とロケールのフォールバックの実例です。"
+---
+
+import { FileTree } from '@astrojs/starlight/components';
+
+このサイトは、Astroで構築した8言語の静的サイトです。インターフェースのテキストは`i18n-core`のリソースバンドルから来ています。ホームページのタイトル、紹介文、リンク、サイドバーのグループ名、そして[ブラウザで動くデモ](/demo/?lang=ja)のページのすべてのテキストです。長いドキュメントページは言語ごとに1つのファイルとして書いています。文章には、バンドルのエントリーよりそのほうが向いているためです。
+
+静的サイトは読まれるときにJavaを実行しないので、バンドルはサイトのビルド時に読み込みます。小さなJavaプログラムが、サイトの各部分を順に各言語に設定し、`i18n-core`を通してテキストを読み取り、すべてを1つのJSONファイルに書き出します。Astroのビルドはこのファイルをインポートします。プログラムは作者のマシンで実行し、出力はコミットするので、サイトをビルドするサーバーにJavaは必要ありません。
+
+## サイトの部分ごとに1つのクラス
+
+テキストを持つサイトの各部分は`Localizable`クラスです。各部分は共通の基底クラスを持つので、共有のテキストは1つのバンドルにまとまります。
+
+```java
+public class SiteText extends LocalizableImpl {}
+
+public class Sidebar extends SiteText {}
+public class HomePage extends SiteText {}
+public class DemoPage extends SiteText {}
+```
+
+各クラスのバンドルはクラス名に`Bundle`を付けた名前で、同じパッケージのクラスの隣に置きます。
+
+<FileTree>
+- src/main/resources/dev/javai18n/site/
+  - SiteTextBundle.json
+  - SidebarBundle.json
+  - SidebarBundle_fr.json
+  - SidebarBundle_de.json
+  - …
+  - HomePageBundle.json
+  - HomePageBundle_fr.json
+  - …
+  - DemoPageBundle.json
+  - DemoPageBundle_fr.json
+  - …
+</FileTree>
+
+言語の接尾辞がないバンドルが基底バンドルで、英語のテキストを持ちます。各言語には専用の`Sidebar`、`HomePage`、`DemoPage`のバンドルがあります。`SiteText`には基底バンドルしかありません。唯一のテキストであるサイト名が、どの言語でも同じだからです。
+
+```json title="SiteTextBundle.json"
+{
+  "siteName": "javai18n"
+}
+```
+
+## 継承：共有のテキストを1か所に
+
+デモページはブラウザのタブのタイトルにサイト名を表示しますが、`DemoPageBundle.json`にはサイト名がありません。`DemoPage`は`SiteText`を継承しているので、そのバンドルは`SiteTextBundle.json`のすべてのキーも見つけます。サブクラスのバンドルには独自のテキストだけを置き、残りはクラス階層の上から取得します。
+
+## ロケールのフォールバック：言語が省いたもの
+
+デモページは、ブラウザでJavaを実行するCheerpJを「Built with CheerpJ」という言葉で紹介しています。この表記はCheerpJが求めるものなので、どの言語でも英語のままです。そのため`"builtWith"`は基底バンドルにだけあります。
+
+```json title="DemoPageBundle.json（抜粋）"
+{
+  "launch": "Launch the demo",
+  "builtWith": "Built with"
+}
+```
+
+```json title="DemoPageBundle_ja.json（抜粋）"
+{
+  "launch": "デモを起動"
+}
+```
+
+デモページが日本語に設定されると、`launch`は日本語のバンドルから取得されます。`builtWith`はそこにないので、検索は基底バンドルにフォールバックして英語のテキストを見つけます。翻訳しないテキストを各言語にコピーする必要はありません。
+
+中国語は2つ目の種類のフォールバックを示します。サイトの中国語ページは`zh-CN`とされていますが、バンドルは`_zh`という名前です。`zh_CN`を求められた検索は`_zh_CN`のバンドルを見つけられず、`_zh`のバンドルにフォールバックします。標準の`ResourceBundle`と同じ動作です。
+
+## ジェネレーター
+
+JSONファイルを書き出すプログラムは、各オブジェクトのロケールを設定し、バンドルのチェーンが提供するすべてのキーをコピーします。`keySet()`はチェーン全体を対象にするので、継承したキーやフォールバックで得たキーも含まれます。概略は次のとおりです。
+
+```java
+Locale.setDefault(Locale.ROOT);
+
+Map<String, Localizable> parts = Map.of(
+        "sidebar", new Sidebar(),
+        "home", new HomePage(),
+        "demo", new DemoPage());
+
+for (Localizable part : parts.values()) {
+    part.setBundleLocale(Locale.JAPANESE);
+    ResourceBundle bundle = part.getResourceBundle();
+    for (String key : bundle.keySet()) {
+        String value = bundle.getString(key);
+        // ... JSONファイル用に集める
+    }
+}
+```
+
+最初の行が重要です。`ResourceBundle`は基底バンドルにフォールバックする前に、JVMのデフォルトロケールを試します。ある言語のバンドルが欠けていると、英語ではなく、ビルドを実行したマシンの言語になってしまいます。デフォルトを`Locale.ROOT`にすれば、どのマシンでも出力が同じになります。このフォールバックについては[i18n-coreのページ](/ja/libraries/core/)で詳しく説明しています。
+
+プログラムはクラスパス上で動き、依存関係は`i18n-core`だけです。登録するものはありません。`i18n-core`は`META-INF/services`を通して、標準の`ResourceBundle`の検索にJSONとXMLのサポートを加えます。
+
+## サイトがテキストを読み込む方法
+
+JSONファイルには言語ごとに1つのエントリーがあり、その中にサイトの部分ごとのエントリーがあります。
+
+```json title="src/generated/site-text.json（抜粋）"
+{
+  "ja": {
+    "sidebar": {
+      "sidebar.libraries": "ライブラリ",
+      "siteName": "javai18n"
+    },
+    "demo": {
+      "builtWith": "Built with",
+      "launch": "デモを起動",
+      "siteName": "javai18n"
+    }
+  }
+}
+```
+
+サイトの設定は、このファイルからサイドバーのラベルとその翻訳を組み立てます。ホームページの紹介文は、ページの言語のエントリーを使います。デモページはすべての言語のテキストを含み、ブラウザで1つを選ぶので、訪問者は自分の言語でページを見られます。
+
+これらのテキストを変更するには、バンドルを編集し、ジェネレーターを再実行して、両方をコミットします。8言語のバンドルが並んでいるので、ある言語がほかの言語とずれていればすぐにわかります。

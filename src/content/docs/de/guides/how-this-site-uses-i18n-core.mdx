@@ -1,0 +1,122 @@
+---
+title: "Wie diese Website i18n-core verwendet"
+description: "Die Oberflächentexte dieser Website, von der Einleitung der Startseite bis zur Seitenleiste und zur Demo-Seite, stammen aus i18n-core-Resource-Bundles. Ein durchgearbeitetes Beispiel für Bundle-Vererbung und Locale-Fallback."
+---
+
+import { FileTree } from '@astrojs/starlight/components';
+
+Diese Website ist eine statische Website, die mit Astro in acht Sprachen erstellt wird. Ihre Oberflächentexte stammen aus `i18n-core`-Resource-Bundles: Titel, Einleitung und Links der Startseite, die Gruppennamen der Seitenleiste und jeder Text auf der Seite der [Demo im Browser](/demo/?lang=de). Die längeren Dokumentationsseiten sind als eine Datei pro Sprache geschrieben, was für Fließtext besser passt als Bundle-Einträge.
+
+Eine statische Website führt beim Lesen kein Java aus, deshalb werden die Bundles beim Erstellen der Website gelesen. Ein kleines Java-Programm stellt jeden Teil der Website nacheinander auf jede Sprache ein, liest seine Texte über `i18n-core` und schreibt sie alle in eine JSON-Datei, die der Astro-Build importiert. Das Programm läuft auf dem Rechner des Autors, und seine Ausgabe wird eingecheckt, sodass der Server, der die Website erstellt, kein Java braucht.
+
+## Eine Klasse für jeden Teil der Website
+
+Jeder Teil der Website, der Text enthält, ist eine `Localizable`-Klasse. Die Teile haben eine gemeinsame Basisklasse, sodass die gemeinsamen Texte in einem Bundle stehen:
+
+```java
+public class SiteText extends LocalizableImpl {}
+
+public class Sidebar extends SiteText {}
+public class HomePage extends SiteText {}
+public class DemoPage extends SiteText {}
+```
+
+Das Bundle jeder Klasse ist nach der Klasse benannt, mit angehängtem `Bundle`, und liegt neben ihr im selben Paket:
+
+<FileTree>
+- src/main/resources/dev/javai18n/site/
+  - SiteTextBundle.json
+  - SidebarBundle.json
+  - SidebarBundle_fr.json
+  - SidebarBundle_de.json
+  - …
+  - HomePageBundle.json
+  - HomePageBundle_fr.json
+  - …
+  - DemoPageBundle.json
+  - DemoPageBundle_fr.json
+  - …
+</FileTree>
+
+Die Bundles ohne Sprachsuffix sind die Basis-Bundles; sie enthalten den englischen Text. Jede Sprache hat ihr eigenes `Sidebar`-, `HomePage`- und `DemoPage`-Bundle. `SiteText` hat nur ein Basis-Bundle, denn sein einziger Text ist der Name der Website, der in jeder Sprache gleich ist:
+
+```json title="SiteTextBundle.json"
+{
+  "siteName": "javai18n"
+}
+```
+
+## Vererbung: gemeinsame Texte an einer Stelle
+
+Die Demo-Seite zeigt den Namen der Website im Titel des Browser-Tabs, aber `DemoPageBundle.json` enthält ihn nicht. `DemoPage` erweitert `SiteText`, deshalb findet sein Bundle auch jeden Schlüssel aus `SiteTextBundle.json`. Das Bundle einer Unterklasse enthält nur ihre eigenen Texte; der Rest kommt von weiter oben in der Klassenhierarchie.
+
+## Locale-Fallback: was eine Sprache auslässt
+
+Die Demo-Seite nennt CheerpJ, das Java im Browser ausführt, mit den Worten „Built with CheerpJ“. Dieser Hinweis bleibt in jeder Sprache englisch, weil CheerpJ ihn so verlangt. Deshalb steht `"builtWith"` nur im Basis-Bundle:
+
+```json title="DemoPageBundle.json (Auszug)"
+{
+  "launch": "Launch the demo",
+  "builtWith": "Built with"
+}
+```
+
+```json title="DemoPageBundle_de.json (Auszug)"
+{
+  "launch": "Demo starten"
+}
+```
+
+Ist die Demo-Seite auf Deutsch eingestellt, kommt `launch` aus dem deutschen Bundle. `builtWith` steht dort nicht, also fällt die Suche auf das Basis-Bundle zurück und findet den englischen Text. Keine Sprache braucht eine Kopie eines Textes, den sie nicht übersetzt.
+
+Chinesisch zeigt eine zweite Art von Fallback. Die chinesischen Seiten der Website sind als `zh-CN` gekennzeichnet, die Bundles aber mit `_zh` benannt. Für `zh_CN` findet die Suche kein `_zh_CN`-Bundle und fällt auf das `_zh`-Bundle zurück, genau wie das Standard-`ResourceBundle`.
+
+## Der Generator
+
+Das Programm, das die JSON-Datei schreibt, stellt die Locale jedes Objekts ein und kopiert dann jeden Schlüssel, den seine Bundle-Kette liefert. Geerbte Schlüssel und solche aus dem Fallback sind dabei, denn `keySet()` umfasst die ganze Kette. In groben Zügen:
+
+```java
+Locale.setDefault(Locale.ROOT);
+
+Map<String, Localizable> parts = Map.of(
+        "sidebar", new Sidebar(),
+        "home", new HomePage(),
+        "demo", new DemoPage());
+
+for (Localizable part : parts.values()) {
+    part.setBundleLocale(Locale.GERMAN);
+    ResourceBundle bundle = part.getResourceBundle();
+    for (String key : bundle.keySet()) {
+        String value = bundle.getString(key);
+        // ... für die JSON-Datei sammeln
+    }
+}
+```
+
+Die erste Zeile ist wichtig. Bevor `ResourceBundle` auf das Basis-Bundle zurückfällt, versucht es die Standard-Locale der JVM. Fehlte einer Sprache ein Bundle, bekäme sie sonst die Sprache des Rechners, auf dem der Build lief, statt Englisch. Mit `Locale.ROOT` als Standard ist die Ausgabe auf jedem Rechner gleich. Die [i18n-core-Seite](/de/libraries/core/) beschreibt diesen Fallback ausführlicher.
+
+Das Programm läuft auf dem Classpath, mit `i18n-core` als einziger Abhängigkeit. Registriert werden muss nichts: `i18n-core` ergänzt die Standardsuche von `ResourceBundle` über `META-INF/services` um JSON und XML.
+
+## Wie die Website die Texte liest
+
+Die JSON-Datei hat einen Eintrag pro Sprache und darin einen Eintrag pro Teil der Website:
+
+```json title="src/generated/site-text.json (Auszug)"
+{
+  "de": {
+    "sidebar": {
+      "sidebar.libraries": "Bibliotheken",
+      "siteName": "javai18n"
+    },
+    "demo": {
+      "builtWith": "Built with",
+      "launch": "Demo starten",
+      "siteName": "javai18n"
+    }
+  }
+}
+```
+
+Die Konfiguration der Website baut daraus die Beschriftungen der Seitenleiste und ihre Übersetzungen. Die Einleitung der Startseite wählt den Eintrag für die Sprache der Seite. Die Demo-Seite enthält die Texte aller Sprachen und wählt im Browser einen aus, damit Besucher die Seite in ihrer eigenen Sprache sehen.
+
+Um einen dieser Texte zu ändern, bearbeitet man ein Bundle, führt den Generator erneut aus und checkt beides ein. Die Bundles aller acht Sprachen liegen nebeneinander, sodass leicht zu sehen ist, wenn eine Sprache nicht mehr mit den anderen übereinstimmt.

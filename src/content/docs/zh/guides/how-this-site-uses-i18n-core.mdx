@@ -1,0 +1,122 @@
+---
+title: "本站如何使用 i18n-core"
+description: "本站的界面文本，从首页的介绍到侧边栏和演示页面，都来自 i18n-core 资源包。这是资源包继承和区域设置回退的一个实际示例。"
+---
+
+import { FileTree } from '@astrojs/starlight/components';
+
+本站是用 Astro 构建的静态网站，共有八种语言。它的界面文本来自 `i18n-core` 资源包：首页的标题、介绍和链接，侧边栏的分组名称，以及[浏览器内演示](/demo/?lang=zh)页面上的每一段文本。较长的文档页面每种语言各写成一个文件，这比资源包条目更适合长篇文字。
+
+静态网站在被阅读时不运行 Java，因此资源包在构建网站时读取。一个小型 Java 程序依次将网站的每个部分设置为每种语言，通过 `i18n-core` 读取其文本，并将它们全部写入一个 JSON 文件，由 Astro 构建导入。该程序在作者的机器上运行，其输出会提交到仓库，因此构建网站的服务器不需要 Java。
+
+## 网站的每个部分对应一个类
+
+网站中每个包含文本的部分都是一个 `Localizable` 类。这些部分共享一个基类，因此共用的文本放在一个资源包中：
+
+```java
+public class SiteText extends LocalizableImpl {}
+
+public class Sidebar extends SiteText {}
+public class HomePage extends SiteText {}
+public class DemoPage extends SiteText {}
+```
+
+每个类的资源包以类名加上 `Bundle` 命名，与类放在同一个包中：
+
+<FileTree>
+- src/main/resources/dev/javai18n/site/
+  - SiteTextBundle.json
+  - SidebarBundle.json
+  - SidebarBundle_fr.json
+  - SidebarBundle_de.json
+  - …
+  - HomePageBundle.json
+  - HomePageBundle_fr.json
+  - …
+  - DemoPageBundle.json
+  - DemoPageBundle_fr.json
+  - …
+</FileTree>
+
+没有语言后缀的资源包是基础资源包，包含英文文本。每种语言都有自己的 `Sidebar`、`HomePage` 和 `DemoPage` 资源包。`SiteText` 只有基础资源包，因为它唯一的文本是网站名称，在每种语言中都相同：
+
+```json title="SiteTextBundle.json"
+{
+  "siteName": "javai18n"
+}
+```
+
+## 继承：共用文本集中在一处
+
+演示页面在浏览器标签页的标题中显示网站名称，但 `DemoPageBundle.json` 中并没有它。`DemoPage` 继承 `SiteText`，因此它的资源包也能找到 `SiteTextBundle.json` 中的每个键。子类的资源包只包含它自己的文本，其余的来自类层次结构的上层。
+
+## 区域设置回退：一种语言省略的内容
+
+演示页面用“Built with CheerpJ”字样注明在浏览器中运行 Java 的 CheerpJ。这一署名在每种语言中都保留英文，因为这是 CheerpJ 要求的署名。因此 `"builtWith"` 只在基础资源包中：
+
+```json title="DemoPageBundle.json（节选）"
+{
+  "launch": "Launch the demo",
+  "builtWith": "Built with"
+}
+```
+
+```json title="DemoPageBundle_zh.json（节选）"
+{
+  "launch": "启动演示"
+}
+```
+
+演示页面设置为中文时，`launch` 来自中文资源包。那里没有 `builtWith`，因此查找回退到基础资源包，找到英文文本。任何语言都不需要复制它不翻译的文本。
+
+中文还展示了第二种回退。本站的中文页面标记为 `zh-CN`，但资源包以 `_zh` 命名。请求 `zh_CN` 时，查找找不到 `_zh_CN` 资源包，于是回退到 `_zh` 资源包，与标准 `ResourceBundle` 的做法相同。
+
+## 生成器
+
+写入 JSON 文件的程序设置每个对象的区域设置，然后复制其资源包链提供的每个键。由于 `keySet()` 覆盖整个链，继承的键和通过回退得到的键都会包含在内。大致如下：
+
+```java
+Locale.setDefault(Locale.ROOT);
+
+Map<String, Localizable> parts = Map.of(
+        "sidebar", new Sidebar(),
+        "home", new HomePage(),
+        "demo", new DemoPage());
+
+for (Localizable part : parts.values()) {
+    part.setBundleLocale(Locale.SIMPLIFIED_CHINESE);
+    ResourceBundle bundle = part.getResourceBundle();
+    for (String key : bundle.keySet()) {
+        String value = bundle.getString(key);
+        // ... 收集起来写入 JSON 文件
+    }
+}
+```
+
+第一行很重要。`ResourceBundle` 在回退到基础资源包之前，会先尝试 JVM 的默认区域设置。如果某种语言缺少资源包，它得到的将是运行构建的机器的语言，而不是英文。将默认值设为 `Locale.ROOT`，可以让输出在每台机器上都相同。[i18n-core 页面](/zh/libraries/core/)更详细地介绍了这种回退。
+
+该程序在类路径上运行，唯一的依赖是 `i18n-core`。无需注册任何东西：`i18n-core` 通过 `META-INF/services` 为标准的 `ResourceBundle` 查找加入了 JSON 和 XML 支持。
+
+## 网站如何读取文本
+
+JSON 文件中每种语言有一个条目，每个条目中网站的每个部分又各有一个条目：
+
+```json title="src/generated/site-text.json（节选）"
+{
+  "zh": {
+    "sidebar": {
+      "sidebar.libraries": "库",
+      "siteName": "javai18n"
+    },
+    "demo": {
+      "builtWith": "Built with",
+      "launch": "启动演示",
+      "siteName": "javai18n"
+    }
+  }
+}
+```
+
+网站的配置据此生成侧边栏的标签及其翻译。首页的介绍选取页面语言对应的条目。演示页面包含所有语言的文本，并在浏览器中选择其一，让访问者看到自己语言的页面。
+
+修改其中任何文本，都需要编辑资源包、重新运行生成器，并将两者一起提交。八种语言的资源包并排存放，因此很容易发现某种语言与其他语言不一致。
