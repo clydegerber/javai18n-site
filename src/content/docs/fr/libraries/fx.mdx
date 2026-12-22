@@ -233,6 +233,25 @@ Envelopper `ColorPicker` ou `DatePicker` en composants Resourceful ne donnerait 
 | `TableColumnPropertyBundle` | — | header text, graphic |
 | `TooltipPropertyBundle` | — | text |
 
+## Abandonner des contrôles
+
+Un contrôle Resourceful s'enregistre comme écouteur d'événements de locale auprès de la source de sa ressource dès qu'il reçoit cette ressource, et le reste jusqu'à ce que vous appeliez sa méthode `dispose()`. La source garde une référence forte vers chaque écouteur : un contrôle retiré du graphe de scène mais non libéré reste donc en mémoire, et continue de recharger son contenu à chaque changement de locale, tant que sa source existe.
+
+Cela compte quand la source survit à ses contrôles, par exemple une stage principale de longue durée qui sert de source à des panneaux que vous créez puis abandonnez. Appelez `dispose()` sur chaque contrôle quand vous l'abandonnez :
+
+```java
+ResourcefulLabel status = ResourcefulLabel.create(new Resource(stage, "status"));
+detailsPane.getChildren().add(status);
+
+// Plus tard, quand le panneau est abandonné :
+detailsPane.getChildren().remove(status);
+status.dispose();
+```
+
+Quand un contrôle et sa source sont abandonnés ensemble, comme les contrôles d'une popup qui est leur source, ils deviennent inaccessibles ensemble et sont récupérés par le ramasse-miettes sans `dispose()`. Appeler `dispose()` sur un contrôle créé par `FXMLLoader` qui n'a jamais reçu de ressource ne fait rien. Appeler `setResource()` déplace l'écouteur de l'ancienne source vers la nouvelle.
+
+`dispose()` est déclarée dans chaque classe Resourceful et non dans l'interface `Resourceful` : un code qui abandonne de nombreux contrôles doit donc l'appeler sur chaque type concret.
+
 ## Application de démonstration
 
 Les sources de test contiennent un explorateur de fichiers construit avec ces composants : une arborescence de répertoires, un tableau de fichiers triable, un menu contextuel, des onglets d'aperçu et de propriétés, un formulaire de contact FXML et une fenêtre qui mêle Swing et JavaFX. Le menu Préférences change la locale pendant l'exécution. Depuis un clone du dépôt :

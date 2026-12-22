@@ -1,10 +1,10 @@
 ---
 title: javai18n
 description: Librerie Java di internazionalizzazione. i18n-core estende ResourceBundle con l'ereditarietà lungo la gerarchia delle classi, i bundle JSON e XML e gli eventi di locale; i18n-swing e i18n-fx vi costruiscono sopra componenti Swing e JavaFX.
-template: splash
+tableOfContents: false
 hero:
-  title: "Localizzazione Java che conosce la vostra gerarchia di classi"
-  tagline: "In javai18n la localizzazione fa parte del design delle vostre classi. Una classe che implementa <code>Localizable</code> ottiene un proprio locale e un resource bundle che prende il nome dalla classe. Il bundle di una sottoclasse eredita da quello della classe padre, come i suoi metodi, quindi contiene solo le chiavi che modifica. Un oggetto <code>Resourceful</code>, come un pulsante, prende il proprio contenuto da una chiave del bundle della sua sorgente e lo ricarica quando il locale di quella sorgente cambia. La libreria <code>i18n-core</code> fornisce questo modello, con voci tipizzate in JSON o XML, sul classpath come sul module path; i18n-swing e i18n-fx lo applicano ai componenti standard di Swing e JavaFX."
+  title: "Internazionalizzazione Java fin dalla progettazione"
+  tagline: "Cambiate dinamicamente la lingua di un’applicazione Java, dichiarate esplicitamente quali classi hanno un comportamento che dipende dal locale e gestite le risorse allo stesso modo in modalità classpath o modulo.\n\nLa libreria <code>i18n-core</code> è progettata attorno a due interfacce. L’interfaccia <code>Localizable</code> è implementata dagli oggetti che possiedono un locale e un bundle di risorse e che annunciano i cambi di locale ai propri listener. Una <code>Resource</code> indica una voce del bundle di un oggetto <code>Localizable</code> associando l’oggetto a una chiave. L’interfaccia <code>Resourceful</code> è implementata dagli oggetti che prendono il contenuto da una <code>Resource</code>, così da poterlo ricaricare ogni volta che il locale di quell’oggetto cambia. Se lo desiderate, i vostri bundle possono formare una gerarchia che rispecchia quella delle classi, in modo che il bundle di una sottoclasse contenga solo le chiavi che cambia. Lo stesso codice funziona sul classpath o sul module path. La libreria include anche un <code>System.Logger</code> localizzato i cui messaggi sono chiavi di bundle, quindi l’output del log segue il locale del logger. Le voci dei bundle possono essere oggetti tipizzati scritti in JSON o XML.\n\nTre librerie portano avanti il progetto. <code>i18n-swing</code> e <code>i18n-fx</code> forniscono finestre <code>Localizable</code> e versioni <code>Resourceful</code> dei componenti standard di Swing e JavaFX, che si ricaricano sul thread dell’interfaccia del toolkit quando cambia il locale della loro finestra. <code>icui18n</code> porta l’ereditarietà dei bundle e gli eventi di cambio di locale in C++, sopra i bundle di risorse ICU."
   actions:
     - text: Iniziare con i18n-core
       link: /it/libraries/core/
@@ -15,9 +15,9 @@ hero:
 ## Librerie
 
 <ul class="library-list">
-  <li><a href="/it/libraries/core/">i18n-core</a><span>Eventi di locale, bundle che seguono la gerarchia delle classi e bundle JSON e XML con voci tipizzate. Nessuna dipendenza dall'interfaccia grafica.</span><span class="req">Java 17+</span></li>
-  <li><a href="/it/libraries/swing/">i18n-swing</a><span>Frame, dialoghi e finestre Localizable, e una sottoclasse Resourceful di ogni componente Swing standard.</span><span class="req">Java 17+</span></li>
-  <li><a href="/it/libraries/fx/">i18n-fx</a><span>Stage e popup Localizable, e versioni Resourceful dei controlli JavaFX, delle voci di menu, delle schede, delle colonne di tabella e dei tooltip.</span><span class="req">Java 25+</span></li>
+  <li><a href="/it/libraries/core/">i18n-core</a><span>Le interfacce <code>Localizable</code> e <code>Resourceful</code>, collegate da <code>Resource</code>. Bundle che possono seguire la gerarchia delle classi, lo stesso codice sul classpath o sul module path, eventi di cambio di locale, un <code>System.Logger</code> localizzato e bundle JSON e XML con voci tipizzate. Nessuna dipendenza dall’interfaccia grafica.</span><span class="req">Java 17+</span></li>
+  <li><a href="/it/libraries/swing/">i18n-swing</a><span>Frame, dialoghi e finestre <code>Localizable</code>, e una sottoclasse <code>Resourceful</code> di ogni componente Swing standard.</span><span class="req">Java 17+</span></li>
+  <li><a href="/it/libraries/fx/">i18n-fx</a><span>Stage e popup <code>Localizable</code>, e versioni <code>Resourceful</code> dei controlli JavaFX, delle voci di menu, delle schede, delle colonne di tabella e dei tooltip.</span><span class="req">Java 25+</span></li>
   <li><a href="/it/libraries/icui18n/">icui18n</a><span>Lo stesso modello in C++, costruito sui resource bundle di ICU.</span><span class="req">C++20, ICU4C</span></li>
 </ul>
 
@@ -34,9 +34,9 @@ Un oggetto `Localizable` possiede un locale e un resource bundle, e avvisa i suo
 </div>
 <div>
 
-### I bundle ereditano lungo la gerarchia delle classi
+### I bundle possono ereditare lungo la gerarchia delle classi
 
-Il bundle di una sottoclasse contiene solo le chiavi che modifica. La ricerca prova il bundle della sottoclasse, con il fallback di locale, prima di passare a quello del genitore, così come si risolve una chiamata di metodo.
+È facoltativo. Una classe che delega a `LocalizationDelegate`, o che estende `LocalizableImpl`, ottiene bundle che ereditano: il bundle di una sottoclasse contiene solo le chiavi che cambia, e la ricerca prova il bundle della sottoclasse, con ripiego sul locale, prima di passare a quello della classe padre, così come si risolve una chiamata di metodo. Una classe che implementa direttamente `Localizable` può restituire qualsiasi bundle.
 
 </div>
 <div>
@@ -44,6 +44,13 @@ Il bundle di una sottoclasse contiene solo le chiavi che modifica. La ricerca pr
 ### Classpath o module path, stesso codice
 
 Le stesse classi e gli stessi file di bundle si caricano dal classpath o come moduli JPMS. Passare ai moduli aggiunge un `module-info.java` e dichiarazioni di provider; codice e bundle restano come sono. Ogni suite di test viene eseguita in entrambe le modalità.
+
+</div>
+<div>
+
+### I cambi di locale sono eventi
+
+Chiamare `setBundleLocale()` su una finestra invia un `LocaleEvent` a ogni componente collegato, e ogni componente ricarica le proprie proprietà. Non c'è niente da ricostruire.
 
 </div>
 <div>
@@ -58,13 +65,6 @@ Le stesse classi e gli stessi file di bundle si caricano dal classpath o come mo
 ### Voci tipizzate in JSON e XML
 
 Una voce di bundle può essere un oggetto, per esempio testo, mnemonico, icona e tooltip di un pulsante insieme. Non viene generato codice, e i bundle come classi Java e come `.properties` continuano a funzionare.
-
-</div>
-<div>
-
-### I cambi di locale sono eventi
-
-Chiamare `setBundleLocale()` su una finestra invia un `LocaleEvent` a ogni componente collegato, e ogni componente ricarica le proprie proprietà. Non c'è niente da ricostruire.
 
 </div>
 <p class="feature-group"><a href="/it/libraries/swing/">i18n-swing</a></p>

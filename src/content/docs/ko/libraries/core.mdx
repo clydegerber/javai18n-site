@@ -1,11 +1,11 @@
 ---
 title: i18n-core
-description: 기반 라이브러리. 클래스 계층을 따르는 번들, 타입이 있는 항목을 가진 JSON·XML 번들, 로케일 변경 이벤트, 클래스패스와 모듈패스 배포. Java 17+.
+description: "기반 라이브러리. Localizable과 Resourceful 인터페이스, 클래스 계층을 따를 수 있는 번들, 클래스패스와 모듈패스에서 똑같은 코드, 로케일 변경 이벤트, 지역화된 로깅, 타입이 있는 항목을 가진 JSON·XML 번들을 제공합니다. Java 17+."
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-`i18n-core`는 표준 `ResourceBundle` API를 다형적 상속, 타입이 지정된 JSON/XML 번들, 로케일 변경 이벤트로 확장합니다. UI 의존성이 없으며 모든 Java 애플리케이션과 함께 작동합니다.
+`i18n-core` 라이브러리는 `Resource`로 연결된 두 인터페이스, `Localizable`과 `Resourceful`을 중심으로 설계되었습니다. 그 주위로 클래스 계층을 따를 수 있는 번들, 클래스패스와 모듈패스에서 똑같은 코드, 로케일 변경 이벤트, 지역화된 `System.Logger`, 타입이 있는 항목을 가진 JSON·XML 번들을 제공합니다. UI 의존성이 없으며 어떤 Java 애플리케이션에서도 동작합니다.
 
 **아티팩트:** `dev.javai18n:i18n-core` · **요구 사항:** Java 17+ · [Javadoc 보기 →](/docs/core/)
 
@@ -23,136 +23,99 @@ module my.module {
 }
 ```
 
-## 핵심 추상화
+## Localizable, Resource, Resourceful
 
 ### `Localizable`
 
-로케일 이벤트 소스입니다. 현재 `Locale`을 유지하고, `setBundleLocale()`이 호출될 때 등록된 모든 `LocaleEventListener`에 `LocaleEvent`를 전송하며, 직접 번들 접근을 위한 `getResourceBundle()`을 제공합니다.
+`Localizable` 인터페이스는 로케일과 리소스 번들을 가진 객체가 구현합니다. `setBundleLocale()`은 로케일을 바꾸고 등록된 모든 `LocaleEventListener`에 `LocaleEvent`를 보냅니다. `getResourceBundle()`은 현재 로케일의 번들을 반환하고, `getAvailableLocales()`는 객체가 지원하는 로케일을 나열합니다.
 
-이 인터페이스는 `java.awt.Component`, `javafx.scene.Node` 등의 일반적인 기반 클래스의 기존 메서드와의 이름 충돌을 피하기 위해 `getLocale` / `setLocale` 대신 `getBundleLocale` / `setBundleLocale`을 사용합니다.
-
-### `Resourceful`
-
-`Resource`를 소유하고 로케일 변경에 반응하는 컴포넌트입니다. 이 인터페이스를 구현하여 임의의 객체를 로케일 인식으로 만들 수 있습니다.
+이 인터페이스는 `java.awt.Component`를 비롯한 흔한 기반 클래스의 기존 메서드와 충돌하지 않도록 `getLocale` / `setLocale` 대신 `getBundleLocale` / `setBundleLocale`을 사용합니다.
 
 ### `Resource`
 
-`Localizable` 소스와 문자열 키를 쌍으로 묶습니다. `resource.getObject()`를 호출하면 현재 로케일에 대한 타입이 지정된 `AttributeCollection`이 반환됩니다.
+`Resource`는 `Localizable` 객체와 키를 짝지어 그 객체의 번들에 있는 항목을 가리킵니다. `getString()`, `getStringArray()`, `getObject()`는 소스의 현재 로케일 번들에서 키를 찾으므로, 소스의 로케일이 바뀌면 같은 `Resource`가 새 내용을 반환합니다.
 
 ```java
-Resource okResource = new Resource(myFrame, "okButton");
-AbstractButtonPropertyBundle bundle =
-    (AbstractButtonPropertyBundle) okResource.getObject();
+Resource title = new Resource(report, "title");
+String text = title.getString();
 ```
 
-### `AttributeCollection`
+### `Resourceful`
 
-JSON 또는 XML 리소스 파일에서 역직렬화되는 타입이 있는 속성 묶음입니다. 컴포넌트의 지역화된 속성을 정의하려면 이를 구현합니다. 인수 없는 public 생성자와 `setAttribute(String, Object)` 메서드를 가진 평범한 클래스이며, 빌드할 때 생성되는 것은 없습니다.
+`Resourceful` 인터페이스는 `Resource`에서 내용을 가져오는 객체가 구현합니다. 메서드는 `getResource()`와 `setResource()` 두 개입니다. 구현체는 보통 리소스의 소스에서 오는 로케일 이벤트를 듣고, 이벤트가 오면 내용을 다시 불러옵니다. i18n-swing과 i18n-fx의 `Resourceful` 클래스는 이를 툴킷의 UI 스레드에서 수행합니다.
 
-## 리소스 번들 로딩
+## 번들 상속
 
-번들은 완전한 클래스 이름에 `Bundle`을 추가하여 찾습니다. `com.example.MyFrame`의 경우 프레임워크는 `com/example/MyFrameBundle`을 다음 4가지 형식으로 순서대로 검색합니다.
+번들 상속은 선택 사항입니다. `Localizable`을 직접 구현하는 클래스는 어떤 `ResourceBundle`이든 반환할 수 있습니다. `LocalizationDelegate`를 포함하고 인터페이스의 메서드를 그것에 위임하는 클래스, 또는 이를 대신 해 주는 `LocalizableImpl`을 상속하는 클래스는 클래스 계층을 따르는 번들을 얻습니다.
 
-| 우선순위 | 형식 | 파일 |
-|---|---|---|
-| 1 | Java 클래스 | `MyFrameBundle.class` |
-| 2 | JSON | `MyFrameBundle.json` |
-| 3 | XML | `MyFrameBundle.xml` |
-| 4 | Properties | `MyFrameBundle.properties` |
-
-검색 방식은 클래스패스와 모듈패스에서 같습니다.
-
-## 다형적 상속
-
-번들은 클래스 계층을 따릅니다. `LocalizationDelegate`는 키를 해석할 때 구체 클래스에서 시작해 모든 `Localizable` 상위 클래스를 거슬러 올라가며 `NestedResourceBundle` 체인을 만듭니다. 하위 클래스의 번들에는 재정의하는 항목만 있으면 되고, 그 밖의 키는 부모 클래스의 번들에서 찾습니다.
-
-```
-MyFrame          →  MyFrameBundle.json         (제목을 재정의)
-  └─ LocalizableJFrame  →  LocalizableJFrameBundle.json  (기본 윈도우 속성)
-```
-
-## JSON 번들 형식
-
-여러 속성을 가진 번들 항목은 타입이 지정된 `AttributeCollection` 객체입니다.
-
-```json
-{
-    "okButton": {
-        "type": "dev.javai18n.swing.AbstractButtonPropertyBundle",
-        "Text": "OK",
-        "Mnemonic": 79,
-        "ToolTipText": "Confirm and close"
-    },
-    "cancelButton": {
-        "type": "dev.javai18n.swing.AbstractButtonPropertyBundle",
-        "Text": "Cancel",
-        "Mnemonic": 67
-    }
-}
-```
-
-로케일 변형에는 값이 다른 키의 항목만 있으면 됩니다. 변형에 없는 키는 기본 번들로 폴백합니다. 다만 존재하는 항목은 모든 속성을 지정해야 합니다. 빠진 속성은 기본 로케일의 값이 아니라 `null`이 됩니다.
-
-```json
-{
-    "okButton": {
-        "type": "dev.javai18n.swing.AbstractButtonPropertyBundle",
-        "Text": "D'accord",
-        "Mnemonic": 68,
-        "ToolTipText": "Confirmer et fermer"
-    }
-}
-```
-
-## 로케일 변경 이벤트
+각 클래스의 번들 이름은 정규화된 클래스 이름에 지정된 접미사를 붙여 만듭니다. 접미사는 `AssociativeResourceBundleLocator`에서 설정하며, 라이브러리에 포함된 컨트롤과 프로바이더는 기본값 `Bundle`을 사용합니다. 따라서 `com.example.Invoice`의 번들은 `com/example/InvoiceBundle`입니다. 델리게이트는 키를 찾을 때 구체 클래스에서 모든 `Localizable` 상위 클래스를 거슬러 올라가며 `NestedResourceBundle` 체인을 만듭니다. 하위 클래스의 번들에는 재정의하는 항목만 있으면 됩니다. 그 밖의 키는 부모 클래스의 번들에서 찾습니다.
 
 ```java
-// 임의의 Localizable에 리스너 추가
-myFrame.addLocaleEventListener(event -> {
-    // setBundleLocale()를 호출한 스레드에서 동기적으로 호출됩니다.
-    // i18n-swing / i18n-fx를 통한 Resourceful 컴포넌트는 EDT / JavaFX 스레드로 자동 디스패치됩니다;
-    // 직접 리스너는 자체 디스패치를 처리해야 합니다.
-    statusBar.setText("Locale: " + event.getLocalizableSource().getBundleLocale().getDisplayName());
-});
+class Report extends LocalizableImpl {}   // ReportBundle.json:  title, footer
+class Invoice extends Report {}           // InvoiceBundle.json: title
 
-// 모든 리스너에 전송
-myFrame.setBundleLocale(Locale.KOREA);
+ResourceBundle bundle = new Invoice().getResourceBundle();
+bundle.getString("title");    // 출처: InvoiceBundle
+bundle.getString("footer");   // 출처: ReportBundle
 ```
+
+각 단계에서 검색은 먼저 로케일 폴백을 시도합니다. `Locale.CANADA_FRENCH`라면 `InvoiceBundle_fr_CA`, `InvoiceBundle_fr`, `InvoiceBundle`을 찾은 뒤에 `ReportBundle`로 올라갑니다. 메서드 호출이 그 메서드를 정의한 가장 구체적인 클래스에서 결정되는 것과 같습니다.
+
+`ResourceBundle.getBundle`과 마찬가지로, 검색은 JVM의 기본 로케일 `Locale.getDefault()`도 시도합니다. 각 단계에서 요청한 로케일과 그 상위 로케일의 번들이 기본 번들 말고는 없으면, 기본 번들보다 먼저 기본 로케일의 번들을 시도합니다. 기본값이 `en_US`일 때 `Locale.GERMANY`로 설정한 `Invoice`는 `InvoiceBundle_de`가 없고 `InvoiceBundle_en_US`가 있으면 그것을 사용합니다. 기본 로케일은 JVM이 실행되는 컴퓨터에 따라 정해지므로, 같은 애플리케이션이라도 컴퓨터마다 결과가 다를 수 있습니다. 어디서나 기본 번들을 마지막 폴백으로 만들려면 시작할 때 `Locale.setDefault(Locale.ROOT)`를 호출하거나, 지원하는 모든 로케일에 번들을 제공하세요.
 
 ## 클래스패스와 모듈패스
 
-애플리케이션을 클래스패스에서 실행하든 JPMS 모듈로 실행하든 같은 `Localizable` 클래스와 같은 번들 파일이 동작합니다. 달라지는 것은 배포 선언뿐입니다.
+애플리케이션을 클래스패스에서 실행하든 JPMS 모듈로 실행하든, 같은 `Localizable` 클래스와 같은 번들 파일이 동작합니다. 배포 선언만 다릅니다.
 
-**클래스패스에서는** 따로 선언할 것이 없습니다. i18n-core가 `META-INF/services`를 통해 `ResourceBundleControlProvider`를 등록하므로, 표준 `ResourceBundle` 검색이 JSON과 XML 번들을 바로 이해합니다.
+**클래스패스에서는** 따로 선언할 것이 없습니다. `i18n-core` 라이브러리가 `META-INF/services`를 통해 `ResourceBundleControlProvider`를 등록하므로, 표준 `ResourceBundle` 검색이 이미 JSON과 XML 번들을 이해합니다.
 
-**모듈패스에서는** JDK가 모듈의 번들을 `ResourceBundleProvider` 서비스를 통해서만 찾습니다. `Localizable` 클래스마다 프로바이더 인터페이스를 선언하고 `module-info.java`에 적습니다. 한 클래스가 모듈의 모든 프로바이더 인터페이스를 구현할 수 있습니다.
+**모듈패스에서는** JDK가 `ResourceBundleProvider` 서비스를 통해서만 모듈의 번들을 찾습니다. `Localizable` 클래스마다 프로바이더 인터페이스를 선언하고 `module-info.java`에 나열하세요. 하나의 클래스가 모듈의 모든 프로바이더 인터페이스를 구현할 수 있습니다.
 
 ```java
 module my.module {
     requires dev.javai18n.core;
 
-    uses com.example.spi.MyFrameProvider;
-    provides com.example.spi.MyFrameProvider
+    uses com.example.spi.ReportProvider;
+    uses com.example.spi.InvoiceProvider;
+    provides com.example.spi.ReportProvider
+        with com.example.spi.ModuleProviderImpl;
+    provides com.example.spi.InvoiceProvider
         with com.example.spi.ModuleProviderImpl;
 }
 ```
 
 ```java
-public interface MyFrameProvider extends ResourceBundleProvider {}
+public interface ReportProvider extends ResourceBundleProvider {}
+public interface InvoiceProvider extends ResourceBundleProvider {}
 
 public class ModuleProviderImpl extends AssociativeResourceBundleProvider
-        implements MyFrameProvider {}
+        implements ReportProvider, InvoiceProvider {}
 ```
 
-모듈패스에서는 각 모듈이 첫 번들을 불러오기 전에 `GetResourceBundleCallback`을 하나 등록합니다. 클래스패스에서는 모든 클래스가 하나의 이름 없는 모듈을 공유하며, i18n-core 자체의 콜백이 이를 처리합니다. 번들이 클래스 계층을 따르므로, 여러분 모듈의 클래스가 i18n-swing이나 i18n-fx의 클래스를 상속해도 각 단계의 번들은 그것을 소유한 모듈에서 불러옵니다.
+모듈패스에서는 각 모듈이 첫 번들을 불러오기 전에 `GetResourceBundleCallback`도 하나 등록합니다. 클래스패스에서는 모든 클래스가 하나의 이름 없는 모듈을 공유하며, `i18n-core` 라이브러리 자체의 콜백이 그 모듈을 담당합니다. 번들이 클래스 계층을 따르므로 여러분 모듈의 클래스가 i18n-swing이나 i18n-fx의 클래스를 상속할 수 있고, 각 단계의 번들은 그것을 소유한 모듈에서 불러옵니다.
 
-i18n-core, i18n-swing, i18n-fx는 릴리스마다 두 모드에서 전체 테스트 스위트를 실행합니다.
+i18n-core, i18n-swing, i18n-fx 라이브러리는 릴리스마다 두 모드에서 전체 테스트 스위트를 실행합니다.
+
+## 로케일 변경 이벤트
+
+어떤 `Localizable`에서든 `setBundleLocale()`을 호출하면 각 리스너에 `LocaleEvent`가 전달됩니다.
+
+```java
+report.addLocaleEventListener(event -> {
+    Locale locale = event.getLocalizableSource().getBundleLocale();
+    System.out.println("Report locale is now " + locale.getDisplayName());
+});
+
+report.setBundleLocale(Locale.JAPAN);   // 모든 리스너에 알림
+```
+
+리스너는 `setBundleLocale()`을 호출한 스레드에서 동기적으로 호출됩니다. i18n-swing과 i18n-fx의 `Resourceful` 클래스는 업데이트를 툴킷의 UI 스레드로 옮깁니다. 다른 리스너는 이를 직접 처리해야 합니다.
 
 ## 지역화된 로깅
 
-`LocalizableLogger`는 `System.Logger`와 `Localizable`을 모두 구현합니다. 로그 메시지가 리소스 번들의 키이므로 로그는 로거의 로케일로 기록되고, `setBundleLocale()`을 호출하면 그 언어가 바뀝니다.
+`LocalizableLogger`는 `System.Logger`와 `Localizable`을 모두 구현합니다. 로그 메시지가 리소스 번들의 키이므로 로그 출력은 로거의 로케일로 기록되며, `setBundleLocale()`을 호출하면 바뀝니다.
 
-자신만의 메시지를 기록하려면 모듈에서 하위 클래스를 만들고 번들을 마련하세요. 하위 클래스의 번들은 다른 번들이 부모 클래스의 번들을 상속하듯 프레임워크의 메시지를 상속합니다.
+직접 정의한 메시지를 로그로 남기려면, 모듈에서 하위 클래스를 만들고 번들을 지정하세요. 모든 번들이 부모 클래스에서 상속하듯이, 하위 클래스의 번들은 프레임워크 자체의 메시지를 상속합니다.
 
 ```java
 public class AppLogger extends LocalizableLogger {
@@ -174,8 +137,8 @@ public class AppLogger extends LocalizableLogger {
 ```
 
 ```properties
-# AppLoggerBundle_ko.properties
-file.opened={0} 파일을 열었습니다
+# AppLoggerBundle.properties
+file.opened=Opened {0}
 ```
 
 ```java
@@ -183,7 +146,81 @@ AppLogger log = AppLogger.create("com.example");
 log.log(System.Logger.Level.INFO, "file.opened", path);
 ```
 
-i18n-swing의 `SwingLogger`와 i18n-fx의 `FXLogger`도 이렇게 만들어졌습니다.
+i18n-swing의 `SwingLogger`와 i18n-fx의 `FXLogger`가 이 방식으로 만들어졌습니다.
+
+## JSON과 XML 번들
+
+### 번들 형식
+
+라이브러리는 각 클래스의 번들을 네 가지 형식으로 다음 순서에 따라 찾습니다.
+
+| 우선순위 | 형식 | 파일 |
+|---|---|---|
+| 1 | Java 클래스 | `InvoiceBundle.class` |
+| 2 | JSON | `InvoiceBundle.json` |
+| 3 | XML | `InvoiceBundle.xml` |
+| 4 | Properties | `InvoiceBundle.properties` |
+
+검색 방식은 클래스패스와 모듈패스에서 같습니다.
+
+### 타입이 있는 항목
+
+JSON이나 XML 항목은 문자열 대신 타입이 있는 객체일 수 있습니다. 항목의 `type`은 `AttributeCollection`을 구현하는 클래스를 가리킵니다. 이 클래스는 인자 없는 public 생성자와 `setAttribute(String, Object)` 메서드를 가진 평범한 클래스이며, 역직렬화기가 속성마다 이 메서드를 한 번씩 호출합니다. 빌드 시 생성되는 코드는 없습니다. 예를 들어, 보고서의 용지 크기는 로케일에 따라 다릅니다.
+
+```java
+public class PaperSize implements AttributeCollection {
+    private String name;
+    private int width;    // 밀리미터
+    private int height;
+
+    public PaperSize() {}
+
+    @Override
+    public void setAttribute(String attribute, Object value) {
+        switch (attribute) {
+            case "name"   -> name = (String) value;
+            case "width"  -> width = ((Number) value).intValue();
+            case "height" -> height = ((Number) value).intValue();
+        }
+    }
+
+    public String getName() { return name; }
+    public int getWidth() { return width; }
+    public int getHeight() { return height; }
+}
+```
+
+```json
+{
+    "paper": {
+        "type": "com.example.PaperSize",
+        "name": "A4",
+        "width": 210,
+        "height": 297
+    }
+}
+```
+
+그 클래스를 사용하는 번들을 불러오기 전에 클래스의 패키지를 등록한 다음, `getObject()`로 항목을 읽으세요.
+
+```java
+AttributeCollectionResourceBundle.registerAttributeCollectionPackage("com.example");
+
+PaperSize paper = (PaperSize) report.getResourceBundle().getObject("paper");
+```
+
+로케일 변형에는 값이 다른 키의 항목만 있으면 됩니다. 변형에 없는 키는 기본 번들로 폴백합니다. 하지만 존재하는 항목은 모든 속성을 제공해야 합니다. 빠진 속성은 기본 로케일의 해당 속성 값이 아니라 `null`이 됩니다. 그래서 `ReportBundle_en_US.json`은 `paper`의 모든 속성을 반복합니다.
+
+```json
+{
+    "paper": {
+        "type": "com.example.PaperSize",
+        "name": "Letter",
+        "width": 216,
+        "height": 279
+    }
+}
+```
 
 ## 빠른 시작
 
@@ -191,11 +228,7 @@ i18n-swing의 `SwingLogger`와 i18n-fx의 `FXLogger`도 이렇게 만들어졌�
 <TabItem label="클래스패스">
 
 ```java
-public class MyFrame extends LocalizableImpl {
-
-    static {
-        MyModuleRegistrar.ensureRegistered();
-    }
+public class Report extends LocalizableImpl {
 
     @Override
     public Locale[] getAvailableLocales() {
@@ -204,9 +237,9 @@ public class MyFrame extends LocalizableImpl {
 }
 
 // 생성 및 사용
-MyFrame frame = new MyFrame();
-frame.setBundleLocale(Locale.FRANCE);
-ResourceBundle rb = frame.getResourceBundle();
+Report report = new Report();
+report.setBundleLocale(Locale.FRANCE);
+ResourceBundle rb = report.getResourceBundle();
 ```
 
 </TabItem>

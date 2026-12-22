@@ -1,10 +1,10 @@
 ---
 title: javai18n
 description: Java 国际化库。i18n-core 为 ResourceBundle 增加了沿类层次结构的继承、JSON 和 XML 资源包以及 locale 事件；i18n-swing 和 i18n-fx 在此基础上提供 Swing 和 JavaFX 组件。
-template: splash
+tableOfContents: false
 hero:
-  title: "懂得类层次结构的 Java 本地化"
-  tagline: "在 javai18n 中，本地化是类设计的一部分。实现 <code>Localizable</code> 的类拥有自己的 locale 和一个以该类命名的资源包。子类的资源包像其方法一样继承父类的资源包，因此只需包含它改动的键。<code>Resourceful</code> 对象（例如按钮）从其源的资源包中的某个键获取内容，并在源的 locale 改变时重新加载。<code>i18n-core</code> 库提供这一模型，支持 JSON 或 XML 中的类型化条目，可在类路径或模块路径上使用；i18n-swing 和 i18n-fx 将其应用于标准的 Swing 和 JavaFX 组件。"
+  title: "从设计出发的 Java 国际化"
+  tagline: "动态切换 Java 应用程序的语言，显式声明哪些类具有依赖区域设置的行为，并在类路径模式和模块模式下以相同的方式管理资源。\n\n<code>i18n-core</code> 库围绕两个接口设计。<code>Localizable</code> 接口由拥有区域设置和资源包、并向监听器通告区域设置变化的对象实现。<code>Resource</code> 将一个 <code>Localizable</code> 对象与一个键配对，指向该对象资源包中的一个条目。<code>Resourceful</code> 接口由从 <code>Resource</code> 获取内容的对象实现，因此每当那个对象的区域设置改变，它们都能重新加载内容。如果你愿意，资源包可以形成与类层次结构相对应的层次，这样子类的资源包只需包含它更改的键。同样的代码可在类路径或模块路径上运行。该库还包含一个本地化的 <code>System.Logger</code>，其消息是资源包中的键，因此日志输出跟随日志记录器的区域设置。资源包条目可以是用 JSON 或 XML 编写的类型化对象。\n\n另外三个库将这一设计进一步延伸。<code>i18n-swing</code> 和 <code>i18n-fx</code> 提供 <code>Localizable</code> 窗口，以及 Swing 和 JavaFX 标准组件的 <code>Resourceful</code> 版本，当所在窗口的区域设置改变时，它们会在工具包的 UI 线程上重新加载。<code>icui18n</code> 基于 ICU 资源包，将资源包继承和区域设置变更事件带到 C++。"
   actions:
     - text: 从 i18n-core 开始
       link: /zh/libraries/core/
@@ -15,9 +15,9 @@ hero:
 ## 库
 
 <ul class="library-list">
-  <li><a href="/zh/libraries/core/">i18n-core</a><span>locale 事件、沿类层次结构继承的资源包，以及带类型化条目的 JSON 和 XML 资源包。不依赖任何 UI。</span><span class="req">Java 17+</span></li>
-  <li><a href="/zh/libraries/swing/">i18n-swing</a><span>Localizable 的框架、对话框和窗口，以及每个标准 Swing 组件对应的 Resourceful 子类。</span><span class="req">Java 17+</span></li>
-  <li><a href="/zh/libraries/fx/">i18n-fx</a><span>Localizable 的 Stage 和 Popup，以及 JavaFX 控件、菜单项、选项卡、表格列和工具提示的 Resourceful 版本。</span><span class="req">Java 25+</span></li>
+  <li><a href="/zh/libraries/core/">i18n-core</a><span><code>Localizable</code> 和 <code>Resourceful</code> 接口，由 <code>Resource</code> 连接。可以沿类层次结构继承的资源包、在类路径和模块路径上相同的代码、区域设置变更事件、本地化的 <code>System.Logger</code>，以及带类型化条目的 JSON 和 XML 资源包。不依赖 UI。</span><span class="req">Java 17+</span></li>
+  <li><a href="/zh/libraries/swing/">i18n-swing</a><span><code>Localizable</code> 的框架、对话框和窗口，以及每个标准 Swing 组件对应的 <code>Resourceful</code> 子类。</span><span class="req">Java 17+</span></li>
+  <li><a href="/zh/libraries/fx/">i18n-fx</a><span><code>Localizable</code> 的 Stage 和 Popup，以及 JavaFX 控件、菜单项、选项卡、表格列和工具提示的 <code>Resourceful</code> 版本。</span><span class="req">Java 25+</span></li>
   <li><a href="/zh/libraries/icui18n/">icui18n</a><span>同一模型的 C++ 实现，基于 ICU 资源包。</span><span class="req">C++20, ICU4C</span></li>
 </ul>
 
@@ -34,9 +34,9 @@ hero:
 </div>
 <div>
 
-### 资源包沿类层次结构继承
+### 资源包可以沿类层次结构继承
 
-子类的资源包只包含它要改动的键。查找时先在子类的资源包中查（包括 locale 回退），再转到父类的资源包，与方法调用的解析顺序相同。
+这是可选的。委托给 `LocalizationDelegate` 或继承 `LocalizableImpl` 的类会得到可继承的资源包：子类的资源包只包含它更改的键，查找会先尝试子类的资源包（包括区域设置回退），再转到父类的资源包，与方法调用的解析方式相同。自行实现 `Localizable` 的类可以返回任何资源包。
 
 </div>
 <div>
@@ -44,6 +44,13 @@ hero:
 ### 类路径或模块路径，同一套代码
 
 同样的类和资源包文件既可以从类路径加载，也可以作为 JPMS 模块加载。改用模块只需添加 `module-info.java` 和提供者声明，代码和资源包保持不变。每个测试套件都在两种模式下运行。
+
+</div>
+<div>
+
+### locale 变化是事件
+
+在窗口上调用 `setBundleLocale()`，会向所有附加到该窗口的组件发送 `LocaleEvent`，每个组件各自重新加载属性。无需重建任何界面。
 
 </div>
 <div>
@@ -58,13 +65,6 @@ hero:
 ### JSON 和 XML 中的类型化条目
 
 资源包条目可以是一个对象，例如把按钮的文本、助记符、图标和工具提示放在一起。不生成任何代码，Java 类资源包和 `.properties` 资源包也照常可用。
-
-</div>
-<div>
-
-### locale 变化是事件
-
-在窗口上调用 `setBundleLocale()`，会向所有附加到该窗口的组件发送 `LocaleEvent`，每个组件各自重新加载属性。无需重建任何界面。
 
 </div>
 <p class="feature-group"><a href="/zh/libraries/swing/">i18n-swing</a></p>

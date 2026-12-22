@@ -111,6 +111,10 @@ h1#_top {
 /* Home page                                                           */
 /* ------------------------------------------------------------------ */
 
+/* The home page keeps the sidebar, so give its content more room than a docs page */
+[data-has-hero] {
+	--sl-content-width: 68rem;
+}
 [data-has-hero] .sl-markdown-content {
 	max-width: 68rem;
 }

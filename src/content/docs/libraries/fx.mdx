@@ -233,6 +233,25 @@ Wrapping `ColorPicker` or `DatePicker` as Resourceful components would produce o
 | `TableColumnPropertyBundle` | — | header text, graphic |
 | `TooltipPropertyBundle` | — | text |
 
+## Discarding components
+
+A Resourceful control registers itself as a locale-event listener on its resource's source when it receives its resource, and stays registered until you call its `dispose()` method. The source holds a strong reference to each listener, so a control that has been removed from the scene graph but not disposed stays in memory, and keeps reloading its content on every locale change, for as long as its source lives.
+
+This matters when the source outlives its controls, for example a long-lived main stage that is the source for panes you create and throw away. Call `dispose()` on each control when you discard it:
+
+```java
+ResourcefulLabel status = ResourcefulLabel.create(new Resource(stage, "status"));
+detailsPane.getChildren().add(status);
+
+// Later, when the pane is thrown away:
+detailsPane.getChildren().remove(status);
+status.dispose();
+```
+
+When a control and its source are discarded together, such as the controls of a popup that is their source, they become unreachable together and are garbage-collected without `dispose()`. Calling `dispose()` on a control created by `FXMLLoader` that never received a resource does nothing. Calling `setResource()` moves the listener from the old source to the new one.
+
+`dispose()` is declared on each Resourceful class rather than on the `Resourceful` interface, so code that discards many controls must call it on each concrete type.
+
 ## Demo application
 
 The test sources include a file explorer built from these components: a directory tree, a sortable file table, a context menu, preview and properties tabs, an FXML contact form, and a window that mixes Swing and JavaFX. The Preferences menu changes the locale while it runs. From a clone of the repository:

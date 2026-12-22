@@ -233,6 +233,25 @@ Avvolgere `ColorPicker` o `DatePicker` come componenti Resourceful darebbe solo 
 | `TableColumnPropertyBundle` | — | header text, graphic |
 | `TooltipPropertyBundle` | — | text |
 
+## Eliminare i controlli
+
+Un controllo Resourceful si registra come listener degli eventi di locale sulla sorgente della propria risorsa quando riceve la risorsa, e resta registrato finché non chiamate il suo metodo `dispose()`. La sorgente mantiene un riferimento forte a ogni listener, quindi un controllo rimosso dallo scene graph ma non rilasciato resta in memoria, e continua a ricaricare il proprio contenuto a ogni cambio di locale, finché la sua sorgente esiste.
+
+Questo conta quando la sorgente sopravvive ai suoi controlli, per esempio uno stage principale di lunga durata che fa da sorgente a pannelli che create ed eliminate. Chiamate `dispose()` su ogni controllo quando lo eliminate:
+
+```java
+ResourcefulLabel status = ResourcefulLabel.create(new Resource(stage, "status"));
+detailsPane.getChildren().add(status);
+
+// Più tardi, quando il pannello viene eliminato:
+detailsPane.getChildren().remove(status);
+status.dispose();
+```
+
+Quando un controllo e la sua sorgente vengono eliminati insieme, come i controlli di un popup che è la loro sorgente, diventano irraggiungibili insieme e il garbage collector li rimuove senza `dispose()`. Chiamare `dispose()` su un controllo creato da `FXMLLoader` che non ha mai ricevuto una risorsa non ha alcun effetto. Chiamare `setResource()` sposta il listener dalla vecchia sorgente alla nuova.
+
+`dispose()` è dichiarato in ogni classe Resourceful e non nell'interfaccia `Resourceful`, quindi il codice che elimina molti controlli deve chiamarlo su ogni tipo concreto.
+
 ## Applicazione dimostrativa
 
 I sorgenti di test includono un esploratore di file costruito con questi componenti: un albero di directory, una tabella di file ordinabile, un menu contestuale, schede di anteprima e proprietà, un modulo di contatto FXML e una finestra che mescola Swing e JavaFX. Il menu Preferenze cambia il locale durante l'esecuzione. Da un clone del repository:

@@ -31,10 +31,11 @@ const invoiceBundle = `{
 }`;
 ---
 
+<div class="jh-frame">
 <div class="jh">
 	<div class="jh-copy">
 		<h1 id={PAGE_TITLE_ID} data-page-title set:html={title} />
-		{tagline && <p class="jh-tagline" set:html={tagline} />}
+		{tagline && tagline.split(/\n\s*\n/).map((para, i) => <p class={i === 0 ? 'jh-tagline jh-lede' : 'jh-tagline'} set:html={para} />)}
 		{
 			actions.length > 0 && (
 				<p class="jh-links">
@@ -51,6 +52,7 @@ const invoiceBundle = `{
 		<Code code={invoiceBundle} lang="json" title="InvoiceBundle.json" />
 	</div>
 </div>
+</div>
 
 <style>
 	.jh {
@@ -60,7 +62,10 @@ const invoiceBundle = `{
 		padding-block: 2.5rem 1rem;
 		align-items: start;
 	}
-	@media (min-width: 60rem) {
+	.jh-frame {
+		container-type: inline-size;
+	}
+	@container (min-width: 56rem) {
 		.jh {
 			grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
 			gap: 4rem;
@@ -70,14 +75,21 @@ const invoiceBundle = `{
 	h1 {
 		font-family: var(--jx-font-display);
 		font-weight: 500;
-		font-size: clamp(2.1rem, 4.2vw, 3.1rem);
+		/* Sized from the hero's width, so the longest word fits on a line without hyphenation. */
+		font-size: clamp(1.4rem, 8.4cqi, 3.1rem);
 		line-height: 1.12;
 		letter-spacing: -0.01em;
 		color: var(--sl-color-white);
 		margin: 0;
 		overflow-wrap: normal;
-		hyphens: auto;
-		hyphenate-limit-chars: 10 5 4;
+		/* Every title's longest word fits at this size. Automatic hyphenation would still split
+		   words to fill the first line, so break only at spaces and existing hyphens. */
+		hyphens: manual;
+	}
+	@container (min-width: 56rem) {
+		h1 {
+			font-size: clamp(1.6rem, calc(4.4cqi - 0.2rem), 3.1rem);
+		}
 	}
 	.jh-tagline {
 		margin-top: 1.5rem;
@@ -85,6 +97,18 @@ const invoiceBundle = `{
 		line-height: 1.65;
 		color: var(--sl-color-gray-2);
 		max-width: 34rem;
+	}
+	/* The first paragraph is the hook: a little larger and darker than the rest. */
+	.jh-lede {
+		font-size: var(--sl-text-xl);
+		line-height: 1.45;
+		color: var(--sl-color-white);
+	}
+	.jh-tagline :global(code) {
+		white-space: nowrap;
+	}
+	.jh-tagline + .jh-tagline {
+		margin-top: 1rem;
 	}
 	.jh-links {
 		display: flex;

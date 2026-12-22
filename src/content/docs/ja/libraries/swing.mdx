@@ -209,6 +209,25 @@ french.setBundleLocale(Locale.FRENCH);   // englishは変わらない
 | `WindowPropertyBundle` | `ComponentPropertyBundle` | + icon images (list) |
 | `FramePropertyBundle` | `WindowPropertyBundle` | + title |
 
+## コンポーネントの破棄
+
+Resourcefulコンポーネントは、作成時にリソースのソースへロケールイベントのリスナーとして登録され、`dispose()`メソッドを呼び出すまで登録されたままです。ソースは各リスナーへの強参照を保持するため、画面から取り除いても破棄していないコンポーネントはメモリに残り、ソースが存在する限り、ロケールが変わるたびに内容を再読み込みし続けます。
+
+これが問題になるのは、ソースがコンポーネントより長く存在する場合です。たとえば、作成しては破棄するパネルのソースになっている、長く存在するメインフレームです。コンポーネントを破棄するときは、それぞれに`dispose()`を呼び出してください。
+
+```java
+ResourcefulJLabel status = ResourcefulJLabel.create(new Resource(mainFrame, "status"));
+detailsPanel.add(status);
+
+// 後で、パネルを破棄するとき:
+detailsPanel.remove(status);
+status.dispose();
+```
+
+コンポーネントとそのソースを一緒に破棄する場合、たとえばダイアログ自体がソースになっているそのダイアログのコンポーネントは、両方が同時に到達不能になり、`dispose()`なしでガベージコレクションされます。`setResource()`を呼び出すと、リスナーは古いソースから新しいソースに移ります。
+
+`dispose()`は`Resourceful`インターフェースではなく、各Resourcefulクラスで宣言されています。そのため、多くのコンポーネントを破棄するコードは、具体的な型ごとに呼び出す必要があります。
+
 ## デモアプリケーション
 
 テストソースには、このページのほとんどのコンポーネントを使ったファイルエクスプローラーが含まれています。ディレクトリツリー、並べ替えできるファイルテーブル、タブ、内部フレーム、コンテキストメニュー、ローカライズされたダイアログがあります。実行中に「設定」メニューからロケールとルック・アンド・フィールを切り替えられます。リポジトリのクローンから次を実行します。

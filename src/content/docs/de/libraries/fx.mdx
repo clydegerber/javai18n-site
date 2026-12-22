@@ -233,6 +233,25 @@ SwingUtilities.invokeLater(() -> {
 | `TableColumnPropertyBundle` | — | header text, graphic |
 | `TooltipPropertyBundle` | — | text |
 
+## Controls verwerfen
+
+Ein Resourceful-Control registriert sich als Locale-Event-Listener an der Quelle seiner Ressource, sobald es seine Ressource erhält, und bleibt registriert, bis Sie seine Methode `dispose()` aufrufen. Die Quelle hält auf jeden Listener eine starke Referenz. Ein Control, das aus dem Scene Graph entfernt, aber nicht freigegeben wurde, bleibt daher im Speicher und lädt bei jedem Locale-Wechsel seinen Inhalt neu, solange seine Quelle lebt.
+
+Das spielt eine Rolle, wenn die Quelle ihre Controls überlebt, zum Beispiel eine langlebige Haupt-Stage, die die Quelle für Panes ist, die Sie erzeugen und wieder verwerfen. Rufen Sie `dispose()` an jedem Control auf, wenn Sie es verwerfen:
+
+```java
+ResourcefulLabel status = ResourcefulLabel.create(new Resource(stage, "status"));
+detailsPane.getChildren().add(status);
+
+// Später, wenn die Pane verworfen wird:
+detailsPane.getChildren().remove(status);
+status.dispose();
+```
+
+Werden ein Control und seine Quelle gemeinsam verworfen, etwa die Controls eines Popups, das ihre Quelle ist, werden beide gemeinsam unerreichbar und ohne `dispose()` vom Garbage Collector entfernt. Ein Aufruf von `dispose()` an einem von `FXMLLoader` erzeugten Control, das nie eine Ressource erhalten hat, bewirkt nichts. Ein Aufruf von `setResource()` verschiebt den Listener von der alten Quelle zur neuen.
+
+`dispose()` ist in jeder Resourceful-Klasse deklariert, nicht im Interface `Resourceful`. Code, der viele Controls verwirft, muss die Methode daher für jeden konkreten Typ aufrufen.
+
 ## Demo-Anwendung
 
 Die Testquellen enthalten einen Datei-Explorer, der aus diesen Komponenten gebaut ist: ein Verzeichnisbaum, eine sortierbare Dateitabelle, ein Kontextmenü, Vorschau- und Eigenschaften-Tabs, ein FXML-Kontaktformular und ein Fenster, das Swing und JavaFX mischt. Über das Menü „Einstellungen“ lässt sich das Locale während der Laufzeit wechseln. Aus einem Klon des Repositorys:

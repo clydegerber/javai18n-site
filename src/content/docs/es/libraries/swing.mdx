@@ -209,6 +209,25 @@ El conjunto base de propiedades localizadas para cada componente Resourceful es:
 | `WindowPropertyBundle` | `ComponentPropertyBundle` | + icon images (list) |
 | `FramePropertyBundle` | `WindowPropertyBundle` | + title |
 
+## Descartar componentes
+
+Un componente Resourceful se registra como listener de eventos de configuración regional en la fuente de su recurso al crearse, y sigue registrado hasta que se llama a su método `dispose()`. La fuente mantiene una referencia fuerte a cada listener, así que un componente que se ha quitado de la pantalla pero no se ha liberado sigue en memoria, y vuelve a cargar su contenido en cada cambio de configuración regional, mientras viva su fuente.
+
+Esto importa cuando la fuente sobrevive a sus componentes, por ejemplo una ventana principal de larga duración que es la fuente de paneles que usted crea y descarta. Llame a `dispose()` en cada componente al descartarlo:
+
+```java
+ResourcefulJLabel status = ResourcefulJLabel.create(new Resource(mainFrame, "status"));
+detailsPanel.add(status);
+
+// Más tarde, cuando se descarta el panel:
+detailsPanel.remove(status);
+status.dispose();
+```
+
+Cuando un componente y su fuente se descartan juntos, como los componentes de un diálogo que es su fuente, ambos dejan de ser alcanzables a la vez y el recolector de basura los elimina sin `dispose()`. Llamar a `setResource()` traslada el listener de la fuente antigua a la nueva.
+
+`dispose()` está declarado en cada clase Resourceful y no en la interfaz `Resourceful`, así que el código que descarta muchos componentes debe llamarlo en cada tipo concreto.
+
 ## Aplicación de demostración
 
 Las fuentes de prueba incluyen un explorador de archivos que usa la mayoría de los componentes de esta página: un árbol de directorios, una tabla de archivos ordenable, pestañas, un marco interno, un menú contextual y diálogos localizados. El menú Preferencias cambia el locale y el look and feel mientras se ejecuta. Desde un clon del repositorio:

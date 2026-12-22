@@ -209,6 +209,25 @@ Les propriétés localisées de base pour chaque composant Resourceful sont : **
 | `WindowPropertyBundle` | `ComponentPropertyBundle` | + icon images (list) |
 | `FramePropertyBundle` | `WindowPropertyBundle` | + title |
 
+## Abandonner des composants
+
+Un composant Resourceful s'enregistre comme écouteur d'événements de locale auprès de la source de sa ressource dès sa création, et le reste jusqu'à ce que vous appeliez sa méthode `dispose()`. La source garde une référence forte vers chaque écouteur : un composant retiré de l'écran mais non libéré reste donc en mémoire, et continue de recharger son contenu à chaque changement de locale, tant que sa source existe.
+
+Cela compte quand la source survit à ses composants, par exemple une fenêtre principale de longue durée qui sert de source à des panneaux que vous créez puis abandonnez. Appelez `dispose()` sur chaque composant quand vous l'abandonnez :
+
+```java
+ResourcefulJLabel status = ResourcefulJLabel.create(new Resource(mainFrame, "status"));
+detailsPanel.add(status);
+
+// Plus tard, quand le panneau est abandonné :
+detailsPanel.remove(status);
+status.dispose();
+```
+
+Quand un composant et sa source sont abandonnés ensemble, comme les composants d'une boîte de dialogue qui est leur source, ils deviennent inaccessibles ensemble et sont récupérés par le ramasse-miettes sans `dispose()`. Appeler `setResource()` déplace l'écouteur de l'ancienne source vers la nouvelle.
+
+`dispose()` est déclarée dans chaque classe Resourceful et non dans l'interface `Resourceful` : un code qui abandonne de nombreux composants doit donc l'appeler sur chaque type concret.
+
 ## Application de démonstration
 
 Les sources de test contiennent un explorateur de fichiers qui utilise la plupart des composants de cette page : une arborescence de répertoires, un tableau de fichiers triable, des onglets, une fenêtre interne, un menu contextuel et des dialogues localisés. Le menu Préférences change la locale et le look and feel pendant l'exécution. Depuis un clone du dépôt :

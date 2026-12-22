@@ -233,6 +233,25 @@ SwingUtilities.invokeLater(() -> {
 | `TableColumnPropertyBundle` | — | header text, graphic |
 | `TooltipPropertyBundle` | — | text |
 
+## 컨트롤 폐기
+
+Resourceful 컨트롤은 리소스를 받을 때 리소스의 소스에 로케일 이벤트 리스너로 등록되며, `dispose()` 메서드를 호출할 때까지 등록된 상태로 남습니다. 소스는 각 리스너에 대한 강한 참조를 유지하므로, 씬 그래프에서 제거했지만 폐기하지 않은 컨트롤은 소스가 살아 있는 동안 메모리에 남아 로케일이 바뀔 때마다 내용을 계속 다시 불러옵니다.
+
+이는 소스가 컨트롤보다 오래 살아 있을 때 문제가 됩니다. 예를 들어 생성했다가 버리는 페인들의 소스인, 오래 유지되는 메인 스테이지가 그렇습니다. 컨트롤을 버릴 때는 각 컨트롤에 `dispose()`를 호출하세요.
+
+```java
+ResourcefulLabel status = ResourcefulLabel.create(new Resource(stage, "status"));
+detailsPane.getChildren().add(status);
+
+// 나중에 페인을 버릴 때:
+detailsPane.getChildren().remove(status);
+status.dispose();
+```
+
+컨트롤과 그 소스를 함께 버리는 경우, 예를 들어 팝업 자체가 소스인 그 팝업의 컨트롤은 둘 다 함께 도달 불가능해지므로 `dispose()` 없이도 가비지 컬렉션됩니다. `FXMLLoader`가 만들었지만 리소스를 한 번도 받지 않은 컨트롤에서 `dispose()`를 호출하면 아무 일도 일어나지 않습니다. `setResource()`를 호출하면 리스너가 이전 소스에서 새 소스로 옮겨집니다.
+
+`dispose()`는 `Resourceful` 인터페이스가 아니라 각 Resourceful 클래스에 선언되어 있으므로, 많은 컨트롤을 버리는 코드는 구체 타입마다 이를 호출해야 합니다.
+
 ## 데모 애플리케이션
 
 테스트 소스에는 이 컴포넌트들로 만든 파일 탐색기가 들어 있습니다. 디렉터리 트리, 정렬 가능한 파일 테이블, 컨텍스트 메뉴, 미리보기·속성 탭, FXML 연락처 양식, 그리고 Swing과 JavaFX를 섞은 창이 있습니다. 실행 중에 환경설정 메뉴에서 로케일을 바꿀 수 있습니다. 저장소를 클론한 곳에서 다음을 실행하세요.

@@ -1,10 +1,10 @@
 ---
 title: javai18n
 description: Java 국제화 라이브러리. i18n-core는 ResourceBundle에 클래스 계층을 따르는 상속, JSON·XML 번들, 로케일 이벤트를 더합니다. i18n-swing과 i18n-fx는 그 위에 Swing과 JavaFX 컴포넌트를 제공합니다.
-template: splash
+tableOfContents: false
 hero:
-  title: "클래스 계층을 아는 Java 지역화"
-  tagline: "javai18n에서 지역화는 클래스 설계의 일부입니다. <code>Localizable</code>을 구현한 클래스는 자체 로케일과 클래스 이름을 딴 리소스 번들을 갖습니다. 하위 클래스의 번들은 메서드처럼 부모 클래스의 번들을 상속하므로 바꾸는 키만 담으면 됩니다. 버튼 같은 <code>Resourceful</code> 객체는 소스 번들의 키에서 내용을 가져오고, 소스의 로케일이 바뀌면 다시 불러옵니다. <code>i18n-core</code> 라이브러리는 JSON이나 XML의 타입이 있는 항목과 함께 이 모델을 클래스패스와 모듈패스 모두에서 제공하며, i18n-swing과 i18n-fx는 이를 표준 Swing 및 JavaFX 컴포넌트에 적용합니다."
+  title: "설계로 완성하는 Java 국제화"
+  tagline: "Java 애플리케이션의 언어를 동적으로 바꾸고, 로케일에 따라 동작이 달라지는 클래스를 명시적으로 선언하고, 클래스패스 모드와 모듈 모드에서 같은 방식으로 리소스를 관리하세요.\n\n<code>i18n-core</code> 라이브러리는 두 인터페이스를 중심으로 설계되었습니다. <code>Localizable</code> 인터페이스는 로케일과 리소스 번들을 가지고 로케일 변경을 리스너에게 알리는 객체가 구현합니다. <code>Resource</code>는 <code>Localizable</code> 객체와 키를 짝지어 그 객체의 번들에 있는 항목을 가리킵니다. <code>Resourceful</code> 인터페이스는 <code>Resource</code>에서 내용을 가져오는 객체가 구현하므로, 그 객체의 로케일이 바뀔 때마다 내용을 다시 불러올 수 있습니다. 원한다면 번들이 클래스 계층과 같은 계층을 이루게 하여, 하위 클래스의 번들에 바꾸는 키만 둘 수 있습니다. 같은 코드가 클래스패스와 모듈패스에서 모두 동작합니다. 라이브러리에는 메시지가 번들 키인 지역화된 <code>System.Logger</code>도 있어서, 로그 출력이 로거의 로케일을 따릅니다. 번들 항목은 JSON이나 XML로 작성한 타입이 있는 객체일 수 있습니다.\n\n세 라이브러리가 이 설계를 더 넓힙니다. <code>i18n-swing</code>과 <code>i18n-fx</code>는 <code>Localizable</code> 창과 Swing 및 JavaFX 표준 컴포넌트의 <code>Resourceful</code> 버전을 제공하며, 창의 로케일이 바뀌면 툴킷의 UI 스레드에서 다시 불러옵니다. <code>icui18n</code>은 ICU 리소스 번들 위에서 번들 상속과 로케일 변경 이벤트를 C++로 가져옵니다."
   actions:
     - text: i18n-core부터 시작하기
       link: /ko/libraries/core/
@@ -15,9 +15,9 @@ hero:
 ## 라이브러리
 
 <ul class="library-list">
-  <li><a href="/ko/libraries/core/">i18n-core</a><span>로케일 이벤트, 클래스 계층을 따르는 번들, 타입이 있는 항목을 가진 JSON·XML 번들. UI 의존성이 없습니다.</span><span class="req">Java 17+</span></li>
-  <li><a href="/ko/libraries/swing/">i18n-swing</a><span>Localizable 프레임·대화상자·창, 그리고 모든 표준 Swing 컴포넌트의 Resourceful 하위 클래스.</span><span class="req">Java 17+</span></li>
-  <li><a href="/ko/libraries/fx/">i18n-fx</a><span>Localizable 스테이지와 팝업, 그리고 JavaFX 컨트롤, 메뉴 항목, 탭, 테이블 열, 툴팁의 Resourceful 버전.</span><span class="req">Java 25+</span></li>
+  <li><a href="/ko/libraries/core/">i18n-core</a><span><code>Resource</code>로 연결된 <code>Localizable</code>과 <code>Resourceful</code> 인터페이스. 클래스 계층을 따를 수 있는 번들, 클래스패스와 모듈패스에서 똑같은 코드, 로케일 변경 이벤트, 지역화된 <code>System.Logger</code>, 타입이 있는 항목을 가진 JSON·XML 번들. UI 의존성 없음.</span><span class="req">Java 17+</span></li>
+  <li><a href="/ko/libraries/swing/">i18n-swing</a><span><code>Localizable</code> 프레임·대화상자·창, 그리고 모든 표준 Swing 컴포넌트의 <code>Resourceful</code> 하위 클래스.</span><span class="req">Java 17+</span></li>
+  <li><a href="/ko/libraries/fx/">i18n-fx</a><span><code>Localizable</code> 스테이지와 팝업, 그리고 JavaFX 컨트롤, 메뉴 항목, 탭, 테이블 열, 툴팁의 <code>Resourceful</code> 버전.</span><span class="req">Java 25+</span></li>
   <li><a href="/ko/libraries/icui18n/">icui18n</a><span>같은 모델을 C++로 구현한 것으로, ICU 리소스 번들을 기반으로 합니다.</span><span class="req">C++20, ICU4C</span></li>
 </ul>
 
@@ -34,9 +34,9 @@ hero:
 </div>
 <div>
 
-### 번들은 클래스 계층을 따라 상속됩니다
+### 번들은 클래스 계층을 따라 상속될 수 있습니다
 
-하위 클래스의 번들에는 바꾸는 키만 넣습니다. 검색은 하위 클래스의 번들을 로케일 폴백까지 포함해 먼저 확인한 뒤 부모 클래스의 번들로 넘어가며, 메서드 호출이 해석되는 방식과 같습니다.
+이는 선택 사항입니다. `LocalizationDelegate`에 위임하거나 `LocalizableImpl`을 상속하는 클래스는 상속되는 번들을 얻습니다. 하위 클래스의 번들에는 바꾸는 키만 있고, 검색은 로케일 폴백을 포함해 하위 클래스의 번들을 먼저 시도한 뒤 부모 클래스의 번들로 넘어갑니다. 메서드 호출이 결정되는 방식과 같습니다. `Localizable`을 직접 구현하는 클래스는 어떤 번들이든 반환할 수 있습니다.
 
 </div>
 <div>
@@ -44,6 +44,13 @@ hero:
 ### 클래스패스든 모듈패스든 같은 코드
 
 같은 클래스와 같은 번들 파일을 클래스패스에서도, JPMS 모듈로도 불러올 수 있습니다. 모듈로 옮길 때 추가되는 것은 `module-info.java`와 프로바이더 선언뿐이며, 코드와 번들은 그대로입니다. 모든 테스트 스위트를 두 모드에서 모두 실행합니다.
+
+</div>
+<div>
+
+### 로케일 변경은 이벤트입니다
+
+창에서 `setBundleLocale()`을 호출하면 그 창에 연결된 모든 컴포넌트에 `LocaleEvent`가 전달되고, 각 컴포넌트가 자신의 속성을 다시 불러옵니다. 화면을 다시 만들 필요가 없습니다.
 
 </div>
 <div>
@@ -58,13 +65,6 @@ hero:
 ### JSON과 XML의 타입이 있는 항목
 
 번들 항목은 객체일 수 있습니다. 예를 들어 버튼의 텍스트, 니모닉, 아이콘, 툴팁을 하나로 묶을 수 있습니다. 생성되는 코드는 없으며, Java 클래스 번들과 `.properties` 번들도 그대로 동작합니다.
-
-</div>
-<div>
-
-### 로케일 변경은 이벤트입니다
-
-창에서 `setBundleLocale()`을 호출하면 그 창에 연결된 모든 컴포넌트에 `LocaleEvent`가 전달되고, 각 컴포넌트가 자신의 속성을 다시 불러옵니다. 화면을 다시 만들 필요가 없습니다.
 
 </div>
 <p class="feature-group"><a href="/ko/libraries/swing/">i18n-swing</a></p>

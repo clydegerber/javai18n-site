@@ -233,6 +233,25 @@ Envolver `ColorPicker` o `DatePicker` como componentes Resourceful solo daría u
 | `TableColumnPropertyBundle` | — | header text, graphic |
 | `TooltipPropertyBundle` | — | text |
 
+## Descartar controles
+
+Un control Resourceful se registra como listener de eventos de configuración regional en la fuente de su recurso cuando recibe ese recurso, y sigue registrado hasta que se llama a su método `dispose()`. La fuente mantiene una referencia fuerte a cada listener, así que un control que se ha quitado del grafo de escena pero no se ha liberado sigue en memoria, y vuelve a cargar su contenido en cada cambio de configuración regional, mientras viva su fuente.
+
+Esto importa cuando la fuente sobrevive a sus controles, por ejemplo un stage principal de larga duración que es la fuente de paneles que usted crea y descarta. Llame a `dispose()` en cada control al descartarlo:
+
+```java
+ResourcefulLabel status = ResourcefulLabel.create(new Resource(stage, "status"));
+detailsPane.getChildren().add(status);
+
+// Más tarde, cuando se descarta el panel:
+detailsPane.getChildren().remove(status);
+status.dispose();
+```
+
+Cuando un control y su fuente se descartan juntos, como los controles de un popup que es su fuente, ambos dejan de ser alcanzables a la vez y el recolector de basura los elimina sin `dispose()`. Llamar a `dispose()` en un control creado por `FXMLLoader` que nunca recibió un recurso no hace nada. Llamar a `setResource()` traslada el listener de la fuente antigua a la nueva.
+
+`dispose()` está declarado en cada clase Resourceful y no en la interfaz `Resourceful`, así que el código que descarta muchos controles debe llamarlo en cada tipo concreto.
+
 ## Aplicación de demostración
 
 Las fuentes de prueba incluyen un explorador de archivos construido con estos componentes: un árbol de directorios, una tabla de archivos ordenable, un menú contextual, pestañas de vista previa y propiedades, un formulario de contacto FXML y una ventana que mezcla Swing y JavaFX. El menú Preferencias cambia el locale mientras se ejecuta. Desde un clon del repositorio:

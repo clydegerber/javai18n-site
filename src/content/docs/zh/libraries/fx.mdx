@@ -233,6 +233,25 @@ Stage 的 locale 改变时，Swing 标签在事件分派线程上更新，Stage 
 | `TableColumnPropertyBundle` | — | header text, graphic |
 | `TooltipPropertyBundle` | — | text |
 
+## 丢弃控件
+
+Resourceful 控件在收到资源时就会作为区域设置事件监听器注册到其资源的源对象上，并一直保持注册，直到你调用它的 `dispose()` 方法。源对象持有每个监听器的强引用，因此一个已从场景图中移除但未释放的控件会留在内存中，并且只要源对象还在，每次区域设置变化时它都会重新加载内容。
+
+当源对象的生命周期比控件更长时，这一点就很重要。例如，一个长期存在的主 Stage，作为你反复创建和丢弃的面板的源对象。丢弃控件时，请对每个控件调用 `dispose()`：
+
+```java
+ResourcefulLabel status = ResourcefulLabel.create(new Resource(stage, "status"));
+detailsPane.getChildren().add(status);
+
+// 之后，丢弃面板时：
+detailsPane.getChildren().remove(status);
+status.dispose();
+```
+
+如果控件和它的源对象一起被丢弃，例如以弹出窗口自身为源对象的弹出窗口控件，二者会同时变得不可达，无需 `dispose()` 就会被垃圾回收。对由 `FXMLLoader` 创建、从未收到资源的控件调用 `dispose()` 不会产生任何效果。调用 `setResource()` 会把监听器从旧的源对象移到新的源对象。
+
+`dispose()` 声明在每个 Resourceful 类中，而不是 `Resourceful` 接口中，因此丢弃大量控件的代码必须针对每个具体类型调用它。
+
 ## 演示应用
 
 测试源码中包含一个用这些组件构建的文件浏览器：目录树、可排序的文件表格、上下文菜单、预览和属性选项卡、一个 FXML 联系表单，以及一个混合 Swing 与 JavaFX 的窗口。运行时可以通过“首选项”菜单切换 locale。在仓库的克隆中执行：

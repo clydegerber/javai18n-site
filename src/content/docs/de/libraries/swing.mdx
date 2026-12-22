@@ -209,6 +209,25 @@ Der Basissatz lokalisierter Eigenschaften für jede Resourceful-Komponente umfas
 | `WindowPropertyBundle` | `ComponentPropertyBundle` | + icon images (list) |
 | `FramePropertyBundle` | `WindowPropertyBundle` | + title |
 
+## Komponenten verwerfen
+
+Eine Resourceful-Komponente registriert sich bei ihrer Erzeugung als Locale-Event-Listener an der Quelle ihrer Ressource und bleibt registriert, bis Sie ihre Methode `dispose()` aufrufen. Die Quelle hält auf jeden Listener eine starke Referenz. Eine Komponente, die vom Bildschirm entfernt, aber nicht freigegeben wurde, bleibt daher im Speicher und lädt bei jedem Locale-Wechsel ihren Inhalt neu, solange ihre Quelle lebt.
+
+Das spielt eine Rolle, wenn die Quelle ihre Komponenten überlebt, zum Beispiel ein langlebiger Hauptframe, der die Quelle für Panels ist, die Sie erzeugen und wieder verwerfen. Rufen Sie `dispose()` an jeder Komponente auf, wenn Sie sie verwerfen:
+
+```java
+ResourcefulJLabel status = ResourcefulJLabel.create(new Resource(mainFrame, "status"));
+detailsPanel.add(status);
+
+// Später, wenn das Panel verworfen wird:
+detailsPanel.remove(status);
+status.dispose();
+```
+
+Werden eine Komponente und ihre Quelle gemeinsam verworfen, etwa die Komponenten eines Dialogs, der ihre Quelle ist, werden beide gemeinsam unerreichbar und ohne `dispose()` vom Garbage Collector entfernt. Ein Aufruf von `setResource()` verschiebt den Listener von der alten Quelle zur neuen.
+
+`dispose()` ist in jeder Resourceful-Klasse deklariert, nicht im Interface `Resourceful`. Code, der viele Komponenten verwirft, muss die Methode daher für jeden konkreten Typ aufrufen.
+
 ## Demo-Anwendung
 
 Die Testquellen enthalten einen Datei-Explorer, der die meisten Komponenten dieser Seite verwendet: einen Verzeichnisbaum, eine sortierbare Dateitabelle, Tabs, ein internes Fenster, ein Kontextmenü und lokalisierte Dialoge. Über das Menü „Einstellungen“ lassen sich Locale und Look and Feel während der Laufzeit wechseln. Aus einem Klon des Repositorys:
