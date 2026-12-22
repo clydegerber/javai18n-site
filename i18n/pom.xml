@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generates the site's interface text from i18n-core resource bundles.
+     Run i18n/build.sh rather than this directly. -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <groupId>dev.javai18n.site</groupId>
+    <artifactId>site-text</artifactId>
+    <version>1.0</version>
+    <packaging>jar</packaging>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <maven.compiler.release>17</maven.compiler.release>
+        <output>${project.basedir}/../src/generated/site-text.json</output>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>dev.javai18n</groupId>
+            <artifactId>i18n-core</artifactId>
+            <version>1.5.0</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.5.1</version>
+                <configuration>
+                    <!-- A separate JVM with the dependencies on its class path, as an
+                         application would run: the standard ResourceBundle lookup finds
+                         i18n-core's JSON support through the system class loader. -->
+                    <executable>java</executable>
+                    <arguments>
+                        <argument>-classpath</argument>
+                        <classpath/>
+                        <argument>dev.javai18n.site.GenerateSiteText</argument>
+                        <argument>${output}</argument>
+                    </arguments>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

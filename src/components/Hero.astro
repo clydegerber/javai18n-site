@@ -2,17 +2,26 @@
 /*
  * Replaces Starlight's centered splash hero with a two-column introduction:
  * the page title, a short description and plain links on the left, and a small
- * worked example on the right. Text comes from the page's `hero` frontmatter so
- * each translation supplies its own; the example code is the same in every
- * language.
+ * worked example on the right. The text comes from the i18n-core resource
+ * bundles in i18n/, through src/generated/site-text.json; the example code is
+ * the same in every language.
  */
 import { Code } from '@astrojs/starlight/components';
+import siteText from '../generated/site-text.json';
 
 // Starlight's page-title id (not exported by the package); the skip link targets it.
 const PAGE_TITLE_ID = '_top';
 
-const { data } = Astro.locals.starlightRoute.entry;
-const { title = data.title, tagline, actions = [] } = data.hero || {};
+// Starlight's locale is undefined for English, which is the site's root.
+const { locale } = Astro.locals.starlightRoute;
+const lang = locale ?? 'en';
+const hero = siteText[lang as keyof typeof siteText].home;
+const title = hero['hero.title'];
+const tagline = hero['hero.tagline'];
+const actions = [
+	{ text: hero['hero.start'], link: `${locale ? `/${locale}` : ''}/libraries/core/` },
+	{ text: hero['hero.source'], link: 'https://github.com/clydegerber?tab=repositories&q=i18n' },
+];
 
 const java = `class Report extends LocalizableImpl {}
 class Invoice extends Report {}

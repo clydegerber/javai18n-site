@@ -1,0 +1,165 @@
+---
+/*
+ * The in-browser demo. Its text comes from the i18n-core resource bundles in i18n/,
+ * through src/generated/site-text.json: the English text is written into the page, and
+ * the script below switches to the visitor's language.
+ */
+import siteText from '../../generated/site-text.json';
+
+const TEXT = Object.fromEntries(Object.entries(siteText).map(([lang, text]) => [lang, text.demo]));
+const en = TEXT.en;
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{`${en.title} | ${en.siteName}`}</title>
+<meta name="description" content="Run the i18n-swing file explorer in your browser and change its language while it runs.">
+<link rel="canonical" href="https://javai18n.dev/demo/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content={en.title}>
+<meta property="og:image" content="https://javai18n.dev/og-image.png">
+<style is:global>
+  :root { --bg: #1a1815; --fg: #faf7f1; --muted: #cfc8bc; --accent: #d9734f; --bar: 2.25rem; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif; }
+  a { color: var(--accent); }
+  .bar { height: var(--bar); display: flex; align-items: center; gap: 1.25rem; padding: 0 1rem;
+    font-size: .85rem; border-bottom: 1px solid #36322c; white-space: nowrap; overflow: hidden; }
+  .bar .tip { color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+  .bar .credit { margin-left: auto; }
+  #launch { height: calc(100% - var(--bar)); display: flex; align-items: center; justify-content: center; padding: 2rem; }
+  .card { max-width: 38rem; }
+  h1 { font-family: 'Iowan Old Style', Charter, Georgia, serif; font-weight: 600; font-size: 2.4rem; line-height: 1.1; margin: 0 0 1rem; }
+  p { color: var(--muted); line-height: 1.55; }
+  button { font: inherit; font-weight: 600; background: var(--accent); color: #1a1815; border: 0;
+    border-radius: .3rem; padding: .7rem 1.4rem; cursor: pointer; margin-top: .5rem; }
+  button:disabled { opacity: .6; cursor: default; }
+  .note { font-size: .85rem; }
+  #display { display: none; width: 100%; height: calc(100% - var(--bar)); }
+  #status { margin-top: 1rem; font-size: .9rem; color: var(--muted); min-height: 1.4em; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <a id="home" href="/">← javai18n.dev</a>
+  <span class="tip" data-t="tip" set:html={en.tip}></span>
+  <span class="credit"><span data-t="builtWith" set:html={en.builtWith}></span> <a href="https://cheerpj.com/" rel="noopener">CheerpJ</a></span>
+</div>
+
+<div id="launch">
+  <div class="card">
+    <h1 data-t="title" set:html={en.title}></h1>
+    <p data-t="intro" set:html={en.intro}></p>
+    <p class="note" data-t="note" set:html={en.note}></p>
+    <p id="closed" class="note" hidden><b data-t="closed" set:html={en.closed}></b></p>
+    <button id="go" type="button" data-t="launch" set:html={en.launch}></button>
+    <div id="status" role="status"></div>
+  </div>
+</div>
+<div id="display"></div>
+
+<script is:inline define:vars={{ TEXT }}>
+  // TEXT holds the page's text in each language, from the i18n-core bundles. The
+  // "Built with CheerpJ" credit is in the English bundle only, so every language falls
+  // back to it: it is the credit CheerpJ asks for.
+
+  // The page's language: the lang parameter from a translated home page, otherwise the
+  // browser's language, otherwise English.
+  const params = new URLSearchParams(location.search);
+  const browserTag = (navigator.language || 'en').split('-');
+  const lang = [params.get('lang'), browserTag[0]]
+      .map(l => (l || '').toLowerCase())
+      .find(l => Object.hasOwn(TEXT, l)) || 'en';
+  const t = TEXT[lang];
+
+  document.documentElement.lang = lang;
+  document.title = t.title + ' | ' + t.siteName;
+  document.querySelectorAll('[data-t]').forEach(el => { el.innerHTML = t[el.dataset.t]; });
+  document.getElementById('home').href = 'en' === lang ? '/' : '/' + lang + '/';
+
+  const go = document.getElementById('go');
+  const status = document.getElementById('status');
+
+  function loadScript(src)
+  {
+    return new Promise((resolve, reject) =>
+    {
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = () => reject(new Error('Could not load ' + src));
+      document.head.appendChild(s);
+    });
+  }
+
+  // Java reads its default locale from these properties, so the demo starts in the
+  // page's language. The browser's region is added when its language is the same.
+  function localeProperties()
+  {
+    const props = ['user.language=' + lang];
+    const region = browserTag.find((part, i) => 0 < i && /^[A-Za-z]{2}$|^\d{3}$/.test(part));
+    if (region && lang === browserTag[0].toLowerCase())
+    {
+      props.push('user.country=' + region.toUpperCase());
+    }
+    return props;
+  }
+
+  let launched = false;
+
+  // Brings the launch screen back after the program ends.
+  function showClosed()
+  {
+    document.getElementById('display').style.display = 'none';
+    document.getElementById('launch').style.display = 'flex';
+    document.getElementById('closed').hidden = false;
+    go.textContent = t.again;
+    go.disabled = false;
+    status.textContent = '';
+  }
+
+  async function launch()
+  {
+    // CheerpJ runs Java once per page, so a second launch reloads the page.
+    if (launched)
+    {
+      location.assign('/demo/?launch&lang=' + lang);
+      return;
+    }
+    launched = true;
+    go.disabled = true;
+    status.textContent = t.loading;
+    try
+    {
+      // The jar names change with every build, so always fetch the current list.
+      const jars = await (await fetch('/demo/lib/classpath.json', { cache: 'no-cache' })).json();
+      await loadScript('https://cjrtnc.leaningtech.com/5.1/loader.js');
+      await cheerpjInit({ version: 17, javaProperties: localeProperties() });
+      document.getElementById('launch').style.display = 'none';
+      const display = document.getElementById('display');
+      display.style.display = 'block';
+      cheerpjCreateDisplay(-1, -1, display);
+      const classPath = jars.map(j => '/app/demo/lib/' + j).join(':');
+      await cheerpjRunMain('demo.BrowserDemo', classPath);
+      showClosed();
+    }
+    catch (e)
+    {
+      launched = false;
+      go.disabled = false;
+      status.textContent = t.failed + e.message;
+    }
+  }
+
+  go.addEventListener('click', launch);
+  if (params.has('launch'))
+  {
+    history.replaceState(null, '', 'en' === lang ? '/demo/' : '/demo/?lang=' + lang);
+    launch();
+  }
+</script>
+</body>
+</html>

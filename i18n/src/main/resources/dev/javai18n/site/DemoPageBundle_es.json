@@ -1,0 +1,11 @@
+{
+  "title": "Pruebe la demo de i18n-swing en su navegador",
+  "tip": "Explorador de archivos de i18n-swing · cambie el idioma desde <b>Preferencias → Configuración regional</b>",
+  "intro": "Este es el explorador de archivos de las fuentes de prueba de i18n-swing, que se ejecuta en su navegador sobre un entorno de ejecución de Java 17 compilado a WebAssembly. Se inicia en el idioma de esta página. Cambie el idioma desde el menú Preferencias mientras se ejecuta, y cada menú, etiqueta, encabezado de columna, texto emergente y fecha cambia con él.",
+  "note": "El primer inicio descarga el entorno de Java y la demo, y tarda unos diez segundos. El explorador recorre archivos guardados en el almacenamiento de su navegador, no en su equipo.",
+  "closed": "La demo se ha cerrado.",
+  "launch": "Iniciar la demo",
+  "again": "Iniciar de nuevo",
+  "loading": "Cargando el entorno de Java…",
+  "failed": "No se pudo iniciar la demo: "
+}

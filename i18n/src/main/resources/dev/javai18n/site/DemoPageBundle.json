@@ -1,0 +1,12 @@
+{
+  "title": "Try the i18n-swing demo in your browser",
+  "tip": "i18n-swing file explorer · change the language from <b>Preferences → Locale</b>",
+  "intro": "This is the file explorer from i18n-swing's test sources, running in your browser on a Java 17 runtime compiled to WebAssembly. It starts in the same language as this page. Change the language from the Preferences menu while it runs, and every menu, label, column header, tooltip and date follows.",
+  "note": "The first start downloads the Java runtime and the demo and takes about ten seconds. The explorer browses files kept in your browser's storage, not your computer's.",
+  "closed": "The demo has closed.",
+  "launch": "Launch the demo",
+  "again": "Launch again",
+  "loading": "Loading the Java runtime…",
+  "failed": "The demo could not start: ",
+  "builtWith": "Built with"
+}

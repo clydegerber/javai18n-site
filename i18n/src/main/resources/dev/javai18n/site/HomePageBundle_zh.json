@@ -1,0 +1,6 @@
+{
+  "hero.title": "从设计出发的 Java 国际化",
+  "hero.tagline": "动态切换 Java 应用程序的语言，显式声明哪些类具有依赖区域设置的行为，并在类路径模式和模块模式下以相同的方式管理资源。\n\n<code>i18n-core</code> 库围绕两个接口设计。<code>Localizable</code> 接口由拥有区域设置和资源包、并向监听器通告区域设置变化的对象实现。<code>Resource</code> 将一个 <code>Localizable</code> 对象与一个键配对，指向该对象资源包中的一个条目。<code>Resourceful</code> 接口由从 <code>Resource</code> 获取内容的对象实现，因此每当那个对象的区域设置改变，它们都能重新加载内容。如果你愿意，资源包可以形成与类层次结构相对应的层次，这样子类的资源包只需包含它更改的键。同样的代码可在类路径或模块路径上运行。该库还包含一个本地化的 <code>System.Logger</code>，其消息是资源包中的键，因此日志输出跟随日志记录器的区域设置。资源包条目可以是用 JSON 或 XML 编写的类型化对象。\n\n另外三个库将这一设计进一步延伸。<code>i18n-swing</code> 和 <code>i18n-fx</code> 提供 <code>Localizable</code> 窗口，以及 Swing 和 JavaFX 标准组件的 <code>Resourceful</code> 版本，当所在窗口的区域设置改变时，它们会在工具包的 UI 线程上重新加载。<code>icui18n</code> 基于 ICU 资源包，将资源包继承和区域设置变更事件带到 C++。",
+  "hero.start": "从 i18n-core 开始",
+  "hero.source": "GitHub 上的源代码"
+}

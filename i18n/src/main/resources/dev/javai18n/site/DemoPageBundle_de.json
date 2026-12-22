@@ -1,0 +1,11 @@
+{
+  "title": "Die i18n-swing-Demo im Browser ausprobieren",
+  "tip": "Datei-Explorer von i18n-swing · Sprache wechseln über <b>Einstellungen → Gebietsschema</b>",
+  "intro": "Dies ist der Datei-Explorer aus den Testquellen von i18n-swing. Er läuft in Ihrem Browser auf einer Java-17-Laufzeitumgebung, die nach WebAssembly kompiliert ist, und startet in der Sprache dieser Seite. Wechseln Sie die Sprache während der Laufzeit über das Menü „Einstellungen“, und jedes Menü, jede Beschriftung, jede Spaltenüberschrift, jeder Tooltip und jedes Datum folgt.",
+  "note": "Der erste Start lädt die Java-Laufzeitumgebung und die Demo herunter und dauert etwa zehn Sekunden. Der Explorer zeigt Dateien aus dem Speicher Ihres Browsers, nicht von Ihrem Computer.",
+  "closed": "Die Demo wurde beendet.",
+  "launch": "Demo starten",
+  "again": "Erneut starten",
+  "loading": "Java-Laufzeitumgebung wird geladen…",
+  "failed": "Die Demo konnte nicht starten: "
+}

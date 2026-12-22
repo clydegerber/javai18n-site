@@ -2,6 +2,18 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import sitemap from '@astrojs/sitemap';
+import { readFileSync } from 'node:fs';
+
+// The site's interface text, generated from i18n-core resource bundles by i18n/build.sh.
+const siteText = JSON.parse(readFileSync(new URL('./src/generated/site-text.json', import.meta.url), 'utf8'));
+
+/** A sidebar label in English, with its translations for Starlight. */
+function sidebarLabel(key) {
+	const translations = Object.fromEntries(
+		Object.keys(siteText).filter((lang) => 'en' !== lang).map((lang) => [lang, siteText[lang].sidebar[key]]),
+	);
+	return { label: siteText.en.sidebar[key], translations };
+}
 
 const locales = {
 	root: { label: 'English', lang: 'en' },
@@ -19,14 +31,12 @@ export default defineConfig({
 	site: 'https://javai18n.dev',
 	integrations: [
 		// Starlight adds this sitemap itself unless the site configures one. It is configured
-		// here, with the same languages, so that it also lists the demo, which is a plain page
-		// in public/ that Starlight does not know about.
+		// here, with Starlight's languages, so that the sitemap is set up in one place.
 		sitemap({
 			i18n: {
 				defaultLocale: 'root',
 				locales: Object.fromEntries(Object.entries(locales).map(([key, { lang }]) => [key, lang])),
 			},
-			customPages: ['https://javai18n.dev/demo/'],
 		}),
 		starlight({
 			title: 'javai18n',
@@ -46,16 +56,7 @@ export default defineConfig({
 			locales,
 			sidebar: [
 				{
-					label: 'Libraries',
-					translations: {
-						fr: 'Bibliothèques',
-						de: 'Bibliotheken',
-						es: 'Bibliotecas',
-						it: 'Librerie',
-						ja: 'ライブラリ',
-						ko: '라이브러리',
-						zh: '库',
-					},
+					...sidebarLabel('sidebar.libraries'),
 					items: [
 						{
 							label: 'i18n-core',
@@ -77,41 +78,14 @@ export default defineConfig({
 					],
 				},
 				{
-					label: 'Guides',
-					translations: {
-						fr: 'Guides',
-						de: 'Anleitungen',
-						es: 'Guías',
-						it: 'Guide',
-						ja: 'ガイド',
-						ko: '가이드',
-						zh: '指南',
-					},
+					...sidebarLabel('sidebar.guides'),
 					items: [{ autogenerate: { directory: 'guides' } }],
 				},
 				{
-					label: 'About',
-					translations: {
-						fr: 'À propos',
-						de: 'Über',
-						es: 'Acerca de',
-						it: 'Informazioni',
-						ja: 'について',
-						ko: '소개',
-						zh: '关于',
-					},
+					...sidebarLabel('sidebar.about'),
 					items: [
 						{
-							label: 'Design Principles',
-							translations: {
-								fr: 'Principes de conception',
-								de: 'Designprinzipien',
-								es: 'Principios de diseño',
-								it: 'Principi di progettazione',
-								ja: '設計原則',
-								ko: '설계 원칙',
-								zh: '设计原则',
-							},
+							...sidebarLabel('sidebar.designPrinciples'),
 							slug: 'about/design-principles',
 						},
 					],

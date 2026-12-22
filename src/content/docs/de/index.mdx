@@ -2,14 +2,8 @@
 title: Dynamische Internationalisierung für Java
 description: Java-Bibliotheken zur Internationalisierung. i18n-core erweitert ResourceBundle um Vererbung entlang der Klassenhierarchie, JSON- und XML-Bundles und Locale-Ereignisse; i18n-swing und i18n-fx bauen darauf Swing- und JavaFX-Komponenten auf.
 tableOfContents: false
-hero:
-  title: "Java-Internationalisierung by&nbsp;Design"
-  tagline: "Ändern Sie die Sprache einer Java-Anwendung dynamisch, deklarieren Sie explizit, welche Klassen locale-abhängiges Verhalten haben, und verwalten Sie Ressourcen auf dem Classpath und im Modulmodus auf dieselbe Weise.\n\nDie Bibliothek <code>i18n-core</code> ist um zwei Interfaces aufgebaut. Das Interface <code>Localizable</code> wird von Objekten implementiert, die ein Locale und ein Resource Bundle besitzen und ihre Listener über Locale-Wechsel informieren. Eine <code>Resource</code> bezeichnet einen Eintrag im Bundle eines <code>Localizable</code>-Objekts, indem sie das Objekt mit einem Schlüssel verbindet. Das Interface <code>Resourceful</code> wird von Objekten implementiert, die ihren Inhalt aus einer <code>Resource</code> beziehen, sodass sie ihn neu laden können, wann immer sich das Locale dieses Objekts ändert. Wenn Sie möchten, können Ihre Bundles eine Hierarchie bilden, die Ihre Klassenhierarchie widerspiegelt, sodass das Bundle einer Unterklasse nur die Schlüssel enthält, die sie ändert. Derselbe Code funktioniert auf dem Classpath und auf dem Modulpfad. Die Bibliothek enthält außerdem einen lokalisierten <code>System.Logger</code>, dessen Meldungen Bundle-Schlüssel sind, sodass die Log-Ausgabe dem Locale des Loggers folgt. Bundle-Einträge können typisierte Objekte sein, geschrieben in JSON oder XML.\n\nDrei Bibliotheken führen das Design weiter. <code>i18n-swing</code> und <code>i18n-fx</code> bieten <code>Localizable</code>-Fenster und <code>Resourceful</code>-Versionen der Standardkomponenten von Swing und JavaFX, die im UI-Thread des Toolkits neu laden, wenn sich das Locale ihres Fensters ändert. <code>icui18n</code> bringt Bundle-Vererbung und Locale-Wechsel-Ereignisse nach C++, aufgebaut auf ICU-Resource-Bundles."
-  actions:
-    - text: Mit i18n-core beginnen
-      link: /de/libraries/core/
-    - text: Quellcode auf GitHub
-      link: "https://github.com/clydegerber?tab=repositories&q=i18n"
+# The hero's text comes from i18n-core bundles; see i18n/ and src/components/Hero.astro.
+hero: {}
 ---
 
 ## Bibliotheken

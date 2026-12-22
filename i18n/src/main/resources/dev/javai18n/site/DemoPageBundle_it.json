@@ -1,0 +1,11 @@
+{
+  "title": "Provate la demo di i18n-swing nel vostro browser",
+  "tip": "Esploratore di file di i18n-swing · cambiate lingua da <b>Preferenze → Locale</b>",
+  "intro": "Questo è l'esploratore di file dei sorgenti di test di i18n-swing, in esecuzione nel vostro browser su un runtime Java 17 compilato in WebAssembly. Si avvia nella lingua di questa pagina. Cambiate lingua dal menu Preferenze mentre è in esecuzione, e ogni menu, etichetta, intestazione di colonna, tooltip e data si aggiorna.",
+  "note": "Il primo avvio scarica il runtime Java e la demo e richiede circa dieci secondi. L'esploratore mostra file conservati nello spazio di archiviazione del vostro browser, non nel vostro computer.",
+  "closed": "La demo è stata chiusa.",
+  "launch": "Avvia la demo",
+  "again": "Avvia di nuovo",
+  "loading": "Caricamento del runtime Java…",
+  "failed": "Impossibile avviare la demo: "
+}

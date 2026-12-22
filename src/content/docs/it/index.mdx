@@ -2,14 +2,8 @@
 title: Internazionalizzazione dinamica per Java
 description: Librerie Java di internazionalizzazione. i18n-core estende ResourceBundle con l'ereditarietà lungo la gerarchia delle classi, i bundle JSON e XML e gli eventi di locale; i18n-swing e i18n-fx vi costruiscono sopra componenti Swing e JavaFX.
 tableOfContents: false
-hero:
-  title: "Internazionalizzazione Java fin dalla progettazione"
-  tagline: "Cambiate dinamicamente la lingua di un’applicazione Java, dichiarate esplicitamente quali classi hanno un comportamento che dipende dal locale e gestite le risorse allo stesso modo in modalità classpath o modulo.\n\nLa libreria <code>i18n-core</code> è progettata attorno a due interfacce. L’interfaccia <code>Localizable</code> è implementata dagli oggetti che possiedono un locale e un bundle di risorse e che annunciano i cambi di locale ai propri listener. Una <code>Resource</code> indica una voce del bundle di un oggetto <code>Localizable</code> associando l’oggetto a una chiave. L’interfaccia <code>Resourceful</code> è implementata dagli oggetti che prendono il contenuto da una <code>Resource</code>, così da poterlo ricaricare ogni volta che il locale di quell’oggetto cambia. Se lo desiderate, i vostri bundle possono formare una gerarchia che rispecchia quella delle classi, in modo che il bundle di una sottoclasse contenga solo le chiavi che cambia. Lo stesso codice funziona sul classpath o sul module path. La libreria include anche un <code>System.Logger</code> localizzato i cui messaggi sono chiavi di bundle, quindi l’output del log segue il locale del logger. Le voci dei bundle possono essere oggetti tipizzati scritti in JSON o XML.\n\nTre librerie portano avanti il progetto. <code>i18n-swing</code> e <code>i18n-fx</code> forniscono finestre <code>Localizable</code> e versioni <code>Resourceful</code> dei componenti standard di Swing e JavaFX, che si ricaricano sul thread dell’interfaccia del toolkit quando cambia il locale della loro finestra. <code>icui18n</code> porta l’ereditarietà dei bundle e gli eventi di cambio di locale in C++, sopra i bundle di risorse ICU."
-  actions:
-    - text: Iniziare con i18n-core
-      link: /it/libraries/core/
-    - text: Codice sorgente su GitHub
-      link: "https://github.com/clydegerber?tab=repositories&q=i18n"
+# The hero's text comes from i18n-core bundles; see i18n/ and src/components/Hero.astro.
+hero: {}
 ---
 
 ## Librerie
