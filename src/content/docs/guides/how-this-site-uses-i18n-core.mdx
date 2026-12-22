@@ -1,0 +1,122 @@
+---
+title: How this site uses i18n-core
+description: This site's interface text, from the home page's introduction to the sidebar and the demo page, comes from i18n-core resource bundles. A worked example of bundle inheritance and locale fallback.
+---
+
+import { FileTree } from '@astrojs/starlight/components';
+
+This site is a static site built with Astro, in eight languages. Its interface text comes from `i18n-core` resource bundles: the home page's title, introduction and links, the sidebar's group names, and every string on the [in-browser demo](/demo/) page. The longer documentation pages are written as one file per language, which suits prose better than bundle entries do.
+
+A static site runs no Java when someone reads it, so the bundles are read when the site is built. A small Java program sets each part of the site to each language in turn, reads its strings through `i18n-core`, and writes them all to one JSON file. The Astro build imports that file. The program runs on the author's machine and its output is committed, so the server that builds the site needs no Java.
+
+## One class for each part of the site
+
+Each part of the site that has text is a `Localizable` class. The parts share a base class, so the shared strings live in one bundle:
+
+```java
+public class SiteText extends LocalizableImpl {}
+
+public class Sidebar extends SiteText {}
+public class HomePage extends SiteText {}
+public class DemoPage extends SiteText {}
+```
+
+Each class's bundle is named after the class, with `Bundle` appended, and sits beside it in the same package:
+
+<FileTree>
+- src/main/resources/dev/javai18n/site/
+  - SiteTextBundle.json
+  - SidebarBundle.json
+  - SidebarBundle_fr.json
+  - SidebarBundle_de.json
+  - …
+  - HomePageBundle.json
+  - HomePageBundle_fr.json
+  - …
+  - DemoPageBundle.json
+  - DemoPageBundle_fr.json
+  - …
+</FileTree>
+
+The bundles without a language suffix are the root bundles, and they hold the English text. Each language has its own `Sidebar`, `HomePage` and `DemoPage` bundle. `SiteText` has only a root bundle, because its one string is the site's name, which is the same in every language:
+
+```json title="SiteTextBundle.json"
+{
+  "siteName": "javai18n"
+}
+```
+
+## Inheritance: shared strings in one place
+
+The demo page puts the site's name in the browser tab's title, but `DemoPageBundle.json` doesn't contain it. `DemoPage` extends `SiteText`, so its bundle also finds every key in `SiteTextBundle.json`. A subclass's bundle holds only the strings that are its own, and the rest come from up the class hierarchy.
+
+## Locale fallback: what a language leaves out
+
+The demo page credits CheerpJ, which runs Java in the browser, with the words "Built with CheerpJ". That credit stays in English in every language, because it is the credit CheerpJ asks for. So `"builtWith"` is only in the root bundle:
+
+```json title="DemoPageBundle.json (excerpt)"
+{
+  "launch": "Launch the demo",
+  "builtWith": "Built with"
+}
+```
+
+```json title="DemoPageBundle_fr.json (excerpt)"
+{
+  "launch": "Lancer la démo"
+}
+```
+
+When the demo page is set to French, `launch` comes from the French bundle. `builtWith` isn't there, so the lookup falls back to the root bundle and finds the English. No language needs a copy of a string it leaves untranslated.
+
+Chinese shows a second kind of fallback. The site's Chinese pages are marked `zh-CN`, but the bundles are named with `_zh`. Asked for `zh_CN`, the lookup finds no `_zh_CN` bundle and falls back to the `_zh` one, the same way the standard `ResourceBundle` does.
+
+## The generator
+
+The program that writes the JSON file sets each object's locale, then copies every key its bundle chain provides. Inherited and fallback keys are included, because `keySet()` covers the whole chain. In outline:
+
+```java
+Locale.setDefault(Locale.ROOT);
+
+Map<String, Localizable> parts = Map.of(
+        "sidebar", new Sidebar(),
+        "home", new HomePage(),
+        "demo", new DemoPage());
+
+for (Localizable part : parts.values()) {
+    part.setBundleLocale(Locale.FRENCH);
+    ResourceBundle bundle = part.getResourceBundle();
+    for (String key : bundle.keySet()) {
+        String value = bundle.getString(key);
+        // ... collect it for the JSON file
+    }
+}
+```
+
+The first line matters. Before `ResourceBundle` falls back to the root bundle, it tries the JVM's default locale. If a language were missing a bundle, it would otherwise get the language of whatever machine ran the build, rather than English. Setting the default to `Locale.ROOT` makes the output the same on every machine. The [i18n-core page](/libraries/core/) describes this fallback in more detail.
+
+The program runs on the class path, with `i18n-core` as its only dependency. Nothing has to be registered: `i18n-core` adds JSON and XML support to the standard `ResourceBundle` lookup through `META-INF/services`.
+
+## How the site reads the text
+
+The JSON file has one entry for each language, and in each one an entry for each part of the site:
+
+```json title="src/generated/site-text.json (excerpt)"
+{
+  "fr": {
+    "sidebar": {
+      "sidebar.libraries": "Bibliothèques",
+      "siteName": "javai18n"
+    },
+    "demo": {
+      "builtWith": "Built with",
+      "launch": "Lancer la démo",
+      "siteName": "javai18n"
+    }
+  }
+}
+```
+
+The site's configuration builds the sidebar's labels and their translations from it. The home page's introduction picks the entry for the page's language. The demo page includes every language's text and picks one in the browser, so that a visitor sees the page in their own language.
+
+Changing any of this text means editing a bundle, running the generator again and committing both. The bundles for all eight languages sit side by side, which makes it easy to see when one language is out of step with the others.
