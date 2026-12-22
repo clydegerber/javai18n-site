@@ -39,3 +39,4 @@ JPMS module names: `dev.javai18n.core`, `dev.javai18n.swing`, `dev.javai18n.fx`.
 ## Optional
 
 - The site is also available in French, German, Spanish, Italian, Japanese, Korean and Chinese under /fr/, /de/, /es/, /it/, /ja/, /ko/ and /zh/.
+- [In-browser demo](https://javai18n.dev/demo/): the i18n-swing file explorer, running in the browser on CheerpJ. Its language can be changed while it runs.

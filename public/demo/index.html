@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try the i18n-swing demo in your browser | javai18n</title>
+<meta name="description" content="Run the i18n-swing file explorer in your browser and change its language while it runs.">
+<link rel="canonical" href="https://javai18n.dev/demo/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Try the i18n-swing demo in your browser">
+<meta property="og:image" content="https://javai18n.dev/og-image.png">
+<style>
+  :root { --bg: #1a1815; --fg: #faf7f1; --muted: #cfc8bc; --accent: #d9734f; --bar: 2.25rem; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif; }
+  a { color: var(--accent); }
+  .bar { height: var(--bar); display: flex; align-items: center; gap: 1.25rem; padding: 0 1rem;
+    font-size: .85rem; border-bottom: 1px solid #36322c; white-space: nowrap; overflow: hidden; }
+  .bar .tip { color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+  .bar .credit { margin-left: auto; }
+  #launch { height: calc(100% - var(--bar)); display: flex; align-items: center; justify-content: center; padding: 2rem; }
+  .card { max-width: 38rem; }
+  h1 { font-family: 'Iowan Old Style', Charter, Georgia, serif; font-weight: 600; font-size: 2.4rem; line-height: 1.1; margin: 0 0 1rem; }
+  p { color: var(--muted); line-height: 1.55; }
+  button { font: inherit; font-weight: 600; background: var(--accent); color: #1a1815; border: 0;
+    border-radius: .3rem; padding: .7rem 1.4rem; cursor: pointer; margin-top: .5rem; }
+  button:disabled { opacity: .6; cursor: default; }
+  .note { font-size: .85rem; }
+  #display { display: none; width: 100%; height: calc(100% - var(--bar)); }
+  #status { margin-top: 1rem; font-size: .9rem; color: var(--muted); min-height: 1.4em; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <a href="/">← javai18n.dev</a>
+  <span class="tip">i18n-swing file explorer · change the language from <b>Preferences → Locale</b></span>
+  <span class="credit">Built with <a href="https://cheerpj.com/" rel="noopener">CheerpJ</a></span>
+</div>
+
+<div id="launch">
+  <div class="card">
+    <h1>Try the i18n-swing demo in your browser</h1>
+    <p>This is the file explorer from i18n-swing's test sources, running in your browser on a Java 17 runtime compiled to WebAssembly. It starts in your browser's language if the demo has it. Change the language from the Preferences menu while it runs, and every menu, label, column header, tooltip and date follows.</p>
+    <p class="note">The first start downloads the Java runtime and the demo and takes about ten seconds. The explorer browses files kept in your browser's storage, not your computer's.</p>
+    <button id="go" type="button">Launch the demo</button>
+    <div id="status" role="status"></div>
+  </div>
+</div>
+<div id="display"></div>
+
+<script>
+  const go = document.getElementById('go');
+  const status = document.getElementById('status');
+
+  function loadScript(src)
+  {
+    return new Promise((resolve, reject) =>
+    {
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = () => reject(new Error('Could not load ' + src));
+      document.head.appendChild(s);
+    });
+  }
+
+  // Java reads its default locale from these properties, so the demo starts in the
+  // visitor's language when it has a bundle for it.
+  function localeProperties()
+  {
+    const tag = (navigator.language || 'en').split('-');
+    const props = ['user.language=' + tag[0].toLowerCase()];
+    const region = tag.find((part, i) => 0 < i && /^[A-Za-z]{2}$|^\d{3}$/.test(part));
+    if (region)
+    {
+      props.push('user.country=' + region.toUpperCase());
+    }
+    return props;
+  }
+
+  go.addEventListener('click', async () =>
+  {
+    go.disabled = true;
+    status.textContent = 'Loading the Java runtime…';
+    try
+    {
+      const jars = await (await fetch('/demo/lib/classpath.json')).json();
+      await loadScript('https://cjrtnc.leaningtech.com/5.1/loader.js');
+      await cheerpjInit({ version: 17, javaProperties: localeProperties() });
+      document.getElementById('launch').style.display = 'none';
+      const display = document.getElementById('display');
+      display.style.display = 'block';
+      cheerpjCreateDisplay(-1, -1, display);
+      const classPath = jars.map(j => '/app/demo/lib/' + j).join(':');
+      await cheerpjRunMain('demo.BrowserDemo', classPath);
+    }
+    catch (e)
+    {
+      go.disabled = false;
+      status.textContent = 'The demo could not start: ' + e.message;
+    }
+  });
+</script>
+</body>
+</html>
