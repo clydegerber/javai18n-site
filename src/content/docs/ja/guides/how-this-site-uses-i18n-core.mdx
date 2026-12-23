@@ -13,7 +13,7 @@ import { FileTree } from '@astrojs/starlight/components';
 
 ## サイトの部分ごとに1つのクラス
 
-テキストを持つサイトの各部分は`Localizable`クラスです。各部分は共通の基底クラスを持つので、共有のテキストは1つのバンドルにまとまります。[6つのクラス](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/java/dev/javai18n/site)を要約すると次のようになります。
+テキストを持つサイトの各部分は`Localizable`クラスです。各部分は共通の基底クラスを持つので、共有のテキストは1つのバンドルにまとまります。[各部分のクラス](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/java/dev/javai18n/site)を要約すると次のようになります。
 
 ```java
 public class SiteText extends LocalizableImpl {}
@@ -90,12 +90,43 @@ public class Libraries extends SiteText {}
 
 中国語は2つ目の種類のフォールバックを示します。サイトの中国語ページは`zh-CN`とされていますが、バンドルは`_zh`という名前です。`zh_CN`を求められた検索は`_zh_CN`のバンドルを見つけられず、`_zh`のバンドルにフォールバックします。標準の`ResourceBundle`と同じ動作です。
 
+## 型付きエントリ：1枚のカードに1つのキー
+
+バンドルのエントリーは文字列でなくてもかまいません。`i18n-core`のJSONバンドルでは、`"type"`でクラスを指定したオブジェクトがそのクラスのインスタンスになり、オブジェクトの各属性を`AttributeCollection.setAttribute()`で受け取ります。ホームページの機能カードはそれぞれ、タイトルと本文を持つ[`Feature`](https://github.com/clydegerber/javai18n-site/blob/main/i18n/src/main/java/dev/javai18n/site/Feature.java)です。
+
+```json title="HomePageBundle_ja.json （抜粋）"
+{
+  "features.perWindow": {
+    "type": "dev.javai18n.site.Feature",
+    "title": "ウィンドウごとのロケール",
+    "text": "ロケールはJVMではなく各…"
+  }
+}
+```
+
+各ライブラリの情報は[`Library`](https://github.com/clydegerber/javai18n-site/blob/main/i18n/src/main/java/dev/javai18n/site/Library.java)で、プロジェクトの表の列見出しはJSONの配列です。`i18n-core`はこれを`String[]`として返します。
+
+```json title="LibrariesBundle.json （抜粋）"
+{
+  "icui18n": {
+    "type": "dev.javai18n.site.Library",
+    "requires": "C++20 · ICU4C · CMake 3.21+",
+    "summary": "C++20, ICU4C"
+  }
+}
+```
+
+型付きエントリは丸ごと解決されます。ある言語のバンドルにそのエントリーがあれば、すべての属性がそのバンドルから取られ、欠けている属性は英語の値ではなく`null`になります。そのため型付きエントリは、カードのタイトルと本文のように、常にそろって使う部分を持つものに向いています。インストール手順のように、ページの同じセクションにあるだけのテキストは、別々のキーのままにしています。
+
+`Feature`と`Library`は、それぞれ必須の属性を定めています。エントリーにそれが欠けていたり、型が知らない属性があったりすると、ジェネレーターは言語とキーを示すエラーで停止します。この確認がなければ、ページのその場所には何も表示されず、誰も気づきません。
+
 ## ジェネレーター
 
 JSONファイルを書き出すプログラムは、各オブジェクトのロケールを設定し、バンドルのチェーンが提供するすべてのキーをコピーします。`keySet()`はチェーン全体を対象にするので、継承したキーやフォールバックで得たキーも含まれます。[`GenerateSiteText`](https://github.com/clydegerber/javai18n-site/blob/main/i18n/src/main/java/dev/javai18n/site/GenerateSiteText.java)が行うJSONの書き出しを省くと、概略は次のとおりです。
 
 ```java
 Locale.setDefault(Locale.ROOT);
+AttributeCollectionResourceBundle.registerAttributeCollectionPackage("dev.javai18n.site");
 
 Map<String, Localizable> parts = Map.of(
         "sidebar", new Sidebar(),
@@ -106,13 +137,15 @@ for (Localizable part : parts.values()) {
     part.setBundleLocale(Locale.JAPANESE);
     ResourceBundle bundle = part.getResourceBundle();
     for (String key : bundle.keySet()) {
-        String value = bundle.getString(key);
-        // ... JSONファイル用に集める
+        Object value = bundle.getObject(key);
+        // ... 確認してJSONファイル用に集める
     }
 }
 ```
 
 最初の行が重要です。`ResourceBundle`は基底バンドルにフォールバックする前に、JVMのデフォルトロケールを試します。ある言語のバンドルが欠けていると、英語ではなく、ビルドを実行したマシンの言語になってしまいます。デフォルトを`Locale.ROOT`にすれば、どのマシンでも出力が同じになります。このフォールバックについては[i18n-coreのページ](/ja/libraries/core/)で詳しく説明しています。
+
+2行目は型付きエントリのためです。安全のため、`i18n-core`は、それを使うバンドルが読み込まれる前に登録されたパッケージのクラスしか生成しません。
 
 プログラムはクラスパス上で動き、依存関係は`i18n-core`だけです。登録するものはありません。`i18n-core`は`META-INF/services`を通して、標準の`ResourceBundle`の検索にJSONとXMLのサポートを加えます。
 

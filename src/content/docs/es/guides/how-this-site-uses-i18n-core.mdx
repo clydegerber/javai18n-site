@@ -13,7 +13,7 @@ El código fuente del sitio está [en GitHub](https://github.com/clydegerber/jav
 
 ## Una clase para cada parte del sitio
 
-Cada parte del sitio que tiene texto es una clase `Localizable`. Las partes comparten una clase base, de modo que los textos comunes están en un solo bundle. Las [seis clases](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/java/dev/javai18n/site) se reducen a esto:
+Cada parte del sitio que tiene texto es una clase `Localizable`. Las partes comparten una clase base, de modo que los textos comunes están en un solo bundle. Las [clases de las partes](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/java/dev/javai18n/site) se reducen a esto:
 
 ```java
 public class SiteText extends LocalizableImpl {}
@@ -90,12 +90,43 @@ Cuando la página de la demo está en español, `launch` viene del bundle en esp
 
 El chino muestra un segundo tipo de respaldo. Las páginas en chino del sitio están marcadas como `zh-CN`, pero los bundles se nombran con `_zh`. Cuando se pide `zh_CN`, la búsqueda no encuentra ningún bundle `_zh_CN` y recurre al bundle `_zh`, igual que el `ResourceBundle` estándar.
 
+## Entradas tipadas: una tarjeta, una clave
+
+Una entrada de un bundle no tiene por qué ser un texto. En un bundle JSON de `i18n-core`, un objeto cuyo `"type"` nombra una clase se convierte en una instancia de esa clase, que recibe cada atributo del objeto mediante `AttributeCollection.setAttribute()`. Cada tarjeta de la página de inicio es un [`Feature`](https://github.com/clydegerber/javai18n-site/blob/main/i18n/src/main/java/dev/javai18n/site/Feature.java), con un título y un texto:
+
+```json title="HomePageBundle_es.json (extracto)"
+{
+  "features.perWindow": {
+    "type": "dev.javai18n.site.Feature",
+    "title": "Un locale para cada ventana",
+    "text": "El locale pertenece a cada objeto …"
+  }
+}
+```
+
+Los datos de cada biblioteca son un [`Library`](https://github.com/clydegerber/javai18n-site/blob/main/i18n/src/main/java/dev/javai18n/site/Library.java), y los encabezados de columna de la tabla de proyectos son un array JSON, que `i18n-core` devuelve como `String[]`:
+
+```json title="LibrariesBundle.json (extracto)"
+{
+  "icui18n": {
+    "type": "dev.javai18n.site.Library",
+    "requires": "C++20 · ICU4C · CMake 3.21+",
+    "summary": "C++20, ICU4C"
+  }
+}
+```
+
+Una entrada tipada se resuelve entera. Cuando el bundle de un idioma tiene la entrada, cada atributo sale de ese bundle, y uno ausente es `null` en lugar del valor en inglés. Por eso una entrada tipada conviene a cosas cuyas partes van siempre juntas, como el título y el texto de una tarjeta. Los textos que solo comparten una sección de una página, como las instrucciones de instalación, siguen siendo claves separadas.
+
+`Feature` y `Library` nombran los atributos que exigen. Cuando a una entrada le falta uno, o tiene uno que su tipo no conoce, el generador se detiene con un error que indica el idioma y la clave. Sin esa comprobación, la página no mostraría nada en su lugar, sin avisar.
+
 ## El generador
 
 El programa que escribe el archivo JSON establece la configuración regional de cada objeto y luego copia todas las claves que proporciona su cadena de bundles. Se incluyen las claves heredadas y las obtenidas por respaldo, porque `keySet()` abarca toda la cadena. A grandes rasgos, sin la escritura del JSON que hace [`GenerateSiteText`](https://github.com/clydegerber/javai18n-site/blob/main/i18n/src/main/java/dev/javai18n/site/GenerateSiteText.java):
 
 ```java
 Locale.setDefault(Locale.ROOT);
+AttributeCollectionResourceBundle.registerAttributeCollectionPackage("dev.javai18n.site");
 
 Map<String, Localizable> parts = Map.of(
         "sidebar", new Sidebar(),
@@ -106,13 +137,15 @@ for (Localizable part : parts.values()) {
     part.setBundleLocale(Locale.forLanguageTag("es"));
     ResourceBundle bundle = part.getResourceBundle();
     for (String key : bundle.keySet()) {
-        String value = bundle.getString(key);
-        // ... guardarlo para el archivo JSON
+        Object value = bundle.getObject(key);
+        // ... comprobarlo y guardarlo para el archivo JSON
     }
 }
 ```
 
 La primera línea importa. Antes de recurrir al bundle base, `ResourceBundle` prueba la configuración regional predeterminada de la JVM. Si a un idioma le faltara un bundle, obtendría el idioma de la máquina que ejecutó la compilación en lugar del inglés. Establecer `Locale.ROOT` como predeterminada hace que el resultado sea el mismo en todas las máquinas. La [página de i18n-core](/es/libraries/core/) describe este respaldo con más detalle.
+
+La segunda línea es para las entradas tipadas. Como precaución, `i18n-core` solo construye clases de paquetes registrados antes de cargar un bundle que las use.
 
 El programa se ejecuta en el classpath, con `i18n-core` como única dependencia. No hay que registrar nada: `i18n-core` añade compatibilidad con JSON y XML a la búsqueda estándar de `ResourceBundle` mediante `META-INF/services`.
 
