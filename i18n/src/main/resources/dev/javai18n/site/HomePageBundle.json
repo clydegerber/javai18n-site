@@ -5,6 +5,56 @@
   "hero.source": "Source on GitHub",
   "libraries.heading": "Libraries",
   "features.heading": "What the libraries do",
+  "features.localizable": {
+    "type": "dev.javai18n.site.Feature",
+    "title": "Localizable and Resourceful",
+    "text": "A <code dir=\"auto\">Localizable</code> object owns a locale and a resource bundle, and tells its listeners when the locale changes. A <code dir=\"auto\">Resourceful</code> object takes its content from a <code dir=\"auto\">Resource</code>, a <code dir=\"auto\">Localizable</code> source plus a key, so it follows that source’s locale. Implement the interfaces on any class, or extend <code dir=\"auto\">LocalizableImpl</code>."
+  },
+  "features.inheritance": {
+    "type": "dev.javai18n.site.Feature",
+    "title": "Bundles can inherit along the class hierarchy",
+    "text": "This is optional. A class that delegates to <code dir=\"auto\">LocalizationDelegate</code>, or extends <code dir=\"auto\">LocalizableImpl</code>, gets bundles that inherit: a subclass’s bundle holds only the keys it changes, and lookup tries the subclass’s bundle, with locale fallback, before moving to its parent’s, the same way a method call resolves. A class that implements <code dir=\"auto\">Localizable</code> itself can return any bundle it likes."
+  },
+  "features.modules": {
+    "type": "dev.javai18n.site.Feature",
+    "title": "Class path or module path, same code",
+    "text": "The same classes and bundle files load on the class path or as JPMS modules. Moving to modules adds a <code dir=\"auto\">module-info.java</code> and provider declarations; the code and bundles stay as they are. Every test suite runs in both modes."
+  },
+  "features.events": {
+    "type": "dev.javai18n.site.Feature",
+    "title": "Locale changes are events",
+    "text": "Calling <code dir=\"auto\">setBundleLocale()</code> on a window sends a <code dir=\"auto\">LocaleEvent</code> to every component attached to it, and each component reloads its own properties. Nothing has to be rebuilt."
+  },
+  "features.logging": {
+    "type": "dev.javai18n.site.Feature",
+    "title": "Localized logging",
+    "text": "<code dir=\"auto\">LocalizableLogger</code> is a <code dir=\"auto\">System.Logger</code> whose messages are bundle keys. Changing its locale changes the language of the log output. Subclass it in your own module to log your own messages."
+  },
+  "features.typed": {
+    "type": "dev.javai18n.site.Feature",
+    "title": "Typed entries in JSON and XML",
+    "text": "A bundle entry can be an object, such as a button’s text, mnemonic, icon and tooltip together. There is no generated code, and Java class and <code dir=\"auto\">.properties</code> bundles still work."
+  },
+  "features.perWindow": {
+    "type": "dev.javai18n.site.Feature",
+    "title": "A locale for each window",
+    "text": "The locale belongs to each <code dir=\"auto\">Localizable</code> object, not to the JVM, so two windows can show two languages at once. The libraries never call <code dir=\"auto\">Locale.setDefault()</code>."
+  },
+  "features.uiThread": {
+    "type": "dev.javai18n.site.Feature",
+    "title": "Updates run on the UI thread",
+    "text": "Swing components update on the Event Dispatch Thread and JavaFX controls on the Application Thread, whichever thread changed the locale."
+  },
+  "features.fxml": {
+    "type": "dev.javai18n.site.Feature",
+    "title": "FXML",
+    "text": "Every i18n-fx component has a no-argument constructor for <code dir=\"auto\">FXMLLoader</code>. The controller attaches each component’s resource after loading by calling <code dir=\"auto\">initialize(Resource)</code>."
+  },
+  "features.mixed": {
+    "type": "dev.javai18n.site.Feature",
+    "title": "Swing and JavaFX in one application",
+    "text": "Swing components inside a <code dir=\"auto\">SwingNode</code> and JavaFX controls inside a <code dir=\"auto\">JFXPanel</code> can take their resources from the same window as everything around them. One locale change updates both toolkits, each on its own thread."
+  },
   "demo.heading": "See it running",
   "install.heading": "Installation",
   "project.heading": "Project",
@@ -12,36 +62,18 @@
   "libraries.swing": "<code>Localizable</code> frames, dialogs and windows, and a <code>Resourceful</code> subclass of each standard Swing component.",
   "libraries.fx": "<code>Localizable</code> stages and popups, and <code>Resourceful</code> versions of the JavaFX controls, menu items, tabs, table columns and tooltips.",
   "libraries.icui18n": "The same model in C++, built on ICU resource bundles.",
-  "features.localizable.title": "Localizable and Resourceful",
-  "features.localizable.text": "A <code dir=\"auto\">Localizable</code> object owns a locale and a resource bundle, and tells its listeners when the locale changes. A <code dir=\"auto\">Resourceful</code> object takes its content from a <code dir=\"auto\">Resource</code>, a <code dir=\"auto\">Localizable</code> source plus a key, so it follows that source’s locale. Implement the interfaces on any class, or extend <code dir=\"auto\">LocalizableImpl</code>.",
-  "features.inheritance.title": "Bundles can inherit along the class hierarchy",
-  "features.inheritance.text": "This is optional. A class that delegates to <code dir=\"auto\">LocalizationDelegate</code>, or extends <code dir=\"auto\">LocalizableImpl</code>, gets bundles that inherit: a subclass’s bundle holds only the keys it changes, and lookup tries the subclass’s bundle, with locale fallback, before moving to its parent’s, the same way a method call resolves. A class that implements <code dir=\"auto\">Localizable</code> itself can return any bundle it likes.",
-  "features.modules.title": "Class path or module path, same code",
-  "features.modules.text": "The same classes and bundle files load on the class path or as JPMS modules. Moving to modules adds a <code dir=\"auto\">module-info.java</code> and provider declarations; the code and bundles stay as they are. Every test suite runs in both modes.",
-  "features.events.title": "Locale changes are events",
-  "features.events.text": "Calling <code dir=\"auto\">setBundleLocale()</code> on a window sends a <code dir=\"auto\">LocaleEvent</code> to every component attached to it, and each component reloads its own properties. Nothing has to be rebuilt.",
-  "features.logging.title": "Localized logging",
-  "features.logging.text": "<code dir=\"auto\">LocalizableLogger</code> is a <code dir=\"auto\">System.Logger</code> whose messages are bundle keys. Changing its locale changes the language of the log output. Subclass it in your own module to log your own messages.",
-  "features.typed.title": "Typed entries in JSON and XML",
-  "features.typed.text": "A bundle entry can be an object, such as a button’s text, mnemonic, icon and tooltip together. There is no generated code, and Java class and <code dir=\"auto\">.properties</code> bundles still work.",
-  "features.perWindow.title": "A locale for each window",
-  "features.perWindow.text": "The locale belongs to each <code dir=\"auto\">Localizable</code> object, not to the JVM, so two windows can show two languages at once. The libraries never call <code dir=\"auto\">Locale.setDefault()</code>.",
-  "features.uiThread.title": "Updates run on the UI thread",
-  "features.uiThread.text": "Swing components update on the Event Dispatch Thread and JavaFX controls on the Application Thread, whichever thread changed the locale.",
-  "features.fxml.title": "FXML",
-  "features.fxml.text": "Every i18n-fx component has a no-argument constructor for <code dir=\"auto\">FXMLLoader</code>. The controller attaches each component’s resource after loading by calling <code dir=\"auto\">initialize(Resource)</code>.",
-  "features.mixed.title": "Swing and JavaFX in one application",
-  "features.mixed.text": "Swing components inside a <code dir=\"auto\">SwingNode</code> and JavaFX controls inside a <code dir=\"auto\">JFXPanel</code> can take their resources from the same window as everything around them. One locale change updates both toolkits, each on its own thread.",
   "demo.try": "Try the i18n-swing file explorer in your browser →",
   "demo.tryNote": " It starts in English, and you can switch languages from its Preferences menu while it runs.",
   "demo.text": "i18n-swing and i18n-fx each include a file explorer in their test sources. You can change its language from the Preferences menu while it runs, and every label, menu, column header and dialog comes from bundles. The Swing version can also change look and feel; the JavaFX version also opens an FXML form and a window that mixes Swing and JavaFX. To run either one, clone its repository and run:",
   "install.text": "All three Java libraries are on Maven Central under <code dir=\"auto\">dev.javai18n</code>. The Swing and JavaFX libraries bring in i18n-core.",
   "project.text": "All four libraries are open source under the <a href=\"https://www.apache.org/licenses/LICENSE-2.0\">Apache License 2.0</a>. Each repository keeps a changelog of every release and a security policy, and the Java libraries publish signed artifacts on Maven Central.",
-  "project.column.library": "Library",
-  "project.column.source": "Source",
-  "project.column.changelog": "Changelog",
-  "project.column.security": "Security policy",
-  "project.column.package": "Package",
+  "project.columns": [
+    "Library",
+    "Source",
+    "Changelog",
+    "Security policy",
+    "Package"
+  ],
   "project.github": "GitHub",
   "project.changelog": "Changelog",
   "project.security": "Security",

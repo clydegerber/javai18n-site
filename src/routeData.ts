@@ -6,7 +6,7 @@ const SITE = 'https://javai18n.dev';
 const GITHUB = 'https://github.com/clydegerber';
 const LICENSE = 'https://www.apache.org/licenses/LICENSE-2.0';
 
-/** Each library's requirements, from the Libraries bundle in i18n/. */
+/** Each library's facts, from the Library entries in the Libraries bundle in i18n/. */
 const FACTS = siteText.en.libraries;
 
 /** Maps the hreflang values Starlight writes to locale prefixes ('' is English). */
@@ -18,19 +18,19 @@ const LIBRARIES: Record<string, Record<string, unknown>> = {
 		name: 'i18n-core',
 		codeRepository: `${GITHUB}/i18n-core`,
 		programmingLanguage: 'Java',
-		runtimePlatform: FACTS['core.requires'],
+		runtimePlatform: FACTS.core.requires,
 	},
 	'libraries/swing': {
 		name: 'i18n-swing',
 		codeRepository: `${GITHUB}/i18n-swing`,
 		programmingLanguage: 'Java',
-		runtimePlatform: FACTS['swing.requires'],
+		runtimePlatform: FACTS.swing.requires,
 	},
 	'libraries/fx': {
 		name: 'i18n-fx',
 		codeRepository: `${GITHUB}/i18n-fx`,
 		programmingLanguage: 'Java',
-		runtimePlatform: FACTS['fx.requires'],
+		runtimePlatform: FACTS.fx.requires,
 	},
 	'libraries/icui18n': {
 		name: 'icui18n',

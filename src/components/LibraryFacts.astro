@@ -15,8 +15,7 @@ interface Props {
 const { library } = Astro.props;
 const t = partText(Astro.locals.starlightRoute, 'library');
 const facts = partText(Astro.locals.starlightRoute, 'libraries');
-const requires = facts[`${library}.requires`];
-const version = facts[`${library}.version`];
+const { requires, version } = facts[library];
 const repository = `https://github.com/clydegerber/${'icui18n' === library ? library : `i18n-${library}`}`;
 const dependency = `<dependency>
     <groupId>dev.javai18n</groupId>

@@ -15,11 +15,14 @@
  */
 package dev.javai18n.site;
 
+import dev.javai18n.core.AttributeCollectionResourceBundle;
 import dev.javai18n.core.Localizable;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.ResourceBundle;
@@ -30,8 +33,10 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * Writes the site's text in every language the site has, as one JSON file the Astro
  * build reads. Each part of the site is a {@link Localizable} object; for each language
- * this sets the object's locale and copies every string its bundles provide, including
- * the strings inherited from {@link SiteText} and those that fall back to English.
+ * this sets the object's locale and copies every value its bundles provide, including
+ * the values inherited from {@link SiteText} and those that fall back to English. Most
+ * values are strings; a typed entry, a {@link SiteEntry}, is written as an object, and an
+ * array as a list.
  */
 public final class GenerateSiteText
 {
@@ -73,6 +78,9 @@ public final class GenerateSiteText
         // ResourceBundle falls back to the JVM's default locale before the root bundle, so a
         // language missing a bundle would otherwise get this machine's language, not English.
         Locale.setDefault(Locale.ROOT);
+        // The typed entries' classes are in this package, and i18n-core only constructs
+        // classes from packages registered before a bundle that uses them is loaded.
+        AttributeCollectionResourceBundle.registerAttributeCollectionPackage(SiteEntry.class.getPackageName());
 
         Map<String, Localizable> parts = new LinkedHashMap<>();
         parts.put("site", new SiteText());
@@ -82,23 +90,44 @@ public final class GenerateSiteText
         parts.put("library", new LibraryPage());
         parts.put("demo", new DemoPage());
 
-        Map<String, Map<String, Map<String, String>>> text = new LinkedHashMap<>();
+        Map<String, Map<String, Map<String, Object>>> text = new LinkedHashMap<>();
+        List<String> problems = new ArrayList<>();
         for (Map.Entry<String, Locale> language : LANGUAGES.entrySet())
         {
-            Map<String, Map<String, String>> languageText = new LinkedHashMap<>();
+            Map<String, Map<String, Object>> languageText = new LinkedHashMap<>();
             for (Map.Entry<String, Localizable> part : parts.entrySet())
             {
                 Localizable localizable = part.getValue();
                 localizable.setBundleLocale(language.getValue());
                 ResourceBundle bundle = localizable.getResourceBundle();
-                Map<String, String> strings = new TreeMap<>();
+                Map<String, Object> values = new TreeMap<>();
                 for (String key : bundle.keySet())
                 {
-                    strings.put(key, bundle.getString(key));
+                    Object value = bundle.getObject(key);
+                    if (value instanceof SiteEntry entry)
+                    {
+                        for (String problem : entry.problems())
+                        {
+                            problems.add(language.getKey() + " " + part.getKey() + " \"" + key + "\": " + problem);
+                        }
+                        values.put(key, entry.attributes());
+                    }
+                    else if (value instanceof String[] array)
+                    {
+                        values.put(key, List.of(array));
+                    }
+                    else
+                    {
+                        values.put(key, value);
+                    }
                 }
-                languageText.put(part.getKey(), strings);
+                languageText.put(part.getKey(), values);
             }
             text.put(language.getKey(), languageText);
+        }
+        if (!problems.isEmpty())
+        {
+            throw new IllegalStateException("Bundle entries with problems:\n  " + String.join("\n  ", problems));
         }
 
         Path out = Path.of(args[0]).toAbsolutePath().normalize();

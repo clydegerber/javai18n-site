@@ -1,8 +1,9 @@
 ---
 /*
  * The home page below the hero: the libraries, what they do, the demo, installation and
- * the project table. Every word comes from the HomePage bundles in i18n/, and each
- * library's version and requirements from the Libraries bundle, through
+ * the project table. Every word comes from the HomePage bundles in i18n/, where each
+ * feature card is a typed Feature entry and the table's headers are an array, and each
+ * library's version and requirements come from the Libraries bundle's Library entries, through
  * src/generated/site-text.json. The headings get the same ids and anchor links that
  * Starlight gives Markdown headings.
  */
@@ -16,12 +17,12 @@ const t = partText(route, 'home');
 const facts = partText(route, 'libraries');
 const prefix = linkPrefix(route);
 const slugger = new GithubSlugger();
-const heading = (key: string) => ({ id: slugger.slug(t[key].replace(/<[^>]+>/g, '')), html: t[key] });
+const heading = (html: string) => ({ id: slugger.slug(html.replace(/<[^>]+>/g, '')), html });
 
 const JAVA = ['core', 'swing', 'fx'] as const;
 const LIBRARIES = [
-	...JAVA.map((id) => ({ id, name: `i18n-${id}`, requires: facts[`${id}.requires`] })),
-	{ id: 'icui18n', name: 'icui18n', requires: facts['icui18n.summary'] },
+	...JAVA.map((id) => ({ id, name: `i18n-${id}`, requires: facts[id].summary ?? facts[id].requires })),
+	{ id: 'icui18n', name: 'icui18n', requires: facts.icui18n.summary ?? facts.icui18n.requires },
 ];
 const FEATURES = [
 	{ library: 'core', cards: ['localizable', 'inheritance', 'modules', 'events', 'logging', 'typed'] },
@@ -38,22 +39,22 @@ const dependency = (id: string, comment: string) => `<!-- ${comment} -->
 <dependency>
     <groupId>dev.javai18n</groupId>
     <artifactId>i18n-${id}</artifactId>
-    <version>${facts[`${id}.version`]}</version>
+    <version>${facts[id].version}</version>
 </dependency>`;
 const dependencies = [
 	dependency('core', t['install.coreOnly']),
-	dependency('swing', format(t['install.withRequires'], 'Swing', facts['swing.requires'])),
-	dependency('fx', format(t['install.withRequires'], 'JavaFX', facts['fx.requires'])),
+	dependency('swing', format(t['install.withRequires'], 'Swing', facts.swing.requires)),
+	dependency('fx', format(t['install.withRequires'], 'JavaFX', facts.fx.requires)),
 ].join('\n\n');
 const repository = (name: string) => `https://github.com/clydegerber/${name}`;
 const language = route.locale ?? 'en';
 
-const librariesHeading = heading('libraries.heading');
-const featuresHeading = heading('features.heading');
-const featureHeadings = FEATURES.map(({ cards }) => cards.map((card) => heading(`features.${card}.title`)));
-const demoHeading = heading('demo.heading');
-const installHeading = heading('install.heading');
-const projectHeading = heading('project.heading');
+const librariesHeading = heading(t['libraries.heading']);
+const featuresHeading = heading(t['features.heading']);
+const featureHeadings = FEATURES.map(({ cards }) => cards.map((card) => heading(t[`features.${card}`].title)));
+const demoHeading = heading(t['demo.heading']);
+const installHeading = heading(t['install.heading']);
+const projectHeading = heading(t['project.heading']);
 ---
 
 <BundleHeading level={2} id={librariesHeading.id} html={librariesHeading.html} />
@@ -71,7 +72,7 @@ const projectHeading = heading('project.heading');
 			{cards.map((card, i) => (
 				<div>
 					<BundleHeading level={3} id={featureHeadings[group][i].id} html={featureHeadings[group][i].html} />
-					<p set:html={t[`features.${card}.text`]} />
+					<p set:html={t[`features.${card}`].text} />
 				</div>
 			))}
 		</>
@@ -92,7 +93,7 @@ const projectHeading = heading('project.heading');
 <table>
 	<thead>
 		<tr>
-			{['library', 'source', 'changelog', 'security', 'package'].map((column) => <th set:html={t[`project.column.${column}`]} />)}
+			{t['project.columns'].map((column) => <th set:html={column} />)}
 		</tr>
 	</thead>
 	<tbody>

@@ -16,7 +16,7 @@
 package dev.javai18n.site;
 
 /**
- * The home page's text: the hero and everything below it, from the library list to the project table. Its bundle, HomePageBundle.json, also inherits every string in SiteTextBundle.json.
+ * The home page's text: the hero and everything below it, from the library list to the project table. Each feature card is a typed {@link Feature} entry, and the table's column headers are an array. Its bundle, HomePageBundle.json, also inherits every string in SiteTextBundle.json.
  */
 public class HomePage extends SiteText
 {

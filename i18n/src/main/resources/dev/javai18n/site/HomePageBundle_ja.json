@@ -5,6 +5,56 @@
   "hero.source": "GitHubのソースコード",
   "libraries.heading": "ライブラリ",
   "features.heading": "ライブラリでできること",
+  "features.localizable": {
+    "type": "dev.javai18n.site.Feature",
+    "title": "LocalizableとResourceful",
+    "text": "<code dir=\"auto\">Localizable</code>オブジェクトはロケールとリソースバンドルを持ち、ロケールが変わるとリスナーに通知します。<code dir=\"auto\">Resourceful</code>オブジェクトは<code dir=\"auto\">Resource</code>、つまり<code dir=\"auto\">Localizable</code>のソースとキーの組から内容を取得するので、そのソースのロケールに従います。任意のクラスでこれらのインターフェースを実装するか、<code dir=\"auto\">LocalizableImpl</code>を継承してください。"
+  },
+  "features.inheritance": {
+    "type": "dev.javai18n.site.Feature",
+    "title": "バンドルはクラス階層に沿って継承できる",
+    "text": "これは任意です。<code dir=\"auto\">LocalizationDelegate</code>に委譲するクラス、または<code dir=\"auto\">LocalizableImpl</code>を継承するクラスは、継承するバンドルを得られます。サブクラスのバンドルには変更するキーだけを置き、検索はロケールのフォールバックを含めてサブクラスのバンドルを試してから親クラスのバンドルに移ります。メソッド呼び出しの解決と同じです。<code dir=\"auto\">Localizable</code>を自分で実装するクラスは、どのバンドルを返してもかまいません。"
+  },
+  "features.modules": {
+    "type": "dev.javai18n.site.Feature",
+    "title": "クラスパスでもモジュールパスでも同じコード",
+    "text": "同じクラスと同じバンドルファイルが、クラスパスからでもJPMSモジュールとしても読み込めます。モジュールへの移行で増えるのは<code dir=\"auto\">module-info.java</code>とプロバイダ宣言だけで、コードとバンドルはそのままです。どのテストスイートも両方のモードで実行しています。"
+  },
+  "features.events": {
+    "type": "dev.javai18n.site.Feature",
+    "title": "ロケール変更はイベント",
+    "text": "ウィンドウで<code dir=\"auto\">setBundleLocale()</code>を呼ぶと、そのウィンドウに結び付いたすべてのコンポーネントに<code dir=\"auto\">LocaleEvent</code>が送られ、各コンポーネントが自分のプロパティを読み込み直します。画面を作り直す必要はありません。"
+  },
+  "features.logging": {
+    "type": "dev.javai18n.site.Feature",
+    "title": "ローカライズされたログ",
+    "text": "<code dir=\"auto\">LocalizableLogger</code>は、メッセージがバンドルのキーになっている<code dir=\"auto\">System.Logger</code>です。ロケールを変えるとログ出力の言語が変わります。自分のモジュールでサブクラスを作れば、独自のメッセージを記録できます。"
+  },
+  "features.typed": {
+    "type": "dev.javai18n.site.Feature",
+    "title": "JSONとXMLの型付きエントリ",
+    "text": "バンドルのエントリはオブジェクトにでき、たとえばボタンのテキスト、ニーモニック、アイコン、ツールチップをまとめて持てます。コード生成はなく、Javaクラスや<code dir=\"auto\">.properties</code>のバンドルもそのまま使えます。"
+  },
+  "features.perWindow": {
+    "type": "dev.javai18n.site.Feature",
+    "title": "ウィンドウごとのロケール",
+    "text": "ロケールはJVMではなく各<code dir=\"auto\">Localizable</code>オブジェクトが持つので、2つのウィンドウで同時に別の言語を表示できます。ライブラリが<code dir=\"auto\">Locale.setDefault()</code>を呼ぶことはありません。"
+  },
+  "features.uiThread": {
+    "type": "dev.javai18n.site.Feature",
+    "title": "更新はUIスレッドで実行される",
+    "text": "Swingコンポーネントはイベントディスパッチスレッドで、JavaFXコントロールはアプリケーションスレッドで更新されます。どのスレッドからロケールを変更しても同じです。"
+  },
+  "features.fxml": {
+    "type": "dev.javai18n.site.Feature",
+    "title": "FXML",
+    "text": "i18n-fxのすべてのコンポーネントには、<code dir=\"auto\">FXMLLoader</code>用の引数なしコンストラクタがあります。読み込み後、コントローラが<code dir=\"auto\">initialize(Resource)</code>を呼んで各コンポーネントにリソースを割り当てます。"
+  },
+  "features.mixed": {
+    "type": "dev.javai18n.site.Feature",
+    "title": "1つのアプリケーションでSwingとJavaFX",
+    "text": "<code dir=\"auto\">SwingNode</code>内のSwingコンポーネントや<code dir=\"auto\">JFXPanel</code>内のJavaFXコントロールも、周囲と同じウィンドウからリソースを取得できます。1回のロケール変更で両方のツールキットが、それぞれ自分のスレッドで更新されます。"
+  },
   "demo.heading": "動かしてみる",
   "install.heading": "インストール",
   "project.heading": "プロジェクト",
@@ -12,35 +62,18 @@
   "libraries.swing": "<code>Localizable</code>なフレーム・ダイアログ・ウィンドウと、標準Swingコンポーネントそれぞれに対応する<code>Resourceful</code>サブクラス。",
   "libraries.fx": "<code>Localizable</code>なステージとポップアップのほかJavaFXのコントロール、メニュー項目、タブ、テーブル列、ツールチップの<code>Resourceful</code>版。",
   "libraries.icui18n": "同じモデルのC++版。ICUのリソースバンドルを基盤にしています。",
-  "features.localizable.title": "LocalizableとResourceful",
-  "features.localizable.text": "<code dir=\"auto\">Localizable</code>オブジェクトはロケールとリソースバンドルを持ち、ロケールが変わるとリスナーに通知します。<code dir=\"auto\">Resourceful</code>オブジェクトは<code dir=\"auto\">Resource</code>、つまり<code dir=\"auto\">Localizable</code>のソースとキーの組から内容を取得するので、そのソースのロケールに従います。任意のクラスでこれらのインターフェースを実装するか、<code dir=\"auto\">LocalizableImpl</code>を継承してください。",
-  "features.inheritance.title": "バンドルはクラス階層に沿って継承できる",
-  "features.inheritance.text": "これは任意です。<code dir=\"auto\">LocalizationDelegate</code>に委譲するクラス、または<code dir=\"auto\">LocalizableImpl</code>を継承するクラスは、継承するバンドルを得られます。サブクラスのバンドルには変更するキーだけを置き、検索はロケールのフォールバックを含めてサブクラスのバンドルを試してから親クラスのバンドルに移ります。メソッド呼び出しの解決と同じです。<code dir=\"auto\">Localizable</code>を自分で実装するクラスは、どのバンドルを返してもかまいません。",
-  "features.modules.title": "クラスパスでもモジュールパスでも同じコード",
-  "features.modules.text": "同じクラスと同じバンドルファイルが、クラスパスからでもJPMSモジュールとしても読み込めます。モジュールへの移行で増えるのは<code dir=\"auto\">module-info.java</code>とプロバイダ宣言だけで、コードとバンドルはそのままです。どのテストスイートも両方のモードで実行しています。",
-  "features.events.title": "ロケール変更はイベント",
-  "features.events.text": "ウィンドウで<code dir=\"auto\">setBundleLocale()</code>を呼ぶと、そのウィンドウに結び付いたすべてのコンポーネントに<code dir=\"auto\">LocaleEvent</code>が送られ、各コンポーネントが自分のプロパティを読み込み直します。画面を作り直す必要はありません。",
-  "features.logging.title": "ローカライズされたログ",
-  "features.logging.text": "<code dir=\"auto\">LocalizableLogger</code>は、メッセージがバンドルのキーになっている<code dir=\"auto\">System.Logger</code>です。ロケールを変えるとログ出力の言語が変わります。自分のモジュールでサブクラスを作れば、独自のメッセージを記録できます。",
-  "features.typed.title": "JSONとXMLの型付きエントリ",
-  "features.typed.text": "バンドルのエントリはオブジェクトにでき、たとえばボタンのテキスト、ニーモニック、アイコン、ツールチップをまとめて持てます。コード生成はなく、Javaクラスや<code dir=\"auto\">.properties</code>のバンドルもそのまま使えます。",
-  "features.perWindow.title": "ウィンドウごとのロケール",
-  "features.perWindow.text": "ロケールはJVMではなく各<code dir=\"auto\">Localizable</code>オブジェクトが持つので、2つのウィンドウで同時に別の言語を表示できます。ライブラリが<code dir=\"auto\">Locale.setDefault()</code>を呼ぶことはありません。",
-  "features.uiThread.title": "更新はUIスレッドで実行される",
-  "features.uiThread.text": "Swingコンポーネントはイベントディスパッチスレッドで、JavaFXコントロールはアプリケーションスレッドで更新されます。どのスレッドからロケールを変更しても同じです。",
-  "features.fxml.text": "i18n-fxのすべてのコンポーネントには、<code dir=\"auto\">FXMLLoader</code>用の引数なしコンストラクタがあります。読み込み後、コントローラが<code dir=\"auto\">initialize(Resource)</code>を呼んで各コンポーネントにリソースを割り当てます。",
-  "features.mixed.title": "1つのアプリケーションでSwingとJavaFX",
-  "features.mixed.text": "<code dir=\"auto\">SwingNode</code>内のSwingコンポーネントや<code dir=\"auto\">JFXPanel</code>内のJavaFXコントロールも、周囲と同じウィンドウからリソースを取得できます。1回のロケール変更で両方のツールキットが、それぞれ自分のスレッドで更新されます。",
   "demo.try": "i18n-swingのファイルエクスプローラーをブラウザで試す →",
   "demo.tryNote": " 日本語で起動し、実行中に「設定」メニューから言語を切り替えられます。",
   "demo.text": "i18n-swingとi18n-fxには、それぞれテストソースにファイルエクスプローラーが含まれています。実行中に「設定」メニューから言語を切り替えられ、ラベル、メニュー、列見出し、ダイアログはすべてバンドルから読み込まれます。Swing版はルック・アンド・フィールも切り替えられ、JavaFX版ではFXMLのフォームとSwingとJavaFXを混在させたウィンドウも開けます。どちらも、リポジトリをクローンして次を実行します。",
   "install.text": "3つのJavaライブラリはすべて<code dir=\"auto\">dev.javai18n</code>としてMaven Centralにあります。SwingとJavaFXのライブラリはi18n-coreを取り込みます。",
   "project.text": "4つのライブラリはすべて<a href=\"https://www.apache.org/licenses/LICENSE-2.0\">Apache License 2.0</a>のもとで公開されているオープンソースです。各リポジトリにはすべてのリリースの変更履歴とセキュリティポリシーがあり、Javaライブラリは署名済みのアーティファクトをMaven Centralで配布しています。",
-  "project.column.library": "ライブラリ",
-  "project.column.source": "ソースコード",
-  "project.column.changelog": "変更履歴",
-  "project.column.security": "セキュリティポリシー",
-  "project.column.package": "パッケージ",
+  "project.columns": [
+    "ライブラリ",
+    "ソースコード",
+    "変更履歴",
+    "セキュリティポリシー",
+    "パッケージ"
+  ],
   "project.changelog": "変更履歴",
   "project.security": "セキュリティ",
   "install.coreOnly": "coreのみ",

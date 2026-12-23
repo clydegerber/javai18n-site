@@ -22,9 +22,20 @@ export function linkPrefix(route: Route): string {
 	return 'en' === language ? '' : `/${language}`;
 }
 
-/** One part of the site's text, in a page's language. */
-export function partText<P extends Part>(route: Route, part: P): Record<string, string> {
-	return siteText[pageLanguage(route)][part] as Record<string, string>;
+/**
+ * A value from the bundles: a string, an array of strings, or a typed entry's attributes.
+ * The generated file's shape varies by key, so the components say which they expect.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type Value = any;
+
+/**
+ * One part of the site's text, in a page's language. Most values are strings; a typed
+ * entry, such as a home page feature card, is an object of its attributes, and an array
+ * is a list.
+ */
+export function partText<P extends Part>(route: Route, part: P): Record<string, Value> {
+	return siteText[pageLanguage(route)][part] as unknown as Record<string, Value>;
 }
 
 /** Replaces {0}, {1} and so on in a pattern with the given values. */

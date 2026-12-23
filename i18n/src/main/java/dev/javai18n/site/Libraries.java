@@ -16,7 +16,10 @@
 package dev.javai18n.site;
 
 /**
- * Facts about each library that are the same in every language: its current version and what it requires. They are only in the base bundle, LibrariesBundle.json, so every language falls back to them, and a release changes one file.
+ * Facts about each library that are the same in every language: its current version and
+ * what it requires. Each library is a typed {@link Library} entry in the base bundle,
+ * LibrariesBundle.json, and there are no other bundles, so every language falls back to
+ * it and a release changes one file.
  */
 public class Libraries extends SiteText
 {
