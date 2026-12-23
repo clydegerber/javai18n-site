@@ -1,49 +1,93 @@
-# Starlight Starter Kit: Basics
+# javai18n.dev
 
-[![Built with Starlight](https://astro.badg.es/v2/built-with-starlight/tiny.svg)](https://starlight.astro.build)
+The source of [javai18n.dev](https://javai18n.dev), the documentation site for the
+javai18n libraries:
 
+- [i18n-core](https://github.com/clydegerber/i18n-core): resource bundles that follow
+  the class hierarchy, JSON and XML bundles, and locale change events
+- [i18n-swing](https://github.com/clydegerber/i18n-swing): Swing components that
+  change language while the application runs
+- [i18n-fx](https://github.com/clydegerber/i18n-fx): the same for JavaFX
+
+The site is in eight languages: English, French, German, Spanish, Italian, Japanese,
+Korean and Simplified Chinese. It is built with [Astro](https://astro.build) and
+[Starlight](https://starlight.astro.build), and deployed by Cloudflare Pages on every
+push to `main`.
+
+## Building the site
+
+The site needs Node.js 22.23.4 or later.
+
+```sh
+npm install
+npm run dev       # a local server at http://localhost:4321 that reloads on changes
+npm run build     # the finished site, in dist/
+npm run preview   # serves dist/ locally
 ```
-npm create astro@latest -- --template starlight
+
+The build needs no Java. The two parts of the site that are made with Java are built
+ahead of time and committed, as described below.
+
+## Where things are
+
+| Path | What it holds |
+| :--- | :--- |
+| `src/content/docs/` | The pages, in English. Each other language has its own folder (`fr/`, `de/` and so on) with a copy of each page. |
+| `src/components/Hero.astro` | The home page's hero, which reads its text from the generated file below. |
+| `src/pages/demo/` | The page for the in-browser demo. |
+| `i18n/` | The site's interface text, as `i18n-core` resource bundles, and the program that reads them. |
+| `src/generated/site-text.json` | The interface text in every language, written by `i18n/build.sh`. |
+| `demo/` | The script that builds the in-browser demo. |
+| `public/demo/lib/` | The demo's jars, written by `demo/build.sh`. |
+| `public/docs/` | The Javadoc for each library, unpacked from its released Javadoc jar. |
+| `public/llms.txt` | A summary of the site for language models. |
+| `design/` | The source of the social card, `public/og-image.png`. |
+
+## The site's interface text
+
+The home page's title, introduction and links, the sidebar's group names and the demo
+page's text come from `i18n-core` resource bundles in
+`i18n/src/main/resources/dev/javai18n/site/`. To change any of them, edit the bundle,
+then regenerate the JSON file and commit both:
+
+```sh
+i18n/build.sh     # needs Java 17 or later and Maven; set MVN if mvn is not on the PATH
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+The guide [How this site uses i18n-core](https://javai18n.dev/guides/how-this-site-uses-i18n-core/)
+explains how this works.
 
-## 🚀 Project Structure
+## The in-browser demo
 
-Inside of your Astro + Starlight project, you'll see the following folders and files:
+The [demo](https://javai18n.dev/demo/) runs the i18n-swing file explorer in the browser
+on [CheerpJ](https://cheerpj.com). Its classes are in i18n-swing's test sources, which
+are not published to Maven Central, so the demo is built from a checkout of i18n-swing:
 
-```
-.
-├── public/
-├── src/
-│   ├── assets/
-│   ├── content/
-│   │   └── docs/
-│   └── content.config.ts
-├── astro.config.mjs
-├── package.json
-└── tsconfig.json
+```sh
+demo/build.sh /path/to/i18n-swing
 ```
 
-Starlight looks for `.md` or `.mdx` files in the `src/content/docs/` directory. Each file is exposed as a route based on its file name.
+Each jar's name includes a hash of its contents, so browsers fetch new jars after a
+rebuild instead of using cached copies. `public/demo/lib/classpath.json` lists the
+current names.
 
-Images can be added to `src/assets/` and embedded in Markdown with a relative link.
+## Translations
 
-Static assets, like favicons, can be placed in the `public/` directory.
+Pages are written and revised in English first. Each translation is a separate file
+under the language's folder, with the same path as the English page. A page with no
+translation yet shows the English page with a notice.
 
-## 🧞 Commands
+## License
 
-All commands are run from the root of the project, from a terminal:
+The site is licensed under the [Apache License 2.0](LICENSE).
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+Some files that are published with the site keep their own licenses:
 
-## 👀 Want to learn more?
-
-Check out [Starlight’s docs](https://starlight.astro.build/), read [the Astro documentation](https://docs.astro.build), or jump into the [Astro Discord server](https://astro.build/chat).
+- The Javadoc pages in `public/docs/` are generated by the JDK's `javadoc` tool, and
+  include files covered by the licenses in each library's `legal/` folder, such as jQuery
+  and the DejaVu fonts.
+- The demo's jars in `public/demo/lib/` include Jackson, which is licensed under the
+  Apache License 2.0.
+- CheerpJ is loaded from its own server and is not part of this repository. The demo uses
+  it under its Community license, which requires the "Built with CheerpJ" credit on the
+  demo page.
