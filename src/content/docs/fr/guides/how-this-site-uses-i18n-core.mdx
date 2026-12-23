@@ -7,7 +7,7 @@ import { FileTree } from '@astrojs/starlight/components';
 
 Ce site est un site statique construit avec Astro, en huit langues. Les textes de son interface proviennent de bundles de ressources `i18n-core` : le titre, l'introduction et les liens de la page d'accueil, les noms des groupes de la barre latérale, et chaque texte de la page de la [démo dans le navigateur](/demo/?lang=fr). Les pages de documentation sont des documents complets, avec des titres, des exemples de code et des liens : chaque langue a donc sa propre copie de chaque page. C'est ainsi que Starlight, le framework sur lequel le site est construit, organise les pages traduites.
 
-Un site statique n'exécute aucun Java quand on le lit : les bundles sont donc lus au moment de la construction du site. Un petit programme Java règle tour à tour chaque partie du site sur chaque langue, lit ses textes au moyen d'`i18n-core` et les écrit tous dans un seul fichier JSON, que la construction Astro importe. Le programme tourne sur la machine de l'auteur et son résultat est versionné, si bien que le serveur qui construit le site n'a pas besoin de Java.
+Un site statique n'exécute aucun Java quand on le lit : les bundles sont donc lus au moment de la construction du site. Un petit programme Java règle tour à tour chaque partie du site sur chaque langue, lit ses textes au moyen d'`i18n-core` et les écrit tous dans un seul fichier JSON, `src/generated/site-text.json`, que la construction Astro importe. Le programme tourne sur la machine de l'auteur et son résultat est versionné, si bien que le serveur qui construit le site n'a pas besoin de Java.
 
 ## Une classe pour chaque partie du site
 
