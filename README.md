@@ -33,7 +33,7 @@ ahead of time and committed, as described below.
 | Path | What it holds |
 | :--- | :--- |
 | `src/content/docs/` | The pages, in English. Each other language has its own folder (`fr/`, `de/` and so on) with a copy of each page. |
-| `src/components/Hero.astro` | The home page's hero, which reads its text from the generated file below. |
+| `src/components/` | The parts of pages whose text comes from the generated file below: the home page's hero and body, and the library pages' facts and "See also" lines. |
 | `src/pages/demo/` | The page for the in-browser demo. |
 | `i18n/` | The site's interface text, as `i18n-core` resource bundles, and the program that reads them. |
 | `src/generated/site-text.json` | The interface text in every language, written by `i18n/build.sh`. |
@@ -45,10 +45,11 @@ ahead of time and committed, as described below.
 
 ## The site's interface text
 
-The home page's title, introduction and links, the sidebar's group names and the demo
-page's text come from `i18n-core` resource bundles in
-`i18n/src/main/resources/dev/javai18n/site/`. To change any of them, edit the bundle,
-then regenerate the JSON file and commit both:
+The home page, the sidebar's group names, the language menu, the library pages' facts
+and "See also" lines and the demo page's text come from `i18n-core` resource bundles in
+`i18n/src/main/resources/dev/javai18n/site/`. So do the library versions, which are in
+`LibrariesBundle.json`: after a release, change them there. To change any of this text,
+edit the bundle, then regenerate the JSON file and commit both:
 
 ```sh
 i18n/build.sh     # needs Java 17 or later and Maven; set MVN if mvn is not on the PATH

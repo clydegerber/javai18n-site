@@ -5,7 +5,7 @@ description: This site's interface text, from the home page's introduction to th
 
 import { FileTree } from '@astrojs/starlight/components';
 
-This site is a static site built with Astro, in eight languages. Its interface text comes from `i18n-core` resource bundles: the home page's title, introduction and links, the sidebar's group names, and every string on the [in-browser demo](/demo/) page. The documentation pages are whole documents, with headings, code examples and links, so each language has its own copy of each page. That is how Starlight, the framework the site is built on, organizes translated pages.
+This site is a static site built with Astro, in eight languages. Its interface text comes from `i18n-core` resource bundles: the whole home page, the sidebar's group names, the language menu, the facts line at the top of each library page and the "See also" line at its end, and every string on the [in-browser demo](/demo/) page. So do the library versions in the dependency snippets. The documentation pages are whole documents, with headings, code examples and links, so each language has its own copy of each page. That is how Starlight, the framework the site is built on, organizes translated pages.
 
 A static site runs no Java when someone reads it, so the bundles are read when the site is built. A small Java program sets each part of the site to each language in turn, reads its strings through `i18n-core`, and writes them all to one JSON file, `src/generated/site-text.json`. The Astro build imports that file. The program runs on the author's machine and its output is committed, so the server that builds the site needs no Java.
 
@@ -13,14 +13,16 @@ The site's source is [on GitHub](https://github.com/clydegerber/javai18n-site). 
 
 ## One class for each part of the site
 
-Each part of the site that has text is a `Localizable` class. The parts share a base class, so the shared strings live in one bundle. The [four classes](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/java/dev/javai18n/site) come down to this:
+Each part of the site that has text is a `Localizable` class. The parts share a base class, so the shared strings live in one bundle. The [six classes](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/java/dev/javai18n/site) come down to this:
 
 ```java
 public class SiteText extends LocalizableImpl {}
 
 public class Sidebar extends SiteText {}
 public class HomePage extends SiteText {}
+public class LibraryPage extends SiteText {}
 public class DemoPage extends SiteText {}
+public class Libraries extends SiteText {}
 ```
 
 Each class's bundle is named after the class, with `Bundle` appended, and sits beside it in the same package. The [bundles](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/resources/dev/javai18n/site) are in the `i18n/` folder:
@@ -28,6 +30,8 @@ Each class's bundle is named after the class, with `Bundle` appended, and sits b
 <FileTree>
 - i18n/src/main/resources/dev/javai18n/site/
   - SiteTextBundle.json
+  - SiteTextBundle_fr.json
+  - …
   - SidebarBundle.json
   - SidebarBundle_fr.json
   - SidebarBundle_de.json
@@ -35,16 +39,27 @@ Each class's bundle is named after the class, with `Bundle` appended, and sits b
   - HomePageBundle.json
   - HomePageBundle_fr.json
   - …
+  - LibraryPageBundle.json
+  - LibraryPageBundle_fr.json
+  - …
   - DemoPageBundle.json
   - DemoPageBundle_fr.json
   - …
+  - LibrariesBundle.json
 </FileTree>
 
-The bundles without a language suffix are the base bundles, and they hold the English text. Each language has its own `Sidebar`, `HomePage` and `DemoPage` bundle. `SiteText` has only a base bundle, because its one string is the site's name, which is the same in every language:
+The bundles without a language suffix are the base bundles, and they hold the English text. Each language has its own `Sidebar`, `HomePage`, `LibraryPage` and `DemoPage` bundle. `SiteText` holds the strings the parts share. The site's name is the same in every language, so it is only in the base bundle. Each language's own bundle adds that language's name, for the language menu:
 
 ```json title="SiteTextBundle.json"
 {
-  "siteName": "javai18n"
+  "siteName": "javai18n",
+  "languageName": "English"
+}
+```
+
+```json title="SiteTextBundle_fr.json"
+{
+  "languageName": "Français"
 }
 ```
 
@@ -70,6 +85,8 @@ The demo page credits CheerpJ, which runs Java in the browser, with the words "B
 ```
 
 When the demo page is set to French, `launch` comes from the French bundle. `builtWith` isn't there, so the lookup falls back to the base bundle and finds the English. No language needs a copy of a string it leaves untranslated.
+
+`Libraries` takes this furthest. Its strings are facts that are the same in every language, such as each library's version and the Java version it requires, so it has only a base bundle, and every language falls back to it. The dependency snippets on the home page and the library pages are built from it, so a new release changes one line in one file rather than every page in every language.
 
 Chinese shows a second kind of fallback. The site's Chinese pages are marked `zh-CN`, but the bundles are named with `_zh`. Asked for `zh_CN`, the lookup finds no `_zh_CN` bundle and falls back to the `_zh` one, the same way the standard `ResourceBundle` does.
 
@@ -107,11 +124,13 @@ The [JSON file](https://github.com/clydegerber/javai18n-site/blob/main/src/gener
 {
   "fr": {
     "sidebar": {
+      "languageName": "Français",
       "sidebar.libraries": "Bibliothèques",
       "siteName": "javai18n"
     },
     "demo": {
       "builtWith": "Built with",
+      "languageName": "Français",
       "launch": "Lancer la démo",
       "siteName": "javai18n"
     }
@@ -119,6 +138,6 @@ The [JSON file](https://github.com/clydegerber/javai18n-site/blob/main/src/gener
 }
 ```
 
-The [site's configuration](https://github.com/clydegerber/javai18n-site/blob/main/astro.config.mjs) builds the sidebar's labels and their translations from it. The [home page's introduction](https://github.com/clydegerber/javai18n-site/blob/main/src/components/Hero.astro) picks the entry for the page's language. The [demo page](https://github.com/clydegerber/javai18n-site/blob/main/src/pages/demo/index.astro) includes every language's text and picks one in the browser, so that a visitor sees the page in their own language.
+The [site's configuration](https://github.com/clydegerber/javai18n-site/blob/main/astro.config.mjs) builds the sidebar's labels and the language menu from it. The home page's [hero](https://github.com/clydegerber/javai18n-site/blob/main/src/components/Hero.astro) and [the rest of the page](https://github.com/clydegerber/javai18n-site/blob/main/src/components/HomeBody.astro) pick the entry for the page's language, and so do the library pages' [facts line](https://github.com/clydegerber/javai18n-site/blob/main/src/components/LibraryFacts.astro) and ["See also" line](https://github.com/clydegerber/javai18n-site/blob/main/src/components/SeeAlso.astro). A page that isn't translated yet shows the English page, and uses the English entry, so that all of its text is in one language. The [demo page](https://github.com/clydegerber/javai18n-site/blob/main/src/pages/demo/index.astro) includes every language's text and picks one in the browser, so that a visitor sees the page in their own language.
 
 Changing any of this text means editing a bundle, running the generator again and committing both. The bundles for all eight languages sit side by side, which makes it easy to see when one language is out of step with the others.
