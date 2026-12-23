@@ -9,9 +9,11 @@ This site is a static site built with Astro, in eight languages. Its interface t
 
 A static site runs no Java when someone reads it, so the bundles are read when the site is built. A small Java program sets each part of the site to each language in turn, reads its strings through `i18n-core`, and writes them all to one JSON file, `src/generated/site-text.json`. The Astro build imports that file. The program runs on the author's machine and its output is committed, so the server that builds the site needs no Java.
 
+The site's source is [on GitHub](https://github.com/clydegerber/javai18n-site). The code in this guide is simplified from the files there, and the links below lead to the full versions.
+
 ## One class for each part of the site
 
-Each part of the site that has text is a `Localizable` class. The parts share a base class, so the shared strings live in one bundle:
+Each part of the site that has text is a `Localizable` class. The parts share a base class, so the shared strings live in one bundle. The [four classes](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/java/dev/javai18n/site) come down to this:
 
 ```java
 public class SiteText extends LocalizableImpl {}
@@ -21,10 +23,10 @@ public class HomePage extends SiteText {}
 public class DemoPage extends SiteText {}
 ```
 
-Each class's bundle is named after the class, with `Bundle` appended, and sits beside it in the same package:
+Each class's bundle is named after the class, with `Bundle` appended, and sits beside it in the same package. The [bundles](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/resources/dev/javai18n/site) are in the `i18n/` folder:
 
 <FileTree>
-- src/main/resources/dev/javai18n/site/
+- i18n/src/main/resources/dev/javai18n/site/
   - SiteTextBundle.json
   - SidebarBundle.json
   - SidebarBundle_fr.json
@@ -73,7 +75,7 @@ Chinese shows a second kind of fallback. The site's Chinese pages are marked `zh
 
 ## The generator
 
-The program that writes the JSON file sets each object's locale, then copies every key its bundle chain provides. Inherited and fallback keys are included, because `keySet()` covers the whole chain. In outline:
+The program that writes the JSON file sets each object's locale, then copies every key its bundle chain provides. Inherited and fallback keys are included, because `keySet()` covers the whole chain. In outline, leaving out the JSON writing that [`GenerateSiteText`](https://github.com/clydegerber/javai18n-site/blob/main/i18n/src/main/java/dev/javai18n/site/GenerateSiteText.java) does:
 
 ```java
 Locale.setDefault(Locale.ROOT);
@@ -99,7 +101,7 @@ The program runs on the class path, with `i18n-core` as its only dependency. Not
 
 ## How the site reads the text
 
-The JSON file has one entry for each language, and in each one an entry for each part of the site:
+The [JSON file](https://github.com/clydegerber/javai18n-site/blob/main/src/generated/site-text.json) has one entry for each language, and in each one an entry for each part of the site:
 
 ```json title="src/generated/site-text.json (excerpt)"
 {
@@ -117,6 +119,6 @@ The JSON file has one entry for each language, and in each one an entry for each
 }
 ```
 
-The site's configuration builds the sidebar's labels and their translations from it. The home page's introduction picks the entry for the page's language. The demo page includes every language's text and picks one in the browser, so that a visitor sees the page in their own language.
+The [site's configuration](https://github.com/clydegerber/javai18n-site/blob/main/astro.config.mjs) builds the sidebar's labels and their translations from it. The [home page's introduction](https://github.com/clydegerber/javai18n-site/blob/main/src/components/Hero.astro) picks the entry for the page's language. The [demo page](https://github.com/clydegerber/javai18n-site/blob/main/src/pages/demo/index.astro) includes every language's text and picks one in the browser, so that a visitor sees the page in their own language.
 
 Changing any of this text means editing a bundle, running the generator again and committing both. The bundles for all eight languages sit side by side, which makes it easy to see when one language is out of step with the others.

@@ -9,9 +9,11 @@ Este sitio es un sitio estático creado con Astro, en ocho idiomas. Los textos d
 
 Un sitio estático no ejecuta Java cuando alguien lo lee, así que los bundles se leen al generar el sitio. Un pequeño programa Java configura por turnos cada parte del sitio en cada idioma, lee sus textos mediante `i18n-core` y los escribe todos en un único archivo JSON, `src/generated/site-text.json`, que importa la compilación de Astro. El programa se ejecuta en la máquina del autor y su resultado se guarda en el repositorio, de modo que el servidor que genera el sitio no necesita Java.
 
+El código fuente del sitio está [en GitHub](https://github.com/clydegerber/javai18n-site). El código de esta guía está simplificado a partir de los archivos que hay allí, y los enlaces de abajo llevan a las versiones completas.
+
 ## Una clase para cada parte del sitio
 
-Cada parte del sitio que tiene texto es una clase `Localizable`. Las partes comparten una clase base, de modo que los textos comunes están en un solo bundle:
+Cada parte del sitio que tiene texto es una clase `Localizable`. Las partes comparten una clase base, de modo que los textos comunes están en un solo bundle. Las [cuatro clases](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/java/dev/javai18n/site) se reducen a esto:
 
 ```java
 public class SiteText extends LocalizableImpl {}
@@ -21,10 +23,10 @@ public class HomePage extends SiteText {}
 public class DemoPage extends SiteText {}
 ```
 
-El bundle de cada clase lleva el nombre de la clase seguido de `Bundle` y está junto a ella, en el mismo paquete:
+El bundle de cada clase lleva el nombre de la clase seguido de `Bundle` y está junto a ella, en el mismo paquete. Los [bundles](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/resources/dev/javai18n/site) están en la carpeta `i18n/`:
 
 <FileTree>
-- src/main/resources/dev/javai18n/site/
+- i18n/src/main/resources/dev/javai18n/site/
   - SiteTextBundle.json
   - SidebarBundle.json
   - SidebarBundle_fr.json
@@ -73,7 +75,7 @@ El chino muestra un segundo tipo de respaldo. Las páginas en chino del sitio es
 
 ## El generador
 
-El programa que escribe el archivo JSON establece la configuración regional de cada objeto y luego copia todas las claves que proporciona su cadena de bundles. Se incluyen las claves heredadas y las obtenidas por respaldo, porque `keySet()` abarca toda la cadena. A grandes rasgos:
+El programa que escribe el archivo JSON establece la configuración regional de cada objeto y luego copia todas las claves que proporciona su cadena de bundles. Se incluyen las claves heredadas y las obtenidas por respaldo, porque `keySet()` abarca toda la cadena. A grandes rasgos, sin la escritura del JSON que hace [`GenerateSiteText`](https://github.com/clydegerber/javai18n-site/blob/main/i18n/src/main/java/dev/javai18n/site/GenerateSiteText.java):
 
 ```java
 Locale.setDefault(Locale.ROOT);
@@ -99,7 +101,7 @@ El programa se ejecuta en el classpath, con `i18n-core` como única dependencia.
 
 ## Cómo lee el sitio los textos
 
-El archivo JSON tiene una entrada por idioma y, en cada una, una entrada por parte del sitio:
+El [archivo JSON](https://github.com/clydegerber/javai18n-site/blob/main/src/generated/site-text.json) tiene una entrada por idioma y, en cada una, una entrada por parte del sitio:
 
 ```json title="src/generated/site-text.json (extracto)"
 {
@@ -117,6 +119,6 @@ El archivo JSON tiene una entrada por idioma y, en cada una, una entrada por par
 }
 ```
 
-La configuración del sitio construye a partir de él las etiquetas de la barra lateral y sus traducciones. La introducción de la página de inicio toma la entrada del idioma de la página. La página de la demo incluye los textos de todos los idiomas y elige uno en el navegador, para que cada visitante vea la página en su propio idioma.
+La [configuración del sitio](https://github.com/clydegerber/javai18n-site/blob/main/astro.config.mjs) construye a partir de él las etiquetas de la barra lateral y sus traducciones. La [introducción de la página de inicio](https://github.com/clydegerber/javai18n-site/blob/main/src/components/Hero.astro) toma la entrada del idioma de la página. La [página de la demo](https://github.com/clydegerber/javai18n-site/blob/main/src/pages/demo/index.astro) incluye los textos de todos los idiomas y elige uno en el navegador, para que cada visitante vea la página en su propio idioma.
 
 Para cambiar cualquiera de estos textos, se edita un bundle, se vuelve a ejecutar el generador y se guardan ambos en el repositorio. Los bundles de los ocho idiomas están uno junto a otro, lo que permite ver fácilmente cuándo un idioma se ha quedado desfasado respecto a los demás.

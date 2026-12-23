@@ -9,9 +9,11 @@ import { FileTree } from '@astrojs/starlight/components';
 
 静的サイトは読まれるときにJavaを実行しないので、バンドルはサイトのビルド時に読み込みます。小さなJavaプログラムが、サイトの各部分を順に各言語に設定し、`i18n-core`を通してテキストを読み取り、すべてを1つのJSONファイル（`src/generated/site-text.json`）に書き出します。Astroのビルドはこのファイルをインポートします。プログラムは作者のマシンで実行し、出力はコミットするので、サイトをビルドするサーバーにJavaは必要ありません。
 
+サイトのソースは[GitHub](https://github.com/clydegerber/javai18n-site)にあります。このガイドのコードはそこにあるファイルを簡略化したもので、以下のリンクから完全なものを見られます。
+
 ## サイトの部分ごとに1つのクラス
 
-テキストを持つサイトの各部分は`Localizable`クラスです。各部分は共通の基底クラスを持つので、共有のテキストは1つのバンドルにまとまります。
+テキストを持つサイトの各部分は`Localizable`クラスです。各部分は共通の基底クラスを持つので、共有のテキストは1つのバンドルにまとまります。[4つのクラス](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/java/dev/javai18n/site)を要約すると次のようになります。
 
 ```java
 public class SiteText extends LocalizableImpl {}
@@ -21,10 +23,10 @@ public class HomePage extends SiteText {}
 public class DemoPage extends SiteText {}
 ```
 
-各クラスのバンドルはクラス名に`Bundle`を付けた名前で、同じパッケージのクラスの隣に置きます。
+各クラスのバンドルはクラス名に`Bundle`を付けた名前で、同じパッケージのクラスの隣に置きます。[バンドル](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/resources/dev/javai18n/site)は`i18n/`フォルダーにあります。
 
 <FileTree>
-- src/main/resources/dev/javai18n/site/
+- i18n/src/main/resources/dev/javai18n/site/
   - SiteTextBundle.json
   - SidebarBundle.json
   - SidebarBundle_fr.json
@@ -73,7 +75,7 @@ public class DemoPage extends SiteText {}
 
 ## ジェネレーター
 
-JSONファイルを書き出すプログラムは、各オブジェクトのロケールを設定し、バンドルのチェーンが提供するすべてのキーをコピーします。`keySet()`はチェーン全体を対象にするので、継承したキーやフォールバックで得たキーも含まれます。概略は次のとおりです。
+JSONファイルを書き出すプログラムは、各オブジェクトのロケールを設定し、バンドルのチェーンが提供するすべてのキーをコピーします。`keySet()`はチェーン全体を対象にするので、継承したキーやフォールバックで得たキーも含まれます。[`GenerateSiteText`](https://github.com/clydegerber/javai18n-site/blob/main/i18n/src/main/java/dev/javai18n/site/GenerateSiteText.java)が行うJSONの書き出しを省くと、概略は次のとおりです。
 
 ```java
 Locale.setDefault(Locale.ROOT);
@@ -99,7 +101,7 @@ for (Localizable part : parts.values()) {
 
 ## サイトがテキストを読み込む方法
 
-JSONファイルには言語ごとに1つのエントリーがあり、その中にサイトの部分ごとのエントリーがあります。
+[JSONファイル](https://github.com/clydegerber/javai18n-site/blob/main/src/generated/site-text.json)には言語ごとに1つのエントリーがあり、その中にサイトの部分ごとのエントリーがあります。
 
 ```json title="src/generated/site-text.json（抜粋）"
 {
@@ -117,6 +119,6 @@ JSONファイルには言語ごとに1つのエントリーがあり、その中
 }
 ```
 
-サイトの設定は、このファイルからサイドバーのラベルとその翻訳を組み立てます。ホームページの紹介文は、ページの言語のエントリーを使います。デモページはすべての言語のテキストを含み、ブラウザで1つを選ぶので、訪問者は自分の言語でページを見られます。
+[サイトの設定](https://github.com/clydegerber/javai18n-site/blob/main/astro.config.mjs)は、このファイルからサイドバーのラベルとその翻訳を組み立てます。[ホームページの紹介文](https://github.com/clydegerber/javai18n-site/blob/main/src/components/Hero.astro)は、ページの言語のエントリーを使います。[デモページ](https://github.com/clydegerber/javai18n-site/blob/main/src/pages/demo/index.astro)はすべての言語のテキストを含み、ブラウザで1つを選ぶので、訪問者は自分の言語でページを見られます。
 
 これらのテキストを変更するには、バンドルを編集し、ジェネレーターを再実行して、両方をコミットします。8言語のバンドルが並んでいるので、ある言語がほかの言語とずれていればすぐにわかります。

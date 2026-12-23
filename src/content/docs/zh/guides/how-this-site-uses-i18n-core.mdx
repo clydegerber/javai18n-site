@@ -9,9 +9,11 @@ import { FileTree } from '@astrojs/starlight/components';
 
 静态网站在被阅读时不运行 Java，因此资源包在构建网站时读取。一个小型 Java 程序依次将网站的每个部分设置为每种语言，通过 `i18n-core` 读取其文本，并将它们全部写入一个 JSON 文件（`src/generated/site-text.json`），由 Astro 构建导入。该程序在作者的机器上运行，其输出会提交到仓库，因此构建网站的服务器不需要 Java。
 
+本站的源代码在 [GitHub](https://github.com/clydegerber/javai18n-site) 上。本指南中的代码是从那里的文件简化而来的，下面的链接指向完整版本。
+
 ## 网站的每个部分对应一个类
 
-网站中每个包含文本的部分都是一个 `Localizable` 类。这些部分共享一个基类，因此共用的文本放在一个资源包中：
+网站中每个包含文本的部分都是一个 `Localizable` 类。这些部分共享一个基类，因此共用的文本放在一个资源包中。这[四个类](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/java/dev/javai18n/site)归结起来如下：
 
 ```java
 public class SiteText extends LocalizableImpl {}
@@ -21,10 +23,10 @@ public class HomePage extends SiteText {}
 public class DemoPage extends SiteText {}
 ```
 
-每个类的资源包以类名加上 `Bundle` 命名，与类放在同一个包中：
+每个类的资源包以类名加上 `Bundle` 命名，与类放在同一个包中。[资源包](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/resources/dev/javai18n/site)位于 `i18n/` 文件夹中：
 
 <FileTree>
-- src/main/resources/dev/javai18n/site/
+- i18n/src/main/resources/dev/javai18n/site/
   - SiteTextBundle.json
   - SidebarBundle.json
   - SidebarBundle_fr.json
@@ -73,7 +75,7 @@ public class DemoPage extends SiteText {}
 
 ## 生成器
 
-写入 JSON 文件的程序设置每个对象的区域设置，然后复制其资源包链提供的每个键。由于 `keySet()` 覆盖整个链，继承的键和通过回退得到的键都会包含在内。大致如下：
+写入 JSON 文件的程序设置每个对象的区域设置，然后复制其资源包链提供的每个键。由于 `keySet()` 覆盖整个链，继承的键和通过回退得到的键都会包含在内。省略 [`GenerateSiteText`](https://github.com/clydegerber/javai18n-site/blob/main/i18n/src/main/java/dev/javai18n/site/GenerateSiteText.java) 中写入 JSON 的部分，大致如下：
 
 ```java
 Locale.setDefault(Locale.ROOT);
@@ -99,7 +101,7 @@ for (Localizable part : parts.values()) {
 
 ## 网站如何读取文本
 
-JSON 文件中每种语言有一个条目，每个条目中网站的每个部分又各有一个条目：
+[JSON 文件](https://github.com/clydegerber/javai18n-site/blob/main/src/generated/site-text.json)中每种语言有一个条目，每个条目中网站的每个部分又各有一个条目：
 
 ```json title="src/generated/site-text.json（节选）"
 {
@@ -117,6 +119,6 @@ JSON 文件中每种语言有一个条目，每个条目中网站的每个部分
 }
 ```
 
-网站的配置据此生成侧边栏的标签及其翻译。首页的介绍选取页面语言对应的条目。演示页面包含所有语言的文本，并在浏览器中选择其一，让访问者看到自己语言的页面。
+[网站的配置](https://github.com/clydegerber/javai18n-site/blob/main/astro.config.mjs)据此生成侧边栏的标签及其翻译。[首页的介绍](https://github.com/clydegerber/javai18n-site/blob/main/src/components/Hero.astro)选取页面语言对应的条目。[演示页面](https://github.com/clydegerber/javai18n-site/blob/main/src/pages/demo/index.astro)包含所有语言的文本，并在浏览器中选择其一，让访问者看到自己语言的页面。
 
 修改其中任何文本，都需要编辑资源包、重新运行生成器，并将两者一起提交。八种语言的资源包并排存放，因此很容易发现某种语言与其他语言不一致。
