@@ -37,7 +37,7 @@ public final class GenerateSiteText
 {
     /**
      * The site's languages, keyed by the URL prefix Astro uses for each one. English is
-     * the root bundle. Chinese is zh-CN, and its strings come from the zh bundles by
+     * the base bundle. Chinese is zh-CN, and its strings come from the zh bundles by
      * locale fallback.
      */
     private static final Map<String, Locale> LANGUAGES = new LinkedHashMap<>();
@@ -75,6 +75,7 @@ public final class GenerateSiteText
         Locale.setDefault(Locale.ROOT);
 
         Map<String, Localizable> parts = new LinkedHashMap<>();
+        parts.put("site", new SiteText());
         parts.put("sidebar", new Sidebar());
         parts.put("home", new HomePage());
         parts.put("demo", new DemoPage());

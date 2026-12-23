@@ -18,8 +18,10 @@ package dev.javai18n.site;
 import dev.javai18n.core.LocalizableImpl;
 
 /**
- * The base of the site's text. Its bundle, SiteTextBundle.json, holds the strings every
- * part of the site shares; the subclasses' bundles add their own strings and inherit these.
+ * The base of the site's text. Its bundles hold the strings every part of the site shares:
+ * SiteTextBundle.json has the site's name, and each language's bundle, such as
+ * SiteTextBundle_fr.json, has that language's name for the language menu. The subclasses'
+ * bundles add their own strings and inherit these.
  */
 public class SiteText extends LocalizableImpl
 {

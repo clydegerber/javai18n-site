@@ -15,16 +15,12 @@ function sidebarLabel(key) {
 	return { label: siteText.en.sidebar[key], translations };
 }
 
-const locales = {
-	root: { label: 'English', lang: 'en' },
-	fr:   { label: 'Français', lang: 'fr' },
-	de:   { label: 'Deutsch', lang: 'de' },
-	es:   { label: 'Español', lang: 'es' },
-	it:   { label: 'Italiano', lang: 'it' },
-	ja:   { label: '日本語', lang: 'ja' },
-	ko:   { label: '한국어', lang: 'ko' },
-	zh:   { label: '中文', lang: 'zh-CN' },
-};
+/** Starlight's locales. Each one's label, its name in its own language, comes from its SiteText bundle. */
+const locales = Object.fromEntries(
+	Object.entries({ root: 'en', fr: 'fr', de: 'de', es: 'es', it: 'it', ja: 'ja', ko: 'ko', zh: 'zh-CN' }).map(
+		([key, lang]) => [key, { label: siteText['root' === key ? 'en' : key].site.languageName, lang }],
+	),
+);
 
 // https://astro.build/config
 export default defineConfig({

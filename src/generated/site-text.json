@@ -1,6 +1,11 @@
 {
   "en" : {
+    "site" : {
+      "languageName" : "English",
+      "siteName" : "javai18n"
+    },
     "sidebar" : {
+      "languageName" : "English",
       "sidebar.about" : "About",
       "sidebar.contact" : "Contact",
       "sidebar.designPrinciples" : "Design Principles",
@@ -13,6 +18,7 @@
       "hero.start" : "Start with i18n-core",
       "hero.tagline" : "Change a Java application's language dynamically, declare explicitly which classes have locale-sensitive behavior, and manage resources the same way in class-path or module mode.\n\nThe <code>i18n-core</code> library is designed around two interfaces. The <code>Localizable</code> interface is implemented by objects that own a locale and a resource bundle and announce locale changes to their listeners. A <code>Resource</code> names an entry in a <code>Localizable</code> object's bundle by pairing the object with a key. The <code>Resourceful</code> interface is implemented by objects that take their content from a <code>Resource</code>, so they can reload whenever that object's locale changes. If you choose, your bundles can form a hierarchy that mirrors your class hierarchy, so a subclass's bundle holds only the keys it changes. The same code works on the class path or the module path. The library also includes a localized <code>System.Logger</code> whose messages are bundle keys, so log output follows the logger's locale. Bundle entries can be typed objects written in JSON or XML.\n\nThree libraries carry the design further. <code>i18n-swing</code> and <code>i18n-fx</code> provide <code>Localizable</code> windows and <code>Resourceful</code> versions of the standard Swing and JavaFX components, which reload on the toolkit's UI thread when their window's locale changes. <code>icui18n</code> brings bundle inheritance and locale-change events to C++, on top of ICU resource bundles.",
       "hero.title" : "Java internationalization by&nbsp;design",
+      "languageName" : "English",
       "siteName" : "javai18n"
     },
     "demo" : {
@@ -21,6 +27,7 @@
       "closed" : "The demo has closed.",
       "failed" : "The demo could not start: ",
       "intro" : "This is the file explorer from i18n-swing's test sources, running in your browser on a Java 17 runtime compiled to WebAssembly. It starts in the same language as this page. Change the language from the Preferences menu while it runs, and every menu, label, column header, tooltip and date follows.",
+      "languageName" : "English",
       "launch" : "Launch the demo",
       "loading" : "Loading the Java runtime…",
       "note" : "The first start downloads the Java runtime and the demo and takes about ten seconds. The explorer browses files kept in your browser's storage, not your computer's.",
@@ -30,7 +37,12 @@
     }
   },
   "fr" : {
+    "site" : {
+      "languageName" : "Français",
+      "siteName" : "javai18n"
+    },
     "sidebar" : {
+      "languageName" : "Français",
       "sidebar.about" : "À propos",
       "sidebar.contact" : "Contact",
       "sidebar.designPrinciples" : "Principes de conception",
@@ -43,6 +55,7 @@
       "hero.start" : "Commencer par i18n-core",
       "hero.tagline" : "Changez dynamiquement la langue d’une application Java, déclarez explicitement quelles classes ont un comportement qui dépend de la locale, et gérez les ressources de la même façon en mode classpath ou en mode module.\n\nLa bibliothèque <code>i18n-core</code> est conçue autour de deux interfaces. L’interface <code>Localizable</code> est implémentée par les objets qui possèdent une locale et un bundle de ressources, et qui annoncent les changements de locale à leurs écouteurs. Une <code>Resource</code> désigne une entrée du bundle d’un objet <code>Localizable</code> en associant cet objet à une clé. L’interface <code>Resourceful</code> est implémentée par les objets qui tirent leur contenu d’une <code>Resource</code>, et peuvent donc le recharger chaque fois que la locale de cet objet change. Si vous le souhaitez, vos bundles peuvent former une hiérarchie qui reflète celle de vos classes, de sorte que le bundle d’une sous-classe ne contient que les clés qu’elle modifie. Le même code fonctionne sur le classpath ou sur le module path. La bibliothèque comprend aussi un <code>System.Logger</code> localisé dont les messages sont des clés de bundle : la sortie du journal suit ainsi la locale du logger. Les entrées de bundle peuvent être des objets typés, écrits en JSON ou en XML.\n\nTrois bibliothèques prolongent cette conception. <code>i18n-swing</code> et <code>i18n-fx</code> fournissent des fenêtres <code>Localizable</code> et des versions <code>Resourceful</code> des composants standard de Swing et de JavaFX, qui se rechargent sur le thread d’interface du toolkit quand la locale de leur fenêtre change. <code>icui18n</code> apporte l’héritage des bundles et les événements de changement de locale au C++, au-dessus des bundles de ressources ICU.",
       "hero.title" : "L’internationalisation Java pensée dès la conception",
+      "languageName" : "Français",
       "siteName" : "javai18n"
     },
     "demo" : {
@@ -51,6 +64,7 @@
       "closed" : "La démo s'est fermée.",
       "failed" : "La démo n'a pas pu démarrer : ",
       "intro" : "Voici l'explorateur de fichiers des sources de test d'i18n-swing, qui tourne dans votre navigateur sur un environnement d'exécution Java 17 compilé en WebAssembly. Il démarre dans la langue de cette page. Changez de langue depuis le menu Préférences pendant qu'il tourne, et chaque menu, libellé, en-tête de colonne, info-bulle et date suit.",
+      "languageName" : "Français",
       "launch" : "Lancer la démo",
       "loading" : "Chargement de l'environnement Java…",
       "note" : "Le premier démarrage télécharge l'environnement Java et la démo, et prend une dizaine de secondes. L'explorateur parcourt des fichiers conservés dans le stockage de votre navigateur, pas ceux de votre ordinateur.",
@@ -60,7 +74,12 @@
     }
   },
   "de" : {
+    "site" : {
+      "languageName" : "Deutsch",
+      "siteName" : "javai18n"
+    },
     "sidebar" : {
+      "languageName" : "Deutsch",
       "sidebar.about" : "Über",
       "sidebar.contact" : "Kontakt",
       "sidebar.designPrinciples" : "Designprinzipien",
@@ -73,6 +92,7 @@
       "hero.start" : "Mit i18n-core beginnen",
       "hero.tagline" : "Ändern Sie die Sprache einer Java-Anwendung dynamisch, deklarieren Sie explizit, welche Klassen locale-abhängiges Verhalten haben, und verwalten Sie Ressourcen auf dem Classpath und im Modulmodus auf dieselbe Weise.\n\nDie Bibliothek <code>i18n-core</code> ist um zwei Interfaces aufgebaut. Das Interface <code>Localizable</code> wird von Objekten implementiert, die ein Locale und ein Resource Bundle besitzen und ihre Listener über Locale-Wechsel informieren. Eine <code>Resource</code> bezeichnet einen Eintrag im Bundle eines <code>Localizable</code>-Objekts, indem sie das Objekt mit einem Schlüssel verbindet. Das Interface <code>Resourceful</code> wird von Objekten implementiert, die ihren Inhalt aus einer <code>Resource</code> beziehen, sodass sie ihn neu laden können, wann immer sich das Locale dieses Objekts ändert. Wenn Sie möchten, können Ihre Bundles eine Hierarchie bilden, die Ihre Klassenhierarchie widerspiegelt, sodass das Bundle einer Unterklasse nur die Schlüssel enthält, die sie ändert. Derselbe Code funktioniert auf dem Classpath und auf dem Modulpfad. Die Bibliothek enthält außerdem einen lokalisierten <code>System.Logger</code>, dessen Meldungen Bundle-Schlüssel sind, sodass die Log-Ausgabe dem Locale des Loggers folgt. Bundle-Einträge können typisierte Objekte sein, geschrieben in JSON oder XML.\n\nDrei Bibliotheken führen das Design weiter. <code>i18n-swing</code> und <code>i18n-fx</code> bieten <code>Localizable</code>-Fenster und <code>Resourceful</code>-Versionen der Standardkomponenten von Swing und JavaFX, die im UI-Thread des Toolkits neu laden, wenn sich das Locale ihres Fensters ändert. <code>icui18n</code> bringt Bundle-Vererbung und Locale-Wechsel-Ereignisse nach C++, aufgebaut auf ICU-Resource-Bundles.",
       "hero.title" : "Java-Internationalisierung by&nbsp;Design",
+      "languageName" : "Deutsch",
       "siteName" : "javai18n"
     },
     "demo" : {
@@ -81,6 +101,7 @@
       "closed" : "Die Demo wurde beendet.",
       "failed" : "Die Demo konnte nicht starten: ",
       "intro" : "Dies ist der Datei-Explorer aus den Testquellen von i18n-swing. Er läuft in Ihrem Browser auf einer Java-17-Laufzeitumgebung, die nach WebAssembly kompiliert ist, und startet in der Sprache dieser Seite. Wechseln Sie die Sprache während der Laufzeit über das Menü „Einstellungen“, und jedes Menü, jede Beschriftung, jede Spaltenüberschrift, jeder Tooltip und jedes Datum folgt.",
+      "languageName" : "Deutsch",
       "launch" : "Demo starten",
       "loading" : "Java-Laufzeitumgebung wird geladen…",
       "note" : "Der erste Start lädt die Java-Laufzeitumgebung und die Demo herunter und dauert etwa zehn Sekunden. Der Explorer zeigt Dateien aus dem Speicher Ihres Browsers, nicht von Ihrem Computer.",
@@ -90,7 +111,12 @@
     }
   },
   "es" : {
+    "site" : {
+      "languageName" : "Español",
+      "siteName" : "javai18n"
+    },
     "sidebar" : {
+      "languageName" : "Español",
       "sidebar.about" : "Acerca de",
       "sidebar.contact" : "Contacto",
       "sidebar.designPrinciples" : "Principios de diseño",
@@ -103,6 +129,7 @@
       "hero.start" : "Empezar con i18n-core",
       "hero.tagline" : "Cambie dinámicamente el idioma de una aplicación Java, declare explícitamente qué clases tienen un comportamiento que depende de la configuración regional y gestione los recursos de la misma manera en modo classpath o en modo módulo.\n\nLa biblioteca <code>i18n-core</code> está diseñada en torno a dos interfaces. La interfaz <code>Localizable</code> la implementan los objetos que tienen una configuración regional y un bundle de recursos y que avisan a sus listeners cuando esta cambia. Un <code>Resource</code> nombra una entrada del bundle de un objeto <code>Localizable</code> emparejando el objeto con una clave. La interfaz <code>Resourceful</code> la implementan los objetos que toman su contenido de un <code>Resource</code>, de modo que pueden recargarlo cada vez que cambia la configuración regional de ese objeto. Si lo desea, sus bundles pueden formar una jerarquía que refleje la de sus clases, de modo que el bundle de una subclase solo contenga las claves que cambia. El mismo código funciona en el classpath o en el module path. La biblioteca incluye además un <code>System.Logger</code> localizado cuyos mensajes son claves de bundle, así que la salida del registro sigue la configuración regional del logger. Las entradas de un bundle pueden ser objetos tipados escritos en JSON o XML.\n\nTres bibliotecas llevan el diseño más lejos. <code>i18n-swing</code> e <code>i18n-fx</code> ofrecen ventanas <code>Localizable</code> y versiones <code>Resourceful</code> de los componentes estándar de Swing y JavaFX, que se recargan en el hilo de interfaz del toolkit cuando cambia la configuración regional de su ventana. <code>icui18n</code> lleva la herencia de bundles y los eventos de cambio de configuración regional a C++, sobre los bundles de recursos de ICU.",
       "hero.title" : "Internacionalización Java desde el diseño",
+      "languageName" : "Español",
       "siteName" : "javai18n"
     },
     "demo" : {
@@ -111,6 +138,7 @@
       "closed" : "La demo se ha cerrado.",
       "failed" : "No se pudo iniciar la demo: ",
       "intro" : "Este es el explorador de archivos de las fuentes de prueba de i18n-swing, que se ejecuta en su navegador sobre un entorno de ejecución de Java 17 compilado a WebAssembly. Se inicia en el idioma de esta página. Cambie el idioma desde el menú Preferencias mientras se ejecuta, y cada menú, etiqueta, encabezado de columna, texto emergente y fecha cambia con él.",
+      "languageName" : "Español",
       "launch" : "Iniciar la demo",
       "loading" : "Cargando el entorno de Java…",
       "note" : "El primer inicio descarga el entorno de Java y la demo, y tarda unos diez segundos. El explorador recorre archivos guardados en el almacenamiento de su navegador, no en su equipo.",
@@ -120,7 +148,12 @@
     }
   },
   "it" : {
+    "site" : {
+      "languageName" : "Italiano",
+      "siteName" : "javai18n"
+    },
     "sidebar" : {
+      "languageName" : "Italiano",
       "sidebar.about" : "Informazioni",
       "sidebar.contact" : "Contatti",
       "sidebar.designPrinciples" : "Principi di progettazione",
@@ -133,6 +166,7 @@
       "hero.start" : "Iniziare con i18n-core",
       "hero.tagline" : "Cambiate dinamicamente la lingua di un’applicazione Java, dichiarate esplicitamente quali classi hanno un comportamento che dipende dal locale e gestite le risorse allo stesso modo in modalità classpath o modulo.\n\nLa libreria <code>i18n-core</code> è progettata attorno a due interfacce. L’interfaccia <code>Localizable</code> è implementata dagli oggetti che possiedono un locale e un bundle di risorse e che annunciano i cambi di locale ai propri listener. Una <code>Resource</code> indica una voce del bundle di un oggetto <code>Localizable</code> associando l’oggetto a una chiave. L’interfaccia <code>Resourceful</code> è implementata dagli oggetti che prendono il contenuto da una <code>Resource</code>, così da poterlo ricaricare ogni volta che il locale di quell’oggetto cambia. Se lo desiderate, i vostri bundle possono formare una gerarchia che rispecchia quella delle classi, in modo che il bundle di una sottoclasse contenga solo le chiavi che cambia. Lo stesso codice funziona sul classpath o sul module path. La libreria include anche un <code>System.Logger</code> localizzato i cui messaggi sono chiavi di bundle, quindi l’output del log segue il locale del logger. Le voci dei bundle possono essere oggetti tipizzati scritti in JSON o XML.\n\nTre librerie portano avanti il progetto. <code>i18n-swing</code> e <code>i18n-fx</code> forniscono finestre <code>Localizable</code> e versioni <code>Resourceful</code> dei componenti standard di Swing e JavaFX, che si ricaricano sul thread dell’interfaccia del toolkit quando cambia il locale della loro finestra. <code>icui18n</code> porta l’ereditarietà dei bundle e gli eventi di cambio di locale in C++, sopra i bundle di risorse ICU.",
       "hero.title" : "Internazionalizzazione Java fin dalla progettazione",
+      "languageName" : "Italiano",
       "siteName" : "javai18n"
     },
     "demo" : {
@@ -141,6 +175,7 @@
       "closed" : "La demo è stata chiusa.",
       "failed" : "Impossibile avviare la demo: ",
       "intro" : "Questo è l'esploratore di file dei sorgenti di test di i18n-swing, in esecuzione nel vostro browser su un runtime Java 17 compilato in WebAssembly. Si avvia nella lingua di questa pagina. Cambiate lingua dal menu Preferenze mentre è in esecuzione, e ogni menu, etichetta, intestazione di colonna, tooltip e data si aggiorna.",
+      "languageName" : "Italiano",
       "launch" : "Avvia la demo",
       "loading" : "Caricamento del runtime Java…",
       "note" : "Il primo avvio scarica il runtime Java e la demo e richiede circa dieci secondi. L'esploratore mostra file conservati nello spazio di archiviazione del vostro browser, non nel vostro computer.",
@@ -150,7 +185,12 @@
     }
   },
   "ja" : {
+    "site" : {
+      "languageName" : "日本語",
+      "siteName" : "javai18n"
+    },
     "sidebar" : {
+      "languageName" : "日本語",
       "sidebar.about" : "について",
       "sidebar.contact" : "お問い合わせ",
       "sidebar.designPrinciples" : "設計原則",
@@ -163,6 +203,7 @@
       "hero.start" : "i18n-coreから始める",
       "hero.tagline" : "Javaアプリケーションの言語を動的に切り替え、ロケールに依存する振る舞いを持つクラスを明示的に宣言し、クラスパスモードでもモジュールモードでも同じ方法でリソースを管理できます。\n\n<code>i18n-core</code>ライブラリは2つのインターフェースを中心に設計されています。<code>Localizable</code>インターフェースは、ロケールとリソースバンドルを持ち、ロケールの変更をリスナーに知らせるオブジェクトが実装します。<code>Resource</code>は、<code>Localizable</code>オブジェクトとキーを組み合わせて、そのオブジェクトのバンドル内のエントリを指します。<code>Resourceful</code>インターフェースは、<code>Resource</code>から内容を取得するオブジェクトが実装するため、そのオブジェクトのロケールが変わるたびに内容を再読み込みできます。必要なら、バンドルをクラス階層と同じ形の階層にでき、サブクラスのバンドルには変更するキーだけを置けます。同じコードがクラスパスでもモジュールパスでも動作します。ライブラリには、メッセージがバンドルのキーであるローカライズされた<code>System.Logger</code>も含まれ、ログ出力はロガーのロケールに従います。バンドルのエントリは、JSONやXMLで書いた型付きオブジェクトにできます。\n\n3つのライブラリがこの設計をさらに広げます。<code>i18n-swing</code>と<code>i18n-fx</code>は、<code>Localizable</code>なウィンドウと、SwingとJavaFXの標準コンポーネントの<code>Resourceful</code>版を提供し、ウィンドウのロケールが変わるとツールキットのUIスレッドで再読み込みします。<code>icui18n</code>は、ICUのリソースバンドルの上に、バンドルの継承とロケール変更イベントをC++にもたらします。",
       "hero.title" : "設計から考えるJavaの国際化",
+      "languageName" : "日本語",
       "siteName" : "javai18n"
     },
     "demo" : {
@@ -171,6 +212,7 @@
       "closed" : "デモは終了しました。",
       "failed" : "デモを起動できませんでした: ",
       "intro" : "i18n-swingのテストソースに含まれるファイルエクスプローラーを、WebAssemblyにコンパイルされたJava 17ランタイム上で、ブラウザ内で実行します。このページと同じ言語で起動します。実行中に「設定」メニューから言語を切り替えると、メニュー、ラベル、列見出し、ツールチップ、日付がすべて追従します。",
+      "languageName" : "日本語",
       "launch" : "デモを起動",
       "loading" : "Javaランタイムを読み込んでいます…",
       "note" : "初回の起動ではJavaランタイムとデモをダウンロードするため、10秒ほどかかります。エクスプローラーに表示されるのはブラウザのストレージに保存されたファイルで、お使いのコンピューターのファイルではありません。",
@@ -180,7 +222,12 @@
     }
   },
   "ko" : {
+    "site" : {
+      "languageName" : "한국어",
+      "siteName" : "javai18n"
+    },
     "sidebar" : {
+      "languageName" : "한국어",
       "sidebar.about" : "소개",
       "sidebar.contact" : "연락처",
       "sidebar.designPrinciples" : "설계 원칙",
@@ -193,6 +240,7 @@
       "hero.start" : "i18n-core부터 시작하기",
       "hero.tagline" : "Java 애플리케이션의 언어를 동적으로 바꾸고, 로케일에 따라 동작이 달라지는 클래스를 명시적으로 선언하고, 클래스패스 모드와 모듈 모드에서 같은 방식으로 리소스를 관리하세요.\n\n<code>i18n-core</code> 라이브러리는 두 인터페이스를 중심으로 설계되었습니다. <code>Localizable</code> 인터페이스는 로케일과 리소스 번들을 가지고 로케일 변경을 리스너에게 알리는 객체가 구현합니다. <code>Resource</code>는 <code>Localizable</code> 객체와 키를 짝지어 그 객체의 번들에 있는 항목을 가리킵니다. <code>Resourceful</code> 인터페이스는 <code>Resource</code>에서 내용을 가져오는 객체가 구현하므로, 그 객체의 로케일이 바뀔 때마다 내용을 다시 불러올 수 있습니다. 원한다면 번들이 클래스 계층과 같은 계층을 이루게 하여, 하위 클래스의 번들에 바꾸는 키만 둘 수 있습니다. 같은 코드가 클래스패스와 모듈패스에서 모두 동작합니다. 라이브러리에는 메시지가 번들 키인 지역화된 <code>System.Logger</code>도 있어서, 로그 출력이 로거의 로케일을 따릅니다. 번들 항목은 JSON이나 XML로 작성한 타입이 있는 객체일 수 있습니다.\n\n세 라이브러리가 이 설계를 더 넓힙니다. <code>i18n-swing</code>과 <code>i18n-fx</code>는 <code>Localizable</code> 창과 Swing 및 JavaFX 표준 컴포넌트의 <code>Resourceful</code> 버전을 제공하며, 창의 로케일이 바뀌면 툴킷의 UI 스레드에서 다시 불러옵니다. <code>icui18n</code>은 ICU 리소스 번들 위에서 번들 상속과 로케일 변경 이벤트를 C++로 가져옵니다.",
       "hero.title" : "설계로 완성하는 Java 국제화",
+      "languageName" : "한국어",
       "siteName" : "javai18n"
     },
     "demo" : {
@@ -201,6 +249,7 @@
       "closed" : "데모가 종료되었습니다.",
       "failed" : "데모를 시작할 수 없습니다: ",
       "intro" : "i18n-swing 테스트 소스에 포함된 파일 탐색기를 WebAssembly로 컴파일된 Java 17 런타임에서 브라우저 안에서 실행합니다. 이 페이지와 같은 언어로 시작됩니다. 실행 중에 기본 설정 메뉴에서 언어를 바꾸면 모든 메뉴, 레이블, 열 머리글, 도구 설명, 날짜가 함께 바뀝니다.",
+      "languageName" : "한국어",
       "launch" : "데모 시작",
       "loading" : "Java 런타임을 불러오는 중…",
       "note" : "처음 시작할 때 Java 런타임과 데모를 내려받으므로 10초 정도 걸립니다. 탐색기는 컴퓨터가 아니라 브라우저 저장소에 보관된 파일을 보여 줍니다.",
@@ -210,7 +259,12 @@
     }
   },
   "zh" : {
+    "site" : {
+      "languageName" : "中文",
+      "siteName" : "javai18n"
+    },
     "sidebar" : {
+      "languageName" : "中文",
       "sidebar.about" : "关于",
       "sidebar.contact" : "联系方式",
       "sidebar.designPrinciples" : "设计原则",
@@ -223,6 +277,7 @@
       "hero.start" : "从 i18n-core 开始",
       "hero.tagline" : "动态切换 Java 应用程序的语言，显式声明哪些类具有依赖区域设置的行为，并在类路径模式和模块模式下以相同的方式管理资源。\n\n<code>i18n-core</code> 库围绕两个接口设计。<code>Localizable</code> 接口由拥有区域设置和资源包、并向监听器通告区域设置变化的对象实现。<code>Resource</code> 将一个 <code>Localizable</code> 对象与一个键配对，指向该对象资源包中的一个条目。<code>Resourceful</code> 接口由从 <code>Resource</code> 获取内容的对象实现，因此每当那个对象的区域设置改变，它们都能重新加载内容。如果你愿意，资源包可以形成与类层次结构相对应的层次，这样子类的资源包只需包含它更改的键。同样的代码可在类路径或模块路径上运行。该库还包含一个本地化的 <code>System.Logger</code>，其消息是资源包中的键，因此日志输出跟随日志记录器的区域设置。资源包条目可以是用 JSON 或 XML 编写的类型化对象。\n\n另外三个库将这一设计进一步延伸。<code>i18n-swing</code> 和 <code>i18n-fx</code> 提供 <code>Localizable</code> 窗口，以及 Swing 和 JavaFX 标准组件的 <code>Resourceful</code> 版本，当所在窗口的区域设置改变时，它们会在工具包的 UI 线程上重新加载。<code>icui18n</code> 基于 ICU 资源包，将资源包继承和区域设置变更事件带到 C++。",
       "hero.title" : "从设计出发的 Java 国际化",
+      "languageName" : "中文",
       "siteName" : "javai18n"
     },
     "demo" : {
@@ -231,6 +286,7 @@
       "closed" : "演示已关闭。",
       "failed" : "演示无法启动：",
       "intro" : "这是 i18n-swing 测试源码中的文件浏览器，运行在浏览器中一个编译为 WebAssembly 的 Java 17 运行时上。它以与本页相同的语言启动。运行时可以通过“首选项”菜单切换语言，所有菜单、标签、列标题、工具提示和日期都会随之改变。",
+      "languageName" : "中文",
       "launch" : "启动演示",
       "loading" : "正在加载 Java 运行时…",
       "note" : "首次启动需要下载 Java 运行时和演示程序，大约需要十秒。文件浏览器显示的是保存在浏览器存储中的文件，而不是您电脑上的文件。",
