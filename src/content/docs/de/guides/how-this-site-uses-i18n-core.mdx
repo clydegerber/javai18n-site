@@ -5,7 +5,7 @@ description: "Die Oberflächentexte dieser Website, von der Einleitung der Start
 
 import { FileTree } from '@astrojs/starlight/components';
 
-Diese Website ist eine statische Website, die mit Astro in acht Sprachen erstellt wird. Ihre Oberflächentexte stammen aus `i18n-core`-Resource-Bundles: Titel, Einleitung und Links der Startseite, die Gruppennamen der Seitenleiste und jeder Text auf der Seite der [Demo im Browser](/demo/?lang=de). Die Dokumentationsseiten sind vollständige Dokumente mit Überschriften, Codebeispielen und Links, deshalb hat jede Sprache ihre eigene Kopie jeder Seite. So organisiert Starlight, das Framework, auf dem die Website aufbaut, übersetzte Seiten.
+Diese Website ist eine statische Website, die mit Astro in acht Sprachen erstellt wird. Ihre Oberflächentexte stammen aus `i18n-core`-Resource-Bundles: die ganze Startseite, die Gruppennamen der Seitenleiste, das Sprachmenü, die Infozeile oben auf jeder Bibliotheksseite und die „Siehe auch“-Zeile an ihrem Ende sowie jeder Text auf der Seite der [Demo im Browser](/demo/?lang=de). Auch die Bibliotheksversionen in den Abhängigkeitsausschnitten stammen daraus. Die Dokumentationsseiten sind vollständige Dokumente mit Überschriften, Codebeispielen und Links, deshalb hat jede Sprache ihre eigene Kopie jeder Seite. So organisiert Starlight, das Framework, auf dem die Website aufbaut, übersetzte Seiten.
 
 Eine statische Website führt beim Lesen kein Java aus, deshalb werden die Bundles beim Erstellen der Website gelesen. Ein kleines Java-Programm stellt jeden Teil der Website nacheinander auf jede Sprache ein, liest seine Texte über `i18n-core` und schreibt sie alle in eine JSON-Datei, `src/generated/site-text.json`, die der Astro-Build importiert. Das Programm läuft auf dem Rechner des Autors, und seine Ausgabe wird eingecheckt, sodass der Server, der die Website erstellt, kein Java braucht.
 
@@ -13,14 +13,16 @@ Der Quellcode der Website liegt [auf GitHub](https://github.com/clydegerber/java
 
 ## Eine Klasse für jeden Teil der Website
 
-Jeder Teil der Website, der Text enthält, ist eine `Localizable`-Klasse. Die Teile haben eine gemeinsame Basisklasse, sodass die gemeinsamen Texte in einem Bundle stehen. Die [vier Klassen](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/java/dev/javai18n/site) laufen auf Folgendes hinaus:
+Jeder Teil der Website, der Text enthält, ist eine `Localizable`-Klasse. Die Teile haben eine gemeinsame Basisklasse, sodass die gemeinsamen Texte in einem Bundle stehen. Die [sechs Klassen](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/java/dev/javai18n/site) laufen auf Folgendes hinaus:
 
 ```java
 public class SiteText extends LocalizableImpl {}
 
 public class Sidebar extends SiteText {}
 public class HomePage extends SiteText {}
+public class LibraryPage extends SiteText {}
 public class DemoPage extends SiteText {}
+public class Libraries extends SiteText {}
 ```
 
 Das Bundle jeder Klasse ist nach der Klasse benannt, mit angehängtem `Bundle`, und liegt neben ihr im selben Paket. Die [Bundles](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/resources/dev/javai18n/site) liegen im Ordner `i18n/`:
@@ -28,6 +30,8 @@ Das Bundle jeder Klasse ist nach der Klasse benannt, mit angehängtem `Bundle`, 
 <FileTree>
 - i18n/src/main/resources/dev/javai18n/site/
   - SiteTextBundle.json
+  - SiteTextBundle_fr.json
+  - …
   - SidebarBundle.json
   - SidebarBundle_fr.json
   - SidebarBundle_de.json
@@ -35,16 +39,27 @@ Das Bundle jeder Klasse ist nach der Klasse benannt, mit angehängtem `Bundle`, 
   - HomePageBundle.json
   - HomePageBundle_fr.json
   - …
+  - LibraryPageBundle.json
+  - LibraryPageBundle_fr.json
+  - …
   - DemoPageBundle.json
   - DemoPageBundle_fr.json
   - …
+  - LibrariesBundle.json
 </FileTree>
 
-Die Bundles ohne Sprachsuffix sind die Basis-Bundles; sie enthalten den englischen Text. Jede Sprache hat ihr eigenes `Sidebar`-, `HomePage`- und `DemoPage`-Bundle. `SiteText` hat nur ein Basis-Bundle, denn sein einziger Text ist der Name der Website, der in jeder Sprache gleich ist:
+Die Bundles ohne Sprachsuffix sind die Basis-Bundles; sie enthalten den englischen Text. Jede Sprache hat ihr eigenes `Sidebar`-, `HomePage`-, `LibraryPage`- und `DemoPage`-Bundle. `SiteText` enthält die Texte, die die Teile gemeinsam haben. Der Name der Website ist in jeder Sprache gleich, deshalb steht er nur im Basis-Bundle. Das Bundle jeder Sprache fügt den Namen dieser Sprache hinzu, für das Sprachmenü:
 
 ```json title="SiteTextBundle.json"
 {
-  "siteName": "javai18n"
+  "siteName": "javai18n",
+  "languageName": "English"
+}
+```
+
+```json title="SiteTextBundle_de.json"
+{
+  "languageName": "Deutsch"
 }
 ```
 
@@ -70,6 +85,8 @@ Die Demo-Seite nennt CheerpJ, das Java im Browser ausführt, mit den Worten „B
 ```
 
 Ist die Demo-Seite auf Deutsch eingestellt, kommt `launch` aus dem deutschen Bundle. `builtWith` steht dort nicht, also fällt die Suche auf das Basis-Bundle zurück und findet den englischen Text. Keine Sprache braucht eine Kopie eines Textes, den sie nicht übersetzt.
+
+`Libraries` treibt das am weitesten. Seine Texte sind Angaben, die in jeder Sprache gleich sind, etwa die Version jeder Bibliothek und die Java-Version, die sie erfordert. Deshalb hat es nur ein Basis-Bundle, auf das jede Sprache zurückfällt. Die Abhängigkeitsausschnitte auf der Startseite und den Bibliotheksseiten werden daraus erzeugt, sodass eine neue Version eine Zeile in einer Datei ändert statt jede Seite in jeder Sprache.
 
 Chinesisch zeigt eine zweite Art von Fallback. Die chinesischen Seiten der Website sind als `zh-CN` gekennzeichnet, die Bundles aber mit `_zh` benannt. Für `zh_CN` findet die Suche kein `_zh_CN`-Bundle und fällt auf das `_zh`-Bundle zurück, genau wie das Standard-`ResourceBundle`.
 
@@ -107,11 +124,13 @@ Die [JSON-Datei](https://github.com/clydegerber/javai18n-site/blob/main/src/gene
 {
   "de": {
     "sidebar": {
+      "languageName": "Deutsch",
       "sidebar.libraries": "Bibliotheken",
       "siteName": "javai18n"
     },
     "demo": {
       "builtWith": "Built with",
+      "languageName": "Deutsch",
       "launch": "Demo starten",
       "siteName": "javai18n"
     }
@@ -119,6 +138,6 @@ Die [JSON-Datei](https://github.com/clydegerber/javai18n-site/blob/main/src/gene
 }
 ```
 
-Die [Konfiguration der Website](https://github.com/clydegerber/javai18n-site/blob/main/astro.config.mjs) baut daraus die Beschriftungen der Seitenleiste und ihre Übersetzungen. Die [Einleitung der Startseite](https://github.com/clydegerber/javai18n-site/blob/main/src/components/Hero.astro) wählt den Eintrag für die Sprache der Seite. Die [Demo-Seite](https://github.com/clydegerber/javai18n-site/blob/main/src/pages/demo/index.astro) enthält die Texte aller Sprachen und wählt im Browser einen aus, damit Besucher die Seite in ihrer eigenen Sprache sehen.
+Die [Konfiguration der Website](https://github.com/clydegerber/javai18n-site/blob/main/astro.config.mjs) baut daraus die Beschriftungen der Seitenleiste und das Sprachmenü. Der [Kopfbereich](https://github.com/clydegerber/javai18n-site/blob/main/src/components/Hero.astro) und [der Rest der Startseite](https://github.com/clydegerber/javai18n-site/blob/main/src/components/HomeBody.astro) wählen den Eintrag für die Sprache der Seite, ebenso die [Infozeile](https://github.com/clydegerber/javai18n-site/blob/main/src/components/LibraryFacts.astro) und die [„Siehe auch“-Zeile](https://github.com/clydegerber/javai18n-site/blob/main/src/components/SeeAlso.astro) der Bibliotheksseiten. Eine noch nicht übersetzte Seite zeigt die englische Seite und verwendet den englischen Eintrag, damit ihr ganzer Text in einer Sprache ist. Die [Demo-Seite](https://github.com/clydegerber/javai18n-site/blob/main/src/pages/demo/index.astro) enthält die Texte aller Sprachen und wählt im Browser einen aus, damit Besucher die Seite in ihrer eigenen Sprache sehen.
 
 Um einen dieser Texte zu ändern, bearbeitet man ein Bundle, führt den Generator erneut aus und checkt beides ein. Die Bundles aller acht Sprachen liegen nebeneinander, sodass leicht zu sehen ist, wenn eine Sprache nicht mehr mit den anderen übereinstimmt.

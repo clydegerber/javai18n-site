@@ -5,7 +5,7 @@ description: "이 사이트의 인터페이스 텍스트는 홈페이지 소개�
 
 import { FileTree } from '@astrojs/starlight/components';
 
-이 사이트는 Astro로 만든 8개 언어의 정적 사이트입니다. 인터페이스 텍스트는 `i18n-core` 리소스 번들에서 나옵니다. 홈페이지의 제목, 소개, 링크, 사이드바의 그룹 이름, 그리고 [브라우저 데모](/demo/?lang=ko) 페이지의 모든 텍스트가 그렇습니다. 문서 페이지는 제목, 코드 예제, 링크를 갖춘 완전한 문서이므로 각 언어가 페이지마다 자체 사본을 가집니다. 이 사이트의 기반 프레임워크인 Starlight가 번역된 페이지를 관리하는 방식이 이렇습니다.
+이 사이트는 Astro로 만든 8개 언어의 정적 사이트입니다. 인터페이스 텍스트는 `i18n-core` 리소스 번들에서 나옵니다. 홈페이지 전체, 사이드바의 그룹 이름, 언어 메뉴, 각 라이브러리 페이지 맨 위의 정보 줄과 맨 아래의 '함께 보기' 줄, 그리고 [브라우저 데모](/demo/?lang=ko) 페이지의 모든 텍스트가 그렇습니다. 의존성 코드 예제에 나오는 라이브러리 버전도 번들에서 나옵니다. 문서 페이지는 제목, 코드 예제, 링크를 갖춘 완전한 문서이므로 각 언어가 페이지마다 자체 사본을 가집니다. 이 사이트의 기반 프레임워크인 Starlight가 번역된 페이지를 관리하는 방식이 이렇습니다.
 
 정적 사이트는 누군가 읽을 때 Java를 실행하지 않으므로, 번들은 사이트를 빌드할 때 읽습니다. 작은 Java 프로그램이 사이트의 각 부분을 차례로 각 언어로 설정하고, `i18n-core`로 텍스트를 읽어 모두 JSON 파일 하나(`src/generated/site-text.json`)에 씁니다. Astro 빌드는 이 파일을 가져옵니다. 프로그램은 작성자의 컴퓨터에서 실행하고 출력은 커밋하므로, 사이트를 빌드하는 서버에는 Java가 필요 없습니다.
 
@@ -13,14 +13,16 @@ import { FileTree } from '@astrojs/starlight/components';
 
 ## 사이트의 각 부분마다 클래스 하나
 
-텍스트가 있는 사이트의 각 부분은 `Localizable` 클래스입니다. 각 부분이 공통 기본 클래스를 가지므로, 공유 텍스트는 번들 하나에 들어 있습니다. [네 클래스](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/java/dev/javai18n/site)를 요약하면 다음과 같습니다.
+텍스트가 있는 사이트의 각 부분은 `Localizable` 클래스입니다. 각 부분이 공통 기본 클래스를 가지므로, 공유 텍스트는 번들 하나에 들어 있습니다. [여섯 클래스](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/java/dev/javai18n/site)를 요약하면 다음과 같습니다.
 
 ```java
 public class SiteText extends LocalizableImpl {}
 
 public class Sidebar extends SiteText {}
 public class HomePage extends SiteText {}
+public class LibraryPage extends SiteText {}
 public class DemoPage extends SiteText {}
+public class Libraries extends SiteText {}
 ```
 
 각 클래스의 번들은 클래스 이름에 `Bundle`을 붙인 이름이며, 같은 패키지에서 클래스 옆에 있습니다. [번들](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/resources/dev/javai18n/site)은 `i18n/` 폴더에 있습니다.
@@ -28,6 +30,8 @@ public class DemoPage extends SiteText {}
 <FileTree>
 - i18n/src/main/resources/dev/javai18n/site/
   - SiteTextBundle.json
+  - SiteTextBundle_fr.json
+  - …
   - SidebarBundle.json
   - SidebarBundle_fr.json
   - SidebarBundle_de.json
@@ -35,16 +39,27 @@ public class DemoPage extends SiteText {}
   - HomePageBundle.json
   - HomePageBundle_fr.json
   - …
+  - LibraryPageBundle.json
+  - LibraryPageBundle_fr.json
+  - …
   - DemoPageBundle.json
   - DemoPageBundle_fr.json
   - …
+  - LibrariesBundle.json
 </FileTree>
 
-언어 접미사가 없는 번들이 기본 번들이며 영어 텍스트를 담고 있습니다. 각 언어에는 자체 `Sidebar`, `HomePage`, `DemoPage` 번들이 있습니다. `SiteText`에는 기본 번들만 있습니다. 유일한 텍스트인 사이트 이름이 모든 언어에서 같기 때문입니다.
+언어 접미사가 없는 번들이 기본 번들이며 영어 텍스트를 담고 있습니다. 각 언어에는 자체 `Sidebar`, `HomePage`, `LibraryPage`, `DemoPage` 번들이 있습니다. `SiteText`는 각 부분이 공유하는 텍스트를 담습니다. 사이트 이름은 모든 언어에서 같으므로 기본 번들에만 있습니다. 각 언어의 번들은 언어 메뉴를 위해 그 언어의 이름을 더합니다.
 
 ```json title="SiteTextBundle.json"
 {
-  "siteName": "javai18n"
+  "siteName": "javai18n",
+  "languageName": "English"
+}
+```
+
+```json title="SiteTextBundle_ko.json"
+{
+  "languageName": "한국어"
 }
 ```
 
@@ -70,6 +85,8 @@ public class DemoPage extends SiteText {}
 ```
 
 데모 페이지가 한국어로 설정되면 `launch`는 한국어 번들에서 나옵니다. `builtWith`는 거기에 없으므로 검색은 기본 번들로 폴백하여 영어 텍스트를 찾습니다. 번역하지 않는 텍스트를 언어마다 복사할 필요가 없습니다.
+
+`Libraries`는 이를 가장 멀리 밀고 나갑니다. 그 텍스트는 각 라이브러리의 버전과 필요한 Java 버전처럼 모든 언어에서 같은 정보이므로 기본 번들만 있고, 모든 언어가 그곳으로 폴백합니다. 홈페이지와 라이브러리 페이지의 의존성 코드 예제는 여기서 만들어지므로, 새 릴리스는 모든 언어의 모든 페이지가 아니라 파일 하나의 한 줄만 바꿉니다.
 
 중국어는 두 번째 종류의 폴백을 보여 줍니다. 사이트의 중국어 페이지는 `zh-CN`으로 표시되지만 번들 이름에는 `_zh`가 붙습니다. `zh_CN`을 요청받은 검색은 `_zh_CN` 번들을 찾지 못하고 `_zh` 번들로 폴백합니다. 표준 `ResourceBundle`과 같은 방식입니다.
 
@@ -107,11 +124,13 @@ for (Localizable part : parts.values()) {
 {
   "ko": {
     "sidebar": {
+      "languageName": "한국어",
       "sidebar.libraries": "라이브러리",
       "siteName": "javai18n"
     },
     "demo": {
       "builtWith": "Built with",
+      "languageName": "한국어",
       "launch": "데모 시작",
       "siteName": "javai18n"
     }
@@ -119,6 +138,6 @@ for (Localizable part : parts.values()) {
 }
 ```
 
-[사이트 설정](https://github.com/clydegerber/javai18n-site/blob/main/astro.config.mjs)은 이 파일로 사이드바 레이블과 그 번역을 만듭니다. [홈페이지 소개](https://github.com/clydegerber/javai18n-site/blob/main/src/components/Hero.astro)는 페이지 언어의 항목을 사용합니다. [데모 페이지](https://github.com/clydegerber/javai18n-site/blob/main/src/pages/demo/index.astro)는 모든 언어의 텍스트를 담고 브라우저에서 하나를 고르므로, 방문자는 자신의 언어로 페이지를 봅니다.
+[사이트 설정](https://github.com/clydegerber/javai18n-site/blob/main/astro.config.mjs)은 이 파일로 사이드바 레이블과 언어 메뉴를 만듭니다. 홈페이지의 [첫머리](https://github.com/clydegerber/javai18n-site/blob/main/src/components/Hero.astro)와 [나머지 부분](https://github.com/clydegerber/javai18n-site/blob/main/src/components/HomeBody.astro)은 페이지 언어의 항목을 사용하고, 라이브러리 페이지의 [정보 줄](https://github.com/clydegerber/javai18n-site/blob/main/src/components/LibraryFacts.astro)과 ['함께 보기' 줄](https://github.com/clydegerber/javai18n-site/blob/main/src/components/SeeAlso.astro)도 마찬가지입니다. 아직 번역되지 않은 페이지는 영어 페이지를 보여 주고 영어 항목을 사용하므로, 텍스트가 모두 한 언어로 됩니다. [데모 페이지](https://github.com/clydegerber/javai18n-site/blob/main/src/pages/demo/index.astro)는 모든 언어의 텍스트를 담고 브라우저에서 하나를 고르므로, 방문자는 자신의 언어로 페이지를 봅니다.
 
 이 텍스트를 바꾸려면 번들을 편집하고, 생성기를 다시 실행한 다음, 둘 다 커밋합니다. 8개 언어의 번들이 나란히 있어서 어떤 언어가 다른 언어와 맞지 않으면 쉽게 알 수 있습니다.

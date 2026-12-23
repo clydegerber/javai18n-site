@@ -5,7 +5,7 @@ description: "I testi dell'interfaccia di questo sito, dall'introduzione della p
 
 import { FileTree } from '@astrojs/starlight/components';
 
-Questo sito è un sito statico realizzato con Astro, in otto lingue. I testi della sua interfaccia provengono da bundle di risorse `i18n-core`: il titolo, l'introduzione e i link della pagina iniziale, i nomi dei gruppi della barra laterale e ogni testo della pagina della [demo nel browser](/demo/?lang=it). Le pagine di documentazione sono documenti completi, con titoli, esempi di codice e link, quindi ogni lingua ha la propria copia di ogni pagina. È così che Starlight, il framework su cui è costruito il sito, organizza le pagine tradotte.
+Questo sito è un sito statico realizzato con Astro, in otto lingue. I testi della sua interfaccia provengono da bundle di risorse `i18n-core`: l'intera pagina iniziale, i nomi dei gruppi della barra laterale, il menu delle lingue, la riga di informazioni in cima a ogni pagina di libreria e la riga «Vedere anche» in fondo, e ogni testo della pagina della [demo nel browser](/demo/?lang=it). Da lì vengono anche le versioni delle librerie negli esempi di dipendenza. Le pagine di documentazione sono documenti completi, con titoli, esempi di codice e link, quindi ogni lingua ha la propria copia di ogni pagina. È così che Starlight, il framework su cui è costruito il sito, organizza le pagine tradotte.
 
 Un sito statico non esegue Java quando lo si legge, quindi i bundle vengono letti durante la generazione del sito. Un piccolo programma Java imposta a turno ogni parte del sito su ogni lingua, ne legge i testi tramite `i18n-core` e li scrive tutti in un unico file JSON, `src/generated/site-text.json`, che la build di Astro importa. Il programma gira sulla macchina dell'autore e il suo output viene salvato nel repository, così il server che genera il sito non ha bisogno di Java.
 
@@ -13,14 +13,16 @@ Il codice sorgente del sito è [su GitHub](https://github.com/clydegerber/javai1
 
 ## Una classe per ogni parte del sito
 
-Ogni parte del sito che contiene testo è una classe `Localizable`. Le parti condividono una classe base, così i testi comuni stanno in un solo bundle. Le [quattro classi](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/java/dev/javai18n/site) si riducono a questo:
+Ogni parte del sito che contiene testo è una classe `Localizable`. Le parti condividono una classe base, così i testi comuni stanno in un solo bundle. Le [sei classi](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/java/dev/javai18n/site) si riducono a questo:
 
 ```java
 public class SiteText extends LocalizableImpl {}
 
 public class Sidebar extends SiteText {}
 public class HomePage extends SiteText {}
+public class LibraryPage extends SiteText {}
 public class DemoPage extends SiteText {}
+public class Libraries extends SiteText {}
 ```
 
 Il bundle di ogni classe prende il nome della classe con l'aggiunta di `Bundle` e si trova accanto a essa, nello stesso package. I [bundle](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/resources/dev/javai18n/site) sono nella cartella `i18n/`:
@@ -28,6 +30,8 @@ Il bundle di ogni classe prende il nome della classe con l'aggiunta di `Bundle` 
 <FileTree>
 - i18n/src/main/resources/dev/javai18n/site/
   - SiteTextBundle.json
+  - SiteTextBundle_fr.json
+  - …
   - SidebarBundle.json
   - SidebarBundle_fr.json
   - SidebarBundle_de.json
@@ -35,16 +39,27 @@ Il bundle di ogni classe prende il nome della classe con l'aggiunta di `Bundle` 
   - HomePageBundle.json
   - HomePageBundle_fr.json
   - …
+  - LibraryPageBundle.json
+  - LibraryPageBundle_fr.json
+  - …
   - DemoPageBundle.json
   - DemoPageBundle_fr.json
   - …
+  - LibrariesBundle.json
 </FileTree>
 
-I bundle senza suffisso di lingua sono i bundle di base e contengono il testo inglese. Ogni lingua ha i propri bundle `Sidebar`, `HomePage` e `DemoPage`. `SiteText` ha solo un bundle di base, perché il suo unico testo è il nome del sito, uguale in tutte le lingue:
+I bundle senza suffisso di lingua sono i bundle di base e contengono il testo inglese. Ogni lingua ha i propri bundle `Sidebar`, `HomePage`, `LibraryPage` e `DemoPage`. `SiteText` contiene i testi che le parti condividono. Il nome del sito è uguale in tutte le lingue, quindi sta solo nel bundle di base. Il bundle di ogni lingua aggiunge il nome di quella lingua, per il menu delle lingue:
 
 ```json title="SiteTextBundle.json"
 {
-  "siteName": "javai18n"
+  "siteName": "javai18n",
+  "languageName": "English"
+}
+```
+
+```json title="SiteTextBundle_it.json"
+{
+  "languageName": "Italiano"
 }
 ```
 
@@ -70,6 +85,8 @@ La pagina della demo cita CheerpJ, che esegue Java nel browser, con le parole «
 ```
 
 Quando la pagina della demo è impostata sull'italiano, `launch` arriva dal bundle italiano. `builtWith` non c'è, quindi la ricerca ripiega sul bundle di base e trova il testo inglese. Nessuna lingua ha bisogno di una copia di un testo che non traduce.
+
+`Libraries` porta questo principio più lontano. I suoi testi sono dati uguali in tutte le lingue, come la versione di ogni libreria e la versione di Java che richiede, quindi ha solo un bundle di base, su cui ripiegano tutte le lingue. Gli esempi di dipendenza della pagina iniziale e delle pagine di libreria sono costruiti a partire da esso, così una nuova versione cambia una riga in un solo file invece di ogni pagina in ogni lingua.
 
 Il cinese mostra un secondo tipo di ripiego. Le pagine in cinese del sito sono contrassegnate come `zh-CN`, ma i bundle hanno il suffisso `_zh`. Quando le si chiede `zh_CN`, la ricerca non trova un bundle `_zh_CN` e ripiega sul bundle `_zh`, come fa il `ResourceBundle` standard.
 
@@ -107,11 +124,13 @@ Il [file JSON](https://github.com/clydegerber/javai18n-site/blob/main/src/genera
 {
   "it": {
     "sidebar": {
+      "languageName": "Italiano",
       "sidebar.libraries": "Librerie",
       "siteName": "javai18n"
     },
     "demo": {
       "builtWith": "Built with",
+      "languageName": "Italiano",
       "launch": "Avvia la demo",
       "siteName": "javai18n"
     }
@@ -119,6 +138,6 @@ Il [file JSON](https://github.com/clydegerber/javai18n-site/blob/main/src/genera
 }
 ```
 
-La [configurazione del sito](https://github.com/clydegerber/javai18n-site/blob/main/astro.config.mjs) ne ricava le etichette della barra laterale e le loro traduzioni. L'[introduzione della pagina iniziale](https://github.com/clydegerber/javai18n-site/blob/main/src/components/Hero.astro) prende la voce della lingua della pagina. La [pagina della demo](https://github.com/clydegerber/javai18n-site/blob/main/src/pages/demo/index.astro) include i testi di tutte le lingue e ne sceglie uno nel browser, così ogni visitatore vede la pagina nella propria lingua.
+La [configurazione del sito](https://github.com/clydegerber/javai18n-site/blob/main/astro.config.mjs) ne ricava le etichette della barra laterale e il menu delle lingue. L'[intestazione](https://github.com/clydegerber/javai18n-site/blob/main/src/components/Hero.astro) e [il resto della pagina iniziale](https://github.com/clydegerber/javai18n-site/blob/main/src/components/HomeBody.astro) prendono la voce della lingua della pagina, come la [riga di informazioni](https://github.com/clydegerber/javai18n-site/blob/main/src/components/LibraryFacts.astro) e la [riga «Vedere anche»](https://github.com/clydegerber/javai18n-site/blob/main/src/components/SeeAlso.astro) delle pagine di libreria. Una pagina non ancora tradotta mostra la pagina inglese e usa la voce inglese, così tutto il suo testo è in una sola lingua. La [pagina della demo](https://github.com/clydegerber/javai18n-site/blob/main/src/pages/demo/index.astro) include i testi di tutte le lingue e ne sceglie uno nel browser, così ogni visitatore vede la pagina nella propria lingua.
 
 Per cambiare uno di questi testi si modifica un bundle, si esegue di nuovo il generatore e si salvano entrambi nel repository. I bundle delle otto lingue stanno uno accanto all'altro, così è facile accorgersi quando una lingua non è allineata con le altre.

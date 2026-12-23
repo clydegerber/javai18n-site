@@ -5,7 +5,7 @@ description: "このサイトのインターフェースのテキストは、ホ
 
 import { FileTree } from '@astrojs/starlight/components';
 
-このサイトは、Astroで構築した8言語の静的サイトです。インターフェースのテキストは`i18n-core`のリソースバンドルから来ています。ホームページのタイトル、紹介文、リンク、サイドバーのグループ名、そして[ブラウザで動くデモ](/demo/?lang=ja)のページのすべてのテキストです。ドキュメントページは見出し、コード例、リンクを含む完結した文書なので、各ページを言語ごとに1つずつ用意しています。これは、サイトの土台であるフレームワークStarlightが翻訳ページを管理する方法です。
+このサイトは、Astroで構築した8言語の静的サイトです。インターフェースのテキストは`i18n-core`のリソースバンドルから来ています。ホームページ全体、サイドバーのグループ名、言語メニュー、各ライブラリページの冒頭にある情報行と末尾の「関連項目」の行、そして[ブラウザで動くデモ](/demo/?lang=ja)のページのすべてのテキストです。依存関係のコード例に出てくるライブラリのバージョンもバンドルから来ています。ドキュメントページは見出し、コード例、リンクを含む完結した文書なので、各ページを言語ごとに1つずつ用意しています。これは、サイトの土台であるフレームワークStarlightが翻訳ページを管理する方法です。
 
 静的サイトは読まれるときにJavaを実行しないので、バンドルはサイトのビルド時に読み込みます。小さなJavaプログラムが、サイトの各部分を順に各言語に設定し、`i18n-core`を通してテキストを読み取り、すべてを1つのJSONファイル（`src/generated/site-text.json`）に書き出します。Astroのビルドはこのファイルをインポートします。プログラムは作者のマシンで実行し、出力はコミットするので、サイトをビルドするサーバーにJavaは必要ありません。
 
@@ -13,14 +13,16 @@ import { FileTree } from '@astrojs/starlight/components';
 
 ## サイトの部分ごとに1つのクラス
 
-テキストを持つサイトの各部分は`Localizable`クラスです。各部分は共通の基底クラスを持つので、共有のテキストは1つのバンドルにまとまります。[4つのクラス](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/java/dev/javai18n/site)を要約すると次のようになります。
+テキストを持つサイトの各部分は`Localizable`クラスです。各部分は共通の基底クラスを持つので、共有のテキストは1つのバンドルにまとまります。[6つのクラス](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/java/dev/javai18n/site)を要約すると次のようになります。
 
 ```java
 public class SiteText extends LocalizableImpl {}
 
 public class Sidebar extends SiteText {}
 public class HomePage extends SiteText {}
+public class LibraryPage extends SiteText {}
 public class DemoPage extends SiteText {}
+public class Libraries extends SiteText {}
 ```
 
 各クラスのバンドルはクラス名に`Bundle`を付けた名前で、同じパッケージのクラスの隣に置きます。[バンドル](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/resources/dev/javai18n/site)は`i18n/`フォルダーにあります。
@@ -28,6 +30,8 @@ public class DemoPage extends SiteText {}
 <FileTree>
 - i18n/src/main/resources/dev/javai18n/site/
   - SiteTextBundle.json
+  - SiteTextBundle_fr.json
+  - …
   - SidebarBundle.json
   - SidebarBundle_fr.json
   - SidebarBundle_de.json
@@ -35,16 +39,27 @@ public class DemoPage extends SiteText {}
   - HomePageBundle.json
   - HomePageBundle_fr.json
   - …
+  - LibraryPageBundle.json
+  - LibraryPageBundle_fr.json
+  - …
   - DemoPageBundle.json
   - DemoPageBundle_fr.json
   - …
+  - LibrariesBundle.json
 </FileTree>
 
-言語の接尾辞がないバンドルが基底バンドルで、英語のテキストを持ちます。各言語には専用の`Sidebar`、`HomePage`、`DemoPage`のバンドルがあります。`SiteText`には基底バンドルしかありません。唯一のテキストであるサイト名が、どの言語でも同じだからです。
+言語の接尾辞がないバンドルが基底バンドルで、英語のテキストを持ちます。各言語には専用の`Sidebar`、`HomePage`、`LibraryPage`、`DemoPage`のバンドルがあります。`SiteText`は各部分が共有するテキストを持ちます。サイト名はどの言語でも同じなので、基底バンドルにだけあります。各言語のバンドルは、言語メニューのためにその言語の名前を加えます。
 
 ```json title="SiteTextBundle.json"
 {
-  "siteName": "javai18n"
+  "siteName": "javai18n",
+  "languageName": "English"
+}
+```
+
+```json title="SiteTextBundle_ja.json"
+{
+  "languageName": "日本語"
 }
 ```
 
@@ -70,6 +85,8 @@ public class DemoPage extends SiteText {}
 ```
 
 デモページが日本語に設定されると、`launch`は日本語のバンドルから取得されます。`builtWith`はそこにないので、検索は基底バンドルにフォールバックして英語のテキストを見つけます。翻訳しないテキストを各言語にコピーする必要はありません。
+
+`Libraries`はこれをさらに推し進めています。そのテキストは各ライブラリのバージョンや必要なJavaのバージョンなど、どの言語でも同じ情報なので、基底バンドルしかなく、すべての言語がそこにフォールバックします。ホームページとライブラリページの依存関係のコード例はここから組み立てるので、新しいリリースでは、すべての言語のすべてのページではなく、1つのファイルの1行を変えるだけで済みます。
 
 中国語は2つ目の種類のフォールバックを示します。サイトの中国語ページは`zh-CN`とされていますが、バンドルは`_zh`という名前です。`zh_CN`を求められた検索は`_zh_CN`のバンドルを見つけられず、`_zh`のバンドルにフォールバックします。標準の`ResourceBundle`と同じ動作です。
 
@@ -107,11 +124,13 @@ for (Localizable part : parts.values()) {
 {
   "ja": {
     "sidebar": {
+      "languageName": "日本語",
       "sidebar.libraries": "ライブラリ",
       "siteName": "javai18n"
     },
     "demo": {
       "builtWith": "Built with",
+      "languageName": "日本語",
       "launch": "デモを起動",
       "siteName": "javai18n"
     }
@@ -119,6 +138,6 @@ for (Localizable part : parts.values()) {
 }
 ```
 
-[サイトの設定](https://github.com/clydegerber/javai18n-site/blob/main/astro.config.mjs)は、このファイルからサイドバーのラベルとその翻訳を組み立てます。[ホームページの紹介文](https://github.com/clydegerber/javai18n-site/blob/main/src/components/Hero.astro)は、ページの言語のエントリーを使います。[デモページ](https://github.com/clydegerber/javai18n-site/blob/main/src/pages/demo/index.astro)はすべての言語のテキストを含み、ブラウザで1つを選ぶので、訪問者は自分の言語でページを見られます。
+[サイトの設定](https://github.com/clydegerber/javai18n-site/blob/main/astro.config.mjs)は、このファイルからサイドバーのラベルと言語メニューを組み立てます。ホームページの[冒頭部分](https://github.com/clydegerber/javai18n-site/blob/main/src/components/Hero.astro)と[それ以降の部分](https://github.com/clydegerber/javai18n-site/blob/main/src/components/HomeBody.astro)は、ページの言語のエントリーを使います。ライブラリページの[情報行](https://github.com/clydegerber/javai18n-site/blob/main/src/components/LibraryFacts.astro)と[「関連項目」の行](https://github.com/clydegerber/javai18n-site/blob/main/src/components/SeeAlso.astro)も同じです。まだ翻訳されていないページは英語のページを表示し、英語のエントリーを使うので、テキストはすべて1つの言語になります。[デモページ](https://github.com/clydegerber/javai18n-site/blob/main/src/pages/demo/index.astro)はすべての言語のテキストを含み、ブラウザで1つを選ぶので、訪問者は自分の言語でページを見られます。
 
 これらのテキストを変更するには、バンドルを編集し、ジェネレーターを再実行して、両方をコミットします。8言語のバンドルが並んでいるので、ある言語がほかの言語とずれていればすぐにわかります。
