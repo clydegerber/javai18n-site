@@ -29,6 +29,7 @@ JPMS module names: `dev.javai18n.core`, `dev.javai18n.swing`, `dev.javai18n.fx`.
 - [The Surefire locale trap: why -Duser.language doesn't work](https://javai18n.dev/guides/surefire-locale-trap/)
 - [How this site uses i18n-core](https://javai18n.dev/guides/how-this-site-uses-i18n-core/): the site's interface text comes from i18n-core bundles, a worked example of bundle inheritance and locale fallback.
 - [Design principles](https://javai18n.dev/about/design-principles/): why the API is shaped the way it is
+- [Contact](https://javai18n.dev/about/contact/): who maintains the libraries, and where to send questions, bug reports, site corrections and security reports
 
 ## Source
 

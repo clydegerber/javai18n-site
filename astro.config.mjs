@@ -88,6 +88,10 @@ export default defineConfig({
 							...sidebarLabel('sidebar.designPrinciples'),
 							slug: 'about/design-principles',
 						},
+						{
+							...sidebarLabel('sidebar.contact'),
+							slug: 'about/contact',
+						},
 					],
 				},
 			],
