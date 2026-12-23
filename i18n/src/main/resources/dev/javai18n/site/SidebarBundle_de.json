@@ -1,7 +1,7 @@
 {
-  "sidebar.libraries": "Bibliotheken",
-  "sidebar.guides": "Anleitungen",
-  "sidebar.about": "Über",
-  "sidebar.designPrinciples": "Designprinzipien",
-  "sidebar.contact": "Kontakt"
+  "libraries": "Bibliotheken",
+  "guides": "Anleitungen",
+  "about": "Über",
+  "designPrinciples": "Designprinzipien",
+  "contact": "Kontakt"
 }

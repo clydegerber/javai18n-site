@@ -5,12 +5,12 @@
       "siteName" : "javai18n"
     },
     "sidebar" : {
+      "about" : "About",
+      "contact" : "Contact",
+      "designPrinciples" : "Design Principles",
+      "guides" : "Guides",
       "languageName" : "English",
-      "sidebar.about" : "About",
-      "sidebar.contact" : "Contact",
-      "sidebar.designPrinciples" : "Design Principles",
-      "sidebar.guides" : "Guides",
-      "sidebar.libraries" : "Libraries",
+      "libraries" : "Libraries",
       "siteName" : "javai18n"
     },
     "home" : {
@@ -112,12 +112,12 @@
       "siteName" : "javai18n"
     },
     "sidebar" : {
+      "about" : "À propos",
+      "contact" : "Contact",
+      "designPrinciples" : "Principes de conception",
+      "guides" : "Guides",
       "languageName" : "Français",
-      "sidebar.about" : "À propos",
-      "sidebar.contact" : "Contact",
-      "sidebar.designPrinciples" : "Principes de conception",
-      "sidebar.guides" : "Guides",
-      "sidebar.libraries" : "Bibliothèques",
+      "libraries" : "Bibliothèques",
       "siteName" : "javai18n"
     },
     "home" : {
@@ -219,12 +219,12 @@
       "siteName" : "javai18n"
     },
     "sidebar" : {
+      "about" : "Über",
+      "contact" : "Kontakt",
+      "designPrinciples" : "Designprinzipien",
+      "guides" : "Anleitungen",
       "languageName" : "Deutsch",
-      "sidebar.about" : "Über",
-      "sidebar.contact" : "Kontakt",
-      "sidebar.designPrinciples" : "Designprinzipien",
-      "sidebar.guides" : "Anleitungen",
-      "sidebar.libraries" : "Bibliotheken",
+      "libraries" : "Bibliotheken",
       "siteName" : "javai18n"
     },
     "home" : {
@@ -326,12 +326,12 @@
       "siteName" : "javai18n"
     },
     "sidebar" : {
+      "about" : "Acerca de",
+      "contact" : "Contacto",
+      "designPrinciples" : "Principios de diseño",
+      "guides" : "Guías",
       "languageName" : "Español",
-      "sidebar.about" : "Acerca de",
-      "sidebar.contact" : "Contacto",
-      "sidebar.designPrinciples" : "Principios de diseño",
-      "sidebar.guides" : "Guías",
-      "sidebar.libraries" : "Bibliotecas",
+      "libraries" : "Bibliotecas",
       "siteName" : "javai18n"
     },
     "home" : {
@@ -433,12 +433,12 @@
       "siteName" : "javai18n"
     },
     "sidebar" : {
+      "about" : "Informazioni",
+      "contact" : "Contatti",
+      "designPrinciples" : "Principi di progettazione",
+      "guides" : "Guide",
       "languageName" : "Italiano",
-      "sidebar.about" : "Informazioni",
-      "sidebar.contact" : "Contatti",
-      "sidebar.designPrinciples" : "Principi di progettazione",
-      "sidebar.guides" : "Guide",
-      "sidebar.libraries" : "Librerie",
+      "libraries" : "Librerie",
       "siteName" : "javai18n"
     },
     "home" : {
@@ -540,12 +540,12 @@
       "siteName" : "javai18n"
     },
     "sidebar" : {
+      "about" : "について",
+      "contact" : "お問い合わせ",
+      "designPrinciples" : "設計原則",
+      "guides" : "ガイド",
       "languageName" : "日本語",
-      "sidebar.about" : "について",
-      "sidebar.contact" : "お問い合わせ",
-      "sidebar.designPrinciples" : "設計原則",
-      "sidebar.guides" : "ガイド",
-      "sidebar.libraries" : "ライブラリ",
+      "libraries" : "ライブラリ",
       "siteName" : "javai18n"
     },
     "home" : {
@@ -647,12 +647,12 @@
       "siteName" : "javai18n"
     },
     "sidebar" : {
+      "about" : "소개",
+      "contact" : "연락처",
+      "designPrinciples" : "설계 원칙",
+      "guides" : "가이드",
       "languageName" : "한국어",
-      "sidebar.about" : "소개",
-      "sidebar.contact" : "연락처",
-      "sidebar.designPrinciples" : "설계 원칙",
-      "sidebar.guides" : "가이드",
-      "sidebar.libraries" : "라이브러리",
+      "libraries" : "라이브러리",
       "siteName" : "javai18n"
     },
     "home" : {
@@ -754,12 +754,12 @@
       "siteName" : "javai18n"
     },
     "sidebar" : {
+      "about" : "关于",
+      "contact" : "联系方式",
+      "designPrinciples" : "设计原则",
+      "guides" : "指南",
       "languageName" : "中文",
-      "sidebar.about" : "关于",
-      "sidebar.contact" : "联系方式",
-      "sidebar.designPrinciples" : "设计原则",
-      "sidebar.guides" : "指南",
-      "sidebar.libraries" : "库",
+      "libraries" : "库",
       "siteName" : "javai18n"
     },
     "home" : {

@@ -1,7 +1,7 @@
 {
-  "sidebar.libraries": "库",
-  "sidebar.guides": "指南",
-  "sidebar.about": "关于",
-  "sidebar.designPrinciples": "设计原则",
-  "sidebar.contact": "联系方式"
+  "libraries": "库",
+  "guides": "指南",
+  "about": "关于",
+  "designPrinciples": "设计原则",
+  "contact": "联系方式"
 }

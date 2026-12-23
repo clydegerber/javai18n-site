@@ -1,7 +1,7 @@
 {
-  "sidebar.libraries": "ライブラリ",
-  "sidebar.guides": "ガイド",
-  "sidebar.about": "について",
-  "sidebar.designPrinciples": "設計原則",
-  "sidebar.contact": "お問い合わせ"
+  "libraries": "ライブラリ",
+  "guides": "ガイド",
+  "about": "について",
+  "designPrinciples": "設計原則",
+  "contact": "お問い合わせ"
 }

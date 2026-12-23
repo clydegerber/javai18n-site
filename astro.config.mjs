@@ -52,7 +52,7 @@ export default defineConfig({
 			locales,
 			sidebar: [
 				{
-					...sidebarLabel('sidebar.libraries'),
+					...sidebarLabel('libraries'),
 					items: [
 						{
 							label: 'i18n-core',
@@ -74,18 +74,18 @@ export default defineConfig({
 					],
 				},
 				{
-					...sidebarLabel('sidebar.guides'),
+					...sidebarLabel('guides'),
 					items: [{ autogenerate: { directory: 'guides' } }],
 				},
 				{
-					...sidebarLabel('sidebar.about'),
+					...sidebarLabel('about'),
 					items: [
 						{
-							...sidebarLabel('sidebar.designPrinciples'),
+							...sidebarLabel('designPrinciples'),
 							slug: 'about/design-principles',
 						},
 						{
-							...sidebarLabel('sidebar.contact'),
+							...sidebarLabel('contact'),
 							slug: 'about/contact',
 						},
 					],
