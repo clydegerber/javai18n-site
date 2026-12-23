@@ -39,7 +39,7 @@ ahead of time and committed, as described below.
 | `src/generated/site-text.json` | The interface text in every language, written by `i18n/build.sh`. |
 | `demo/` | The script that builds the in-browser demo. |
 | `public/demo/lib/` | The demo's jars, written by `demo/build.sh`. |
-| `public/docs/` | The Javadoc for each library, unpacked from its released Javadoc jar. |
+| `public/docs/` | The Javadoc for each library, copied from `target/reports/apidocs/` after the library's release build. |
 | `public/llms.txt` | A summary of the site for language models. |
 | `design/` | The source of the social card, `public/og-image.png`. |
 
