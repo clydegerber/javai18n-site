@@ -13,7 +13,7 @@ The site's source is [on GitHub](https://github.com/clydegerber/javai18n-site). 
 
 ## One class for each part of the site
 
-Each part of the site that has text is a `Localizable` class. The parts share a base class, so the shared strings live in one bundle. The [six classes](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/java/dev/javai18n/site) come down to this:
+Each part of the site that has text is a `Localizable` class. The parts share a base class, so the shared strings live in one bundle. The [classes for the parts](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/java/dev/javai18n/site) come down to this:
 
 ```java
 public class SiteText extends LocalizableImpl {}
@@ -90,12 +90,43 @@ When the demo page is set to French, `launch` comes from the French bundle. `bui
 
 Chinese shows a second kind of fallback. The site's Chinese pages are marked `zh-CN`, but the bundles are named with `_zh`. Asked for `zh_CN`, the lookup finds no `_zh_CN` bundle and falls back to the `_zh` one, the same way the standard `ResourceBundle` does.
 
+## Typed entries: one card, one key
+
+A bundle entry doesn't have to be a string. In an `i18n-core` JSON bundle, an object whose `"type"` names a class becomes an instance of that class, which receives each of the object's attributes through `AttributeCollection.setAttribute()`. Each feature card on the home page is a [`Feature`](https://github.com/clydegerber/javai18n-site/blob/main/i18n/src/main/java/dev/javai18n/site/Feature.java), with a title and a text:
+
+```json title="HomePageBundle_fr.json (excerpt)"
+{
+  "features.perWindow": {
+    "type": "dev.javai18n.site.Feature",
+    "title": "Une locale par fenêtre",
+    "text": "La locale appartient à chaque objet …"
+  }
+}
+```
+
+Each library's facts are a [`Library`](https://github.com/clydegerber/javai18n-site/blob/main/i18n/src/main/java/dev/javai18n/site/Library.java), and the project table's column headers are a JSON array, which `i18n-core` returns as a `String[]`:
+
+```json title="LibrariesBundle.json (excerpt)"
+{
+  "icui18n": {
+    "type": "dev.javai18n.site.Library",
+    "requires": "C++20 · ICU4C · CMake 3.21+",
+    "summary": "C++20, ICU4C"
+  }
+}
+```
+
+A typed entry resolves as a whole. When a language's bundle has the entry, every attribute comes from that bundle, and a missing one is `null` rather than the English value. So a typed entry suits things whose parts always go together, like a card's title and text. Strings that only share a section of a page, such as the installation instructions, stay separate keys.
+
+`Feature` and `Library` each name the attributes they require. When an entry leaves one out, or has one its type doesn't know, the generator stops with an error that names the language and the key. Without that check, the page would silently show nothing in its place.
+
 ## The generator
 
 The program that writes the JSON file sets each object's locale, then copies every key its bundle chain provides. Inherited and fallback keys are included, because `keySet()` covers the whole chain. In outline, leaving out the JSON writing that [`GenerateSiteText`](https://github.com/clydegerber/javai18n-site/blob/main/i18n/src/main/java/dev/javai18n/site/GenerateSiteText.java) does:
 
 ```java
 Locale.setDefault(Locale.ROOT);
+AttributeCollectionResourceBundle.registerAttributeCollectionPackage("dev.javai18n.site");
 
 Map<String, Localizable> parts = Map.of(
         "sidebar", new Sidebar(),
@@ -106,13 +137,15 @@ for (Localizable part : parts.values()) {
     part.setBundleLocale(Locale.FRENCH);
     ResourceBundle bundle = part.getResourceBundle();
     for (String key : bundle.keySet()) {
-        String value = bundle.getString(key);
-        // ... collect it for the JSON file
+        Object value = bundle.getObject(key);
+        // ... check it and collect it for the JSON file
     }
 }
 ```
 
 The first line matters. Before `ResourceBundle` falls back to the base bundle, it tries the JVM's default locale. If a language were missing a bundle, it would otherwise get the language of whatever machine ran the build, rather than English. Setting the default to `Locale.ROOT` makes the output the same on every machine. The [i18n-core page](/libraries/core/) describes this fallback in more detail.
+
+The second line is for the typed entries. As a safeguard, `i18n-core` only constructs classes from packages that were registered before a bundle using them is loaded.
 
 The program runs on the class path, with `i18n-core` as its only dependency. Nothing has to be registered: `i18n-core` adds JSON and XML support to the standard `ResourceBundle` lookup through `META-INF/services`.
 
