@@ -5,7 +5,7 @@ description: "Los textos de la interfaz de este sitio, desde la introducción de
 
 import { FileTree } from '@astrojs/starlight/components';
 
-Este sitio es un sitio estático creado con Astro, en ocho idiomas. Los textos de su interfaz provienen de bundles de recursos de `i18n-core`: el título, la introducción y los enlaces de la página de inicio, los nombres de los grupos de la barra lateral y cada texto de la página de la [demo en el navegador](/demo/?lang=es). Las páginas de documentación, más largas, se escriben como un archivo por idioma, lo que se adapta mejor a la prosa que las entradas de un bundle.
+Este sitio es un sitio estático creado con Astro, en ocho idiomas. Los textos de su interfaz provienen de bundles de recursos de `i18n-core`: el título, la introducción y los enlaces de la página de inicio, los nombres de los grupos de la barra lateral y cada texto de la página de la [demo en el navegador](/demo/?lang=es). Las páginas de documentación son documentos completos, con títulos, ejemplos de código y enlaces, así que cada idioma tiene su propia copia de cada página. Así es como Starlight, el framework sobre el que está construido el sitio, organiza las páginas traducidas.
 
 Un sitio estático no ejecuta Java cuando alguien lo lee, así que los bundles se leen al generar el sitio. Un pequeño programa Java configura por turnos cada parte del sitio en cada idioma, lee sus textos mediante `i18n-core` y los escribe todos en un único archivo JSON, que importa la compilación de Astro. El programa se ejecuta en la máquina del autor y su resultado se guarda en el repositorio, de modo que el servidor que genera el sitio no necesita Java.
 

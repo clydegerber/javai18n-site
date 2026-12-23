@@ -5,7 +5,7 @@ description: This site's interface text, from the home page's introduction to th
 
 import { FileTree } from '@astrojs/starlight/components';
 
-This site is a static site built with Astro, in eight languages. Its interface text comes from `i18n-core` resource bundles: the home page's title, introduction and links, the sidebar's group names, and every string on the [in-browser demo](/demo/) page. The longer documentation pages are written as one file per language, which suits prose better than bundle entries do.
+This site is a static site built with Astro, in eight languages. Its interface text comes from `i18n-core` resource bundles: the home page's title, introduction and links, the sidebar's group names, and every string on the [in-browser demo](/demo/) page. The documentation pages are whole documents, with headings, code examples and links, so each language has its own copy of each page. That is how Starlight, the framework the site is built on, organizes translated pages.
 
 A static site runs no Java when someone reads it, so the bundles are read when the site is built. A small Java program sets each part of the site to each language in turn, reads its strings through `i18n-core`, and writes them all to one JSON file. The Astro build imports that file. The program runs on the author's machine and its output is committed, so the server that builds the site needs no Java.
 
