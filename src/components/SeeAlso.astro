@@ -1,0 +1,33 @@
+---
+/*
+ * The "See also" line at the end of a library page, linking the related pages in the
+ * page's language. Its words come from the LibraryPage bundles.
+ */
+import { format, linkPrefix, partText } from './site-text';
+
+interface Props {
+	library: 'core' | 'swing' | 'fx' | 'icui18n';
+}
+
+const { library } = Astro.props;
+const route = Astro.locals.starlightRoute;
+const t = partText(route, 'library');
+const prefix = linkPrefix(route);
+const page = (slug: string, text: string) => ({ href: `${prefix}/${slug}/`, text });
+const RELATED = {
+	core: [page('libraries/swing', 'i18n-swing'), page('libraries/fx', 'i18n-fx'), page('about/design-principles', t['seeAlso.designPrinciples'])],
+	swing: [page('libraries/core', 'i18n-core'), page('libraries/fx', 'i18n-fx')],
+	fx: [page('libraries/core', 'i18n-core'), page('libraries/swing', 'i18n-swing')],
+	icui18n: [],
+};
+// The pattern puts the links where {0} is, such as "See also: {0}".
+const [before, after] = format(t.seeAlso, '\u0000').split('\u0000');
+---
+
+{
+	'icui18n' === library ? (
+		<p>{format(t.seeAlso, '')}<a href={`${prefix}/libraries/core/`}>i18n-core</a>{format(t['seeAlso.sameModel'], '')} · <a href="https://github.com/clydegerber/icui18n">{t['seeAlso.github']}</a></p>
+	) : (
+		<p>{before}{RELATED[library].map((link, i) => <>{0 < i && ' · '}<a href={link.href}>{link.text}</a></>)}{after}</p>
+	)
+}

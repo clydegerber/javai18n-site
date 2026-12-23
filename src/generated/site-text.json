@@ -21,6 +21,30 @@
       "languageName" : "English",
       "siteName" : "javai18n"
     },
+    "libraries" : {
+      "core.requires" : "Java 17+",
+      "core.version" : "1.5.0",
+      "fx.requires" : "Java 25+",
+      "fx.version" : "1.2.3",
+      "icui18n.requires" : "C++20 · ICU4C · CMake 3.21+",
+      "languageName" : "English",
+      "siteName" : "javai18n",
+      "swing.requires" : "Java 17+",
+      "swing.version" : "1.2.10"
+    },
+    "library" : {
+      "facts.artifact" : "Artifact:",
+      "facts.github" : "View on GitHub →",
+      "facts.javadoc" : "View Javadoc →",
+      "facts.requires" : "Requires:",
+      "facts.source" : "Source on GitHub →",
+      "languageName" : "English",
+      "seeAlso" : "See also: {0}",
+      "seeAlso.designPrinciples" : "Design principles",
+      "seeAlso.github" : "icui18n on GitHub",
+      "seeAlso.sameModel" : "{0}, the Java library with the same model",
+      "siteName" : "javai18n"
+    },
     "demo" : {
       "again" : "Launch again",
       "builtWith" : "Built with",
@@ -56,6 +80,30 @@
       "hero.tagline" : "Changez dynamiquement la langue d’une application Java, déclarez explicitement quelles classes ont un comportement qui dépend de la locale, et gérez les ressources de la même façon en mode classpath ou en mode module.\n\nLa bibliothèque <code>i18n-core</code> est conçue autour de deux interfaces. L’interface <code>Localizable</code> est implémentée par les objets qui possèdent une locale et un bundle de ressources, et qui annoncent les changements de locale à leurs écouteurs. Une <code>Resource</code> désigne une entrée du bundle d’un objet <code>Localizable</code> en associant cet objet à une clé. L’interface <code>Resourceful</code> est implémentée par les objets qui tirent leur contenu d’une <code>Resource</code>, et peuvent donc le recharger chaque fois que la locale de cet objet change. Si vous le souhaitez, vos bundles peuvent former une hiérarchie qui reflète celle de vos classes, de sorte que le bundle d’une sous-classe ne contient que les clés qu’elle modifie. Le même code fonctionne sur le classpath ou sur le module path. La bibliothèque comprend aussi un <code>System.Logger</code> localisé dont les messages sont des clés de bundle : la sortie du journal suit ainsi la locale du logger. Les entrées de bundle peuvent être des objets typés, écrits en JSON ou en XML.\n\nTrois bibliothèques prolongent cette conception. <code>i18n-swing</code> et <code>i18n-fx</code> fournissent des fenêtres <code>Localizable</code> et des versions <code>Resourceful</code> des composants standard de Swing et de JavaFX, qui se rechargent sur le thread d’interface du toolkit quand la locale de leur fenêtre change. <code>icui18n</code> apporte l’héritage des bundles et les événements de changement de locale au C++, au-dessus des bundles de ressources ICU.",
       "hero.title" : "L’internationalisation Java pensée dès la conception",
       "languageName" : "Français",
+      "siteName" : "javai18n"
+    },
+    "libraries" : {
+      "core.requires" : "Java 17+",
+      "core.version" : "1.5.0",
+      "fx.requires" : "Java 25+",
+      "fx.version" : "1.2.3",
+      "icui18n.requires" : "C++20 · ICU4C · CMake 3.21+",
+      "languageName" : "Français",
+      "siteName" : "javai18n",
+      "swing.requires" : "Java 17+",
+      "swing.version" : "1.2.10"
+    },
+    "library" : {
+      "facts.artifact" : "Artefact :",
+      "facts.github" : "View on GitHub →",
+      "facts.javadoc" : "Voir la Javadoc →",
+      "facts.requires" : "Requiert :",
+      "facts.source" : "Code source sur GitHub →",
+      "languageName" : "Français",
+      "seeAlso" : "Voir aussi : {0}",
+      "seeAlso.designPrinciples" : "Principes de conception",
+      "seeAlso.github" : "icui18n on GitHub",
+      "seeAlso.sameModel" : "{0}, the Java library with the same model",
       "siteName" : "javai18n"
     },
     "demo" : {
@@ -95,6 +143,30 @@
       "languageName" : "Deutsch",
       "siteName" : "javai18n"
     },
+    "libraries" : {
+      "core.requires" : "Java 17+",
+      "core.version" : "1.5.0",
+      "fx.requires" : "Java 25+",
+      "fx.version" : "1.2.3",
+      "icui18n.requires" : "C++20 · ICU4C · CMake 3.21+",
+      "languageName" : "Deutsch",
+      "siteName" : "javai18n",
+      "swing.requires" : "Java 17+",
+      "swing.version" : "1.2.10"
+    },
+    "library" : {
+      "facts.artifact" : "Artefakt:",
+      "facts.github" : "View on GitHub →",
+      "facts.javadoc" : "Javadoc ansehen →",
+      "facts.requires" : "Erfordert:",
+      "facts.source" : "Quellcode auf GitHub →",
+      "languageName" : "Deutsch",
+      "seeAlso" : "Siehe auch: {0}",
+      "seeAlso.designPrinciples" : "Designprinzipien",
+      "seeAlso.github" : "icui18n on GitHub",
+      "seeAlso.sameModel" : "{0}, the Java library with the same model",
+      "siteName" : "javai18n"
+    },
     "demo" : {
       "again" : "Erneut starten",
       "builtWith" : "Built with",
@@ -130,6 +202,30 @@
       "hero.tagline" : "Cambie dinámicamente el idioma de una aplicación Java, declare explícitamente qué clases tienen un comportamiento que depende de la configuración regional y gestione los recursos de la misma manera en modo classpath o en modo módulo.\n\nLa biblioteca <code>i18n-core</code> está diseñada en torno a dos interfaces. La interfaz <code>Localizable</code> la implementan los objetos que tienen una configuración regional y un bundle de recursos y que avisan a sus listeners cuando esta cambia. Un <code>Resource</code> nombra una entrada del bundle de un objeto <code>Localizable</code> emparejando el objeto con una clave. La interfaz <code>Resourceful</code> la implementan los objetos que toman su contenido de un <code>Resource</code>, de modo que pueden recargarlo cada vez que cambia la configuración regional de ese objeto. Si lo desea, sus bundles pueden formar una jerarquía que refleje la de sus clases, de modo que el bundle de una subclase solo contenga las claves que cambia. El mismo código funciona en el classpath o en el module path. La biblioteca incluye además un <code>System.Logger</code> localizado cuyos mensajes son claves de bundle, así que la salida del registro sigue la configuración regional del logger. Las entradas de un bundle pueden ser objetos tipados escritos en JSON o XML.\n\nTres bibliotecas llevan el diseño más lejos. <code>i18n-swing</code> e <code>i18n-fx</code> ofrecen ventanas <code>Localizable</code> y versiones <code>Resourceful</code> de los componentes estándar de Swing y JavaFX, que se recargan en el hilo de interfaz del toolkit cuando cambia la configuración regional de su ventana. <code>icui18n</code> lleva la herencia de bundles y los eventos de cambio de configuración regional a C++, sobre los bundles de recursos de ICU.",
       "hero.title" : "Internacionalización Java desde el diseño",
       "languageName" : "Español",
+      "siteName" : "javai18n"
+    },
+    "libraries" : {
+      "core.requires" : "Java 17+",
+      "core.version" : "1.5.0",
+      "fx.requires" : "Java 25+",
+      "fx.version" : "1.2.3",
+      "icui18n.requires" : "C++20 · ICU4C · CMake 3.21+",
+      "languageName" : "Español",
+      "siteName" : "javai18n",
+      "swing.requires" : "Java 17+",
+      "swing.version" : "1.2.10"
+    },
+    "library" : {
+      "facts.artifact" : "Artefacto:",
+      "facts.github" : "View on GitHub →",
+      "facts.javadoc" : "Ver Javadoc →",
+      "facts.requires" : "Requiere:",
+      "facts.source" : "Código fuente en GitHub →",
+      "languageName" : "Español",
+      "seeAlso" : "Véase también: {0}",
+      "seeAlso.designPrinciples" : "Principios de diseño",
+      "seeAlso.github" : "icui18n on GitHub",
+      "seeAlso.sameModel" : "{0}, the Java library with the same model",
       "siteName" : "javai18n"
     },
     "demo" : {
@@ -169,6 +265,30 @@
       "languageName" : "Italiano",
       "siteName" : "javai18n"
     },
+    "libraries" : {
+      "core.requires" : "Java 17+",
+      "core.version" : "1.5.0",
+      "fx.requires" : "Java 25+",
+      "fx.version" : "1.2.3",
+      "icui18n.requires" : "C++20 · ICU4C · CMake 3.21+",
+      "languageName" : "Italiano",
+      "siteName" : "javai18n",
+      "swing.requires" : "Java 17+",
+      "swing.version" : "1.2.10"
+    },
+    "library" : {
+      "facts.artifact" : "Artefatto:",
+      "facts.github" : "View on GitHub →",
+      "facts.javadoc" : "Vedi Javadoc →",
+      "facts.requires" : "Richiede:",
+      "facts.source" : "Codice sorgente su GitHub →",
+      "languageName" : "Italiano",
+      "seeAlso" : "Vedere anche: {0}",
+      "seeAlso.designPrinciples" : "Principi di progettazione",
+      "seeAlso.github" : "icui18n on GitHub",
+      "seeAlso.sameModel" : "{0}, the Java library with the same model",
+      "siteName" : "javai18n"
+    },
     "demo" : {
       "again" : "Avvia di nuovo",
       "builtWith" : "Built with",
@@ -204,6 +324,30 @@
       "hero.tagline" : "Javaアプリケーションの言語を動的に切り替え、ロケールに依存する振る舞いを持つクラスを明示的に宣言し、クラスパスモードでもモジュールモードでも同じ方法でリソースを管理できます。\n\n<code>i18n-core</code>ライブラリは2つのインターフェースを中心に設計されています。<code>Localizable</code>インターフェースは、ロケールとリソースバンドルを持ち、ロケールの変更をリスナーに知らせるオブジェクトが実装します。<code>Resource</code>は、<code>Localizable</code>オブジェクトとキーを組み合わせて、そのオブジェクトのバンドル内のエントリを指します。<code>Resourceful</code>インターフェースは、<code>Resource</code>から内容を取得するオブジェクトが実装するため、そのオブジェクトのロケールが変わるたびに内容を再読み込みできます。必要なら、バンドルをクラス階層と同じ形の階層にでき、サブクラスのバンドルには変更するキーだけを置けます。同じコードがクラスパスでもモジュールパスでも動作します。ライブラリには、メッセージがバンドルのキーであるローカライズされた<code>System.Logger</code>も含まれ、ログ出力はロガーのロケールに従います。バンドルのエントリは、JSONやXMLで書いた型付きオブジェクトにできます。\n\n3つのライブラリがこの設計をさらに広げます。<code>i18n-swing</code>と<code>i18n-fx</code>は、<code>Localizable</code>なウィンドウと、SwingとJavaFXの標準コンポーネントの<code>Resourceful</code>版を提供し、ウィンドウのロケールが変わるとツールキットのUIスレッドで再読み込みします。<code>icui18n</code>は、ICUのリソースバンドルの上に、バンドルの継承とロケール変更イベントをC++にもたらします。",
       "hero.title" : "設計から考えるJavaの国際化",
       "languageName" : "日本語",
+      "siteName" : "javai18n"
+    },
+    "libraries" : {
+      "core.requires" : "Java 17+",
+      "core.version" : "1.5.0",
+      "fx.requires" : "Java 25+",
+      "fx.version" : "1.2.3",
+      "icui18n.requires" : "C++20 · ICU4C · CMake 3.21+",
+      "languageName" : "日本語",
+      "siteName" : "javai18n",
+      "swing.requires" : "Java 17+",
+      "swing.version" : "1.2.10"
+    },
+    "library" : {
+      "facts.artifact" : "アーティファクト:",
+      "facts.github" : "View on GitHub →",
+      "facts.javadoc" : "Javadocを見る →",
+      "facts.requires" : "必要環境:",
+      "facts.source" : "GitHubのソースコード →",
+      "languageName" : "日本語",
+      "seeAlso" : "関連項目：{0}",
+      "seeAlso.designPrinciples" : "設計原則",
+      "seeAlso.github" : "icui18n on GitHub",
+      "seeAlso.sameModel" : "{0}, the Java library with the same model",
       "siteName" : "javai18n"
     },
     "demo" : {
@@ -243,6 +387,30 @@
       "languageName" : "한국어",
       "siteName" : "javai18n"
     },
+    "libraries" : {
+      "core.requires" : "Java 17+",
+      "core.version" : "1.5.0",
+      "fx.requires" : "Java 25+",
+      "fx.version" : "1.2.3",
+      "icui18n.requires" : "C++20 · ICU4C · CMake 3.21+",
+      "languageName" : "한국어",
+      "siteName" : "javai18n",
+      "swing.requires" : "Java 17+",
+      "swing.version" : "1.2.10"
+    },
+    "library" : {
+      "facts.artifact" : "아티팩트:",
+      "facts.github" : "View on GitHub →",
+      "facts.javadoc" : "Javadoc 보기 →",
+      "facts.requires" : "요구 사항:",
+      "facts.source" : "GitHub 소스 코드 →",
+      "languageName" : "한국어",
+      "seeAlso" : "함께 보기: {0}",
+      "seeAlso.designPrinciples" : "설계 원칙",
+      "seeAlso.github" : "icui18n on GitHub",
+      "seeAlso.sameModel" : "{0}, the Java library with the same model",
+      "siteName" : "javai18n"
+    },
     "demo" : {
       "again" : "다시 시작",
       "builtWith" : "Built with",
@@ -278,6 +446,30 @@
       "hero.tagline" : "动态切换 Java 应用程序的语言，显式声明哪些类具有依赖区域设置的行为，并在类路径模式和模块模式下以相同的方式管理资源。\n\n<code>i18n-core</code> 库围绕两个接口设计。<code>Localizable</code> 接口由拥有区域设置和资源包、并向监听器通告区域设置变化的对象实现。<code>Resource</code> 将一个 <code>Localizable</code> 对象与一个键配对，指向该对象资源包中的一个条目。<code>Resourceful</code> 接口由从 <code>Resource</code> 获取内容的对象实现，因此每当那个对象的区域设置改变，它们都能重新加载内容。如果你愿意，资源包可以形成与类层次结构相对应的层次，这样子类的资源包只需包含它更改的键。同样的代码可在类路径或模块路径上运行。该库还包含一个本地化的 <code>System.Logger</code>，其消息是资源包中的键，因此日志输出跟随日志记录器的区域设置。资源包条目可以是用 JSON 或 XML 编写的类型化对象。\n\n另外三个库将这一设计进一步延伸。<code>i18n-swing</code> 和 <code>i18n-fx</code> 提供 <code>Localizable</code> 窗口，以及 Swing 和 JavaFX 标准组件的 <code>Resourceful</code> 版本，当所在窗口的区域设置改变时，它们会在工具包的 UI 线程上重新加载。<code>icui18n</code> 基于 ICU 资源包，将资源包继承和区域设置变更事件带到 C++。",
       "hero.title" : "从设计出发的 Java 国际化",
       "languageName" : "中文",
+      "siteName" : "javai18n"
+    },
+    "libraries" : {
+      "core.requires" : "Java 17+",
+      "core.version" : "1.5.0",
+      "fx.requires" : "Java 25+",
+      "fx.version" : "1.2.3",
+      "icui18n.requires" : "C++20 · ICU4C · CMake 3.21+",
+      "languageName" : "中文",
+      "siteName" : "javai18n",
+      "swing.requires" : "Java 17+",
+      "swing.version" : "1.2.10"
+    },
+    "library" : {
+      "facts.artifact" : "构件：",
+      "facts.github" : "View on GitHub →",
+      "facts.javadoc" : "查看 Javadoc →",
+      "facts.requires" : "要求：",
+      "facts.source" : "GitHub 上的源代码 →",
+      "languageName" : "中文",
+      "seeAlso" : "另请参阅：{0}",
+      "seeAlso.designPrinciples" : "设计原则",
+      "seeAlso.github" : "icui18n on GitHub",
+      "seeAlso.sameModel" : "{0}, the Java library with the same model",
       "siteName" : "javai18n"
     },
     "demo" : {

@@ -1,0 +1,8 @@
+{
+  "facts.artifact": "构件：",
+  "facts.requires": "要求：",
+  "facts.javadoc": "查看 Javadoc →",
+  "facts.source": "GitHub 上的源代码 →",
+  "seeAlso": "另请参阅：{0}",
+  "seeAlso.designPrinciples": "设计原则"
+}

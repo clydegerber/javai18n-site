@@ -3,19 +3,13 @@ title: i18n-core
 description: "Die Basisbibliothek: die Interfaces Localizable und Resourceful, Bundles, die der Klassenhierarchie folgen können, derselbe Code auf dem Classpath oder dem Modulpfad, Locale-Wechsel-Ereignisse, lokalisiertes Logging sowie JSON- und XML-Bundles mit typisierten Einträgen. Java 17+."
 ---
 
+import LibraryFacts from '../../../../components/LibraryFacts.astro';
+import SeeAlso from '../../../../components/SeeAlso.astro';
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
 Die Bibliothek `i18n-core` ist um zwei Interfaces aufgebaut, `Localizable` und `Resourceful`, die durch `Resource` verbunden sind. Darum herum bietet sie Bundles, die der Klassenhierarchie folgen können, denselben Code auf dem Classpath oder dem Modulpfad, Locale-Wechsel-Ereignisse, einen lokalisierten `System.Logger` sowie JSON- und XML-Bundles mit typisierten Einträgen. Sie hat keine UI-Abhängigkeit und funktioniert in jeder Java-Anwendung.
 
-**Artefakt:** `dev.javai18n:i18n-core` · **Erfordert:** Java 17+ · [Javadoc ansehen →](/docs/core/) · [Quellcode auf GitHub →](https://github.com/clydegerber/i18n-core) · [Maven Central →](https://central.sonatype.com/artifact/dev.javai18n/i18n-core)
-
-```xml
-<dependency>
-    <groupId>dev.javai18n</groupId>
-    <artifactId>i18n-core</artifactId>
-    <version>1.5.0</version>
-</dependency>
-```
+<LibraryFacts library="core" />
 
 ```java
 module my.module {
@@ -250,4 +244,4 @@ Registrieren Sie ein `GetResourceBundleCallback`-Singleton in Ihrem Modul und de
 </TabItem>
 </Tabs>
 
-Siehe auch: [i18n-swing](/de/libraries/swing/) · [i18n-fx](/de/libraries/fx/) · [Designprinzipien](/de/about/design-principles/)
+<SeeAlso library="core" />

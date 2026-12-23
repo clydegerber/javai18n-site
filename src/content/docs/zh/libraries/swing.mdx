@@ -3,17 +3,12 @@ title: i18n-swing
 description: 窗口的 locale 改变时，在事件分派线程上重新加载文本、图标、助记符、工具提示和无障碍字符串的 Swing 组件。Java 17+。
 ---
 
+import LibraryFacts from '../../../../components/LibraryFacts.astro';
+import SeeAlso from '../../../../components/SeeAlso.astro';
+
 `i18n-swing` 为每个标准 Swing 组件提供了 `Resourceful` 子类，并提供 `JFrame`、`JDialog` 和 `JWindow` 的 `Localizable` 版本。窗口的 locale 改变时，附加到该窗口的每个组件都会在事件分派线程上重新加载其可本地化属性。
 
-**构件：** `dev.javai18n:i18n-swing` · **要求：** Java 17+ · [查看 Javadoc →](/docs/swing/) · [GitHub 上的源代码 →](https://github.com/clydegerber/i18n-swing) · [Maven Central →](https://central.sonatype.com/artifact/dev.javai18n/i18n-swing)
-
-```xml
-<dependency>
-    <groupId>dev.javai18n</groupId>
-    <artifactId>i18n-swing</artifactId>
-    <version>1.2.10</version>
-</dependency>
-```
+<LibraryFacts library="swing" />
 
 ```java
 module my.module {
@@ -257,4 +252,4 @@ ResourceBundle rb = ResourceBundle.getBundle(
 
 完整说明请参见[完整指南](/guides/surefire-locale-trap/)。
 
-另请参阅：[i18n-core](/zh/libraries/core/) · [i18n-fx](/zh/libraries/fx/)
+<SeeAlso library="swing" />

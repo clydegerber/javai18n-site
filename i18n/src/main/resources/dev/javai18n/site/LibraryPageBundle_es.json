@@ -1,0 +1,8 @@
+{
+  "facts.artifact": "Artefacto:",
+  "facts.requires": "Requiere:",
+  "facts.javadoc": "Ver Javadoc →",
+  "facts.source": "Código fuente en GitHub →",
+  "seeAlso": "Véase también: {0}",
+  "seeAlso.designPrinciples": "Principios de diseño"
+}

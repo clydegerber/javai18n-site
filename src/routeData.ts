@@ -1,9 +1,13 @@
 import { defineRouteMiddleware } from '@astrojs/starlight/route-data';
 import { getCollection } from 'astro:content';
+import siteText from './generated/site-text.json';
 
 const SITE = 'https://javai18n.dev';
 const GITHUB = 'https://github.com/clydegerber';
 const LICENSE = 'https://www.apache.org/licenses/LICENSE-2.0';
+
+/** Each library's requirements, from the Libraries bundle in i18n/. */
+const FACTS = siteText.en.libraries;
 
 /** Maps the hreflang values Starlight writes to locale prefixes ('' is English). */
 const HREFLANG_PREFIX: Record<string, string> = { en: '', 'zh-CN': 'zh' };
@@ -14,19 +18,19 @@ const LIBRARIES: Record<string, Record<string, unknown>> = {
 		name: 'i18n-core',
 		codeRepository: `${GITHUB}/i18n-core`,
 		programmingLanguage: 'Java',
-		runtimePlatform: 'Java 17+',
+		runtimePlatform: FACTS['core.requires'],
 	},
 	'libraries/swing': {
 		name: 'i18n-swing',
 		codeRepository: `${GITHUB}/i18n-swing`,
 		programmingLanguage: 'Java',
-		runtimePlatform: 'Java 17+',
+		runtimePlatform: FACTS['swing.requires'],
 	},
 	'libraries/fx': {
 		name: 'i18n-fx',
 		codeRepository: `${GITHUB}/i18n-fx`,
 		programmingLanguage: 'Java',
-		runtimePlatform: 'Java 25+',
+		runtimePlatform: FACTS['fx.requires'],
 	},
 	'libraries/icui18n': {
 		name: 'icui18n',

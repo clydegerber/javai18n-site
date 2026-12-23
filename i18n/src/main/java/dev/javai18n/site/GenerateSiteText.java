@@ -78,6 +78,8 @@ public final class GenerateSiteText
         parts.put("site", new SiteText());
         parts.put("sidebar", new Sidebar());
         parts.put("home", new HomePage());
+        parts.put("libraries", new Libraries());
+        parts.put("library", new LibraryPage());
         parts.put("demo", new DemoPage());
 
         Map<String, Map<String, Map<String, String>>> text = new LinkedHashMap<>();

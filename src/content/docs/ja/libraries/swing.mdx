@@ -3,17 +3,12 @@ title: i18n-swing
 description: ウィンドウのロケールが変わると、テキスト、アイコン、ニーモニック、ツールチップ、アクセシビリティ文字列をイベントディスパッチスレッドで読み込み直すSwingコンポーネント。Java 17+。
 ---
 
+import LibraryFacts from '../../../../components/LibraryFacts.astro';
+import SeeAlso from '../../../../components/SeeAlso.astro';
+
 `i18n-swing`は、標準Swingコンポーネントそれぞれの`Resourceful`サブクラスと、`JFrame`、`JDialog`、`JWindow`の`Localizable`版を提供します。ウィンドウのロケールが変わると、そのウィンドウに結び付いたすべてのコンポーネントが、ローカライズ可能なプロパティをイベントディスパッチスレッドで読み込み直します。
 
-**アーティファクト:** `dev.javai18n:i18n-swing` · **必要環境:** Java 17+ · [Javadocを見る →](/docs/swing/) · [GitHubのソースコード →](https://github.com/clydegerber/i18n-swing) · [Maven Central →](https://central.sonatype.com/artifact/dev.javai18n/i18n-swing)
-
-```xml
-<dependency>
-    <groupId>dev.javai18n</groupId>
-    <artifactId>i18n-swing</artifactId>
-    <version>1.2.10</version>
-</dependency>
-```
+<LibraryFacts library="swing" />
 
 ```java
 module my.module {
@@ -257,4 +252,4 @@ ResourceBundle rb = ResourceBundle.getBundle(
 
 詳細な説明は[完全ガイド](/guides/surefire-locale-trap/)を参照してください。
 
-関連項目：[i18n-core](/ja/libraries/core/) · [i18n-fx](/ja/libraries/fx/)
+<SeeAlso library="swing" />

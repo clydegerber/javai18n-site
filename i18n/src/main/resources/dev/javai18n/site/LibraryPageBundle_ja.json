@@ -1,0 +1,8 @@
+{
+  "facts.artifact": "アーティファクト:",
+  "facts.requires": "必要環境:",
+  "facts.javadoc": "Javadocを見る →",
+  "facts.source": "GitHubのソースコード →",
+  "seeAlso": "関連項目：{0}",
+  "seeAlso.designPrinciples": "設計原則"
+}

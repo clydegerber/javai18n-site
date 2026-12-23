@@ -3,19 +3,13 @@ title: i18n-fx
 description: ステージのロケールが変わると、テキスト、グラフィック、スタイル、ツールチップ、アクセシビリティ文字列をアプリケーションスレッドで読み込み直すJavaFXコントロール。Java 25+。
 ---
 
+import LibraryFacts from '../../../../components/LibraryFacts.astro';
+import SeeAlso from '../../../../components/SeeAlso.astro';
 import { Aside } from '@astrojs/starlight/components';
 
 `i18n-fx`は、標準JavaFXコントロールそれぞれの`Resourceful`版に加え、メニュー項目、タブ、テーブル列、ツールチップ、そして`Localizable`なステージとポップアップを提供します。ステージのロケールが変わると、そのステージに結び付いたすべてのコンポーネントが、ローカライズ可能なプロパティをJavaFXアプリケーションスレッドで読み込み直します。
 
-**アーティファクト:** `dev.javai18n:i18n-fx` · **必要環境:** Java 25+ · [Javadocを見る →](/docs/fx/) · [GitHubのソースコード →](https://github.com/clydegerber/i18n-fx) · [Maven Central →](https://central.sonatype.com/artifact/dev.javai18n/i18n-fx)
-
-```xml
-<dependency>
-    <groupId>dev.javai18n</groupId>
-    <artifactId>i18n-fx</artifactId>
-    <version>1.2.3</version>
-</dependency>
-```
+<LibraryFacts library="fx" />
 
 ```java
 module my.module {
@@ -276,4 +270,4 @@ public static TestComponentSource create() {
 
 詳細な説明は[完全ガイド](/guides/surefire-locale-trap/)を参照してください。
 
-関連項目：[i18n-core](/ja/libraries/core/) · [i18n-swing](/ja/libraries/swing/)
+<SeeAlso library="fx" />

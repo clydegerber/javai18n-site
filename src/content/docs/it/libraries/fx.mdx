@@ -3,19 +3,13 @@ title: i18n-fx
 description: Controlli JavaFX che ricaricano testi, grafica, stili, tooltip e stringhe di accessibilità sull'Application Thread quando cambia il locale del loro stage. Java 25+.
 ---
 
+import LibraryFacts from '../../../../components/LibraryFacts.astro';
+import SeeAlso from '../../../../components/SeeAlso.astro';
 import { Aside } from '@astrojs/starlight/components';
 
 `i18n-fx` fornisce una versione `Resourceful` di ogni controllo JavaFX standard, oltre a voci di menu, schede, colonne di tabella e tooltip, e uno stage e un popup `Localizable`. Quando il locale di uno stage cambia, ogni componente collegato ricarica le proprie proprietà localizzabili sull'Application Thread di JavaFX.
 
-**Artefatto:** `dev.javai18n:i18n-fx` · **Richiede:** Java 25+ · [Vedi Javadoc →](/docs/fx/) · [Codice sorgente su GitHub →](https://github.com/clydegerber/i18n-fx) · [Maven Central →](https://central.sonatype.com/artifact/dev.javai18n/i18n-fx)
-
-```xml
-<dependency>
-    <groupId>dev.javai18n</groupId>
-    <artifactId>i18n-fx</artifactId>
-    <version>1.2.3</version>
-</dependency>
-```
+<LibraryFacts library="fx" />
 
 ```java
 module my.module {
@@ -276,4 +270,4 @@ public static TestComponentSource create() {
 
 Consultate la [guida completa](/guides/surefire-locale-trap/) per la spiegazione dettagliata.
 
-Vedere anche: [i18n-core](/it/libraries/core/) · [i18n-swing](/it/libraries/swing/)
+<SeeAlso library="fx" />

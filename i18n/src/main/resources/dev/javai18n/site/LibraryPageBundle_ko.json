@@ -1,0 +1,8 @@
+{
+  "facts.artifact": "아티팩트:",
+  "facts.requires": "요구 사항:",
+  "facts.javadoc": "Javadoc 보기 →",
+  "facts.source": "GitHub 소스 코드 →",
+  "seeAlso": "함께 보기: {0}",
+  "seeAlso.designPrinciples": "설계 원칙"
+}

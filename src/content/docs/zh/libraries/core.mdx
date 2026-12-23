@@ -3,19 +3,13 @@ title: i18n-core
 description: "基础库：Localizable 和 Resourceful 接口、可以沿类层次结构继承的资源包、在类路径和模块路径上相同的代码、区域设置变更事件、本地化日志，以及带类型化条目的 JSON 和 XML 资源包。Java 17+。"
 ---
 
+import LibraryFacts from '../../../../components/LibraryFacts.astro';
+import SeeAlso from '../../../../components/SeeAlso.astro';
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
 `i18n-core` 库围绕两个接口设计：`Localizable` 和 `Resourceful`，二者由 `Resource` 连接。在此基础上，它提供可以沿类层次结构继承的资源包、在类路径和模块路径上相同的代码、区域设置变更事件、本地化的 `System.Logger`，以及带类型化条目的 JSON 和 XML 资源包。它不依赖任何 UI，可用于任何 Java 应用程序。
 
-**构件：** `dev.javai18n:i18n-core` · **要求：** Java 17+ · [查看 Javadoc →](/docs/core/) · [GitHub 上的源代码 →](https://github.com/clydegerber/i18n-core) · [Maven Central →](https://central.sonatype.com/artifact/dev.javai18n/i18n-core)
-
-```xml
-<dependency>
-    <groupId>dev.javai18n</groupId>
-    <artifactId>i18n-core</artifactId>
-    <version>1.5.0</version>
-</dependency>
-```
+<LibraryFacts library="core" />
 
 ```java
 module my.module {
@@ -250,4 +244,4 @@ ResourceBundle rb = report.getResourceBundle();
 </TabItem>
 </Tabs>
 
-另请参阅：[i18n-swing](/zh/libraries/swing/) · [i18n-fx](/zh/libraries/fx/) · [设计原则](/zh/about/design-principles/)
+<SeeAlso library="core" />

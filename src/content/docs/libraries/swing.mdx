@@ -3,17 +3,12 @@ title: i18n-swing
 description: Swing components that reload their text, icons, mnemonics, tooltips and accessibility strings on the Event Dispatch Thread when their window's locale changes. Java 17+.
 ---
 
+import LibraryFacts from '../../../components/LibraryFacts.astro';
+import SeeAlso from '../../../components/SeeAlso.astro';
+
 `i18n-swing` has a `Resourceful` subclass of each standard Swing component, and `Localizable` versions of `JFrame`, `JDialog` and `JWindow`. When a window's locale changes, every component attached to it reloads its localizable properties on the Event Dispatch Thread.
 
-**Artifact:** `dev.javai18n:i18n-swing` · **Requires:** Java 17+ · [View Javadoc →](/docs/swing/) · [Source on GitHub →](https://github.com/clydegerber/i18n-swing) · [Maven Central →](https://central.sonatype.com/artifact/dev.javai18n/i18n-swing)
-
-```xml
-<dependency>
-    <groupId>dev.javai18n</groupId>
-    <artifactId>i18n-swing</artifactId>
-    <version>1.2.10</version>
-</dependency>
-```
+<LibraryFacts library="swing" />
 
 ```java
 module my.module {
@@ -257,4 +252,4 @@ ResourceBundle rb = ResourceBundle.getBundle(
 
 See the [full guide](/guides/surefire-locale-trap/) for the complete explanation.
 
-See also: [i18n-core](/libraries/core/) · [i18n-fx](/libraries/fx/)
+<SeeAlso library="swing" />

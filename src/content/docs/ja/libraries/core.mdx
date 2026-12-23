@@ -3,19 +3,13 @@ title: i18n-core
 description: "基盤ライブラリ。LocalizableとResourcefulのインターフェース、クラス階層に沿うことができるバンドル、クラスパスでもモジュールパスでも同じコード、ロケール変更イベント、ローカライズされたログ、型付きエントリを持つJSON・XMLバンドルを提供します。Java 17+。"
 ---
 
+import LibraryFacts from '../../../../components/LibraryFacts.astro';
+import SeeAlso from '../../../../components/SeeAlso.astro';
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
 `i18n-core`ライブラリは、`Resource`で結ばれた2つのインターフェース、`Localizable`と`Resourceful`を中心に設計されています。その周りに、クラス階層に沿うことができるバンドル、クラスパスでもモジュールパスでも同じコード、ロケール変更イベント、ローカライズされた`System.Logger`、型付きエントリを持つJSON・XMLバンドルを提供します。UIへの依存はなく、どのJavaアプリケーションでも動作します。
 
-**アーティファクト:** `dev.javai18n:i18n-core` · **必要環境:** Java 17+ · [Javadocを見る →](/docs/core/) · [GitHubのソースコード →](https://github.com/clydegerber/i18n-core) · [Maven Central →](https://central.sonatype.com/artifact/dev.javai18n/i18n-core)
-
-```xml
-<dependency>
-    <groupId>dev.javai18n</groupId>
-    <artifactId>i18n-core</artifactId>
-    <version>1.5.0</version>
-</dependency>
-```
+<LibraryFacts library="core" />
 
 ```java
 module my.module {
@@ -250,4 +244,4 @@ ResourceBundle rb = report.getResourceBundle();
 </TabItem>
 </Tabs>
 
-関連項目：[i18n-swing](/ja/libraries/swing/) · [i18n-fx](/ja/libraries/fx/) · [設計原則](/ja/about/design-principles/)
+<SeeAlso library="core" />

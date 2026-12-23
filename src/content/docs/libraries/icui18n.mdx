@@ -3,9 +3,12 @@ title: icui18n
 description: C++20 library for polymorphic ICU resource bundle inheritance and locale-change events.
 ---
 
+import LibraryFacts from '../../../components/LibraryFacts.astro';
+import SeeAlso from '../../../components/SeeAlso.astro';
+
 `icui18n` layers polymorphic resource bundle inheritance and locale-change events on top of ICU's `ResourceBundle` API. It follows the same design as the Java libraries, written in C++20: bundles follow the class hierarchy, a locale change is sent to every listener, and each object keeps its own locale.
 
-**Requires:** C++20 · ICU4C · CMake 3.21+ · [View on GitHub →](https://github.com/clydegerber/icui18n)
+<LibraryFacts library="icui18n" />
 
 ## Integration
 
@@ -174,4 +177,4 @@ public:
 - `getString`, `getInteger`, `getDouble`, `getTable`, `getBundleLocale`, `addLocaleListener` — shared lock; safe to call concurrently with each other.
 - `setBundleLocale` — exclusive lock during bundle installation; listeners are fired outside the lock. Not safe to call concurrently with itself.
 
-See also: [i18n-core](/libraries/core/), the Java library with the same model · [icui18n on GitHub](https://github.com/clydegerber/icui18n)
+<SeeAlso library="icui18n" />
