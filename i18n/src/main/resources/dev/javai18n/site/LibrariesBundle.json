@@ -5,5 +5,6 @@
   "swing.requires": "Java 17+",
   "fx.version": "1.2.3",
   "fx.requires": "Java 25+",
-  "icui18n.requires": "C++20 · ICU4C · CMake 3.21+"
+  "icui18n.requires": "C++20 · ICU4C · CMake 3.21+",
+  "icui18n.summary": "C++20, ICU4C"
 }

@@ -1,0 +1,109 @@
+---
+/*
+ * The home page below the hero: the libraries, what they do, the demo, installation and
+ * the project table. Every word comes from the HomePage bundles in i18n/, and each
+ * library's version and requirements from the Libraries bundle, through
+ * src/generated/site-text.json. The headings get the same ids and anchor links that
+ * Starlight gives Markdown headings.
+ */
+import { Code } from '@astrojs/starlight/components';
+import GithubSlugger from 'github-slugger';
+import BundleHeading from './BundleHeading.astro';
+import { format, linkPrefix, partText } from './site-text';
+
+const route = Astro.locals.starlightRoute;
+const t = partText(route, 'home');
+const facts = partText(route, 'libraries');
+const prefix = linkPrefix(route);
+const slugger = new GithubSlugger();
+const heading = (key: string) => ({ id: slugger.slug(t[key].replace(/<[^>]+>/g, '')), html: t[key] });
+
+const JAVA = ['core', 'swing', 'fx'] as const;
+const LIBRARIES = [
+	...JAVA.map((id) => ({ id, name: `i18n-${id}`, requires: facts[`${id}.requires`] })),
+	{ id: 'icui18n', name: 'icui18n', requires: facts['icui18n.summary'] },
+];
+const FEATURES = [
+	{ library: 'core', cards: ['localizable', 'inheritance', 'modules', 'events', 'logging', 'typed'] },
+	{ library: 'swing', cards: ['perWindow', 'uiThread'] },
+	{ library: 'fx', cards: ['fxml', 'mixed'] },
+];
+const demoCommands = `# i18n-swing
+mvn test-compile exec:java -Dexec.classpathScope=test \\
+    -Dexec.mainClass=dev.javai18n.swing.test.TestSwingApp
+
+# i18n-fx
+mvn test-compile -Prun-demo`;
+const dependency = (id: string, comment: string) => `<!-- ${comment} -->
+<dependency>
+    <groupId>dev.javai18n</groupId>
+    <artifactId>i18n-${id}</artifactId>
+    <version>${facts[`${id}.version`]}</version>
+</dependency>`;
+const dependencies = [
+	dependency('core', t['install.coreOnly']),
+	dependency('swing', format(t['install.withRequires'], 'Swing', facts['swing.requires'])),
+	dependency('fx', format(t['install.withRequires'], 'JavaFX', facts['fx.requires'])),
+].join('\n\n');
+const repository = (name: string) => `https://github.com/clydegerber/${name}`;
+const language = route.locale ?? 'en';
+
+const librariesHeading = heading('libraries.heading');
+const featuresHeading = heading('features.heading');
+const featureHeadings = FEATURES.map(({ cards }) => cards.map((card) => heading(`features.${card}.title`)));
+const demoHeading = heading('demo.heading');
+const installHeading = heading('install.heading');
+const projectHeading = heading('project.heading');
+---
+
+<BundleHeading level={2} id={librariesHeading.id} html={librariesHeading.html} />
+<ul class="library-list">
+	{LIBRARIES.map(({ id, name, requires }) => (
+		<li><a href={`${prefix}/libraries/${id}/`}>{name}</a><span set:html={t[`libraries.${id}`]} /><span class="req">{requires}</span></li>
+	))}
+</ul>
+
+<BundleHeading level={2} id={featuresHeading.id} html={featuresHeading.html} />
+<div class="features">
+	{FEATURES.map(({ library, cards }, group) => (
+		<>
+			<p class="feature-group"><a href={`${prefix}/libraries/${library}/`}>{`i18n-${library}`}</a></p>
+			{cards.map((card, i) => (
+				<div>
+					<BundleHeading level={3} id={featureHeadings[group][i].id} html={featureHeadings[group][i].html} />
+					<p set:html={t[`features.${card}.text`]} />
+				</div>
+			))}
+		</>
+	))}
+</div>
+
+<BundleHeading level={2} id={demoHeading.id} html={demoHeading.html} />
+<p><a href={`/demo/?lang=${language}`} set:html={t['demo.try']} /><Fragment set:html={t['demo.tryNote']} /></p>
+<p set:html={t['demo.text']} />
+<Code code={demoCommands} lang="bash" />
+
+<BundleHeading level={2} id={installHeading.id} html={installHeading.html} />
+<p set:html={t['install.text']} />
+<Code code={dependencies} lang="xml" />
+
+<BundleHeading level={2} id={projectHeading.id} html={projectHeading.html} />
+<p set:html={t['project.text']} />
+<table>
+	<thead>
+		<tr>
+			{['library', 'source', 'changelog', 'security', 'package'].map((column) => <th set:html={t[`project.column.${column}`]} />)}
+		</tr>
+	</thead>
+	<tbody>
+		{LIBRARIES.map(({ id, name }) => (
+			<tr>
+				<td>{name}</td>
+				<td><a href={repository(name)} set:html={t['project.github']} /></td>
+				<td><a href={`${repository(name)}/blob/main/CHANGELOG.md`} set:html={t['project.changelog']} /></td>
+				<td><a href={`${repository(name)}/blob/main/SECURITY.md`} set:html={t['project.security']} /></td>
+				{'icui18n' === id ? <td set:html={t['project.icui18n.package']} /> : <td><a href={`https://central.sonatype.com/artifact/dev.javai18n/${name}`}>Maven Central</a></td>}
+			</tr>
+		))}
+	</tbody>
+</table>
