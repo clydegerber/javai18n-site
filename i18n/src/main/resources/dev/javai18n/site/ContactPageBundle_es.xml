@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
+<properties>
+    <entry key='title'>Contacto</entry>
+    <entry key='description'>Quién escribe las bibliotecas javai18n y adónde enviar preguntas, informes de errores, correcciones de este sitio e informes de seguridad.</entry>
+    <entry key='intro.1'>Las bibliotecas javai18n y este sitio los escribe y mantiene Clyde Gerber.</entry>
+    <entry key='questionsAndBugReports.heading'>## Preguntas e informes de errores</entry>
+    <entry key='questionsAndBugReports.1'>Abra una issue en el repositorio de la biblioteca:</entry>
+    <entry key='questionsAndBugReports.3'>Las issues son públicas, así que la próxima persona con la misma pregunta puede encontrar la respuesta. Para un error, la versión de la biblioteca, la versión de Java y si la aplicación se ejecuta en el classpath o en el module path ayudan a reproducirlo.</entry>
+    <entry key='correctionsToThisSite.heading'>## Correcciones de este sitio</entry>
+    <entry key='correctionsToThisSite.1'>Para un error en la documentación o en una traducción, abra una issue o una pull request en el [repositorio del sitio](https://github.com/clydegerber/javai18n-site). La fuente de cada página está en `src/content/docs/`, y las páginas en español en `src/content/docs/es/`.</entry>
+    <entry key='securityProblems.heading'>## Problemas de seguridad</entry>
+    <entry key='securityProblems.1'>Por favor, no informe de un problema de seguridad en una issue pública. Infórmelo de forma privada a través de GitHub, como describe la política de seguridad de cada biblioteca:</entry>
+</properties>

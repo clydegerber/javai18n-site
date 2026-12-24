@@ -1,4 +1,6 @@
 {
+  "title": "Java를 위한 동적 국제화",
+  "description": "Java 국제화 라이브러리. i18n-core는 ResourceBundle에 클래스 계층을 따르는 상속, JSON·XML 번들, 로케일 이벤트를 더합니다. i18n-swing과 i18n-fx는 그 위에 Swing과 JavaFX 컴포넌트를 제공합니다.",
   "hero.title": "설계로 완성하는 Java 국제화",
   "hero.tagline": "Java 애플리케이션의 언어를 동적으로 바꾸고, 로케일에 따라 동작이 달라지는 클래스를 명시적으로 선언하고, 클래스패스 모드와 모듈 모드에서 같은 방식으로 리소스를 관리하세요.\n\n<code>i18n-core</code> 라이브러리는 두 인터페이스를 중심으로 설계되었습니다. <code>Localizable</code> 인터페이스는 로케일과 리소스 번들을 가지고 로케일 변경을 리스너에게 알리는 객체가 구현합니다. <code>Resource</code>는 <code>Localizable</code> 객체와 키를 짝지어 그 객체의 번들에 있는 항목을 가리킵니다. <code>Resourceful</code> 인터페이스는 <code>Resource</code>에서 내용을 가져오는 객체가 구현하므로, 그 객체의 로케일이 바뀔 때마다 내용을 다시 불러올 수 있습니다. 원한다면 번들이 클래스 계층과 같은 계층을 이루게 하여, 하위 클래스의 번들에 바꾸는 키만 둘 수 있습니다. 같은 코드가 클래스패스와 모듈패스에서 모두 동작합니다. 라이브러리에는 메시지가 번들 키인 지역화된 <code>System.Logger</code>도 있어서, 로그 출력이 로거의 로케일을 따릅니다. 번들 항목은 JSON이나 XML로 작성한 타입이 있는 객체일 수 있습니다.\n\n세 라이브러리가 이 설계를 더 넓힙니다. <code>i18n-swing</code>과 <code>i18n-fx</code>는 <code>Localizable</code> 창과 Swing 및 JavaFX 표준 컴포넌트의 <code>Resourceful</code> 버전을 제공하며, 창의 로케일이 바뀌면 툴킷의 UI 스레드에서 다시 불러옵니다. <code>icui18n</code>은 ICU 리소스 번들 위에서 번들 상속과 로케일 변경 이벤트를 C++로 가져옵니다.",
   "hero.start": "i18n-core부터 시작하기",

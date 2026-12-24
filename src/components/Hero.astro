@@ -2,9 +2,8 @@
 /*
  * Replaces Starlight's centered splash hero with a two-column introduction:
  * the page title, a short description and plain links on the left, and a small
- * worked example on the right. The text comes from the i18n-core resource
- * bundles in i18n/, through src/generated/site-text.json; the example code is
- * the same in every language.
+ * worked example on the right. The text and the example come from the i18n-core
+ * resource bundles in i18n/, through src/generated/site-text.json.
  */
 import { Code } from '@astrojs/starlight/components';
 import siteText from '../generated/site-text.json';
@@ -23,21 +22,9 @@ const actions = [
 	{ text: hero['hero.source'], link: 'https://github.com/clydegerber?tab=repositories&q=i18n' },
 ];
 
-const java = `class Report extends LocalizableImpl {}
-class Invoice extends Report {}
-
-ResourceBundle bundle = new Invoice().getResourceBundle();
-bundle.getString("title");   // "Invoice"
-bundle.getString("footer");  // "Page {0} of {1}", from Report`;
-
-const reportBundle = `{
-  "title": "Report",
-  "footer": "Page {0} of {1}"
-}`;
-
-const invoiceBundle = `{
-  "title": "Invoice"
-}`;
+// The worked example, an array of CodeFile entries in the base bundle: the code is the
+// same in every language.
+const example: { name: string; lang: string; code: string }[] = hero['hero.example'];
 ---
 
 <div class="jh-frame">
@@ -56,9 +43,7 @@ const invoiceBundle = `{
 		}
 	</div>
 	<div class="jh-example">
-		<Code code={java} lang="java" title="Invoice.java" />
-		<Code code={reportBundle} lang="json" title="ReportBundle.json" />
-		<Code code={invoiceBundle} lang="json" title="InvoiceBundle.json" />
+		{example.map(({ name, lang, code }) => <Code code={code} lang={lang} title={name} />)}
 	</div>
 </div>
 </div>

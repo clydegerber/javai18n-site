@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
+<properties>
+    <entry key='description'>Composants Swing qui rechargent leurs textes, icônes, mnémoniques, infobulles et chaînes d'accessibilité sur l'Event Dispatch Thread quand la locale de leur fenêtre change. Java 17+.</entry>
+    <entry key='intro.1'>`i18n-swing` fournit une sous-classe `Resourceful` de chaque composant Swing standard, et des versions `Localizable` de `JFrame`, `JDialog` et `JWindow`. Quand la locale d'une fenêtre change, chaque composant qui lui est rattaché recharge ses propriétés localisables sur l'Event Dispatch Thread.</entry>
+    <entry key='quickStart.heading'>## Démarrage rapide</entry>
+    <entry key='quickStart.1'>**1. Étendre un conteneur localisable**</entry>
+    <entry key='quickStart.3'>**2. Définir un bundle de ressources**</entry>
+    <entry key='quickStart.4'><![CDATA[`MyFrameBundle.json` :
+```json
+{
+    "okButton": {
+        "type": "dev.javai18n.swing.AbstractButtonPropertyBundle",
+        "Text": "OK",
+        "Mnemonic": 79
+    }
+}
+```]]></entry>
+    <entry key='quickStart.5'><![CDATA[`MyFrameBundle_fr.json` :
+```json
+{
+    "okButton": {
+        "type": "dev.javai18n.swing.AbstractButtonPropertyBundle",
+        "Text": "D'accord",
+        "Mnemonic": 68
+    }
+}
+```]]></entry>
+    <entry key='quickStart.6'>**3. Créer des composants Resourceful**</entry>
+    <entry key='quickStart.7'><![CDATA[```java
+MyFrame frame = MyFrame.create();
+Resource okResource = new Resource(frame, "okButton");
+ResourcefulJButton okButton = ResourcefulJButton.create(okResource);
+
+// Chaque composant rattaché à frame recharge ses valeurs françaises sur l'EDT
+frame.setBundleLocale(Locale.FRANCE);
+```]]></entry>
+    <entry key='localizableContainers.heading'>## Conteneurs localisables</entry>
+    <entry key='localizableContainers.1'>Ces classes servent de source d'événements de locale pour tous les composants Resourceful qu'elles contiennent.</entry>
+    <entry key='localizableContainers.2'><![CDATA[| Classe | Étend | Notes |
+|---|---|---|
+| `LocalizableJFrame` | `JFrame` | Fenêtre applicative standard ; clé `"windowProperties"` utilise `FramePropertyBundle` |
+| `LocalizableJDialog` | `JDialog` | Dialogue modal ou non modal ; clé `"windowProperties"` utilise `FramePropertyBundle` |
+| `LocalizableJWindow` | `JWindow` | Fenêtre sans décoration ; clé `"windowProperties"` utilise `WindowPropertyBundle` |]]></entry>
+    <entry key='aLocaleForEach.heading'>## Une locale par fenêtre</entry>
+    <entry key='aLocaleForEach.1'>Chaque fenêtre `Localizable` garde sa propre locale, et les composants suivent la source avec laquelle ils ont été créés. Deux cadres peuvent afficher deux langues en même temps :</entry>
+    <entry key='aLocaleForEach.2'><![CDATA[```java
+MyFrame english = MyFrame.create();
+MyFrame french = MyFrame.create();
+french.setBundleLocale(Locale.FRENCH);   // english ne change pas
+```]]></entry>
+    <entry key='aLocaleForEach.3'>Un dialogue peut être sa propre source `Localizable`, ou ses composants peuvent utiliser le cadre propriétaire comme source et changer de langue avec lui.</entry>
+    <entry key='resourcefulComponents.heading'>## Composants Resourceful</entry>
+    <entry key='resourcefulComponents.1'>Les propriétés localisées de base pour chaque composant Resourceful sont : **name, tooltip, font, accessible name, accessible description** (depuis `JComponentPropertyBundle`).</entry>
+    <entry key='resourcefulComponents.2'>**Boutons et bascules**</entry>
+    <entry key='resourcefulComponents.3'><![CDATA[| Classe | Étend | Propriétés localisées supplémentaires |
+|---|---|---|
+| `ResourcefulJButton` | `JButton` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJCheckBox` | `JCheckBox` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJRadioButton` | `JRadioButton` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJToggleButton` | `JToggleButton` | text, label, mnemonic, 7 icon types |]]></entry>
+    <entry key='resourcefulComponents.5'><![CDATA[| Classe | Étend | Propriétés localisées supplémentaires |
+|---|---|---|
+| `ResourcefulJMenu` | `JMenu` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJMenuBar` | `JMenuBar` | — |
+| `ResourcefulJMenuItem` | `JMenuItem` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJCheckBoxMenuItem` | `JCheckBoxMenuItem` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJRadioButtonMenuItem` | `JRadioButtonMenuItem` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJPopupMenu` | `JPopupMenu` | — |
+| `ResourcefulJPopupMenuSeparator` | `JPopupMenu.Separator` | — |]]></entry>
+    <entry key='resourcefulComponents.6'>**Composants texte**</entry>
+    <entry key='resourcefulComponents.7'><![CDATA[| Classe | Étend |
+|---|---|
+| `ResourcefulJTextField` | `JTextField` |
+| `ResourcefulJTextArea` | `JTextArea` |
+| `ResourcefulJEditorPane` | `JEditorPane` |
+| `ResourcefulJTextPane` | `JTextPane` |
+| `ResourcefulJPasswordField` | `JPasswordField` |
+| `ResourcefulJFormattedTextField` | `JFormattedTextField` |]]></entry>
+    <entry key='resourcefulComponents.8'>**Données et sélection**</entry>
+    <entry key='resourcefulComponents.9'><![CDATA[| Classe | Étend | Propriétés localisées supplémentaires |
+|---|---|---|
+| `ResourcefulJComboBox` | `JComboBox` | item values (string array) |
+| `ResourcefulJList` | `JList` | — |
+| `ResourcefulJSpinner` | `JSpinner` | — |
+| `ResourcefulJSlider` | `JSlider` | — |
+| `ResourcefulJTree` | `JTree` | — |
+| `ResourcefulJTable` | `JTable` | — |
+| `ResourcefulJTableHeader` | `JTableHeader` | — |
+| `ResourcefulJProgressBar` | `JProgressBar` | progress string |
+| `ResourcefulJScrollBar` | `JScrollBar` | — |
+| `ResourcefulJColorChooser` | `JColorChooser` | — |
+| `ResourcefulJFileChooser` | `JFileChooser` | dialog title, approve button text/tooltip |]]></entry>
+    <entry key='resourcefulComponents.10'>**Panneaux et conteneurs**</entry>
+    <entry key='resourcefulComponents.11'><![CDATA[| Classe | Étend | Propriétés localisées supplémentaires |
+|---|---|---|
+| `ResourcefulJPanel` | `JPanel` | — |
+| `ResourcefulJScrollPane` | `JScrollPane` | — |
+| `ResourcefulJSplitPane` | `JSplitPane` | — |
+| `ResourcefulJTabbedPane` | `JTabbedPane` | per-tab title, tooltip, icon |
+| `ResourcefulJInternalFrame` | `JInternalFrame` | title, frame icon |
+| `ResourcefulJLayeredPane` | `JLayeredPane` | — |
+| `ResourcefulJDesktopPane` | `JDesktopPane` | — |
+| `ResourcefulJDesktopIcon` | `JDesktopIcon` | — |
+| `ResourcefulJRootPane` | `JRootPane` | — |
+| `ResourcefulJViewport` | `JViewport` | — |
+| `ResourcefulJOptionPane` | `JOptionPane` | dialog title, button option labels |]]></entry>
+    <entry key='resourcefulComponents.12'>**Aides à la mise en page**</entry>
+    <entry key='resourcefulComponents.13'><![CDATA[| Classe | Étend | Propriétés localisées supplémentaires |
+|---|---|---|
+| `ResourcefulBox` | `Box` | — |
+| `ResourcefulBoxFiller` | `Box.Filler` | — |
+| `ResourcefulJLabel` | `JLabel` | text, mnemonic, icon, disabled icon |
+| `ResourcefulJSeparator` | `JSeparator` | — |
+| `ResourcefulJToolBar` | `JToolBar` | — |
+| `ResourcefulJToolBarSeparator` | `JToolBar.Separator` | — |
+| `ResourcefulJToolTip` | `JToolTip` | tip text |]]></entry>
+    <entry key='resourcefulComponents.14'>**Éditeurs de compteur**</entry>
+    <entry key='resourcefulComponents.15'><![CDATA[| Classe | Étend |
+|---|---|
+| `ResourcefulJSpinnerDefaultEditor` | `JSpinner.DefaultEditor` |
+| `ResourcefulJSpinnerDateEditor` | `JSpinner.DateEditor` |
+| `ResourcefulJSpinnerNumberEditor` | `JSpinner.NumberEditor` |
+| `ResourcefulJSpinnerListEditor` | `JSpinner.ListEditor` |]]></entry>
+    <entry key='resourcefulComponents.16'>**Éléments de menu utilitaires**</entry>
+    <entry key='resourcefulComponents.17'><![CDATA[| Classe | Étend | Description |
+|---|---|---|
+| `LocaleJMenuItem` | `ResourcefulJRadioButtonMenuItem` | Affiche un nom de locale ; définit la locale de l'application lorsqu'il est sélectionné ; affiche une coche radio pour la locale active |
+| `LookAndFeelJMenuItem` | `ResourcefulJMenuItem` | Affiche un nom de Look and Feel ; l'applique lorsqu'il est sélectionné |]]></entry>
+    <entry key='propertyBundles.heading'>## Bundles de propriétés</entry>
+    <entry key='propertyBundles.1'><![CDATA[| Bundle | Étend | Champs |
+|---|---|---|
+| `ComponentPropertyBundle` | — | name, font, accessible name, accessible description |
+| `JComponentPropertyBundle` | `ComponentPropertyBundle` | + tooltip |
+| `AbstractButtonPropertyBundle` | `JComponentPropertyBundle` | + text, label, mnemonic, icon, pressed, selected, disabled, disabled-selected, rollover, rollover-selected icons |
+| `JLabelPropertyBundle` | `JComponentPropertyBundle` | + text, mnemonic, icon, disabled icon |
+| `JComboBoxPropertyBundle` | `JComponentPropertyBundle` | + values (string array) |
+| `JProgressBarPropertyBundle` | `JComponentPropertyBundle` | + progress string |
+| `JInternalFramePropertyBundle` | `JComponentPropertyBundle` | + title, frame icon |
+| `JTabbedPaneTabPropertyBundle` | — | tab title, tab tooltip, tab icon (one entry per tab) |
+| `JOptionPanePropertyBundle` | `JComponentPropertyBundle` | + title, options (string array) |
+| `JFileChooserPropertyBundle` | `JComponentPropertyBundle` | + dialog title, approve button text/tooltip |
+| `JToolTipPropertyBundle` | `JComponentPropertyBundle` | + tip text |
+| `WindowPropertyBundle` | `ComponentPropertyBundle` | + icon images (list) |
+| `FramePropertyBundle` | `WindowPropertyBundle` | + title |]]></entry>
+    <entry key='discardingComponents.heading'>## Abandonner des composants</entry>
+    <entry key='discardingComponents.1'>Un composant Resourceful s'enregistre comme écouteur d'événements de locale auprès de la source de sa ressource dès sa création, et le reste jusqu'à ce que vous appeliez sa méthode `dispose()`. La source garde une référence forte vers chaque écouteur : un composant retiré de l'écran mais non libéré reste donc en mémoire, et continue de recharger son contenu à chaque changement de locale, tant que sa source existe.</entry>
+    <entry key='discardingComponents.2'>Cela compte quand la source survit à ses composants, par exemple une fenêtre principale de longue durée qui sert de source à des panneaux que vous créez puis abandonnez. Appelez `dispose()` sur chaque composant quand vous l'abandonnez :</entry>
+    <entry key='discardingComponents.3'><![CDATA[```java
+ResourcefulJLabel status = ResourcefulJLabel.create(new Resource(mainFrame, "status"));
+detailsPanel.add(status);
+
+// Plus tard, quand le panneau est abandonné :
+detailsPanel.remove(status);
+status.dispose();
+```]]></entry>
+    <entry key='discardingComponents.4'>Quand un composant et sa source sont abandonnés ensemble, comme les composants d'une boîte de dialogue qui est leur source, ils deviennent inaccessibles ensemble et sont récupérés par le ramasse-miettes sans `dispose()`. Appeler `setResource()` déplace l'écouteur de l'ancienne source vers la nouvelle.</entry>
+    <entry key='discardingComponents.5'>`dispose()` est déclarée dans chaque classe Resourceful et non dans l'interface `Resourceful` : un code qui abandonne de nombreux composants doit donc l'appeler sur chaque type concret.</entry>
+    <entry key='demoApplication.heading'>## Application de démonstration</entry>
+    <entry key='demoApplication.1'>Les sources de test contiennent un explorateur de fichiers qui utilise la plupart des composants de cette page : une arborescence de répertoires, un tableau de fichiers triable, des onglets, une fenêtre interne, un menu contextuel et des dialogues localisés. Le menu Préférences change la locale et le look and feel pendant l'exécution.</entry>
+    <entry key='demoApplication.2'>[Essayez l'explorateur de fichiers dans votre navigateur →](/demo/?lang=fr) Il tourne sur un environnement d'exécution Java compilé en WebAssembly, il n'y a donc rien à installer.</entry>
+    <entry key='demoApplication.3'>Pour le lancer sur votre machine, depuis un clone du dépôt :</entry>
+    <entry key='testingNotes.heading'>## Notes de test</entry>
+    <entry key='testingNotes.1'>`LocalizationDelegate` initialise sa locale depuis `Locale.getDefault()` à la construction. Le paramètre `-Duser.language` de Maven Surefire ne change **pas** `Locale.getDefault()` dans la JVM forkée. Surefire le transmet avec `System.setProperty()` après que la locale par défaut de la JVM a déjà été fixée.</entry>
+    <entry key='testingNotes.2'>**Règle :** Dans tout test qui vérifie des valeurs de chaînes spécifiques provenant d'un bundle, épinglez toujours la locale explicitement avant de construire l'objet `Localizable` :</entry>
+    <entry key='testingNotes.3'><![CDATA[```java
+TestComponentSource source = TestComponentSource.create();
+// create() appelle setBundleLocale(Locale.ROOT) immédiatement après la construction
+
+ResourceBundle rb = ResourceBundle.getBundle(
+    "com.example.MyFrameBundle", Locale.ROOT); // toujours passer une locale explicite
+```]]></entry>
+    <entry key='testingNotes.4'>Consultez le [guide complet](/guides/surefire-locale-trap/) pour l'explication détaillée.</entry>
+</properties>

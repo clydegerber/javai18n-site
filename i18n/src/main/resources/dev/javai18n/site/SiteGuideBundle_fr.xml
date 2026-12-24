@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
+<properties>
+    <entry key='title'>Comment ce site utilise i18n-core</entry>
+    <entry key='description'>Les textes de l'interface de ce site, de l'introduction de la page d'accueil à la barre latérale et à la page de démonstration, proviennent de bundles de ressources i18n-core. Un exemple concret d'héritage de bundles et de repli de locale.</entry>
+    <entry key='intro.1'>Ce site est un site statique construit avec Astro, en huit langues. Les textes de son interface proviennent de bundles de ressources `i18n-core` : toute la page d'accueil, les noms des groupes de la barre latérale, le menu des langues, la ligne d'informations en haut de chaque page de bibliothèque et la ligne « Voir aussi » à sa fin, et chaque texte de la page de la [démo dans le navigateur](/demo/?lang=fr). Les versions des bibliothèques dans les extraits de dépendance en proviennent aussi. Les pages de documentation sont des documents complets, avec des titres, des exemples de code et des liens : chaque langue a donc sa propre copie de chaque page. C'est ainsi que Starlight, le framework sur lequel le site est construit, organise les pages traduites.</entry>
+    <entry key='intro.2'>Un site statique n'exécute aucun Java quand on le lit : les bundles sont donc lus au moment de la construction du site. Un petit programme Java règle tour à tour chaque partie du site sur chaque langue, lit ses textes au moyen d'`i18n-core` et les écrit tous dans un seul fichier JSON, `src/generated/site-text.json`, que la construction Astro importe. Le programme tourne sur la machine de l'auteur et son résultat est versionné, si bien que le serveur qui construit le site n'a pas besoin de Java.</entry>
+    <entry key='intro.3'>Le code source du site est [sur GitHub](https://github.com/clydegerber/javai18n-site). Le code de ce guide est simplifié à partir des fichiers qui s'y trouvent, et les liens ci-dessous mènent aux versions complètes.</entry>
+    <entry key='oneClassForEach.heading'>## Une classe pour chaque partie du site</entry>
+    <entry key='oneClassForEach.1'>Chaque partie du site qui contient du texte est une classe `Localizable`. Les parties partagent une classe de base, si bien que les textes communs se trouvent dans un seul bundle. Les [classes des parties](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/java/dev/javai18n/site) se résument à ceci :</entry>
+    <entry key='oneClassForEach.3'>Le bundle de chaque classe porte le nom de la classe suivi de `Bundle`, et se trouve à côté d'elle, dans le même paquetage. Les [bundles](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/resources/dev/javai18n/site) sont dans le dossier `i18n/` :</entry>
+    <entry key='oneClassForEach.5'>Les bundles sans suffixe de langue sont les bundles de base ; ils contiennent le texte anglais. Chaque langue a ses propres bundles `Sidebar`, `HomePage`, `LibraryPage` et `DemoPage`. `SiteText` contient les textes que les parties partagent. Le nom du site est le même dans toutes les langues ; il ne figure donc que dans le bundle de base. Le bundle de chaque langue y ajoute le nom de cette langue, pour le menu des langues :</entry>
+    <entry key='inheritanceSharedStringsIn.heading'>## Héritage : les textes communs en un seul endroit</entry>
+    <entry key='inheritanceSharedStringsIn.1'>La page de démonstration affiche le nom du site dans le titre de l'onglet du navigateur, mais `DemoPageBundle.json` ne le contient pas. `DemoPage` étend `SiteText`, donc son bundle trouve aussi toutes les clés de `SiteTextBundle.json`. Le bundle d'une sous-classe ne contient que ses propres textes ; les autres viennent des niveaux supérieurs de la hiérarchie de classes.</entry>
+    <entry key='localeFallbackWhatA.heading'>## Repli de locale : ce qu'une langue laisse de côté</entry>
+    <entry key='localeFallbackWhatA.1'>La page de démonstration crédite CheerpJ, qui exécute Java dans le navigateur, avec les mots « Built with CheerpJ ». Cette mention reste en anglais dans toutes les langues, car c'est celle que demande CheerpJ. `"builtWith"` ne figure donc que dans le bundle de base :</entry>
+    <entry key='localeFallbackWhatA.2'><![CDATA[```json title="DemoPageBundle.json (extrait)"
+{
+  "launch": "Launch the demo",
+  "builtWith": "Built with"
+}
+```]]></entry>
+    <entry key='localeFallbackWhatA.3'><![CDATA[```json title="DemoPageBundle_fr.json (extrait)"
+{
+  "launch": "Lancer la démo"
+}
+```]]></entry>
+    <entry key='localeFallbackWhatA.4'>Quand la page de démonstration est réglée sur le français, `launch` vient du bundle français. `builtWith` n'y figure pas : la recherche se replie donc sur le bundle de base et trouve le texte anglais. Aucune langue n'a besoin de recopier un texte qu'elle ne traduit pas.</entry>
+    <entry key='localeFallbackWhatA.5'>`Libraries` pousse ce principe le plus loin. Ses textes sont des données identiques dans toutes les langues, comme la version de chaque bibliothèque et la version de Java qu'elle requiert : il n'a donc qu'un bundle de base, sur lequel toutes les langues se replient. Les extraits de dépendance de la page d'accueil et des pages de bibliothèque en sont construits, si bien qu'une nouvelle version modifie une ligne dans un seul fichier plutôt que chaque page dans chaque langue.</entry>
+    <entry key='localeFallbackWhatA.6'>Le chinois illustre un second type de repli. Les pages chinoises du site sont marquées `zh-CN`, mais les bundles sont nommés avec `_zh`. Quand on lui demande `zh_CN`, la recherche ne trouve pas de bundle `_zh_CN` et se replie sur le bundle `_zh`, comme le fait le `ResourceBundle` standard.</entry>
+    <entry key='typedEntriesOneCard.heading'>## Entrées typées : une carte, une clé</entry>
+    <entry key='typedEntriesOneCard.1'>Une entrée de bundle n'est pas forcément un texte. Dans un bundle JSON d'`i18n-core`, un objet dont le `"type"` nomme une classe devient une instance de cette classe, qui reçoit chacun des attributs de l'objet par `AttributeCollection.setAttribute()`. Chaque carte de la page d'accueil est un [`Feature`](https://github.com/clydegerber/javai18n-site/blob/main/i18n/src/main/java/dev/javai18n/site/Feature.java), avec un titre et un texte :</entry>
+    <entry key='typedEntriesOneCard.2'><![CDATA[```json title="HomePageBundle_fr.json (extrait)"
+{
+  "features.perWindow": {
+    "type": "dev.javai18n.site.Feature",
+    "title": "Une locale par fenêtre",
+    "text": "La locale appartient à chaque objet …"
+  }
+}
+```]]></entry>
+    <entry key='typedEntriesOneCard.3'>Les informations de chaque bibliothèque forment un [`Library`](https://github.com/clydegerber/javai18n-site/blob/main/i18n/src/main/java/dev/javai18n/site/Library.java), et les en-têtes de colonne du tableau des projets sont un tableau JSON, qu'`i18n-core` renvoie sous forme de `String[]` :</entry>
+    <entry key='typedEntriesOneCard.4'><![CDATA[```json title="LibrariesBundle.json (extrait)"
+{
+  "icui18n": {
+    "type": "dev.javai18n.site.Library",
+    "requires": "C++20 · ICU4C · CMake 3.21+",
+    "summary": "C++20, ICU4C"
+  }
+}
+```]]></entry>
+    <entry key='typedEntriesOneCard.5'>Une entrée typée se résout d'un bloc. Quand le bundle d'une langue contient l'entrée, chaque attribut vient de ce bundle, et un attribut absent vaut `null` plutôt que la valeur anglaise. Une entrée typée convient donc aux éléments dont les parties vont toujours ensemble, comme le titre et le texte d'une carte. Les textes qui partagent seulement une section d'une page, comme les instructions d'installation, restent des clés séparées.</entry>
+    <entry key='typedEntriesOneCard.6'>`Feature` et `Library` nomment chacun les attributs qu'ils exigent. Quand une entrée en omet un, ou en contient un que son type ne connaît pas, le générateur s'arrête avec une erreur qui nomme la langue et la clé. Sans cette vérification, la page n'afficherait rien à sa place, sans le signaler.</entry>
+    <entry key='theGenerator.heading'>## Le générateur</entry>
+    <entry key='theGenerator.1'>Le programme qui écrit le fichier JSON règle la locale de chaque objet, puis copie toutes les clés que fournit sa chaîne de bundles. Les clés héritées et celles obtenues par repli sont incluses, car `keySet()` couvre toute la chaîne. Dans les grandes lignes, sans l'écriture du JSON qu'effectue [`GenerateSiteText`](https://github.com/clydegerber/javai18n-site/blob/main/i18n/src/main/java/dev/javai18n/site/GenerateSiteText.java) :</entry>
+    <entry key='theGenerator.2'><![CDATA[```java
+Locale.setDefault(Locale.ROOT);
+AttributeCollectionResourceBundle.registerAttributeCollectionPackage("dev.javai18n.site");
+
+Map<String, Localizable> parts = Map.of(
+        "sidebar", new Sidebar(),
+        "home", new HomePage(),
+        "demo", new DemoPage());
+
+for (Localizable part : parts.values()) {
+    part.setBundleLocale(Locale.FRENCH);
+    ResourceBundle bundle = part.getResourceBundle();
+    for (String key : bundle.keySet()) {
+        Object value = bundle.getObject(key);
+        // ... le vérifier et le conserver pour le fichier JSON
+    }
+}
+```]]></entry>
+    <entry key='theGenerator.3'>La première ligne compte. Avant de se replier sur le bundle de base, `ResourceBundle` essaie la locale par défaut de la JVM. S'il manquait un bundle à une langue, celle-ci obtiendrait sinon la langue de la machine qui a lancé la construction, au lieu de l'anglais. Régler la locale par défaut sur `Locale.ROOT` rend le résultat identique sur toutes les machines. La [page i18n-core](/fr/libraries/core/) décrit ce repli plus en détail.</entry>
+    <entry key='theGenerator.4'>La deuxième ligne concerne les entrées typées. Par précaution, `i18n-core` ne construit que des classes de paquetages enregistrés avant le chargement d'un bundle qui les utilise.</entry>
+    <entry key='theGenerator.5'>Le programme tourne sur le classpath, avec `i18n-core` pour seule dépendance. Rien n'est à enregistrer : `i18n-core` ajoute la prise en charge de JSON et de XML à la recherche standard de `ResourceBundle` au moyen de `META-INF/services`.</entry>
+    <entry key='howTheSiteReads.heading'>## Comment le site lit les textes</entry>
+    <entry key='howTheSiteReads.1'>Le [fichier JSON](https://github.com/clydegerber/javai18n-site/blob/main/src/generated/site-text.json) contient une entrée par langue, et dans chacune une entrée par partie du site :</entry>
+    <entry key='howTheSiteReads.2'><![CDATA[```json title="src/generated/site-text.json (extrait)"
+{
+  "fr": {
+    "sidebar": {
+      "languageName": "Français",
+      "libraries": "Bibliothèques",
+      "siteName": "javai18n"
+    },
+    "demo": {
+      "builtWith": "Built with",
+      "languageName": "Français",
+      "launch": "Lancer la démo",
+      "siteName": "javai18n"
+    }
+  }
+}
+```]]></entry>
+    <entry key='howTheSiteReads.3'>La [configuration du site](https://github.com/clydegerber/javai18n-site/blob/main/astro.config.mjs) en tire les libellés de la barre latérale et le menu des langues. Le [bandeau d'accueil](https://github.com/clydegerber/javai18n-site/blob/main/src/components/Hero.astro) et [le reste de la page d'accueil](https://github.com/clydegerber/javai18n-site/blob/main/src/components/HomeBody.astro) prennent l'entrée de la langue de la page, tout comme la [ligne d'informations](https://github.com/clydegerber/javai18n-site/blob/main/src/components/LibraryFacts.astro) et la [ligne « Voir aussi »](https://github.com/clydegerber/javai18n-site/blob/main/src/components/SeeAlso.astro) des pages de bibliothèque. Une page qui n'est pas encore traduite affiche la page anglaise et utilise l'entrée anglaise, pour que tout son texte soit dans une seule langue. La [page de démonstration](https://github.com/clydegerber/javai18n-site/blob/main/src/pages/demo/index.astro) contient les textes de toutes les langues et en choisit un dans le navigateur, pour que chaque visiteur la voie dans sa propre langue.</entry>
+    <entry key='howTheSiteReads.4'>Pour modifier l'un de ces textes, on modifie un bundle, on relance le générateur et on versionne les deux. Les bundles des huit langues sont côte à côte, ce qui permet de voir facilement quand une langue n'est plus en phase avec les autres.</entry>
+</properties>

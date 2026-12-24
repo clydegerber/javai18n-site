@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
+<properties>
+    <entry key='title'>お問い合わせ</entry>
+    <entry key='description'>javai18nライブラリの作者と、質問、バグ報告、このサイトの修正、セキュリティ報告の送り先です。</entry>
+    <entry key='intro.1'>javai18nライブラリとこのサイトは、Clyde Gerberが作成し、メンテナンスしています。</entry>
+    <entry key='questionsAndBugReports.heading'>## 質問とバグ報告</entry>
+    <entry key='questionsAndBugReports.1'>ライブラリのリポジトリでissueを作成してください。</entry>
+    <entry key='questionsAndBugReports.3'>issueは公開されるので、同じ疑問を持った次の人が答えを見つけられます。バグの場合は、ライブラリのバージョン、Javaのバージョン、アプリケーションをクラスパスとモジュールパスのどちらで実行しているかがわかると、再現に役立ちます。</entry>
+    <entry key='correctionsToThisSite.heading'>## このサイトの修正</entry>
+    <entry key='correctionsToThisSite.1'>ドキュメントや翻訳の誤りは、[サイトのリポジトリ](https://github.com/clydegerber/javai18n-site)でissueかプルリクエストを作成してください。各ページのソースは`src/content/docs/`にあり、日本語のページは`src/content/docs/ja/`にあります。</entry>
+    <entry key='securityProblems.heading'>## セキュリティの問題</entry>
+    <entry key='securityProblems.1'>セキュリティの問題は公開のissueで報告しないでください。各ライブラリのセキュリティポリシーにあるとおり、GitHubで非公開で報告してください。</entry>
+</properties>

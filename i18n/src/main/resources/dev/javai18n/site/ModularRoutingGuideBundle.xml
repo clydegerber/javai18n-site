@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
+<properties>
+    <entry key='path'>guides/modular-resource-bundle-routing</entry>
+    <entry key='title'>Component-aware ResourceBundle routing in multi-module Java applications</entry>
+    <entry key='description'>How to address two limitations of the locale-variant technique for ResourceBundle lookup across JPMS module boundaries, and why explicit ServiceLoader invocation is required after the fix.</entry>
+    <entry key='outline'>
+        <array>
+            <item>intro.1</item>
+            <item>background.heading</item>
+            <item>background.1</item>
+            <item>background.2</item>
+            <item>background.3</item>
+            <item>background.4</item>
+            <item>twoLimitationsOfThe.heading</item>
+            <item>twoLimitationsOfThe.1</item>
+            <item>twoLimitationsOfThe.2</item>
+            <item>twoLimitationsOfThe.3</item>
+            <item>twoLimitationsOfThe.4</item>
+            <item>twoLimitationsOfThe.5</item>
+            <item>twoLimitationsOfThe.6</item>
+            <item>whatChanged.heading</item>
+            <item>whatChanged.1</item>
+            <item>whatChanged.2</item>
+            <item>whatChanged.3</item>
+            <item>whatChanged.4</item>
+            <item>whatChanged.5</item>
+            <item>whatChanged.6</item>
+            <item>whatChanged.7</item>
+            <item>whatChanged.8</item>
+            <item>whatChanged.9</item>
+            <item>whatChanged.10</item>
+            <item>whatChanged.11</item>
+            <item>whyExplicitServiceLoaderInvocation.heading</item>
+            <item>whyExplicitServiceLoaderInvocation.1</item>
+            <item>whyExplicitServiceLoaderInvocation.2</item>
+            <item>whyExplicitServiceLoaderInvocation.3</item>
+            <item>whyExplicitServiceLoaderInvocation.4</item>
+            <item>whyExplicitServiceLoaderInvocation.5</item>
+            <item>whyExplicitServiceLoaderInvocation.6</item>
+            <item>aNoteOnDesign.heading</item>
+            <item>aNoteOnDesign.1</item>
+            <item>aNoteOnDesign.2</item>
+            <item>aNoteOnDesign.3</item>
+        </array>
+    </entry>
+    <entry key='intro.1'>Gunnar Morling's article [Resource Bundle Lookups in Modular Java Applications](https://www.morling.dev/blog/resource-bundle-lookups-in-modular-java-applications/) describes an elegant technique for routing `ResourceBundle` lookups across JPMS module boundaries. While designing the JPMS module structure for `i18n-core`, I found two aspects of the technique worth reconsidering, and I've documented those changes here. The modified code is available at [https://github.com/clydegerber/modular-resource-bundles/tree/improved-component-routing](https://github.com/clydegerber/modular-resource-bundles/tree/improved-component-routing), if you'd like to follow along.</entry>
+    <entry key='background.heading'>## Background</entry>
+    <entry key='background.1'>Java's `ResourceBundle` API predates the module system, and loading bundles from modules other than the caller's is not straightforward. If module A calls `ResourceBundle.getBundle("com.example.Messages")` and the actual bundle resides in module B, module B must explicitly open its resources to A — or provide them through a service interface.</entry>
+    <entry key='background.2'>Gunnar's article works through this problem in a multi-module golf application. A central `ErrorHandler` class in the `core` module needs to retrieve localized messages that live in separate `greenkeeping` and `tournament` modules. The solution uses two different mechanisms depending on how the application is loaded:</entry>
+    <entry key='background.3'><![CDATA[- **Classpath mode**: `ResourceBundle.Control` (via the `ResourceBundleControlProvider` SPI) intercepts the lookup and redirects it to the appropriate module's internal packages.
+- **Module path mode**: `ResourceBundleProvider` implementations in each module respond to service lookups and return the appropriate bundle.]]></entry>
+    <entry key='background.4'>Both mechanisms are wired together through a single `ErrorHandler.getErrorMessage(String key, UserContext context)` entry point.</entry>
+    <entry key='twoLimitationsOfThe.heading'>## Two limitations of the original technique</entry>
+    <entry key='twoLimitationsOfThe.1'>**1. The resource key is overloaded with a module identifier.**</entry>
+    <entry key='twoLimitationsOfThe.2'>In the original implementation, the caller is expected to pass a key like `"greenkeeping.greenclosed"`, where the `"greenkeeping."` prefix identifies which module owns the message. The `ErrorHandler` extracts that prefix before performing the lookup.</entry>
+    <entry key='twoLimitationsOfThe.3'>This works, but it means the caller must understand the module structure to construct the key correctly. Treating the component identifier as a first-class parameter — `getErrorMessage(String component, String key, UserContext context)` — makes the intent explicit and removes that implicit coupling.</entry>
+    <entry key='twoLimitationsOfThe.4'>**2. The `Locale` variant is repurposed to carry the component identifier.**</entry>
+    <entry key='twoLimitationsOfThe.5'>Java's `Locale` has three parts: language, country, and *variant*. The variant is intended for distinctions like script (Cyrillic vs. Latin) or regional dialect. In the original technique, the component identifier is encoded into the variant — for example, `new Locale("en", "US", "greenkeeping")` — so that `ResourceBundle.Control` implementations can extract it during lookup.</entry>
+    <entry key='twoLimitationsOfThe.6'>This is clever, but it occupies a field that may genuinely be needed for its intended purpose. An application that also needs locale variants for script selection would have a conflict.</entry>
+    <entry key='whatChanged.heading'>## What changed</entry>
+    <entry key='whatChanged.1'>The changes are in two commits on the `improved-component-routing` branch.</entry>
+    <entry key='whatChanged.2'>**Commit 1 — Introduce the `component` parameter**</entry>
+    <entry key='whatChanged.3'>`ErrorHandler.getErrorMessage()` now takes an explicit `component` argument:</entry>
+    <entry key='whatChanged.4'><![CDATA[```java
+public String getErrorMessage(String component, String key, UserContext context)
+```]]></entry>
+    <entry key='whatChanged.5'>The bundle base name is composed from the component:</entry>
+    <entry key='whatChanged.6'><![CDATA[```java
+String bundleName = "dev.morling.links." + component + ".LinksMessages";
+```]]></entry>
+    <entry key='whatChanged.7'>The locale is used only to select the language — the variant is no longer set.</entry>
+    <entry key='whatChanged.8'>**Commit 2 — Simplify the providers and control**</entry>
+    <entry key='whatChanged.9'>Since the bundle name now identifies the component, the providers and controls no longer need to extract a component from the locale variant. They simply redirect the lookup from the public bundle name to the module's internal package:</entry>
+    <entry key='whatChanged.10'><![CDATA[- `GreenKeepingMessagesProvider.getBundle()` and `TournamentMessagesProvider.getBundle()` replace `.LinksMessages` with `.internal.LinksMessages` in the base name.
+- `LinksMessagesControl.toBundleName()` does the same for the classpath case.]]></entry>
+    <entry key='whatChanged.11'>The message key lookup uses `component + "." + key` to match the existing properties file format (e.g., `greenkeeping.greenclosed`).</entry>
+    <entry key='whyExplicitServiceLoaderInvocation.heading'>## Why explicit `ServiceLoader` invocation is required in module mode</entry>
+    <entry key='whyExplicitServiceLoaderInvocation.1'>This is the most important — and least obvious — consequence of the change.</entry>
+    <entry key='whyExplicitServiceLoaderInvocation.2'>In the original implementation, `ErrorHandler` calls `ResourceBundle.getBundle("dev.morling.links.core.LinksMessages")`. When this call is made from a named module, the JDK applies a naming convention to derive a service interface: it inserts `.spi.` before the last element of the bundle name and appends `Provider`, yielding `dev.morling.links.core.spi.LinksMessagesProvider`. It then consults the `ServiceLoader` for implementations of that interface automatically — no explicit `ServiceLoader` call is needed in `ErrorHandler`.</entry>
+    <entry key='whyExplicitServiceLoaderInvocation.3'>After the change, the bundle name becomes `dev.morling.links.greenkeeping.LinksMessages`. Applying the same convention yields `dev.morling.links.greenkeeping.spi.LinksMessagesProvider`. No provider implements that interface, so the implicit lookup finds nothing.</entry>
+    <entry key='whyExplicitServiceLoaderInvocation.4'>The providers implementing `dev.morling.links.core.spi.LinksMessagesProvider` are still available, but the JDK's automatic mechanism no longer connects them to the new bundle name. The fix is to call `ServiceLoader` explicitly in the module-path version of `ErrorHandler`:</entry>
+    <entry key='whyExplicitServiceLoaderInvocation.5'><![CDATA[```java
+for (LinksMessagesProvider provider : ServiceLoader.load(LinksMessagesProvider.class)) {
+    ResourceBundle bundle = provider.getBundle(bundleName, context.getLocale());
+    if (bundle != null) {
+        return "[User: " + context.getName() + "] " + bundle.getString(component + "." + key);
+    }
+}
+```]]></entry>
+    <entry key='whyExplicitServiceLoaderInvocation.6'><![CDATA[<Aside type="note">
+One might ask: why not have each module publish its own `LinksMessagesProvider` interface (e.g., `dev.morling.links.greenkeeping.spi.LinksMessagesProvider`) and restore the implicit JDK lookup? The answer is that the `core` module would have to declare `uses dev.morling.links.greenkeeping.spi.LinksMessagesProvider`, which requires it to also `requires` the `greenkeeping` module. But `greenkeeping` already `requires` `core` — a circular dependency. A single shared provider interface defined in `core` is the right approach.
+</Aside>]]></entry>
+    <entry key='aNoteOnDesign.heading'>## A note on design responsibility</entry>
+    <entry key='aNoteOnDesign.1'>The changes described here address the two limitations without altering the overall architecture: a central `ErrorHandler` in `core` reaches into the `greenkeeping` and `tournament` modules to retrieve translated messages.</entry>
+    <entry key='aNoteOnDesign.2'>It is worth asking whether that central reach-back is itself the right design. An alternative would give each module responsibility for producing its own translated messages. The `core` module would provide common formatting, logging, and any translation of shared elements (such as the `"[User: X]"` prefix), while each component module would expose a method to retrieve its own error messages in the appropriate locale. This inverts the dependency: instead of `core` pulling from the modules, the caller assembles the final message from components.</entry>
+    <entry key='aNoteOnDesign.3'>Whether this design is preferable depends on how much control the central component needs over the final message format. But if the goal is to keep modules genuinely self-contained, it is worth considering.</entry>
+</properties>

@@ -25,3 +25,6 @@ dist
 
 # site text generator build output
 i18n/target/
+
+# the pages, written from the bundles in i18n/ by doc-pages.mjs
+src/content/docs/

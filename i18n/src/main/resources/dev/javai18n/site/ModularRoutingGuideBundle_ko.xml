@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
+<properties>
+    <entry key='title'>멀티 모듈 Java 애플리케이션에서 컴포넌트 인식 ResourceBundle 라우팅</entry>
+    <entry key='description'>JPMS 모듈 경계를 넘는 ResourceBundle 조회에서 로케일 변형 기법의 두 가지 한계를 해결하는 방법, 그리고 수정 후 명시적 ServiceLoader 호출이 필요한 이유.</entry>
+    <entry key='intro.1'>Gunnar Morling의 글 [Resource Bundle Lookups in Modular Java Applications](https://www.morling.dev/blog/resource-bundle-lookups-in-modular-java-applications/)은 JPMS 모듈 경계를 넘어 `ResourceBundle` 조회를 라우팅하는 우아한 기법을 소개합니다. `i18n-core`의 JPMS 모듈 구조를 설계하면서, 이 기법에서 재고할 만한 두 가지 측면을 발견했고, 그 변경 사항을 여기에 정리했습니다. 수정된 코드는 [https://github.com/clydegerber/modular-resource-bundles/tree/improved-component-routing](https://github.com/clydegerber/modular-resource-bundles/tree/improved-component-routing)에서 확인할 수 있습니다.</entry>
+    <entry key='background.heading'>## 배경</entry>
+    <entry key='background.1'>Java의 `ResourceBundle` API는 모듈 시스템보다 앞서 만들어졌으며, 호출자의 모듈이 아닌 다른 모듈에서 번들을 로드하는 것은 간단하지 않습니다. 모듈 A가 `ResourceBundle.getBundle("com.example.Messages")`를 호출하고 실제 번들이 모듈 B에 있다면, 모듈 B는 자신의 리소스를 A에 명시적으로 열어주거나 서비스 인터페이스를 통해 제공해야 합니다.</entry>
+    <entry key='background.2'>Gunnar의 글은 멀티 모듈 골프 애플리케이션을 통해 이 문제를 다룹니다. `core` 모듈의 중앙 `ErrorHandler` 클래스가 `greenkeeping`과 `tournament`라는 별도 모듈에 존재하는 지역화된 메시지를 가져와야 합니다. 해결책은 애플리케이션이 로드되는 방식에 따라 두 가지 메커니즘을 사용합니다:</entry>
+    <entry key='background.3'><![CDATA[- **클래스패스 모드**: `ResourceBundle.Control`(`ResourceBundleControlProvider` SPI를 통해)이 조회를 가로채 적절한 모듈의 내부 패키지로 리디렉션합니다.
+- **모듈 패스 모드**: 각 모듈의 `ResourceBundleProvider` 구현체가 서비스 조회에 응답하여 적절한 번들을 반환합니다.]]></entry>
+    <entry key='background.4'>두 메커니즘은 단일 `ErrorHandler.getErrorMessage(String key, UserContext context)` 진입점을 통해 연결됩니다.</entry>
+    <entry key='twoLimitationsOfThe.heading'>## 기존 기법의 두 가지 한계</entry>
+    <entry key='twoLimitationsOfThe.1'>**1. 리소스 키에 모듈 식별자가 혼재합니다.**</entry>
+    <entry key='twoLimitationsOfThe.2'>기존 구현에서 호출자는 `"greenkeeping.greenclosed"`와 같은 키를 전달해야 하며, 여기서 `"greenkeeping."` 접두사는 해당 메시지를 소유한 모듈을 식별합니다. `ErrorHandler`는 조회를 수행하기 전에 그 접두사를 추출합니다.</entry>
+    <entry key='twoLimitationsOfThe.3'>이 방식은 동작하지만, 호출자가 키를 올바르게 구성하기 위해 모듈 구조를 이해해야 한다는 것을 의미합니다. 컴포넌트 식별자를 일급 매개변수로 처리하면 — `getErrorMessage(String component, String key, UserContext context)` — 의도가 명확해지고 그 암묵적인 결합이 제거됩니다.</entry>
+    <entry key='twoLimitationsOfThe.4'>**2. `Locale` 변형이 컴포넌트 식별자를 전달하는 용도로 전용됩니다.**</entry>
+    <entry key='twoLimitationsOfThe.5'>Java의 `Locale`은 세 부분으로 구성됩니다: 언어, 국가, 그리고 *변형(variant)*. 변형은 스크립트(키릴 문자 vs. 라틴 문자)나 지역 방언 같은 구분을 위한 것입니다. 기존 기법에서는 컴포넌트 식별자를 변형에 인코딩합니다 — 예를 들어 `new Locale("en", "US", "greenkeeping")` — 그래야 `ResourceBundle.Control` 구현체가 조회 중에 이를 추출할 수 있습니다.</entry>
+    <entry key='twoLimitationsOfThe.6'>이 방법은 영리하지만, 본래의 목적에 실제로 필요할 수 있는 필드를 점유합니다. 스크립트 선택을 위한 로케일 변형도 필요한 애플리케이션이라면 충돌이 발생할 것입니다.</entry>
+    <entry key='whatChanged.heading'>## 변경된 내용</entry>
+    <entry key='whatChanged.1'>변경 사항은 `improved-component-routing` 브랜치의 두 커밋에 담겨 있습니다.</entry>
+    <entry key='whatChanged.2'>**커밋 1 — `component` 매개변수 도입**</entry>
+    <entry key='whatChanged.3'>`ErrorHandler.getErrorMessage()`는 이제 명시적인 `component` 인자를 받습니다:</entry>
+    <entry key='whatChanged.5'>번들 기본 이름은 컴포넌트로부터 구성됩니다:</entry>
+    <entry key='whatChanged.7'>로케일은 언어 선택에만 사용되며, 변형은 더 이상 설정하지 않습니다.</entry>
+    <entry key='whatChanged.8'>**커밋 2 — 프로바이더와 컨트롤 단순화**</entry>
+    <entry key='whatChanged.9'>번들 이름이 이제 컴포넌트를 식별하기 때문에, 프로바이더와 컨트롤은 더 이상 로케일 변형에서 컴포넌트를 추출할 필요가 없습니다. 단순히 공개 번들 이름에서 모듈의 내부 패키지로 조회를 리디렉션합니다:</entry>
+    <entry key='whatChanged.10'><![CDATA[- `GreenKeepingMessagesProvider.getBundle()`과 `TournamentMessagesProvider.getBundle()`은 기본 이름에서 `.LinksMessages`를 `.internal.LinksMessages`로 교체합니다.
+- `LinksMessagesControl.toBundleName()`은 클래스패스 케이스에 동일한 작업을 수행합니다.]]></entry>
+    <entry key='whatChanged.11'>메시지 키 조회는 기존 프로퍼티 파일 형식(예: `greenkeeping.greenclosed`)에 맞추기 위해 `component + "." + key`를 사용합니다.</entry>
+    <entry key='whyExplicitServiceLoaderInvocation.heading'>## 모듈 모드에서 명시적 `ServiceLoader` 호출이 필요한 이유</entry>
+    <entry key='whyExplicitServiceLoaderInvocation.1'>이것이 변경의 가장 중요하고 — 가장 덜 명확한 — 결과입니다.</entry>
+    <entry key='whyExplicitServiceLoaderInvocation.2'>기존 구현에서 `ErrorHandler`는 `ResourceBundle.getBundle("dev.morling.links.core.LinksMessages")`를 호출합니다. 이 호출이 네임드 모듈에서 이루어지면, JDK는 명명 규칙을 적용해 서비스 인터페이스를 도출합니다: 번들 이름의 마지막 요소 앞에 `.spi.`를 삽입하고 `Provider`를 추가하여 `dev.morling.links.core.spi.LinksMessagesProvider`를 만듭니다. 그런 다음 자동으로 해당 인터페이스의 구현체를 위해 `ServiceLoader`를 참조합니다 — `ErrorHandler`에서 명시적인 `ServiceLoader` 호출이 필요하지 않습니다.</entry>
+    <entry key='whyExplicitServiceLoaderInvocation.3'>변경 후 번들 이름은 `dev.morling.links.greenkeeping.LinksMessages`가 됩니다. 동일한 규칙을 적용하면 `dev.morling.links.greenkeeping.spi.LinksMessagesProvider`가 나옵니다. 이 인터페이스를 구현하는 프로바이더가 없으므로, 암묵적인 조회는 아무것도 찾지 못합니다.</entry>
+    <entry key='whyExplicitServiceLoaderInvocation.4'>`dev.morling.links.core.spi.LinksMessagesProvider`를 구현하는 프로바이더는 여전히 사용 가능하지만, JDK의 자동 메커니즘은 더 이상 이들을 새 번들 이름에 연결하지 않습니다. 해결책은 모듈 패스 버전의 `ErrorHandler`에서 `ServiceLoader`를 명시적으로 호출하는 것입니다:</entry>
+    <entry key='whyExplicitServiceLoaderInvocation.6'><![CDATA[<Aside type="note">
+이런 질문을 할 수 있습니다: 각 모듈이 자체 `LinksMessagesProvider` 인터페이스(예: `dev.morling.links.greenkeeping.spi.LinksMessagesProvider`)를 게시하고 암묵적 JDK 조회를 복원하면 어떨까요? 그 답은, `core` 모듈이 `uses dev.morling.links.greenkeeping.spi.LinksMessagesProvider`를 선언해야 하고, 이는 `greenkeeping` 모듈도 `requires`해야 한다는 것입니다. 그런데 `greenkeeping`은 이미 `core`를 `requires`하고 있어 — 순환 의존성이 발생합니다. `core`에 정의된 단일 공유 프로바이더 인터페이스가 올바른 접근 방식입니다.
+</Aside>]]></entry>
+    <entry key='aNoteOnDesign.heading'>## 설계 책임에 관한 고찰</entry>
+    <entry key='aNoteOnDesign.1'>여기서 설명한 변경 사항은 전체 아키텍처를 변경하지 않고 두 가지 한계를 해결합니다: `core`의 중앙 `ErrorHandler`가 번역된 메시지를 가져오기 위해 `greenkeeping`과 `tournament` 모듈에 접근합니다.</entry>
+    <entry key='aNoteOnDesign.2'>그 중앙 집중식 접근 방식 자체가 올바른 설계인지 물어볼 가치가 있습니다. 대안적인 접근 방식은 각 모듈이 자체 번역 메시지를 생성할 책임을 갖도록 하는 것입니다. `core` 모듈은 공통 포맷팅, 로깅, 그리고 공유 요소(`"[User: X]"` 접두사 등)의 번역을 제공하고, 각 컴포넌트 모듈은 적절한 로케일로 자체 오류 메시지를 가져오는 메서드를 노출합니다. 이는 의존성을 역전시킵니다: `core`가 모듈에서 가져오는 대신, 호출자가 컴포넌트로부터 최종 메시지를 조합합니다.</entry>
+    <entry key='aNoteOnDesign.3'>이 설계가 바람직한지는 중앙 컴포넌트가 최종 메시지 형식에 얼마나 많은 통제권을 가져야 하는지에 달려 있습니다. 하지만 모듈을 진정으로 자급자족하도록 유지하는 것이 목표라면, 고려해볼 가치가 있습니다.</entry>
+</properties>

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
+<properties>
+    <entry key='title'>このサイトでのi18n-coreの使い方</entry>
+    <entry key='description'>このサイトのインターフェースのテキストは、ホームページの紹介文からサイドバー、デモページまで、i18n-coreのリソースバンドルから来ています。バンドルの継承とロケールのフォールバックの実例です。</entry>
+    <entry key='intro.1'>このサイトは、Astroで構築した8言語の静的サイトです。インターフェースのテキストは`i18n-core`のリソースバンドルから来ています。ホームページ全体、サイドバーのグループ名、言語メニュー、各ライブラリページの冒頭にある情報行と末尾の「関連項目」の行、そして[ブラウザで動くデモ](/demo/?lang=ja)のページのすべてのテキストです。依存関係のコード例に出てくるライブラリのバージョンもバンドルから来ています。ドキュメントページは見出し、コード例、リンクを含む完結した文書なので、各ページを言語ごとに1つずつ用意しています。これは、サイトの土台であるフレームワークStarlightが翻訳ページを管理する方法です。</entry>
+    <entry key='intro.2'>静的サイトは読まれるときにJavaを実行しないので、バンドルはサイトのビルド時に読み込みます。小さなJavaプログラムが、サイトの各部分を順に各言語に設定し、`i18n-core`を通してテキストを読み取り、すべてを1つのJSONファイル（`src/generated/site-text.json`）に書き出します。Astroのビルドはこのファイルをインポートします。プログラムは作者のマシンで実行し、出力はコミットするので、サイトをビルドするサーバーにJavaは必要ありません。</entry>
+    <entry key='intro.3'>サイトのソースは[GitHub](https://github.com/clydegerber/javai18n-site)にあります。このガイドのコードはそこにあるファイルを簡略化したもので、以下のリンクから完全なものを見られます。</entry>
+    <entry key='oneClassForEach.heading'>## サイトの部分ごとに1つのクラス</entry>
+    <entry key='oneClassForEach.1'>テキストを持つサイトの各部分は`Localizable`クラスです。各部分は共通の基底クラスを持つので、共有のテキストは1つのバンドルにまとまります。[各部分のクラス](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/java/dev/javai18n/site)を要約すると次のようになります。</entry>
+    <entry key='oneClassForEach.3'>各クラスのバンドルはクラス名に`Bundle`を付けた名前で、同じパッケージのクラスの隣に置きます。[バンドル](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/resources/dev/javai18n/site)は`i18n/`フォルダーにあります。</entry>
+    <entry key='oneClassForEach.5'>言語の接尾辞がないバンドルが基底バンドルで、英語のテキストを持ちます。各言語には専用の`Sidebar`、`HomePage`、`LibraryPage`、`DemoPage`のバンドルがあります。`SiteText`は各部分が共有するテキストを持ちます。サイト名はどの言語でも同じなので、基底バンドルにだけあります。各言語のバンドルは、言語メニューのためにその言語の名前を加えます。</entry>
+    <entry key='oneClassForEach.7'><![CDATA[```json title="SiteTextBundle_ja.json"
+{
+  "languageName": "日本語"
+}
+```]]></entry>
+    <entry key='inheritanceSharedStringsIn.heading'>## 継承：共有のテキストを1か所に</entry>
+    <entry key='inheritanceSharedStringsIn.1'>デモページはブラウザのタブのタイトルにサイト名を表示しますが、`DemoPageBundle.json`にはサイト名がありません。`DemoPage`は`SiteText`を継承しているので、そのバンドルは`SiteTextBundle.json`のすべてのキーも見つけます。サブクラスのバンドルには独自のテキストだけを置き、残りはクラス階層の上から取得します。</entry>
+    <entry key='localeFallbackWhatA.heading'>## ロケールのフォールバック：言語が省いたもの</entry>
+    <entry key='localeFallbackWhatA.1'>デモページは、ブラウザでJavaを実行するCheerpJを「Built with CheerpJ」という言葉で紹介しています。この表記はCheerpJが求めるものなので、どの言語でも英語のままです。そのため`"builtWith"`は基底バンドルにだけあります。</entry>
+    <entry key='localeFallbackWhatA.2'><![CDATA[```json title="DemoPageBundle.json（抜粋）"
+{
+  "launch": "Launch the demo",
+  "builtWith": "Built with"
+}
+```]]></entry>
+    <entry key='localeFallbackWhatA.3'><![CDATA[```json title="DemoPageBundle_ja.json（抜粋）"
+{
+  "launch": "デモを起動"
+}
+```]]></entry>
+    <entry key='localeFallbackWhatA.4'>デモページが日本語に設定されると、`launch`は日本語のバンドルから取得されます。`builtWith`はそこにないので、検索は基底バンドルにフォールバックして英語のテキストを見つけます。翻訳しないテキストを各言語にコピーする必要はありません。</entry>
+    <entry key='localeFallbackWhatA.5'>`Libraries`はこれをさらに推し進めています。そのテキストは各ライブラリのバージョンや必要なJavaのバージョンなど、どの言語でも同じ情報なので、基底バンドルしかなく、すべての言語がそこにフォールバックします。ホームページとライブラリページの依存関係のコード例はここから組み立てるので、新しいリリースでは、すべての言語のすべてのページではなく、1つのファイルの1行を変えるだけで済みます。</entry>
+    <entry key='localeFallbackWhatA.6'>中国語は2つ目の種類のフォールバックを示します。サイトの中国語ページは`zh-CN`とされていますが、バンドルは`_zh`という名前です。`zh_CN`を求められた検索は`_zh_CN`のバンドルを見つけられず、`_zh`のバンドルにフォールバックします。標準の`ResourceBundle`と同じ動作です。</entry>
+    <entry key='typedEntriesOneCard.heading'>## 型付きエントリ：1枚のカードに1つのキー</entry>
+    <entry key='typedEntriesOneCard.1'>バンドルのエントリーは文字列でなくてもかまいません。`i18n-core`のJSONバンドルでは、`"type"`でクラスを指定したオブジェクトがそのクラスのインスタンスになり、オブジェクトの各属性を`AttributeCollection.setAttribute()`で受け取ります。ホームページの機能カードはそれぞれ、タイトルと本文を持つ[`Feature`](https://github.com/clydegerber/javai18n-site/blob/main/i18n/src/main/java/dev/javai18n/site/Feature.java)です。</entry>
+    <entry key='typedEntriesOneCard.2'><![CDATA[```json title="HomePageBundle_ja.json （抜粋）"
+{
+  "features.perWindow": {
+    "type": "dev.javai18n.site.Feature",
+    "title": "ウィンドウごとのロケール",
+    "text": "ロケールはJVMではなく各…"
+  }
+}
+```]]></entry>
+    <entry key='typedEntriesOneCard.3'>各ライブラリの情報は[`Library`](https://github.com/clydegerber/javai18n-site/blob/main/i18n/src/main/java/dev/javai18n/site/Library.java)で、プロジェクトの表の列見出しはJSONの配列です。`i18n-core`はこれを`String[]`として返します。</entry>
+    <entry key='typedEntriesOneCard.4'><![CDATA[```json title="LibrariesBundle.json （抜粋）"
+{
+  "icui18n": {
+    "type": "dev.javai18n.site.Library",
+    "requires": "C++20 · ICU4C · CMake 3.21+",
+    "summary": "C++20, ICU4C"
+  }
+}
+```]]></entry>
+    <entry key='typedEntriesOneCard.5'>型付きエントリは丸ごと解決されます。ある言語のバンドルにそのエントリーがあれば、すべての属性がそのバンドルから取られ、欠けている属性は英語の値ではなく`null`になります。そのため型付きエントリは、カードのタイトルと本文のように、常にそろって使う部分を持つものに向いています。インストール手順のように、ページの同じセクションにあるだけのテキストは、別々のキーのままにしています。</entry>
+    <entry key='typedEntriesOneCard.6'>`Feature`と`Library`は、それぞれ必須の属性を定めています。エントリーにそれが欠けていたり、型が知らない属性があったりすると、ジェネレーターは言語とキーを示すエラーで停止します。この確認がなければ、ページのその場所には何も表示されず、誰も気づきません。</entry>
+    <entry key='theGenerator.heading'>## ジェネレーター</entry>
+    <entry key='theGenerator.1'>JSONファイルを書き出すプログラムは、各オブジェクトのロケールを設定し、バンドルのチェーンが提供するすべてのキーをコピーします。`keySet()`はチェーン全体を対象にするので、継承したキーやフォールバックで得たキーも含まれます。[`GenerateSiteText`](https://github.com/clydegerber/javai18n-site/blob/main/i18n/src/main/java/dev/javai18n/site/GenerateSiteText.java)が行うJSONの書き出しを省くと、概略は次のとおりです。</entry>
+    <entry key='theGenerator.2'><![CDATA[```java
+Locale.setDefault(Locale.ROOT);
+AttributeCollectionResourceBundle.registerAttributeCollectionPackage("dev.javai18n.site");
+
+Map<String, Localizable> parts = Map.of(
+        "sidebar", new Sidebar(),
+        "home", new HomePage(),
+        "demo", new DemoPage());
+
+for (Localizable part : parts.values()) {
+    part.setBundleLocale(Locale.JAPANESE);
+    ResourceBundle bundle = part.getResourceBundle();
+    for (String key : bundle.keySet()) {
+        Object value = bundle.getObject(key);
+        // ... 確認してJSONファイル用に集める
+    }
+}
+```]]></entry>
+    <entry key='theGenerator.3'>最初の行が重要です。`ResourceBundle`は基底バンドルにフォールバックする前に、JVMのデフォルトロケールを試します。ある言語のバンドルが欠けていると、英語ではなく、ビルドを実行したマシンの言語になってしまいます。デフォルトを`Locale.ROOT`にすれば、どのマシンでも出力が同じになります。このフォールバックについては[i18n-coreのページ](/ja/libraries/core/)で詳しく説明しています。</entry>
+    <entry key='theGenerator.4'>2行目は型付きエントリのためです。安全のため、`i18n-core`は、それを使うバンドルが読み込まれる前に登録されたパッケージのクラスしか生成しません。</entry>
+    <entry key='theGenerator.5'>プログラムはクラスパス上で動き、依存関係は`i18n-core`だけです。登録するものはありません。`i18n-core`は`META-INF/services`を通して、標準の`ResourceBundle`の検索にJSONとXMLのサポートを加えます。</entry>
+    <entry key='howTheSiteReads.heading'>## サイトがテキストを読み込む方法</entry>
+    <entry key='howTheSiteReads.1'>[JSONファイル](https://github.com/clydegerber/javai18n-site/blob/main/src/generated/site-text.json)には言語ごとに1つのエントリーがあり、その中にサイトの部分ごとのエントリーがあります。</entry>
+    <entry key='howTheSiteReads.2'><![CDATA[```json title="src/generated/site-text.json（抜粋）"
+{
+  "ja": {
+    "sidebar": {
+      "languageName": "日本語",
+      "libraries": "ライブラリ",
+      "siteName": "javai18n"
+    },
+    "demo": {
+      "builtWith": "Built with",
+      "languageName": "日本語",
+      "launch": "デモを起動",
+      "siteName": "javai18n"
+    }
+  }
+}
+```]]></entry>
+    <entry key='howTheSiteReads.3'>[サイトの設定](https://github.com/clydegerber/javai18n-site/blob/main/astro.config.mjs)は、このファイルからサイドバーのラベルと言語メニューを組み立てます。ホームページの[冒頭部分](https://github.com/clydegerber/javai18n-site/blob/main/src/components/Hero.astro)と[それ以降の部分](https://github.com/clydegerber/javai18n-site/blob/main/src/components/HomeBody.astro)は、ページの言語のエントリーを使います。ライブラリページの[情報行](https://github.com/clydegerber/javai18n-site/blob/main/src/components/LibraryFacts.astro)と[「関連項目」の行](https://github.com/clydegerber/javai18n-site/blob/main/src/components/SeeAlso.astro)も同じです。まだ翻訳されていないページは英語のページを表示し、英語のエントリーを使うので、テキストはすべて1つの言語になります。[デモページ](https://github.com/clydegerber/javai18n-site/blob/main/src/pages/demo/index.astro)はすべての言語のテキストを含み、ブラウザで1つを選ぶので、訪問者は自分の言語でページを見られます。</entry>
+    <entry key='howTheSiteReads.4'>これらのテキストを変更するには、バンドルを編集し、ジェネレーターを再実行して、両方をコミットします。8言語のバンドルが並んでいるので、ある言語がほかの言語とずれていればすぐにわかります。</entry>
+</properties>

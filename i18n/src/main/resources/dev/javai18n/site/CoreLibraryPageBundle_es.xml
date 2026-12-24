@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
+<properties>
+    <entry key='description'>La biblioteca base: las interfaces Localizable y Resourceful, bundles que pueden seguir la jerarquía de clases, el mismo código en el classpath o en el module path, eventos de cambio de configuración regional, registro localizado y bundles JSON y XML con entradas tipadas. Java 17+.</entry>
+    <entry key='intro.1'>La biblioteca `i18n-core` está diseñada en torno a dos interfaces, `Localizable` y `Resourceful`, unidas por `Resource`. A su alrededor ofrece bundles que pueden seguir la jerarquía de clases, el mismo código en el classpath o en el module path, eventos de cambio de configuración regional, un `System.Logger` localizado y bundles JSON y XML con entradas tipadas. No depende de ninguna interfaz gráfica y funciona en cualquier aplicación Java.</entry>
+    <entry key='localizableResourceAndResourceful.heading'>## Localizable, Resource y Resourceful</entry>
+    <entry key='localizable.1'>La interfaz `Localizable` la implementan los objetos que tienen una configuración regional y un bundle de recursos. `setBundleLocale()` cambia la configuración regional y envía un `LocaleEvent` a cada `LocaleEventListener` registrado. `getResourceBundle()` devuelve el bundle de la configuración regional actual, y `getAvailableLocales()` enumera las configuraciones regionales que admite el objeto.</entry>
+    <entry key='localizable.2'>La interfaz usa `getBundleLocale` / `setBundleLocale` (no `getLocale` / `setLocale`) para no chocar con métodos existentes de `java.awt.Component` y de otras clases base habituales.</entry>
+    <entry key='resource.1'>Un `Resource` nombra una entrada del bundle de un objeto `Localizable` emparejando el objeto con una clave. `getString()`, `getStringArray()` y `getObject()` buscan la clave en el bundle de la fuente para su configuración regional actual, de modo que el mismo `Resource` devuelve contenido nuevo cuando cambia la configuración regional de la fuente.</entry>
+    <entry key='resourceful.1'>La interfaz `Resourceful` la implementan los objetos que toman su contenido de un `Resource`. Tiene dos métodos, `getResource()` y `setResource()`. Una implementación suele escuchar los eventos de configuración regional de la fuente de su recurso y recargar su contenido cuando llega uno. Las clases `Resourceful` de i18n-swing e i18n-fx lo hacen en el hilo de interfaz del toolkit.</entry>
+    <entry key='bundleInheritance.heading'>## Herencia de bundles</entry>
+    <entry key='bundleInheritance.1'>La herencia de bundles es opcional. Una clase que implementa `Localizable` por sí misma puede devolver el `ResourceBundle` que quiera. Una clase que incorpora un `LocalizationDelegate` y le reenvía los métodos de la interfaz, o que extiende `LocalizableImpl`, que lo hace por usted, obtiene bundles que siguen la jerarquía de clases.</entry>
+    <entry key='bundleInheritance.2'>El nombre del bundle de una clase se forma añadiendo un sufijo designado a su nombre de clase completo. El sufijo se fija en `AssociativeResourceBundleLocator`, y el control y el provider que incluye la biblioteca usan el valor predeterminado, `Bundle`, así que el bundle de `com.example.Invoice` es `com/example/InvoiceBundle`. Para resolver una clave, el delegado sube desde la clase concreta por cada superclase `Localizable` y construye una cadena de `NestedResourceBundle`. El bundle de una subclase solo necesita las entradas que redefine. Cualquier otra clave se busca en el bundle de la clase padre:</entry>
+    <entry key='bundleInheritance.3'><![CDATA[```java
+class Report extends LocalizableImpl {}   // ReportBundle.json:  title, footer
+class Invoice extends Report {}           // InvoiceBundle.json: title
+
+ResourceBundle bundle = new Invoice().getResourceBundle();
+bundle.getString("title");    // de InvoiceBundle
+bundle.getString("footer");   // de ReportBundle
+```]]></entry>
+    <entry key='bundleInheritance.4'>En cada nivel, la búsqueda prueba primero las configuraciones regionales de respaldo. Para `Locale.CANADA_FRENCH` busca `InvoiceBundle_fr_CA`, `InvoiceBundle_fr` e `InvoiceBundle` antes de subir a `ReportBundle`, igual que una llamada a un método se resuelve en la clase más específica que lo define.</entry>
+    <entry key='bundleInheritance.5'>Como `ResourceBundle.getBundle`, la búsqueda prueba también la configuración regional predeterminada de la JVM, `Locale.getDefault()`. En cada nivel, si no existe ningún bundle para la configuración regional pedida ni para sus configuraciones padre, aparte del bundle base, prueba los bundles de la configuración predeterminada antes del bundle base. Con una configuración predeterminada `en_US`, un `Invoice` configurado con `Locale.GERMANY` usa `InvoiceBundle_en_US` si existe y no hay ningún `InvoiceBundle_de`. Como la configuración predeterminada depende de la máquina en que se ejecuta la JVM, la misma aplicación puede dar resultados distintos en máquinas distintas. Para que los bundles base sean siempre el último recurso, llame a `Locale.setDefault(Locale.ROOT)` al arrancar o proporcione un bundle para cada configuración regional que admita.</entry>
+    <entry key='classPathAndModule.heading'>## Classpath y module path</entry>
+    <entry key='classPathAndModule.1'>Las mismas clases `Localizable` y los mismos archivos de bundle funcionan tanto si la aplicación se ejecuta en el classpath como si lo hace como módulos JPMS. Solo cambian las declaraciones de despliegue.</entry>
+    <entry key='classPathAndModule.2'>**En el classpath** no hay nada más que declarar. La biblioteca `i18n-core` registra un `ResourceBundleControlProvider` mediante `META-INF/services`, así que la búsqueda estándar de `ResourceBundle` ya entiende los bundles JSON y XML.</entry>
+    <entry key='classPathAndModule.3'>**En el module path**, el JDK solo encuentra los bundles de un módulo a través de servicios `ResourceBundleProvider`. Para cada clase `Localizable`, declare una interfaz de provider y añádala a `module-info.java`. Una sola clase puede implementar todas las interfaces de provider del módulo:</entry>
+    <entry key='classPathAndModule.6'>En el module path, cada módulo registra además un único `GetResourceBundleCallback` antes de cargar su primer bundle. En el classpath todas las clases comparten un único módulo sin nombre, al que sirve el callback propio de la biblioteca `i18n-core`. Como los bundles siguen la jerarquía de clases, una clase de su módulo puede extender una de i18n-swing o i18n-fx, y el bundle de cada nivel se carga desde el módulo al que pertenece.</entry>
+    <entry key='classPathAndModule.7'>Las bibliotecas i18n-core, i18n-swing e i18n-fx ejecutan sus suites de pruebas completas en ambos modos antes de cada versión.</entry>
+    <entry key='localeChangeEvents.heading'>## Eventos de cambio de configuración regional</entry>
+    <entry key='localeChangeEvents.1'>Llamar a `setBundleLocale()` en cualquier `Localizable` envía un `LocaleEvent` a cada uno de sus listeners:</entry>
+    <entry key='localeChangeEvents.2'><![CDATA[```java
+report.addLocaleEventListener(event -> {
+    Locale locale = event.getLocalizableSource().getBundleLocale();
+    System.out.println("Report locale is now " + locale.getDisplayName());
+});
+
+report.setBundleLocale(Locale.JAPAN);   // notifica a cada listener
+```]]></entry>
+    <entry key='localeChangeEvents.3'>Los listeners se llaman de forma síncrona, en el hilo que llamó a `setBundleLocale()`. Las clases `Resourceful` de i18n-swing e i18n-fx trasladan sus actualizaciones al hilo de interfaz del toolkit; los demás listeners deben encargarse de ello por su cuenta.</entry>
+    <entry key='localizedLogging.heading'>## Registro localizado</entry>
+    <entry key='localizedLogging.1'>`LocalizableLogger` implementa a la vez `System.Logger` y `Localizable`. Sus mensajes de registro son claves de su bundle de recursos, así que la salida se escribe en la configuración regional del logger, y llamar a `setBundleLocale()` la cambia.</entry>
+    <entry key='localizedLogging.2'>Para registrar sus propios mensajes, cree una subclase en su módulo y dele un bundle. El bundle de la subclase hereda los mensajes del framework, igual que cualquier bundle hereda de su clase padre:</entry>
+    <entry key='localizedLogging.6'>`SwingLogger` de i18n-swing y `FXLogger` de i18n-fx están construidos así.</entry>
+    <entry key='jSONAndXMLBundles.heading'>## Bundles JSON y XML</entry>
+    <entry key='bundleFormats.heading'>### Formatos de bundle</entry>
+    <entry key='bundleFormats.1'>Para cada clase, la biblioteca busca su bundle en cuatro formatos, en este orden:</entry>
+    <entry key='bundleFormats.2'><![CDATA[| Prioridad | Formato | Archivo |
+|---|---|---|
+| 1 | Clase Java | `InvoiceBundle.class` |
+| 2 | JSON | `InvoiceBundle.json` |
+| 3 | XML | `InvoiceBundle.xml` |
+| 4 | Properties | `InvoiceBundle.properties` |]]></entry>
+    <entry key='bundleFormats.3'>La búsqueda es la misma en el classpath y en el module path.</entry>
+    <entry key='typedEntries.heading'>### Entradas tipadas</entry>
+    <entry key='typedEntries.1'>Una entrada JSON o XML puede ser un objeto tipado en lugar de una cadena. Su `type` nombra una clase que implementa `AttributeCollection`: una clase normal con un constructor público sin argumentos y un método `setAttribute(String, Object)`, al que el deserializador llama una vez por atributo. No se genera nada al compilar. Por ejemplo, el tamaño de papel de un informe varía según la configuración regional:</entry>
+    <entry key='typedEntries.2'><![CDATA[```java
+public class PaperSize implements AttributeCollection {
+    private String name;
+    private int width;    // milímetros
+    private int height;
+
+    public PaperSize() {}
+
+    @Override
+    public void setAttribute(String attribute, Object value) {
+        switch (attribute) {
+            case "name"   -> name = (String) value;
+            case "width"  -> width = ((Number) value).intValue();
+            case "height" -> height = ((Number) value).intValue();
+        }
+    }
+
+    public String getName() { return name; }
+    public int getWidth() { return width; }
+    public int getHeight() { return height; }
+}
+```]]></entry>
+    <entry key='typedEntries.4'>Registre el paquete de la clase antes de cargar cualquier bundle que la use y lea después la entrada con `getObject()`:</entry>
+    <entry key='typedEntries.6'>Una variante regional solo necesita entradas para las claves que difieren. Las claves que faltan en la variante recurren al bundle predeterminado. Pero cualquier entrada presente debe aportar todos sus atributos: un atributo que falta vale `null`, no el valor de ese atributo en la configuración predeterminada. Por eso `ReportBundle_en_US.json` repite todos los atributos de `paper`:</entry>
+    <entry key='quickStart.heading'>## Inicio rápido</entry>
+    <entry key='quickStart.1'><![CDATA[<Tabs>
+<TabItem label="Classpath">
+
+```java
+public class Report extends LocalizableImpl {
+
+    @Override
+    public Locale[] getAvailableLocales() {
+        return new Locale[]{ Locale.ROOT, Locale.FRANCE };
+    }
+}
+
+// Crear y usar
+Report report = new Report();
+report.setBundleLocale(Locale.FRANCE);
+ResourceBundle rb = report.getResourceBundle();
+```
+
+</TabItem>
+<TabItem label="Module path">
+
+Registre un singleton `GetResourceBundleCallback` en su módulo y luego declare `uses` / `provides` en `module-info.java`. Consulte [Classpath y module path](#classpath-y-module-path) más arriba y el módulo de pruebas del repositorio para ver un ejemplo completo.
+
+</TabItem>
+</Tabs>]]></entry>
+</properties>

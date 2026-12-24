@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
+<properties>
+    <entry key='title'>La trampa de Surefire con locales: por qué -Duser.language no funciona</entry>
+    <entry key='description'>Por qué pasar -Duser.language=fr a Maven no cambia Locale.getDefault() en la JVM de prueba, y cómo escribir pruebas robustas a la configuración regional.</entry>
+    <entry key='intro.1'>Si alguna vez ha escrito una prueba que pasa en su máquina de desarrollo en inglés pero falla en un servidor CI con una configuración regional del SO diferente — o viceversa — probablemente ha encontrado esta trampa.</entry>
+    <entry key='theSymptom.heading'>## El síntoma</entry>
+    <entry key='theSymptom.1'>Tiene una prueba que construye un objeto localizable y luego verifica un valor de cadena en inglés desde su bundle de recursos:</entry>
+    <entry key='theSymptom.3'>La prueba pasa en su máquina. En un runner de CI configurado con `LANG=fr_FR.UTF-8`, falla con:</entry>
+    <entry key='theSymptom.5'>Agrega `-Duser.language=en` a su configuración de Maven Surefire. La prueba sigue fallando.</entry>
+    <entry key='whyDuserLanguageDoesn.heading'>## Por qué `-Duser.language` no ayuda</entry>
+    <entry key='whyDuserLanguageDoesn.1'>La JVM resuelve `Locale.getDefault()` una vez al inicio, desde la configuración regional del SO. Almacena el resultado internamente antes de que se ejecute cualquier código de la aplicación.</entry>
+    <entry key='whyDuserLanguageDoesn.2'>Maven Surefire bifurca una nueva JVM para ejecutar las pruebas. Esa JVM bifurcada ya ha inicializado su configuración regional predeterminada desde el SO en el momento en que Surefire inyecta las propiedades `-D` a través de `System.setProperty()`. En ese punto, `Locale.getDefault()` ya ha sido llamado y almacenado en caché por los internos de la JVM.</entry>
+    <entry key='whyDuserLanguageDoesn.3'>`System.setProperty("user.language", "en")` cambia la propiedad del sistema, pero `Locale.getDefault()` no vuelve a leer `user.language` después del inicio. Devuelve la configuración regional que la JVM inicializó al arrancar.</entry>
+    <entry key='whyDuserLanguageDoesn.4'><![CDATA[El resultado: `-Duser.language=fr` en la línea de comandos de Maven o en `<argLine>` **no tiene efecto** sobre `Locale.getDefault()` en la JVM de prueba bifurcada.]]></entry>
+    <entry key='whyDuserLanguageDoesn.5'><![CDATA[<Aside type="note">
+Hay una excepción: si pasa `-Duser.language` como **argumento de inicio de JVM** a través del `<argLine>` de Surefire, se incluye en el comando `java` que inicia la bifurcación y por lo tanto se lee antes de la inicialización de la locale. Sin embargo, los valores de `<argLine>` que provienen de propiedades Maven (ej. `-Duser.language=${user.language}`) se evalúan en la JVM Maven padre y luego se pasan como cadena, lo que nuevamente se ejecuta antes de que se establezca la locale de la JVM hija — este camino puede funcionar, pero es frágil y está mal documentado.
+</Aside>]]></entry>
+    <entry key='whyThisBitesLocalizationDelegate.heading'>## Por qué esto afecta específicamente a `LocalizationDelegate`</entry>
+    <entry key='whyThisBitesLocalizationDelegate.1'>`LocalizationDelegate` inicializa su campo de locale desde `Locale.getDefault()` en el momento de la construcción del objeto:</entry>
+    <entry key='whyThisBitesLocalizationDelegate.3'>Este es el comportamiento correcto: un `Localizable` recién construido debería comenzar con la configuración regional predeterminada de la aplicación. Pero significa que si `Locale.getDefault()` devuelve una configuración regional no inglesa en el momento de las pruebas, cualquier objeto `Localizable` construido antes de una llamada explícita a `setBundleLocale()` cargará su bundle en esa configuración regional no inglesa. Una aserción contra una cadena en inglés fallará entonces.</entry>
+    <entry key='theFix.heading'>## La solución</entry>
+    <entry key='theFix.1'>**En los métodos factory `Localizable` solo de prueba, llame a `setBundleLocale(Locale.ROOT)` antes de cualquier trabajo dependiente de la locale:**</entry>
+    <entry key='theFix.2'><![CDATA[```java
+public static TestComponentSource create() {
+    TestComponentSource source = new TestComponentSource();
+    source.setBundleLocale(Locale.ROOT); // fijar antes de updateLocaleSpecificValues()
+    return source;
+}
+```]]></entry>
+    <entry key='theFix.3'>Llamar a `setBundleLocale()` anula lo que `Locale.getDefault()` devolvió en el momento de la construcción. Dado que se llama antes de `updateLocaleSpecificValues()`, toda operación posterior dependiente de la locale ve `Locale.ROOT`.</entry>
+    <entry key='theFix.4'>**Al llamar directamente a `ResourceBundle.getBundle()` en las pruebas, siempre pase una locale explícita:**</entry>
+    <entry key='theFix.5'><![CDATA[```java
+// ✗ usa Locale.getDefault() — dependiente de la locale, puede fallar en sistemas no ingleses
+ResourceBundle rb = ResourceBundle.getBundle("com.example.MyFrameBundle");
+
+// ✓ locale explícita — determinista independientemente de la configuración del SO
+ResourceBundle rb = ResourceBundle.getBundle("com.example.MyFrameBundle", Locale.ROOT);
+```]]></entry>
+    <entry key='theRule.heading'>## La regla</entry>
+    <entry key='theRule.1'>&gt; En cualquier prueba que verifique valores de cadenas específicas de un bundle de recursos, siempre fije la locale a un valor explícito — `Locale.ROOT`, `Locale.ENGLISH`, o cualquier locale en la que estén las cadenas — antes de construir el objeto `Localizable` o llamar a `getBundle()`.</entry>
+    <entry key='theRule.2'>Nunca confíe en `Locale.getDefault()` en pruebas que verifiquen contenido de bundle. Es un artefacto de inicialización de la JVM, no una entrada de prueba controlada.</entry>
+    <entry key='whatAboutTestingLocale.heading'>## ¿Qué pasa con las pruebas del comportamiento de `Locale.getDefault()`?</entry>
+    <entry key='whatAboutTestingLocale.1'>Algunas pruebas comprueban legítimamente el contrato de que un `Localizable` recién construido comienza con `Locale.getDefault()`. Esas pruebas son intencionalmente dependientes de la locale y no deben fijar la locale — eso frustraría su propósito.</entry>
+    <entry key='whatAboutTestingLocale.2'>La regla se aplica solo a las pruebas que verifican valores de cadenas específicas. Las pruebas que verifican *qué locale se usó* (no *qué cadena se devolvió*) están bien sin fijar.</entry>
+    <entry key='verifyingTheFixAcross.heading'>## Verificar la robustez a la configuración regional</entry>
+    <entry key='verifyingTheFixAcross.1'>Para confirmar que sus pruebas son robustas a la configuración regional, ejecútelas bajo una locale no inglesa explícita usando la forma de argumento de inicio de JVM:</entry>
+    <entry key='verifyingTheFixAcross.2'><![CDATA[```xml
+<!-- Configuración de Surefire en pom.xml -->
+<configuration>
+    <argLine>-Duser.language=fr -Duser.country=FR</argLine>
+</configuration>
+```]]></entry>
+    <entry key='verifyingTheFixAcross.3'><![CDATA[Cuando se pasan en `<argLine>` como literales (no como referencias de propiedades), estos indicadores son parte del comando `java` que inicia la bifurcación y se procesan antes de la inicialización de la locale. Si sus pruebas pasan tanto con `en` como con `fr`, son robustas a la configuración regional.]]></entry>
+</properties>

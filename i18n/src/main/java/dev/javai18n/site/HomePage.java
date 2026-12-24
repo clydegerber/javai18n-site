@@ -16,9 +16,9 @@
 package dev.javai18n.site;
 
 /**
- * The home page's text: the hero and everything below it, from the library list to the project table. Each feature card is a typed {@link Feature} entry, and the table's column headers are an array. Its bundle, HomePageBundle.json, also inherits every string in SiteTextBundle.json.
+ * The home page's text: its title and description, the hero, and everything below it, from the library list to the project table. Its one block is the HomeBody component, which reads the rest of these strings. Each feature card is a typed {@link Feature} entry, and the table's column headers are an array. Its bundle, HomePageBundle.json, also inherits every string in SiteTextBundle.json.
  */
-public class HomePage extends SiteText
+public class HomePage extends DocPage
 {
     /**
      * Creates the text in the default locale.

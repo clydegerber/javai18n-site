@@ -17,15 +17,19 @@ package dev.javai18n.site;
 
 import dev.javai18n.core.AttributeCollectionResourceBundle;
 import dev.javai18n.core.Localizable;
+import dev.javai18n.core.NestedResourceBundle;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.ResourceBundle;
+import java.util.Set;
 import java.util.TreeMap;
 import tools.jackson.databind.SerializationFeature;
 import tools.jackson.databind.json.JsonMapper;
@@ -36,7 +40,13 @@ import tools.jackson.databind.json.JsonMapper;
  * this sets the object's locale and copies every value its bundles provide, including
  * the values inherited from {@link SiteText} and those that fall back to English. Most
  * values are strings; a typed entry, a {@link SiteEntry}, is written as an object, and an
- * array as a list.
+ * array, of strings or of typed entries, as a list.
+ *
+ * <p>For a {@link DocPage}, it also writes whether the language has its own bundle for the
+ * page, as "translated", and checks the page: every key in its outline must have an entry,
+ * and every key in a language's bundle must also be in the base bundle, which catches a
+ * mistyped key in a translation. The Astro build writes each page's Markdown from these
+ * values.
  */
 public final class GenerateSiteText
 {
@@ -89,9 +99,22 @@ public final class GenerateSiteText
         parts.put("libraries", new Libraries());
         parts.put("library", new LibraryPage());
         parts.put("demo", new DemoPage());
+        parts.put("metadata", new SiteMetadata());
+        parts.put("starlight", new StarlightText());
+        parts.put("corePage", new CoreLibraryPage());
+        parts.put("swingPage", new SwingLibraryPage());
+        parts.put("fxPage", new FxLibraryPage());
+        parts.put("icui18nPage", new Icui18nLibraryPage());
+        parts.put("surefireGuide", new SurefireLocaleTrapGuide());
+        parts.put("routingGuide", new ModularRoutingGuide());
+        parts.put("siteGuide", new SiteGuide());
+        parts.put("designPrinciples", new DesignPrinciplesPage());
+        parts.put("contact", new ContactPage());
 
         Map<String, Map<String, Map<String, Object>>> text = new LinkedHashMap<>();
         List<String> problems = new ArrayList<>();
+        // The keys of each page's base bundle, from the first language, English.
+        Map<String, Set<String>> baseKeys = new LinkedHashMap<>();
         for (Map.Entry<String, Locale> language : LANGUAGES.entrySet())
         {
             Map<String, Map<String, Object>> languageText = new LinkedHashMap<>();
@@ -116,10 +139,39 @@ public final class GenerateSiteText
                     {
                         values.put(key, List.of(array));
                     }
+                    else if (value instanceof Object[] array)
+                    {
+                        List<Object> list = new ArrayList<>();
+                        for (int i = 0; i < array.length; i++)
+                        {
+                            if (!(array[i] instanceof SiteEntry entry))
+                            {
+                                throw new IllegalStateException(language.getKey() + " " + part.getKey() + " \"" + key
+                                    + "\": an array may hold strings or typed entries, not " + array[i]);
+                            }
+                            for (String problem : entry.problems())
+                            {
+                                problems.add(language.getKey() + " " + part.getKey() + " \"" + key + "\"[" + i + "]: "
+                                    + problem);
+                            }
+                            list.add(entry.attributes());
+                        }
+                        values.put(key, list);
+                    }
                     else
                     {
                         values.put(key, value);
                     }
+                }
+                if (localizable instanceof DocPage && values.containsKey("outline"))
+                {
+                    String where = language.getKey() + " " + part.getKey();
+                    Set<String> ownKeys = ((NestedResourceBundle) bundle).getDelegate().keySet();
+                    baseKeys.putIfAbsent(part.getKey(), ownKeys);
+                    checkPage(where, bundle, ownKeys, baseKeys.get(part.getKey()), problems);
+                    // A bundle for the page's class in this language, rather than only the
+                    // base bundle, means the language has the page.
+                    values.put("translated", !Locale.ROOT.equals(bundle.getLocale()));
                 }
                 languageText.put(part.getKey(), values);
             }
@@ -135,5 +187,35 @@ public final class GenerateSiteText
         JsonMapper mapper = JsonMapper.builder().enable(SerializationFeature.INDENT_OUTPUT).build();
         Files.writeString(out, mapper.writeValueAsString(text) + "\n");
         System.out.println("Wrote " + out);
+    }
+
+    /**
+     * Checks a page's outline and its keys in one language.
+     *
+     * @param where the language and part, for the messages.
+     * @param bundle the page's bundle in that language, with the bundles it inherits.
+     * @param ownKeys the keys of the page class's own bundles in that language: the
+     *     language's bundle and the base bundle it falls back to.
+     * @param baseKeys the keys of the page class's base bundle.
+     * @param problems the list to add a message to for each problem found.
+     */
+    private static void checkPage(String where, ResourceBundle bundle, Set<String> ownKeys, Set<String> baseKeys,
+        List<String> problems)
+    {
+        Set<String> outline = new HashSet<>(Arrays.asList(bundle.getStringArray("outline")));
+        for (String key : outline)
+        {
+            if (!bundle.containsKey(key))
+            {
+                problems.add(where + " \"" + key + "\": in the outline but has no entry");
+            }
+        }
+        for (String key : ownKeys)
+        {
+            if (!baseKeys.contains(key))
+            {
+                problems.add(where + " \"" + key + "\": not in the base bundle");
+            }
+        }
     }
 }

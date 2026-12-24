@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
+<properties>
+    <entry key='title'>Contatti</entry>
+    <entry key='description'>Chi scrive le librerie javai18n e dove inviare domande, segnalazioni di bug, correzioni a questo sito e segnalazioni di sicurezza.</entry>
+    <entry key='intro.1'>Le librerie javai18n e questo sito sono scritti e mantenuti da Clyde Gerber.</entry>
+    <entry key='questionsAndBugReports.heading'>## Domande e segnalazioni di bug</entry>
+    <entry key='questionsAndBugReports.1'>Aprite una issue nel repository della libreria:</entry>
+    <entry key='questionsAndBugReports.3'>Le issue sono pubbliche, così la prossima persona con la stessa domanda può trovare la risposta. Per un bug, la versione della libreria, la versione di Java e se l'applicazione gira sul classpath o sul module path aiutano a riprodurlo.</entry>
+    <entry key='correctionsToThisSite.heading'>## Correzioni a questo sito</entry>
+    <entry key='correctionsToThisSite.1'>Per un errore nella documentazione o in una traduzione, aprite una issue o una pull request nel [repository del sito](https://github.com/clydegerber/javai18n-site). Il sorgente di ogni pagina è in `src/content/docs/`, e le pagine in italiano in `src/content/docs/it/`.</entry>
+    <entry key='securityProblems.heading'>## Problemi di sicurezza</entry>
+    <entry key='securityProblems.1'>Vi preghiamo di non segnalare un problema di sicurezza in una issue pubblica. Segnalatelo in privato tramite GitHub, come descrive la politica di sicurezza di ogni libreria:</entry>
+</properties>

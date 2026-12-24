@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
+<properties>
+    <entry key='description'>스테이지의 로케일이 바뀌면 텍스트, 그래픽, 스타일, 툴팁, 접근성 문자열을 애플리케이션 스레드에서 다시 불러오는 JavaFX 컨트롤. Java 25+.</entry>
+    <entry key='intro.1'>`i18n-fx`는 모든 표준 JavaFX 컨트롤의 `Resourceful` 버전과 함께 메뉴 항목, 탭, 테이블 열, 툴팁, 그리고 `Localizable` 스테이지와 팝업을 제공합니다. 스테이지의 로케일이 바뀌면 그 스테이지에 연결된 모든 컴포넌트가 지역화 가능한 속성을 JavaFX 애플리케이션 스레드에서 다시 불러옵니다.</entry>
+    <entry key='quickStart.heading'>## 빠른 시작</entry>
+    <entry key='quickStart.1'>**1. LocalizableStage 확장**</entry>
+    <entry key='quickStart.3'>**2. 리소스 번들 정의**</entry>
+    <entry key='quickStart.6'>**3. Resourceful 컴포넌트 생성**</entry>
+    <entry key='quickStart.7'><![CDATA[```java
+MyStage stage = MyStage.create();
+Resource okResource = new Resource(stage, "okButton");
+ResourcefulButton okButton = ResourcefulButton.create(okResource);
+
+// stage에 연결된 모든 컴포넌트가 FX 스레드에서 프랑스어 값을 다시 불러온다
+stage.setBundleLocale(Locale.FRANCE);
+```]]></entry>
+    <entry key='localizableContainers.heading'>## 지역화 가능한 컨테이너</entry>
+    <entry key='localizableContainers.1'><![CDATA[| 클래스 | 확장 | 비고 |
+|---|---|---|
+| `LocalizableStage` | `Stage` | 모든 최상위 창. 표준 창, 모달 대화상자（`initModality()`）, 장식 없는 창（`initStyle()`）을 포함. 번들 키 `"stageProperties"`는 `StagePropertyBundle` 사용. |
+| `LocalizablePopup` | `Popup` | 부유하는 비소유 창. `updateLocaleSpecificValues()`는 기본 클래스에서 no-op — 서브클래스로 로케일별 팝업 콘텐츠 추가. |]]></entry>
+    <entry key='resourcefulComponents.heading'>## Resourceful 컴포넌트</entry>
+    <entry key='resourcefulComponents.1'>모든 Resourceful `Node`의 기본 지역화 속성 세트: **name, style (CSS), accessible text, accessible help, accessible role description** (`NodePropertyBundle` 기반).</entry>
+    <entry key='resourcefulComponents.2'>**버튼 및 레이블**</entry>
+    <entry key='resourcefulComponents.3'><![CDATA[| 클래스 | 확장 | 추가 지역화 속성 |
+|---|---|---|
+| `ResourcefulButton` | `Button` | text, graphic, tooltip |
+| `ResourcefulCheckBox` | `CheckBox` | text, graphic, tooltip |
+| `ResourcefulRadioButton` | `RadioButton` | text, graphic, tooltip |
+| `ResourcefulToggleButton` | `ToggleButton` | text, graphic, tooltip |
+| `ResourcefulHyperlink` | `Hyperlink` | text, graphic, tooltip |
+| `ResourcefulLabel` | `Label` | text, graphic, tooltip |]]></entry>
+    <entry key='resourcefulComponents.4'>**텍스트 입력**</entry>
+    <entry key='resourcefulComponents.5'><![CDATA[| 클래스 | 확장 | 추가 지역화 속성 |
+|---|---|---|
+| `ResourcefulTextField` | `TextField` | prompt text, tooltip |
+| `ResourcefulPasswordField` | `PasswordField` | prompt text, tooltip |
+| `ResourcefulTextArea` | `TextArea` | prompt text, tooltip |]]></entry>
+    <entry key='resourcefulComponents.6'>**데이터 및 선택**</entry>
+    <entry key='resourcefulComponents.7'><![CDATA[| 클래스 | 확장 | 추가 지역화 속성 |
+|---|---|---|
+| `ResourcefulComboBox` | `ComboBox` | prompt text, item values (string array), tooltip |
+| `ResourcefulChoiceBox` | `ChoiceBox` | item values (string array) |
+| `ResourcefulListView` | `ListView` | tooltip |
+| `ResourcefulTableView` | `TableView` | tooltip |
+| `ResourcefulTreeView` | `TreeView` | tooltip |
+| `ResourcefulTreeTableView` | `TreeTableView` | tooltip |
+| `ResourcefulSpinner` | `Spinner` | tooltip |
+| `ResourcefulSlider` | `Slider` | tooltip |
+| `ResourcefulProgressBar` | `ProgressBar` | tooltip |
+| `ResourcefulProgressIndicator` | `ProgressIndicator` | tooltip |
+| `ResourcefulScrollBar` | `ScrollBar` | tooltip |]]></entry>
+    <entry key='resourcefulComponents.8'>**패널 및 컨테이너**</entry>
+    <entry key='resourcefulComponents.9'><![CDATA[| 클래스 | 확장 | 추가 지역화 속성 |
+|---|---|---|
+| `ResourcefulScrollPane` | `ScrollPane` | tooltip |
+| `ResourcefulSplitPane` | `SplitPane` | tooltip |
+| `ResourcefulTabPane` | `TabPane` | tooltip |
+| `ResourcefulTitledPane` | `TitledPane` | title text, graphic, tooltip |
+| `ResourcefulAccordion` | `Accordion` | tooltip |
+| `ResourcefulMenuBar` | `MenuBar` | tooltip |
+| `ResourcefulToolBar` | `ToolBar` | tooltip |
+| `ResourcefulSeparator` | `Separator` | tooltip |
+| `ResourcefulPagination` | `Pagination` | tooltip |
+| `ResourcefulHTMLEditor` | `HTMLEditor` | tooltip |]]></entry>
+    <entry key='resourcefulComponents.10'>**비-Node 컴포넌트** (MenuItem, Tab, TableColumn, Tooltip은 Node를 확장하지 않음)</entry>
+    <entry key='resourcefulComponents.11'><![CDATA[| 클래스 | 확장 | 지역화 속성 |
+|---|---|---|
+| `ResourcefulMenuItem` | `MenuItem` | text, graphic |
+| `ResourcefulMenu` | `Menu` | text, graphic |
+| `ResourcefulCheckMenuItem` | `CheckMenuItem` | text, graphic |
+| `ResourcefulRadioMenuItem` | `RadioMenuItem` | text, graphic |
+| `ResourcefulTab` | `Tab` | title text, graphic, tooltip |
+| `ResourcefulTableColumn` | `TableColumn` | header text, graphic |
+| `ResourcefulTooltip` | `Tooltip` | text |]]></entry>
+    <entry key='fXML.1'>모든 Resourceful 컴포넌트에는 인수 없는 public 생성자가 있어 `FXMLLoader`가 만들 수 있습니다. 이 시점에는 리소스가 없습니다. 로드가 끝나면 컨트롤러가 `initialize(Resource)`를 한 번 호출해 각 컴포넌트에 `Resource`를 줍니다.</entry>
+    <entry key='fXML.5'>그 뒤로 이 컴포넌트들은 다른 컴포넌트처럼 스테이지의 로케일을 따릅니다. `initialize`를 두 번 호출하면 `IllegalStateException`이 발생합니다.</entry>
+    <entry key='swingAndJavaFXTogether.heading'>## Swing과 JavaFX 함께 쓰기</entry>
+    <entry key='swingAndJavaFXTogether.1'>i18n-swing도 클래스패스나 모듈패스에 있으면 Swing 컴포넌트와 JavaFX 컨트롤이 `Localizable` 소스를 공유할 수 있습니다. `SwingNode` 안의 `ResourcefulJLabel`은 스테이지를 소스로 쓸 수 있습니다.</entry>
+    <entry key='swingAndJavaFXTogether.3'>스테이지의 로케일이 바뀌면 Swing 레이블은 이벤트 디스패치 스레드에서, 스테이지의 JavaFX 컨트롤은 애플리케이션 스레드에서 업데이트됩니다. Swing 창 안의 `JFXPanel`에 넣은 JavaFX 컨트롤도 같은 방식으로 동작합니다. 스테이지의 번들에는 두 툴킷의 항목이 모두 들어가며, 각 항목은 자신의 `type`을 가집니다.</entry>
+    <entry key='omittedComponents.heading'>## 제외된 컴포넌트</entry>
+    <entry key='omittedComponents.1'><![CDATA[<Aside type="note" title="ColorPicker와 DatePicker">
+`ColorPicker`와 `DatePicker`는 의도적으로 제외했습니다.
+
+`ColorPickerSkin`과 `DatePickerSkin`은 모두 내부에서 `Locale.getDefault()`를 호출해 로케일에 따른 텍스트를 가져옵니다. JavaFX에는 이 스킨에 명시적인 로케일을 넘기는 API가 없습니다. 유일한 우회책은 JVM 전체에 영향을 주는 `Locale.setDefault()`입니다. 라이브러리는 `Locale.setDefault()`를 호출해서는 안 됩니다. 애플리케이션의 다른 모든 로케일 의존 코드의 로케일까지 아무 말 없이 바꿔 버리기 때문입니다.
+
+`ColorPicker`나 `DatePicker`를 Resourceful 컴포넌트로 감싸도 지역화는 일부에 그칩니다. 툴팁은 번들 로케일을 따르겠지만, 스킨 자체의 텍스트(“사용자 지정 색상…” 레이블, 월·요일 머리글)는 계속 JVM 기본 로케일을 씁니다. 이런 불일치는 혼란을 줍니다.
+</Aside>]]></entry>
+    <entry key='fontsAndGraphicsIn.heading'>## 번들의 폰트와 그래픽</entry>
+    <entry key='fontsAndGraphicsIn.1'>**글꼴**은 `Style` 키를 통해 CSS 스타일 문자열로 저장되고 `Node.setStyle()`로 적용됩니다. 덕분에 로케일마다 CJK 서체 같은 자체 글꼴을 쓸 수 있습니다.</entry>
+    <entry key='fontsAndGraphicsIn.3'>**그래픽**은 경로 또는 URL 문자열로 저장됩니다. `FXImageResourceLoader`가 `setAttribute()` 시점에 이를 해석하여 `javafx.scene.image.Image`를 반환하고, 컴포넌트는 `setGraphic()`을 호출하기 전에 `new ImageView(image)`로 래핑합니다.</entry>
+    <entry key='propertyBundles.heading'>## 속성 번들</entry>
+    <entry key='propertyBundles.1'><![CDATA[| 번들 | 확장 | 필드 |
+|---|---|---|
+| `NodePropertyBundle` | — | name, style (CSS), accessible text, accessible help, accessible role description |
+| `ControlPropertyBundle` | `NodePropertyBundle` | + tooltip text |
+| `LabeledPropertyBundle` | `ControlPropertyBundle` | + text, graphic |
+| `ButtonBasePropertyBundle` | `LabeledPropertyBundle` | （타입 마커 — 추가 키 없음） |
+| `TextInputPropertyBundle` | `ControlPropertyBundle` | + prompt text |
+| `ComboBoxPropertyBundle` | `ControlPropertyBundle` | + prompt text, values (string array) |
+| `ChoiceBoxPropertyBundle` | `NodePropertyBundle` | + values (string array) |
+| `TitledPanePropertyBundle` | `ControlPropertyBundle` | + title text, graphic |
+| `StagePropertyBundle` | `NodePropertyBundle` | + title, icon images (list) |
+| `MenuItemPropertyBundle` | — | text, graphic |
+| `TabPropertyBundle` | — | title text, graphic, tooltip text |
+| `TableColumnPropertyBundle` | — | header text, graphic |
+| `TooltipPropertyBundle` | — | text |]]></entry>
+    <entry key='discardingComponents.heading'>## 컨트롤 폐기</entry>
+    <entry key='discardingComponents.1'>Resourceful 컨트롤은 리소스를 받을 때 리소스의 소스에 로케일 이벤트 리스너로 등록되며, `dispose()` 메서드를 호출할 때까지 등록된 상태로 남습니다. 소스는 각 리스너에 대한 강한 참조를 유지하므로, 씬 그래프에서 제거했지만 폐기하지 않은 컨트롤은 소스가 살아 있는 동안 메모리에 남아 로케일이 바뀔 때마다 내용을 계속 다시 불러옵니다.</entry>
+    <entry key='discardingComponents.2'>이는 소스가 컨트롤보다 오래 살아 있을 때 문제가 됩니다. 예를 들어 생성했다가 버리는 페인들의 소스인, 오래 유지되는 메인 스테이지가 그렇습니다. 컨트롤을 버릴 때는 각 컨트롤에 `dispose()`를 호출하세요.</entry>
+    <entry key='discardingComponents.3'><![CDATA[```java
+ResourcefulLabel status = ResourcefulLabel.create(new Resource(stage, "status"));
+detailsPane.getChildren().add(status);
+
+// 나중에 페인을 버릴 때:
+detailsPane.getChildren().remove(status);
+status.dispose();
+```]]></entry>
+    <entry key='discardingComponents.4'>컨트롤과 그 소스를 함께 버리는 경우, 예를 들어 팝업 자체가 소스인 그 팝업의 컨트롤은 둘 다 함께 도달 불가능해지므로 `dispose()` 없이도 가비지 컬렉션됩니다. `FXMLLoader`가 만들었지만 리소스를 한 번도 받지 않은 컨트롤에서 `dispose()`를 호출하면 아무 일도 일어나지 않습니다. `setResource()`를 호출하면 리스너가 이전 소스에서 새 소스로 옮겨집니다.</entry>
+    <entry key='discardingComponents.5'>`dispose()`는 `Resourceful` 인터페이스가 아니라 각 Resourceful 클래스에 선언되어 있으므로, 많은 컨트롤을 버리는 코드는 구체 타입마다 이를 호출해야 합니다.</entry>
+    <entry key='demoApplication.heading'>## 데모 애플리케이션</entry>
+    <entry key='demoApplication.1'>테스트 소스에는 이 컴포넌트들로 만든 파일 탐색기가 들어 있습니다. 디렉터리 트리, 정렬 가능한 파일 테이블, 컨텍스트 메뉴, 미리보기·속성 탭, FXML 연락처 양식, 그리고 Swing과 JavaFX를 섞은 창이 있습니다. 실행 중에 환경설정 메뉴에서 로케일을 바꿀 수 있습니다. 저장소를 클론한 곳에서 다음을 실행하세요.</entry>
+    <entry key='testingNotes.heading'>## 테스트 참고 사항</entry>
+    <entry key='testingNotes.1'>`LocalizationDelegate`는 객체 구성 시점에 `Locale.getDefault()`에서 로케일을 초기화합니다. Maven Surefire의 `-Duser.language` 플래그는 포크된 JVM에서 `Locale.getDefault()`를 **변경하지 않습니다**.</entry>
+    <entry key='testingNotes.2'>**규칙:** `updateLocaleSpecificValues()`를 호출하기 전에 테스트 팩토리 메서드에서 항상 로케일을 고정하세요:</entry>
+    <entry key='testingNotes.3'><![CDATA[```java
+public static TestComponentSource create() {
+    TestComponentSource source = new TestComponentSource();
+    source.setBundleLocale(Locale.ROOT); // 로케일 의존 작업 전에
+    return source;
+}
+```]]></entry>
+    <entry key='testingNotes.4'>자세한 설명은 [전체 가이드](/guides/surefire-locale-trap/)를 참조하세요.</entry>
+</properties>

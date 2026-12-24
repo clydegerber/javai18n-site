@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
+<properties>
+    <entry key='title'>设计原则</entry>
+    <entry key='description'>javai18n 各个库背后的设计决定：API 为什么是这个样子，以及它力求避免哪些问题。</entry>
+    <entry key='intro.1'>javai18n 库围绕一小组明确的决策构建。本页解释这些决策是什么以及它们背后的原因。</entry>
+    <entry key='principle1.heading'>## 1. 区域设置事件源与组件分离</entry>
+    <entry key='principle1.1'>在标准的 Swing 和 JavaFX API 中，没有"更改区域设置后组件自动更新"的内置概念。常见的模式要么是在区域设置更改后重建 UI，要么是在整个应用程序中散布 `setTitle(bundle.getString("title"))` 调用。</entry>
+    <entry key='principle1.2'>javai18n 使用不同的模型：**Localizable** 对象（通常是顶层框架或舞台）持有当前区域设置，并在调用 `setBundleLocale()` 时向每个已注册的 `LocaleEventListener` 发送 `LocaleEvent`。每个 **Resourceful** 组件都是一个监听器。一次调用传播到所有地方。</entry>
+    <entry key='principle1.3'><![CDATA[这种解耦带来几个结果：
+- 应用无需重建界面即可切换 locale
+- 组件自行注册和注销，没有需要维护的中央注册表
+- 由于 `i18n-core` 不依赖 UI，同一传播模型适用于任何 UI 工具包]]></entry>
+    <entry key='principle2.heading'>## 2. 包遵循类层次结构</entry>
+    <entry key='principle2.1'>标准的 `ResourceBundle` 查找是扁平的：每个类加载自己的资源包，子类的资源包与父类的资源包之间没有自动关联。因此，继承 `JButton` 的 `MyButton` 要么复制基础条目，要么放弃继承。</entry>
+    <entry key='principle2.2'>javai18n 的 `LocalizationDelegate` 从具体类向上遍历所有 `Localizable` 超类，为找到的每个类加载一个包。这些包链接成 `NestedResourceBundle` 链。键查找首先搜索具体类包，然后沿链向上。子类包只需要它覆盖的条目——其余的传递给父类。</entry>
+    <entry key='principle2.3'>这反映了 Java 方法分派的工作方式，意味着可重用组件的深层层次结构可以共享基本包而无需重复。</entry>
+    <entry key='principle3.heading'>## 3. `getBundleLocale` / `setBundleLocale`，而非 `getLocale` / `setLocale`</entry>
+    <entry key='principle3.1'>`java.awt.Component` 有 `getLocale()` / `setLocale()` 对。如果 `Localizable` 使用相同的名称，任何扩展 Swing 组件并实现 `Localizable` 的类都会出现命名冲突。</entry>
+    <entry key='principle3.2'>`getBundleLocale` / `setBundleLocale` 这两个名字避开了冲突，也说明了这个 locale 的用途：它决定选用哪个资源包，而不是组件的渲染 locale（后者通常由 UI 工具包单独控制）。</entry>
+    <entry key='principle4.heading'>## 4. 无需代码生成的类型化包</entry>
+    <entry key='principle4.1'>许多国际化框架需要注解处理器、代码生成步骤或构建插件来为包条目生成类型化访问器。这造成了对工具链的编译时依赖，意味着添加新的本地化属性需要修改生成的源代码。</entry>
+    <entry key='principle4.2'>javai18n 改用 `AttributeCollection`。`AttributeCollection` 是一个普通的 Java 类，带有公共无参构造函数和 `setAttribute(String, Object)` 方法。JSON 或 XML 反序列化器会为资源包文件中的每个条目调用 `setAttribute()`。添加新属性只需添加一个字段，并在 `setAttribute()` 中加一个分支。没有需要保持同步的构建插件或生成的源代码。</entry>
+    <entry key='principle4.3'>权衡是 `setAttribute()` 在反序列化层是字符串类型的。实际上这是有限的：每个 `AttributeCollection` 子类定义了一组固定的已知键，未知键被忽略而不是抛出异常。</entry>
+    <entry key='principle5.heading'>## 5. 所有区域设置事件分发都在正确的 UI 线程上发生</entry>
+    <entry key='principle5.1'>每个 `Resourceful` 组件的 `updateLocaleSpecificValues()` 方法都会设置组件属性，例如 `setText()`、`setIcon()` 和 `setToolTipText()`。这些调用必须在事件分派线程（Swing）或 JavaFX 应用程序线程上进行。</entry>
+    <entry key='principle5.2'><![CDATA[javai18n 在委托层强制执行这一点：
+- `SwingResourcefulDelegate` 将区域设置事件传递包装在 `SwingUtilities.invokeLater()` 中
+- `FXResourcefulDelegate` 将其包装在 `Platform.runLater()` 中]]></entry>
+    <entry key='principle5.3'>应用程序代码永远不需要考虑线程编组。从任何线程调用 `setBundleLocale()` 都是安全的。</entry>
+    <entry key='principle6.heading'>## 6. 库永远不调用 `Locale.setDefault()`</entry>
+    <entry key='principle6.1'>`Locale.setDefault()` 是 JVM 范围的操作。从库内部调用它将是未记录的全局副作用：它可能悄无声息地破坏同一 JVM 中依赖 `Locale.getDefault()` 的 `DateFormat`、`NumberFormat`、`ResourceBundle` 查找和第三方组件。</entry>
+    <entry key='principle6.2'>javai18n 改为在每个对象中保存资源包 locale。应用的 locale 存储在每个 `LocalizationDelegate` 实例中，而不是全局变量里。多个相互独立的窗口可以同时使用不同的 locale。</entry>
+    <entry key='principle6.3'>这也是 `ColorPicker` 和 `DatePicker` [在 i18n-fx 中缺席](/libraries/fx/#omitted-components)的原因：它们的 JavaFX 皮肤在内部调用 `Locale.getDefault()`，影响它们的唯一方法是 `Locale.setDefault()`。</entry>
+    <entry key='principle7.heading'>## 7. 类路径和模块路径共用一套代码</entry>
+    <entry key='principle7.1'>把应用从类路径迁移到 JPMS 模块，不应该意味着重写它加载资源的方式。同样的类和资源包文件在两种部署方式下都能工作；模块只是多了一些声明。</entry>
+    <entry key='principle7.2'>不同之处在于如何找到资源包。在类路径上，`AssociativeResourceBundleControl` 通过 `ResourceBundle.Control` 加载资源包，它由 i18n-core 内的服务文件注册到 JDK。在模块路径上，JDK 只通过 `ResourceBundleProvider` 服务查找模块的资源包，因此每个模块要为每个 `Localizable` 类声明一个提供者接口，并用 `AssociativeResourceBundleProvider` 的子类来实现。两条路径使用同一个定位器，所以格式和查找顺序完全相同。</entry>
+    <entry key='principle7.3'>之所以有 `GetResourceBundleCallback` / `GetResourceBundleRegistrar` 机制，是因为 `ResourceBundle.getBundle(name, locale, module)` 跨越模块边界时的行为不符合预期。每个模块注册一个执行自身资源包查找的回调，`LocalizationDelegate` 则调用层次结构中每个类所属模块的回调。在类路径上，一切都位于同一个未命名模块中，因此整个应用只需一个回调。</entry>
+    <entry key='principle7.4'>三个库在每次发布前都会在两种模式下运行完整的测试套件。</entry>
+    <entry key='principle8.heading'>## 8. 一个组件，一个资源键</entry>
+    <entry key='principle8.1'>每个 Resourceful 组件都用一个 `Resource` 构造，即一个 `(Localizable source, String key)` 对。键对应资源包中的一个 `AttributeCollection`，其中包含该组件的全部可本地化属性（文本、图标、助记符、工具提示等）。</entry>
+    <entry key='principle8.2'>这意味着包文件是应用程序中每个可本地化字符串的权威清单。添加组件需要向包添加一个条目。翻译人员看到每个组件一个条目，而不是分散的片段。</entry>
+    <entry key='principle8.3'><![CDATA[<Aside type="tip">
+`i18n-swing` 和 `i18n-fx` 中的演示应用程序在实践中展示了这一点：文件浏览器 UI 中的每个标签、按钮、列标题、菜单项和对话框消息恰好对应一个包键。
+</Aside>]]></entry>
+</properties>

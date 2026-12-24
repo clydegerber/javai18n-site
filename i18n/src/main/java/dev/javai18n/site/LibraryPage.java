@@ -16,9 +16,9 @@
 package dev.javai18n.site;
 
 /**
- * The text the library pages share: the facts line under each page's introduction and the "See also" line at its end. Its bundle, LibraryPageBundle.json, also inherits every string in SiteTextBundle.json.
+ * The text the library pages share: the facts line under each page's introduction and the "See also" line at its end. Each library's page is a subclass, such as {@link CoreLibraryPage}, whose bundles inherit these strings. Its bundle, LibraryPageBundle.json, also inherits every string in SiteTextBundle.json.
  */
-public class LibraryPage extends SiteText
+public class LibraryPage extends DocPage
 {
     /**
      * Creates the text in the default locale.

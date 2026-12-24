@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
+<properties>
+    <entry key='description'>Qui écrit les bibliothèques javai18n, et où envoyer les questions, les rapports de bogue, les corrections de ce site et les signalements de sécurité.</entry>
+    <entry key='intro.1'>Les bibliothèques javai18n et ce site sont écrits et maintenus par Clyde Gerber.</entry>
+    <entry key='questionsAndBugReports.heading'>## Questions et rapports de bogue</entry>
+    <entry key='questionsAndBugReports.1'>Ouvrez un ticket dans le dépôt de la bibliothèque :</entry>
+    <entry key='questionsAndBugReports.3'>Les tickets sont publics : la prochaine personne qui se pose la même question peut ainsi trouver la réponse. Pour un bogue, la version de la bibliothèque, la version de Java et le mode d'exécution de l'application, sur le classpath ou sur le module path, aident à le reproduire.</entry>
+    <entry key='correctionsToThisSite.heading'>## Corrections de ce site</entry>
+    <entry key='correctionsToThisSite.1'>Pour une erreur dans la documentation ou dans une traduction, ouvrez un ticket ou une pull request dans le [dépôt du site](https://github.com/clydegerber/javai18n-site). La source de chaque page se trouve dans `src/content/docs/`, et les pages en français dans `src/content/docs/fr/`.</entry>
+    <entry key='securityProblems.heading'>## Problèmes de sécurité</entry>
+    <entry key='securityProblems.1'>Merci de ne pas signaler un problème de sécurité dans un ticket public. Signalez-le en privé via GitHub, comme l'indique la politique de sécurité de chaque bibliothèque :</entry>
+</properties>

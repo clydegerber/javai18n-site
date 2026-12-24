@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
+<properties>
+    <entry key='title'>연락처</entry>
+    <entry key='description'>javai18n 라이브러리를 누가 만드는지, 그리고 질문, 버그 보고, 이 사이트의 수정 사항, 보안 보고를 어디로 보내는지 안내합니다.</entry>
+    <entry key='intro.1'>javai18n 라이브러리와 이 사이트는 Clyde Gerber가 만들고 유지 관리합니다.</entry>
+    <entry key='questionsAndBugReports.heading'>## 질문과 버그 보고</entry>
+    <entry key='questionsAndBugReports.1'>라이브러리 저장소에 이슈를 등록해 주세요.</entry>
+    <entry key='questionsAndBugReports.3'>이슈는 공개되므로 같은 질문을 가진 다음 사람이 답을 찾을 수 있습니다. 버그라면 라이브러리 버전, Java 버전, 그리고 애플리케이션을 클래스패스와 모듈 경로 중 어디에서 실행하는지 알려 주시면 재현에 도움이 됩니다.</entry>
+    <entry key='correctionsToThisSite.heading'>## 이 사이트의 수정 사항</entry>
+    <entry key='correctionsToThisSite.1'>문서나 번역의 오류는 [사이트 저장소](https://github.com/clydegerber/javai18n-site)에 이슈나 풀 리퀘스트를 등록해 주세요. 각 페이지의 소스는 `src/content/docs/`에 있고, 한국어 페이지는 `src/content/docs/ko/`에 있습니다.</entry>
+    <entry key='securityProblems.heading'>## 보안 문제</entry>
+    <entry key='securityProblems.1'>보안 문제는 공개 이슈로 보고하지 말아 주세요. 각 라이브러리의 보안 정책에 설명된 대로 GitHub를 통해 비공개로 보고해 주세요.</entry>
+</properties>

@@ -3,8 +3,9 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import sitemap from '@astrojs/sitemap';
 import { readFileSync } from 'node:fs';
+import { docPages } from './doc-pages.mjs';
 
-// The site's interface text, generated from i18n-core resource bundles by i18n/build.sh.
+// The site's text, generated from i18n-core resource bundles by i18n/build.sh.
 const siteText = JSON.parse(readFileSync(new URL('./src/generated/site-text.json', import.meta.url), 'utf8'));
 
 /** A sidebar label in English, with its translations for Starlight. */
@@ -26,6 +27,8 @@ const locales = Object.fromEntries(
 export default defineConfig({
 	site: 'https://javai18n.dev',
 	integrations: [
+		// Writes the documentation pages from the bundles, before Starlight reads them.
+		docPages(),
 		// Starlight adds this sitemap itself unless the site configures one. It is configured
 		// here, with Starlight's languages, so that the sitemap is set up in one place.
 		sitemap({
@@ -35,8 +38,8 @@ export default defineConfig({
 			},
 		}),
 		starlight({
-			title: 'javai18n',
-			description: 'Locale-aware Java components that update instantly when your application locale changes.',
+			title: siteText.en.site.siteName,
+			description: siteText.en.metadata.description,
 			social: [
 				{ icon: 'github', label: 'GitHub', href: 'https://github.com/clydegerber?tab=repositories&q=i18n' },
 			],
@@ -45,7 +48,7 @@ export default defineConfig({
 				{ tag: 'meta', attrs: { property: 'og:image', content: 'https://javai18n.dev/og-image.png' } },
 				{ tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
 				{ tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
-				{ tag: 'meta', attrs: { property: 'og:image:alt', content: 'Java internationalization by design: i18n-core, i18n-swing, i18n-fx and icui18n' } },
+				{ tag: 'meta', attrs: { property: 'og:image:alt', content: siteText.en.metadata.socialImageAlt } },
 				{ tag: 'meta', attrs: { name: 'twitter:image', content: 'https://javai18n.dev/og-image.png' } },
 			],
 			defaultLocale: 'root',

@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
+<properties>
+    <entry key='description'>Controles JavaFX que recargan sus textos, gráficos, estilos, tooltips y cadenas de accesibilidad en el Application Thread cuando cambia el locale de su stage. Java 25+.</entry>
+    <entry key='intro.1'>`i18n-fx` ofrece una versión `Resourceful` de cada control JavaFX estándar, además de elementos de menú, pestañas, columnas de tabla y tooltips, y un stage y un popup `Localizable`. Cuando cambia el locale de un stage, cada componente asociado a él recarga sus propiedades localizables en el Application Thread de JavaFX.</entry>
+    <entry key='quickStart.heading'>## Inicio rápido</entry>
+    <entry key='quickStart.1'>**1. Extender LocalizableStage**</entry>
+    <entry key='quickStart.3'>**2. Definir un bundle de recursos**</entry>
+    <entry key='quickStart.6'>**3. Crear componentes Resourceful**</entry>
+    <entry key='quickStart.7'><![CDATA[```java
+MyStage stage = MyStage.create();
+Resource okResource = new Resource(stage, "okButton");
+ResourcefulButton okButton = ResourcefulButton.create(okResource);
+
+// Cada componente asociado a stage recarga sus valores en francés en el hilo FX
+stage.setBundleLocale(Locale.FRANCE);
+```]]></entry>
+    <entry key='localizableContainers.heading'>## Contenedores localizables</entry>
+    <entry key='localizableContainers.1'><![CDATA[| Clase | Extiende | Notas |
+|---|---|---|
+| `LocalizableStage` | `Stage` | Todas las ventanas de nivel superior. Cubre ventanas estándar, diálogos modales (`initModality()`) y ventanas sin decoración (`initStyle()`). Clave `"stageProperties"` usa `StagePropertyBundle`. |
+| `LocalizablePopup` | `Popup` | Ventana flotante sin propietario. `updateLocaleSpecificValues()` es un no-op en la clase base — subclasifique para agregar contenido de popup específico de la locale. |]]></entry>
+    <entry key='resourcefulComponents.heading'>## Componentes Resourceful</entry>
+    <entry key='resourcefulComponents.1'>El conjunto base de propiedades localizadas para cada `Node` Resourceful es: **name, style (CSS), accessible text, accessible help, accessible role description** (de `NodePropertyBundle`).</entry>
+    <entry key='resourcefulComponents.2'>**Botones y etiquetas**</entry>
+    <entry key='resourcefulComponents.3'><![CDATA[| Clase | Extiende | Propiedades localizadas adicionales |
+|---|---|---|
+| `ResourcefulButton` | `Button` | text, graphic, tooltip |
+| `ResourcefulCheckBox` | `CheckBox` | text, graphic, tooltip |
+| `ResourcefulRadioButton` | `RadioButton` | text, graphic, tooltip |
+| `ResourcefulToggleButton` | `ToggleButton` | text, graphic, tooltip |
+| `ResourcefulHyperlink` | `Hyperlink` | text, graphic, tooltip |
+| `ResourcefulLabel` | `Label` | text, graphic, tooltip |]]></entry>
+    <entry key='resourcefulComponents.4'>**Entrada de texto**</entry>
+    <entry key='resourcefulComponents.5'><![CDATA[| Clase | Extiende | Propiedades localizadas adicionales |
+|---|---|---|
+| `ResourcefulTextField` | `TextField` | prompt text, tooltip |
+| `ResourcefulPasswordField` | `PasswordField` | prompt text, tooltip |
+| `ResourcefulTextArea` | `TextArea` | prompt text, tooltip |]]></entry>
+    <entry key='resourcefulComponents.6'>**Datos y selección**</entry>
+    <entry key='resourcefulComponents.7'><![CDATA[| Clase | Extiende | Propiedades localizadas adicionales |
+|---|---|---|
+| `ResourcefulComboBox` | `ComboBox` | prompt text, item values (string array), tooltip |
+| `ResourcefulChoiceBox` | `ChoiceBox` | item values (string array) |
+| `ResourcefulListView` | `ListView` | tooltip |
+| `ResourcefulTableView` | `TableView` | tooltip |
+| `ResourcefulTreeView` | `TreeView` | tooltip |
+| `ResourcefulTreeTableView` | `TreeTableView` | tooltip |
+| `ResourcefulSpinner` | `Spinner` | tooltip |
+| `ResourcefulSlider` | `Slider` | tooltip |
+| `ResourcefulProgressBar` | `ProgressBar` | tooltip |
+| `ResourcefulProgressIndicator` | `ProgressIndicator` | tooltip |
+| `ResourcefulScrollBar` | `ScrollBar` | tooltip |]]></entry>
+    <entry key='resourcefulComponents.8'>**Paneles y contenedores**</entry>
+    <entry key='resourcefulComponents.9'><![CDATA[| Clase | Extiende | Propiedades localizadas adicionales |
+|---|---|---|
+| `ResourcefulScrollPane` | `ScrollPane` | tooltip |
+| `ResourcefulSplitPane` | `SplitPane` | tooltip |
+| `ResourcefulTabPane` | `TabPane` | tooltip |
+| `ResourcefulTitledPane` | `TitledPane` | title text, graphic, tooltip |
+| `ResourcefulAccordion` | `Accordion` | tooltip |
+| `ResourcefulMenuBar` | `MenuBar` | tooltip |
+| `ResourcefulToolBar` | `ToolBar` | tooltip |
+| `ResourcefulSeparator` | `Separator` | tooltip |
+| `ResourcefulPagination` | `Pagination` | tooltip |
+| `ResourcefulHTMLEditor` | `HTMLEditor` | tooltip |]]></entry>
+    <entry key='resourcefulComponents.10'>**Componentes no-Node** (MenuItem, Tab, TableColumn, Tooltip no extienden Node)</entry>
+    <entry key='resourcefulComponents.11'><![CDATA[| Clase | Extiende | Propiedades localizadas |
+|---|---|---|
+| `ResourcefulMenuItem` | `MenuItem` | text, graphic |
+| `ResourcefulMenu` | `Menu` | text, graphic |
+| `ResourcefulCheckMenuItem` | `CheckMenuItem` | text, graphic |
+| `ResourcefulRadioMenuItem` | `RadioMenuItem` | text, graphic |
+| `ResourcefulTab` | `Tab` | title text, graphic, tooltip |
+| `ResourcefulTableColumn` | `TableColumn` | header text, graphic |
+| `ResourcefulTooltip` | `Tooltip` | text |]]></entry>
+    <entry key='fXML.1'>Cada componente Resourceful tiene un constructor público sin argumentos, así que `FXMLLoader` puede crearlo. En ese momento no tiene ningún recurso. Después de la carga, el controlador da a cada componente su `Resource` llamando una vez a `initialize(Resource)`:</entry>
+    <entry key='fXML.5'>A partir de ahí, los componentes siguen el locale del stage como cualquier otro. Una segunda llamada a `initialize` lanza `IllegalStateException`.</entry>
+    <entry key='swingAndJavaFXTogether.heading'>## Swing y JavaFX juntos</entry>
+    <entry key='swingAndJavaFXTogether.1'>Si i18n-swing también está en el classpath o el module path, los componentes Swing y los controles JavaFX pueden compartir una fuente `Localizable`. Un `ResourcefulJLabel` dentro de un `SwingNode` puede usar el stage como fuente:</entry>
+    <entry key='swingAndJavaFXTogether.3'>Cuando cambia el locale del stage, la etiqueta Swing se actualiza en el Event Dispatch Thread y los controles JavaFX del stage en el Application Thread. Los controles JavaFX dentro de un `JFXPanel` en una ventana Swing funcionan igual. El bundle del stage contiene las entradas de ambos toolkits, cada una con su propio `type`.</entry>
+    <entry key='omittedComponents.heading'>## Componentes omitidos</entry>
+    <entry key='omittedComponents.1'><![CDATA[<Aside type="note" title="ColorPicker y DatePicker">
+`ColorPicker` y `DatePicker` se han omitido a propósito.
+
+`ColorPickerSkin` y `DatePickerSkin` obtienen su texto dependiente del locale llamando internamente a `Locale.getDefault()`. JavaFX no ofrece ninguna API para indicar un locale explícito a estos skins. La única salida es `Locale.setDefault()`, una operación que afecta a toda la JVM. Una biblioteca no debería llamar a `Locale.setDefault()`: cambiaría el locale de cualquier otro código sensible al locale de la aplicación sin avisar.
+
+Envolver `ColorPicker` o `DatePicker` como componentes Resourceful solo daría una localización parcial: el tooltip seguiría el locale del bundle, pero el texto propio del skin (la etiqueta «Color personalizado…», los encabezados de meses y días) seguiría usando el locale por defecto de la JVM. Esa incoherencia sería engañosa.
+</Aside>]]></entry>
+    <entry key='fontsAndGraphicsIn.heading'>## Fuentes y gráficos en los bundles</entry>
+    <entry key='fontsAndGraphicsIn.1'>**La fuente** se guarda como cadena de estilo CSS mediante la clave `Style` y se aplica con `Node.setStyle()`. Así un locale puede usar su propia fuente, por ejemplo una tipografía CJK:</entry>
+    <entry key='fontsAndGraphicsIn.3'>**El gráfico** se almacena como cadena de ruta o URL. `FXImageResourceLoader` lo resuelve en el momento de `setAttribute()` y devuelve un `javafx.scene.image.Image`; el componente lo envuelve en `new ImageView(image)` antes de llamar a `setGraphic()`.</entry>
+    <entry key='propertyBundles.heading'>## Paquetes de propiedades</entry>
+    <entry key='propertyBundles.1'><![CDATA[| Bundle | Extiende | Campos |
+|---|---|---|
+| `NodePropertyBundle` | — | name, style (CSS), accessible text, accessible help, accessible role description |
+| `ControlPropertyBundle` | `NodePropertyBundle` | + tooltip text |
+| `LabeledPropertyBundle` | `ControlPropertyBundle` | + text, graphic |
+| `ButtonBasePropertyBundle` | `LabeledPropertyBundle` | (marcador de tipo — sin claves adicionales) |
+| `TextInputPropertyBundle` | `ControlPropertyBundle` | + prompt text |
+| `ComboBoxPropertyBundle` | `ControlPropertyBundle` | + prompt text, values (string array) |
+| `ChoiceBoxPropertyBundle` | `NodePropertyBundle` | + values (string array) |
+| `TitledPanePropertyBundle` | `ControlPropertyBundle` | + title text, graphic |
+| `StagePropertyBundle` | `NodePropertyBundle` | + title, icon images (list) |
+| `MenuItemPropertyBundle` | — | text, graphic |
+| `TabPropertyBundle` | — | title text, graphic, tooltip text |
+| `TableColumnPropertyBundle` | — | header text, graphic |
+| `TooltipPropertyBundle` | — | text |]]></entry>
+    <entry key='discardingComponents.heading'>## Descartar controles</entry>
+    <entry key='discardingComponents.1'>Un control Resourceful se registra como listener de eventos de configuración regional en la fuente de su recurso cuando recibe ese recurso, y sigue registrado hasta que se llama a su método `dispose()`. La fuente mantiene una referencia fuerte a cada listener, así que un control que se ha quitado del grafo de escena pero no se ha liberado sigue en memoria, y vuelve a cargar su contenido en cada cambio de configuración regional, mientras viva su fuente.</entry>
+    <entry key='discardingComponents.2'>Esto importa cuando la fuente sobrevive a sus controles, por ejemplo un stage principal de larga duración que es la fuente de paneles que usted crea y descarta. Llame a `dispose()` en cada control al descartarlo:</entry>
+    <entry key='discardingComponents.3'><![CDATA[```java
+ResourcefulLabel status = ResourcefulLabel.create(new Resource(stage, "status"));
+detailsPane.getChildren().add(status);
+
+// Más tarde, cuando se descarta el panel:
+detailsPane.getChildren().remove(status);
+status.dispose();
+```]]></entry>
+    <entry key='discardingComponents.4'>Cuando un control y su fuente se descartan juntos, como los controles de un popup que es su fuente, ambos dejan de ser alcanzables a la vez y el recolector de basura los elimina sin `dispose()`. Llamar a `dispose()` en un control creado por `FXMLLoader` que nunca recibió un recurso no hace nada. Llamar a `setResource()` traslada el listener de la fuente antigua a la nueva.</entry>
+    <entry key='discardingComponents.5'>`dispose()` está declarado en cada clase Resourceful y no en la interfaz `Resourceful`, así que el código que descarta muchos controles debe llamarlo en cada tipo concreto.</entry>
+    <entry key='demoApplication.heading'>## Aplicación de demostración</entry>
+    <entry key='demoApplication.1'>Las fuentes de prueba incluyen un explorador de archivos construido con estos componentes: un árbol de directorios, una tabla de archivos ordenable, un menú contextual, pestañas de vista previa y propiedades, un formulario de contacto FXML y una ventana que mezcla Swing y JavaFX. El menú Preferencias cambia el locale mientras se ejecuta. Desde un clon del repositorio:</entry>
+    <entry key='testingNotes.heading'>## Notas de prueba</entry>
+    <entry key='testingNotes.1'>`LocalizationDelegate` inicializa su locale desde `Locale.getDefault()` en el momento de la construcción. El indicador `-Duser.language` de Maven Surefire **no** cambia `Locale.getDefault()` en la JVM bifurcada.</entry>
+    <entry key='testingNotes.2'>**Regla:** Siempre fije la locale en los métodos factory de prueba antes de llamar a `updateLocaleSpecificValues()`:</entry>
+    <entry key='testingNotes.3'><![CDATA[```java
+public static TestComponentSource create() {
+    TestComponentSource source = new TestComponentSource();
+    source.setBundleLocale(Locale.ROOT); // antes de cualquier trabajo dependiente de la locale
+    return source;
+}
+```]]></entry>
+    <entry key='testingNotes.4'>Consulte la [guía completa](/guides/surefire-locale-trap/) para la explicación detallada.</entry>
+</properties>

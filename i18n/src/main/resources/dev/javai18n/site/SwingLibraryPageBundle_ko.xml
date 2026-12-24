@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
+<properties>
+    <entry key='description'>창의 로케일이 바뀌면 텍스트, 아이콘, 니모닉, 툴팁, 접근성 문자열을 이벤트 디스패치 스레드에서 다시 불러오는 Swing 컴포넌트. Java 17+.</entry>
+    <entry key='intro.1'>`i18n-swing`은 모든 표준 Swing 컴포넌트의 `Resourceful` 하위 클래스와 `JFrame`, `JDialog`, `JWindow`의 `Localizable` 버전을 제공합니다. 창의 로케일이 바뀌면 그 창에 연결된 모든 컴포넌트가 지역화 가능한 속성을 이벤트 디스패치 스레드에서 다시 불러옵니다.</entry>
+    <entry key='quickStart.heading'>## 빠른 시작</entry>
+    <entry key='quickStart.1'>**1. 지역화 가능한 컨테이너 확장**</entry>
+    <entry key='quickStart.3'>**2. 리소스 번들 정의**</entry>
+    <entry key='quickStart.6'>**3. Resourceful 컴포넌트 생성**</entry>
+    <entry key='quickStart.7'><![CDATA[```java
+MyFrame frame = MyFrame.create();
+Resource okResource = new Resource(frame, "okButton");
+ResourcefulJButton okButton = ResourcefulJButton.create(okResource);
+
+// frame에 연결된 모든 컴포넌트가 EDT에서 프랑스어 값을 다시 불러온다
+frame.setBundleLocale(Locale.FRANCE);
+```]]></entry>
+    <entry key='localizableContainers.heading'>## 지역화 가능한 컨테이너</entry>
+    <entry key='localizableContainers.1'>이 클래스들은 포함하는 모든 Resourceful 컴포넌트의 로케일 이벤트 소스 역할을 합니다.</entry>
+    <entry key='localizableContainers.2'><![CDATA[| 클래스 | 확장 | 비고 |
+|---|---|---|
+| `LocalizableJFrame` | `JFrame` | 표준 애플리케이션 프레임; 번들 키 `"windowProperties"`는 `FramePropertyBundle` 사용 |
+| `LocalizableJDialog` | `JDialog` | 모달 또는 비모달 대화상자; 번들 키 `"windowProperties"`는 `FramePropertyBundle` 사용 |
+| `LocalizableJWindow` | `JWindow` | 장식 없는 창; 번들 키 `"windowProperties"`는 `WindowPropertyBundle` 사용 |]]></entry>
+    <entry key='aLocaleForEach.heading'>## 창마다 다른 로케일</entry>
+    <entry key='aLocaleForEach.1'>`Localizable` 창은 각자 자신의 로케일을 가지며, 컴포넌트는 생성할 때 지정한 소스를 따릅니다. 두 프레임이 동시에 서로 다른 언어를 보여 줄 수 있습니다.</entry>
+    <entry key='aLocaleForEach.2'><![CDATA[```java
+MyFrame english = MyFrame.create();
+MyFrame french = MyFrame.create();
+french.setBundleLocale(Locale.FRENCH);   // english는 그대로
+```]]></entry>
+    <entry key='aLocaleForEach.3'>대화상자는 자체 `Localizable` 소스가 될 수도 있고, 컴포넌트가 소유자 프레임을 소스로 사용해 프레임과 함께 언어를 바꿀 수도 있습니다.</entry>
+    <entry key='resourcefulComponents.heading'>## Resourceful 컴포넌트</entry>
+    <entry key='resourcefulComponents.1'>모든 Resourceful 컴포넌트의 기본 지역화 속성 세트: **name, tooltip, font, accessible name, accessible description** (`JComponentPropertyBundle` 기반).</entry>
+    <entry key='resourcefulComponents.2'>**버튼 및 토글**</entry>
+    <entry key='resourcefulComponents.3'><![CDATA[| 클래스 | 확장 | 추가 지역화 속성 |
+|---|---|---|
+| `ResourcefulJButton` | `JButton` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJCheckBox` | `JCheckBox` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJRadioButton` | `JRadioButton` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJToggleButton` | `JToggleButton` | text, label, mnemonic, 7 icon types |]]></entry>
+    <entry key='resourcefulComponents.4'>**메뉴**</entry>
+    <entry key='resourcefulComponents.5'><![CDATA[| 클래스 | 확장 | 추가 지역화 속성 |
+|---|---|---|
+| `ResourcefulJMenu` | `JMenu` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJMenuBar` | `JMenuBar` | — |
+| `ResourcefulJMenuItem` | `JMenuItem` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJCheckBoxMenuItem` | `JCheckBoxMenuItem` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJRadioButtonMenuItem` | `JRadioButtonMenuItem` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJPopupMenu` | `JPopupMenu` | — |
+| `ResourcefulJPopupMenuSeparator` | `JPopupMenu.Separator` | — |]]></entry>
+    <entry key='resourcefulComponents.6'>**텍스트 컴포넌트**</entry>
+    <entry key='resourcefulComponents.7'><![CDATA[| 클래스 | 확장 |
+|---|---|
+| `ResourcefulJTextField` | `JTextField` |
+| `ResourcefulJTextArea` | `JTextArea` |
+| `ResourcefulJEditorPane` | `JEditorPane` |
+| `ResourcefulJTextPane` | `JTextPane` |
+| `ResourcefulJPasswordField` | `JPasswordField` |
+| `ResourcefulJFormattedTextField` | `JFormattedTextField` |]]></entry>
+    <entry key='resourcefulComponents.8'>**데이터 및 선택**</entry>
+    <entry key='resourcefulComponents.9'><![CDATA[| 클래스 | 확장 | 추가 지역화 속성 |
+|---|---|---|
+| `ResourcefulJComboBox` | `JComboBox` | item values (string array) |
+| `ResourcefulJList` | `JList` | — |
+| `ResourcefulJSpinner` | `JSpinner` | — |
+| `ResourcefulJSlider` | `JSlider` | — |
+| `ResourcefulJTree` | `JTree` | — |
+| `ResourcefulJTable` | `JTable` | — |
+| `ResourcefulJTableHeader` | `JTableHeader` | — |
+| `ResourcefulJProgressBar` | `JProgressBar` | progress string |
+| `ResourcefulJScrollBar` | `JScrollBar` | — |
+| `ResourcefulJColorChooser` | `JColorChooser` | — |
+| `ResourcefulJFileChooser` | `JFileChooser` | dialog title, approve button text/tooltip |]]></entry>
+    <entry key='resourcefulComponents.10'>**패널 및 컨테이너**</entry>
+    <entry key='resourcefulComponents.11'><![CDATA[| 클래스 | 확장 | 추가 지역화 속성 |
+|---|---|---|
+| `ResourcefulJPanel` | `JPanel` | — |
+| `ResourcefulJScrollPane` | `JScrollPane` | — |
+| `ResourcefulJSplitPane` | `JSplitPane` | — |
+| `ResourcefulJTabbedPane` | `JTabbedPane` | per-tab title, tooltip, icon |
+| `ResourcefulJInternalFrame` | `JInternalFrame` | title, frame icon |
+| `ResourcefulJLayeredPane` | `JLayeredPane` | — |
+| `ResourcefulJDesktopPane` | `JDesktopPane` | — |
+| `ResourcefulJDesktopIcon` | `JDesktopIcon` | — |
+| `ResourcefulJRootPane` | `JRootPane` | — |
+| `ResourcefulJViewport` | `JViewport` | — |
+| `ResourcefulJOptionPane` | `JOptionPane` | dialog title, button option labels |]]></entry>
+    <entry key='resourcefulComponents.12'>**레이아웃 헬퍼**</entry>
+    <entry key='resourcefulComponents.13'><![CDATA[| 클래스 | 확장 | 추가 지역화 속성 |
+|---|---|---|
+| `ResourcefulBox` | `Box` | — |
+| `ResourcefulBoxFiller` | `Box.Filler` | — |
+| `ResourcefulJLabel` | `JLabel` | text, mnemonic, icon, disabled icon |
+| `ResourcefulJSeparator` | `JSeparator` | — |
+| `ResourcefulJToolBar` | `JToolBar` | — |
+| `ResourcefulJToolBarSeparator` | `JToolBar.Separator` | — |
+| `ResourcefulJToolTip` | `JToolTip` | tip text |]]></entry>
+    <entry key='resourcefulComponents.14'>**스피너 편집기**</entry>
+    <entry key='resourcefulComponents.15'><![CDATA[| 클래스 | 확장 |
+|---|---|
+| `ResourcefulJSpinnerDefaultEditor` | `JSpinner.DefaultEditor` |
+| `ResourcefulJSpinnerDateEditor` | `JSpinner.DateEditor` |
+| `ResourcefulJSpinnerNumberEditor` | `JSpinner.NumberEditor` |
+| `ResourcefulJSpinnerListEditor` | `JSpinner.ListEditor` |]]></entry>
+    <entry key='resourcefulComponents.16'>**유틸리티 메뉴 항목**</entry>
+    <entry key='resourcefulComponents.17'><![CDATA[| 클래스 | 확장 | 설명 |
+|---|---|---|
+| `LocaleJMenuItem` | `ResourcefulJRadioButtonMenuItem` | 로케일 이름 표시; 선택 시 애플리케이션 로케일 설정; 활성 로케일에 라디오 버튼 체크 표시 |
+| `LookAndFeelJMenuItem` | `ResourcefulJMenuItem` | Look and Feel 이름 표시; 선택 시 적용 |]]></entry>
+    <entry key='propertyBundles.heading'>## 속성 번들</entry>
+    <entry key='propertyBundles.1'><![CDATA[| 번들 | 확장 | 필드 |
+|---|---|---|
+| `ComponentPropertyBundle` | — | name, font, accessible name, accessible description |
+| `JComponentPropertyBundle` | `ComponentPropertyBundle` | + tooltip |
+| `AbstractButtonPropertyBundle` | `JComponentPropertyBundle` | + text, label, mnemonic, icon, pressed, selected, disabled, disabled-selected, rollover, rollover-selected icons |
+| `JLabelPropertyBundle` | `JComponentPropertyBundle` | + text, mnemonic, icon, disabled icon |
+| `JComboBoxPropertyBundle` | `JComponentPropertyBundle` | + values (string array) |
+| `JProgressBarPropertyBundle` | `JComponentPropertyBundle` | + progress string |
+| `JInternalFramePropertyBundle` | `JComponentPropertyBundle` | + title, frame icon |
+| `JTabbedPaneTabPropertyBundle` | — | tab title, tab tooltip, tab icon (one entry per tab) |
+| `JOptionPanePropertyBundle` | `JComponentPropertyBundle` | + title, options (string array) |
+| `JFileChooserPropertyBundle` | `JComponentPropertyBundle` | + dialog title, approve button text/tooltip |
+| `JToolTipPropertyBundle` | `JComponentPropertyBundle` | + tip text |
+| `WindowPropertyBundle` | `ComponentPropertyBundle` | + icon images (list) |
+| `FramePropertyBundle` | `WindowPropertyBundle` | + title |]]></entry>
+    <entry key='discardingComponents.heading'>## 컴포넌트 폐기</entry>
+    <entry key='discardingComponents.1'>Resourceful 컴포넌트는 생성될 때 리소스의 소스에 로케일 이벤트 리스너로 등록되며, `dispose()` 메서드를 호출할 때까지 등록된 상태로 남습니다. 소스는 각 리스너에 대한 강한 참조를 유지하므로, 화면에서 제거했지만 폐기하지 않은 컴포넌트는 소스가 살아 있는 동안 메모리에 남아 로케일이 바뀔 때마다 내용을 계속 다시 불러옵니다.</entry>
+    <entry key='discardingComponents.2'>이는 소스가 컴포넌트보다 오래 살아 있을 때 문제가 됩니다. 예를 들어 생성했다가 버리는 패널들의 소스인, 오래 유지되는 메인 프레임이 그렇습니다. 컴포넌트를 버릴 때는 각 컴포넌트에 `dispose()`를 호출하세요.</entry>
+    <entry key='discardingComponents.3'><![CDATA[```java
+ResourcefulJLabel status = ResourcefulJLabel.create(new Resource(mainFrame, "status"));
+detailsPanel.add(status);
+
+// 나중에 패널을 버릴 때:
+detailsPanel.remove(status);
+status.dispose();
+```]]></entry>
+    <entry key='discardingComponents.4'>컴포넌트와 그 소스를 함께 버리는 경우, 예를 들어 대화상자 자체가 소스인 그 대화상자의 컴포넌트는 둘 다 함께 도달 불가능해지므로 `dispose()` 없이도 가비지 컬렉션됩니다. `setResource()`를 호출하면 리스너가 이전 소스에서 새 소스로 옮겨집니다.</entry>
+    <entry key='discardingComponents.5'>`dispose()`는 `Resourceful` 인터페이스가 아니라 각 Resourceful 클래스에 선언되어 있으므로, 많은 컴포넌트를 버리는 코드는 구체 타입마다 이를 호출해야 합니다.</entry>
+    <entry key='demoApplication.heading'>## 데모 애플리케이션</entry>
+    <entry key='demoApplication.1'><![CDATA[테스트 소스에는 이 페이지의 컴포넌트 대부분을 사용하는 파일 탐색기가 들어 있습니다. 디렉터리 트리, 정렬 가능한 파일 테이블, 탭, 내부 프레임, 컨텍스트 메뉴, 지역화된 대화상자가 있습니다. 실행 중에 기본 설정 메뉴에서 로케일과 룩앤필을 바꿀 수 있습니다. ]]></entry>
+    <entry key='demoApplication.2'>[브라우저에서 파일 탐색기 사용해 보기 →](/demo/?lang=ko) WebAssembly로 컴파일된 Java 런타임에서 실행되므로 설치할 것이 없습니다.</entry>
+    <entry key='demoApplication.3'>자신의 컴퓨터에서 실행하려면 저장소를 클론한 곳에서 다음을 실행하세요.</entry>
+    <entry key='testingNotes.heading'>## 테스트 참고 사항</entry>
+    <entry key='testingNotes.1'>`LocalizationDelegate`는 생성될 때 `Locale.getDefault()`로 로케일을 초기화합니다. Maven Surefire의 `-Duser.language`는 포크된 JVM의 `Locale.getDefault()`를 바꾸지 **않습니다**. Surefire는 JVM의 기본 로케일이 이미 정해진 뒤에 `System.setProperty()`로 이 값을 넘기기 때문입니다.</entry>
+    <entry key='testingNotes.2'>**규칙:** 번들에서 특정 문자열 값을 확인하는 모든 테스트에서는 `Localizable` 객체를 구성하기 전에 항상 로케일을 명시적으로 고정하세요:</entry>
+    <entry key='testingNotes.3'><![CDATA[```java
+TestComponentSource source = TestComponentSource.create();
+// create()는 구성 직후 setBundleLocale(Locale.ROOT)를 호출함
+
+ResourceBundle rb = ResourceBundle.getBundle(
+    "com.example.MyFrameBundle", Locale.ROOT); // 항상 명시적인 로케일 전달
+```]]></entry>
+    <entry key='testingNotes.4'>자세한 설명은 [전체 가이드](/guides/surefire-locale-trap/)를 참조하세요.</entry>
+</properties>

@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
+<properties>
+    <entry key='description'>ステージのロケールが変わると、テキスト、グラフィック、スタイル、ツールチップ、アクセシビリティ文字列をアプリケーションスレッドで読み込み直すJavaFXコントロール。Java 25+。</entry>
+    <entry key='intro.1'>`i18n-fx`は、標準JavaFXコントロールそれぞれの`Resourceful`版に加え、メニュー項目、タブ、テーブル列、ツールチップ、そして`Localizable`なステージとポップアップを提供します。ステージのロケールが変わると、そのステージに結び付いたすべてのコンポーネントが、ローカライズ可能なプロパティをJavaFXアプリケーションスレッドで読み込み直します。</entry>
+    <entry key='quickStart.heading'>## クイックスタート</entry>
+    <entry key='quickStart.1'>**1. LocalizableStageを拡張する**</entry>
+    <entry key='quickStart.3'>**2. リソースバンドルを定義する**</entry>
+    <entry key='quickStart.6'>**3. Resourcefulコンポーネントを作成する**</entry>
+    <entry key='quickStart.7'><![CDATA[```java
+MyStage stage = MyStage.create();
+Resource okResource = new Resource(stage, "okButton");
+ResourcefulButton okButton = ResourcefulButton.create(okResource);
+
+// stageに結び付いたすべてのコンポーネントが、FXスレッドでフランス語の値を読み込み直す
+stage.setBundleLocale(Locale.FRANCE);
+```]]></entry>
+    <entry key='localizableContainers.heading'>## ローカライズ可能なコンテナ</entry>
+    <entry key='localizableContainers.1'><![CDATA[| クラス | 拡張 | 備考 |
+|---|---|---|
+| `LocalizableStage` | `Stage` | 全てのトップレベルウィンドウ。標準ウィンドウ、モーダルダイアログ（`initModality()`）、装飾なしウィンドウ（`initStyle()`）をカバー。バンドルキー`"stageProperties"`は`StagePropertyBundle`を使用。 |
+| `LocalizablePopup` | `Popup` | フローティング非所有ウィンドウ。`updateLocaleSpecificValues()`は基底クラスではno-op — サブクラス化してロケール固有のポップアップコンテンツを追加。 |]]></entry>
+    <entry key='resourcefulComponents.heading'>## Resourcefulコンポーネント</entry>
+    <entry key='resourcefulComponents.1'>各Resourceful `Node`のローカライズプロパティのベースセット：**name, style (CSS), accessible text, accessible help, accessible role description**（`NodePropertyBundle`より）。</entry>
+    <entry key='resourcefulComponents.2'>**ボタンとラベル**</entry>
+    <entry key='resourcefulComponents.3'><![CDATA[| クラス | 拡張 | 追加のローカライズプロパティ |
+|---|---|---|
+| `ResourcefulButton` | `Button` | text, graphic, tooltip |
+| `ResourcefulCheckBox` | `CheckBox` | text, graphic, tooltip |
+| `ResourcefulRadioButton` | `RadioButton` | text, graphic, tooltip |
+| `ResourcefulToggleButton` | `ToggleButton` | text, graphic, tooltip |
+| `ResourcefulHyperlink` | `Hyperlink` | text, graphic, tooltip |
+| `ResourcefulLabel` | `Label` | text, graphic, tooltip |]]></entry>
+    <entry key='resourcefulComponents.4'>**テキスト入力**</entry>
+    <entry key='resourcefulComponents.5'><![CDATA[| クラス | 拡張 | 追加のローカライズプロパティ |
+|---|---|---|
+| `ResourcefulTextField` | `TextField` | prompt text, tooltip |
+| `ResourcefulPasswordField` | `PasswordField` | prompt text, tooltip |
+| `ResourcefulTextArea` | `TextArea` | prompt text, tooltip |]]></entry>
+    <entry key='resourcefulComponents.6'>**データと選択**</entry>
+    <entry key='resourcefulComponents.7'><![CDATA[| クラス | 拡張 | 追加のローカライズプロパティ |
+|---|---|---|
+| `ResourcefulComboBox` | `ComboBox` | prompt text, item values (string array), tooltip |
+| `ResourcefulChoiceBox` | `ChoiceBox` | item values (string array) |
+| `ResourcefulListView` | `ListView` | tooltip |
+| `ResourcefulTableView` | `TableView` | tooltip |
+| `ResourcefulTreeView` | `TreeView` | tooltip |
+| `ResourcefulTreeTableView` | `TreeTableView` | tooltip |
+| `ResourcefulSpinner` | `Spinner` | tooltip |
+| `ResourcefulSlider` | `Slider` | tooltip |
+| `ResourcefulProgressBar` | `ProgressBar` | tooltip |
+| `ResourcefulProgressIndicator` | `ProgressIndicator` | tooltip |
+| `ResourcefulScrollBar` | `ScrollBar` | tooltip |]]></entry>
+    <entry key='resourcefulComponents.8'>**ペインとコンテナ**</entry>
+    <entry key='resourcefulComponents.9'><![CDATA[| クラス | 拡張 | 追加のローカライズプロパティ |
+|---|---|---|
+| `ResourcefulScrollPane` | `ScrollPane` | tooltip |
+| `ResourcefulSplitPane` | `SplitPane` | tooltip |
+| `ResourcefulTabPane` | `TabPane` | tooltip |
+| `ResourcefulTitledPane` | `TitledPane` | title text, graphic, tooltip |
+| `ResourcefulAccordion` | `Accordion` | tooltip |
+| `ResourcefulMenuBar` | `MenuBar` | tooltip |
+| `ResourcefulToolBar` | `ToolBar` | tooltip |
+| `ResourcefulSeparator` | `Separator` | tooltip |
+| `ResourcefulPagination` | `Pagination` | tooltip |
+| `ResourcefulHTMLEditor` | `HTMLEditor` | tooltip |]]></entry>
+    <entry key='resourcefulComponents.10'>**非Nodeコンポーネント**（MenuItem、Tab、TableColumn、TooltipはNodeを拡張しない）</entry>
+    <entry key='resourcefulComponents.11'><![CDATA[| クラス | 拡張 | ローカライズプロパティ |
+|---|---|---|
+| `ResourcefulMenuItem` | `MenuItem` | text, graphic |
+| `ResourcefulMenu` | `Menu` | text, graphic |
+| `ResourcefulCheckMenuItem` | `CheckMenuItem` | text, graphic |
+| `ResourcefulRadioMenuItem` | `RadioMenuItem` | text, graphic |
+| `ResourcefulTab` | `Tab` | title text, graphic, tooltip |
+| `ResourcefulTableColumn` | `TableColumn` | header text, graphic |
+| `ResourcefulTooltip` | `Tooltip` | text |]]></entry>
+    <entry key='fXML.1'>Resourcefulコンポーネントにはすべて引数なしのpublicコンストラクタがあり、`FXMLLoader`で生成できます。この時点ではリソースを持っていません。読み込み後、コントローラが`initialize(Resource)`を1回呼んで、各コンポーネントに`Resource`を与えます。</entry>
+    <entry key='fXML.5'>以降、これらのコンポーネントはほかのコンポーネントと同じようにステージのロケールに従います。`initialize`を2回呼ぶと`IllegalStateException`がスローされます。</entry>
+    <entry key='swingAndJavaFXTogether.heading'>## SwingとJavaFXの併用</entry>
+    <entry key='swingAndJavaFXTogether.1'>i18n-swingもクラスパスまたはモジュールパスにあれば、SwingコンポーネントとJavaFXコントロールで`Localizable`ソースを共有できます。`SwingNode`内の`ResourcefulJLabel`は、ステージをソースとして使えます。</entry>
+    <entry key='swingAndJavaFXTogether.3'>ステージのロケールが変わると、Swingのラベルはイベントディスパッチスレッドで、ステージのJavaFXコントロールはアプリケーションスレッドで更新されます。Swingウィンドウ内の`JFXPanel`に置いたJavaFXコントロールも同じように動作します。ステージのバンドルには両方のツールキットのエントリが入り、それぞれ独自の`type`を持ちます。</entry>
+    <entry key='omittedComponents.heading'>## 省略されたコンポーネント</entry>
+    <entry key='omittedComponents.1'><![CDATA[<Aside type="note" title="ColorPickerとDatePicker">
+`ColorPicker`と`DatePicker`は意図的に含めていません。
+
+`ColorPickerSkin`と`DatePickerSkin`は、どちらも内部で`Locale.getDefault()`を呼んでロケール依存のテキストを取得します。JavaFXには、これらのスキンに明示的なロケールを渡すAPIがありません。回避策は`Locale.setDefault()`しかなく、これはJVM全体に影響する操作です。ライブラリが`Locale.setDefault()`を呼ぶべきではありません。アプリケーション内のほかのロケール依存コードのロケールまで、知らせずに変えてしまうからです。
+
+`ColorPicker`や`DatePicker`をResourcefulコンポーネントとして包んでも、ローカライズは部分的にしかなりません。ツールチップはバンドルのロケールに従っても、スキン自身のテキスト（「カスタムカラー…」のラベルや月・曜日の見出し）はJVMのデフォルトロケールのままです。この不一致は誤解を招きます。
+</Aside>]]></entry>
+    <entry key='fontsAndGraphicsIn.heading'>## バンドルのフォントとグラフィック</entry>
+    <entry key='fontsAndGraphicsIn.1'>**フォント**は`Style`キーを通じてCSSスタイル文字列として保存され、`Node.setStyle()`で適用されます。これにより、ロケールごとにCJKフォントなど専用のフォントを使えます。</entry>
+    <entry key='fontsAndGraphicsIn.3'>**グラフィック**はパスまたはURL文字列として保存されます。`FXImageResourceLoader`が`setAttribute()`時にそれを解決して`javafx.scene.image.Image`を返し、コンポーネントは`setGraphic()`を呼び出す前に`new ImageView(image)`でラップします。</entry>
+    <entry key='propertyBundles.heading'>## プロパティバンドル</entry>
+    <entry key='propertyBundles.1'><![CDATA[| バンドル | 拡張 | フィールド |
+|---|---|---|
+| `NodePropertyBundle` | — | name, style (CSS), accessible text, accessible help, accessible role description |
+| `ControlPropertyBundle` | `NodePropertyBundle` | + tooltip text |
+| `LabeledPropertyBundle` | `ControlPropertyBundle` | + text, graphic |
+| `ButtonBasePropertyBundle` | `LabeledPropertyBundle` | （型マーカー — 追加キーなし） |
+| `TextInputPropertyBundle` | `ControlPropertyBundle` | + prompt text |
+| `ComboBoxPropertyBundle` | `ControlPropertyBundle` | + prompt text, values (string array) |
+| `ChoiceBoxPropertyBundle` | `NodePropertyBundle` | + values (string array) |
+| `TitledPanePropertyBundle` | `ControlPropertyBundle` | + title text, graphic |
+| `StagePropertyBundle` | `NodePropertyBundle` | + title, icon images (list) |
+| `MenuItemPropertyBundle` | — | text, graphic |
+| `TabPropertyBundle` | — | title text, graphic, tooltip text |
+| `TableColumnPropertyBundle` | — | header text, graphic |
+| `TooltipPropertyBundle` | — | text |]]></entry>
+    <entry key='discardingComponents.heading'>## コントロールの破棄</entry>
+    <entry key='discardingComponents.1'>Resourcefulコントロールは、リソースを受け取った時点でリソースのソースへロケールイベントのリスナーとして登録され、`dispose()`メソッドを呼び出すまで登録されたままです。ソースは各リスナーへの強参照を保持するため、シーングラフから取り除いても破棄していないコントロールはメモリに残り、ソースが存在する限り、ロケールが変わるたびに内容を再読み込みし続けます。</entry>
+    <entry key='discardingComponents.2'>これが問題になるのは、ソースがコントロールより長く存在する場合です。たとえば、作成しては破棄するペインのソースになっている、長く存在するメインステージです。コントロールを破棄するときは、それぞれに`dispose()`を呼び出してください。</entry>
+    <entry key='discardingComponents.3'><![CDATA[```java
+ResourcefulLabel status = ResourcefulLabel.create(new Resource(stage, "status"));
+detailsPane.getChildren().add(status);
+
+// 後で、ペインを破棄するとき:
+detailsPane.getChildren().remove(status);
+status.dispose();
+```]]></entry>
+    <entry key='discardingComponents.4'>コントロールとそのソースを一緒に破棄する場合、たとえばポップアップ自体がソースになっているそのポップアップのコントロールは、両方が同時に到達不能になり、`dispose()`なしでガベージコレクションされます。`FXMLLoader`が作成し、一度もリソースを受け取っていないコントロールで`dispose()`を呼び出しても何も起きません。`setResource()`を呼び出すと、リスナーは古いソースから新しいソースに移ります。</entry>
+    <entry key='discardingComponents.5'>`dispose()`は`Resourceful`インターフェースではなく、各Resourcefulクラスで宣言されています。そのため、多くのコントロールを破棄するコードは、具体的な型ごとに呼び出す必要があります。</entry>
+    <entry key='demoApplication.heading'>## デモアプリケーション</entry>
+    <entry key='demoApplication.1'>テストソースには、これらのコンポーネントで作ったファイルエクスプローラーが含まれています。ディレクトリツリー、並べ替えできるファイルテーブル、コンテキストメニュー、プレビューとプロパティのタブ、FXMLの問い合わせフォーム、SwingとJavaFXを混在させたウィンドウがあります。実行中に「設定」メニューからロケールを切り替えられます。リポジトリのクローンから次を実行します。</entry>
+    <entry key='testingNotes.heading'>## テストに関する注意事項</entry>
+    <entry key='testingNotes.1'>`LocalizationDelegate`はオブジェクト構築時に`Locale.getDefault()`からlocaleを初期化します。Maven Surefireの`-Duser.language`フラグはフォークされたJVMの`Locale.getDefault()`を**変更しません**。</entry>
+    <entry key='testingNotes.2'>**ルール:** `updateLocaleSpecificValues()`を呼び出す前に、テストファクトリーメソッドで常にロケールを固定してください：</entry>
+    <entry key='testingNotes.3'><![CDATA[```java
+public static TestComponentSource create() {
+    TestComponentSource source = new TestComponentSource();
+    source.setBundleLocale(Locale.ROOT); // ロケール依存の作業より前に
+    return source;
+}
+```]]></entry>
+    <entry key='testingNotes.4'>詳細な説明は[完全ガイド](/guides/surefire-locale-trap/)を参照してください。</entry>
+</properties>

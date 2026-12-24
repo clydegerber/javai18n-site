@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
+<properties>
+    <entry key='description'>ウィンドウのロケールが変わると、テキスト、アイコン、ニーモニック、ツールチップ、アクセシビリティ文字列をイベントディスパッチスレッドで読み込み直すSwingコンポーネント。Java 17+。</entry>
+    <entry key='intro.1'>`i18n-swing`は、標準Swingコンポーネントそれぞれの`Resourceful`サブクラスと、`JFrame`、`JDialog`、`JWindow`の`Localizable`版を提供します。ウィンドウのロケールが変わると、そのウィンドウに結び付いたすべてのコンポーネントが、ローカライズ可能なプロパティをイベントディスパッチスレッドで読み込み直します。</entry>
+    <entry key='quickStart.heading'>## クイックスタート</entry>
+    <entry key='quickStart.1'>**1. ローカライズ可能なコンテナを拡張する**</entry>
+    <entry key='quickStart.3'>**2. リソースバンドルを定義する**</entry>
+    <entry key='quickStart.6'>**3. Resourcefulコンポーネントを作成する**</entry>
+    <entry key='quickStart.7'><![CDATA[```java
+MyFrame frame = MyFrame.create();
+Resource okResource = new Resource(frame, "okButton");
+ResourcefulJButton okButton = ResourcefulJButton.create(okResource);
+
+// frameに結び付いたすべてのコンポーネントが、EDTでフランス語の値を読み込み直す
+frame.setBundleLocale(Locale.FRANCE);
+```]]></entry>
+    <entry key='localizableContainers.heading'>## ローカライズ可能なコンテナ</entry>
+    <entry key='localizableContainers.1'>これらのクラスは、保持する全てのResourcefulコンポーネントのロケールイベントソースとして機能します。</entry>
+    <entry key='localizableContainers.2'><![CDATA[| クラス | 拡張 | 備考 |
+|---|---|---|
+| `LocalizableJFrame` | `JFrame` | 標準アプリケーションフレーム；バンドルキー`"windowProperties"`は`FramePropertyBundle`を使用 |
+| `LocalizableJDialog` | `JDialog` | モーダルまたは非モーダルダイアログ；バンドルキー`"windowProperties"`は`FramePropertyBundle`を使用 |
+| `LocalizableJWindow` | `JWindow` | 装飾なしウィンドウ；バンドルキー`"windowProperties"`は`WindowPropertyBundle`を使用 |]]></entry>
+    <entry key='aLocaleForEach.heading'>## ウィンドウごとのロケール</entry>
+    <entry key='aLocaleForEach.1'>`Localizable`なウィンドウはそれぞれ自分のロケールを持ち、コンポーネントは生成時に指定したソースに従います。2つのフレームで同時に別の言語を表示できます。</entry>
+    <entry key='aLocaleForEach.2'><![CDATA[```java
+MyFrame english = MyFrame.create();
+MyFrame french = MyFrame.create();
+french.setBundleLocale(Locale.FRENCH);   // englishは変わらない
+```]]></entry>
+    <entry key='aLocaleForEach.3'>ダイアログは独自の`Localizable`ソースにすることも、コンポーネントのソースとしてオーナーのフレームを使い、フレームと一緒に言語を切り替えることもできます。</entry>
+    <entry key='resourcefulComponents.heading'>## Resourcefulコンポーネント</entry>
+    <entry key='resourcefulComponents.1'>各Resourcefulコンポーネントのローカライズプロパティのベースセット：**name, tooltip, font, accessible name, accessible description**（`JComponentPropertyBundle`より）。</entry>
+    <entry key='resourcefulComponents.2'>**ボタンとトグル**</entry>
+    <entry key='resourcefulComponents.3'><![CDATA[| クラス | 拡張 | 追加のローカライズプロパティ |
+|---|---|---|
+| `ResourcefulJButton` | `JButton` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJCheckBox` | `JCheckBox` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJRadioButton` | `JRadioButton` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJToggleButton` | `JToggleButton` | text, label, mnemonic, 7 icon types |]]></entry>
+    <entry key='resourcefulComponents.4'>**メニュー**</entry>
+    <entry key='resourcefulComponents.5'><![CDATA[| クラス | 拡張 | 追加のローカライズプロパティ |
+|---|---|---|
+| `ResourcefulJMenu` | `JMenu` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJMenuBar` | `JMenuBar` | — |
+| `ResourcefulJMenuItem` | `JMenuItem` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJCheckBoxMenuItem` | `JCheckBoxMenuItem` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJRadioButtonMenuItem` | `JRadioButtonMenuItem` | text, label, mnemonic, 7 icon types |
+| `ResourcefulJPopupMenu` | `JPopupMenu` | — |
+| `ResourcefulJPopupMenuSeparator` | `JPopupMenu.Separator` | — |]]></entry>
+    <entry key='resourcefulComponents.6'>**テキストコンポーネント**</entry>
+    <entry key='resourcefulComponents.7'><![CDATA[| クラス | 拡張 |
+|---|---|
+| `ResourcefulJTextField` | `JTextField` |
+| `ResourcefulJTextArea` | `JTextArea` |
+| `ResourcefulJEditorPane` | `JEditorPane` |
+| `ResourcefulJTextPane` | `JTextPane` |
+| `ResourcefulJPasswordField` | `JPasswordField` |
+| `ResourcefulJFormattedTextField` | `JFormattedTextField` |]]></entry>
+    <entry key='resourcefulComponents.8'>**データと選択**</entry>
+    <entry key='resourcefulComponents.9'><![CDATA[| クラス | 拡張 | 追加のローカライズプロパティ |
+|---|---|---|
+| `ResourcefulJComboBox` | `JComboBox` | item values (string array) |
+| `ResourcefulJList` | `JList` | — |
+| `ResourcefulJSpinner` | `JSpinner` | — |
+| `ResourcefulJSlider` | `JSlider` | — |
+| `ResourcefulJTree` | `JTree` | — |
+| `ResourcefulJTable` | `JTable` | — |
+| `ResourcefulJTableHeader` | `JTableHeader` | — |
+| `ResourcefulJProgressBar` | `JProgressBar` | progress string |
+| `ResourcefulJScrollBar` | `JScrollBar` | — |
+| `ResourcefulJColorChooser` | `JColorChooser` | — |
+| `ResourcefulJFileChooser` | `JFileChooser` | dialog title, approve button text/tooltip |]]></entry>
+    <entry key='resourcefulComponents.10'>**ペインとコンテナ**</entry>
+    <entry key='resourcefulComponents.11'><![CDATA[| クラス | 拡張 | 追加のローカライズプロパティ |
+|---|---|---|
+| `ResourcefulJPanel` | `JPanel` | — |
+| `ResourcefulJScrollPane` | `JScrollPane` | — |
+| `ResourcefulJSplitPane` | `JSplitPane` | — |
+| `ResourcefulJTabbedPane` | `JTabbedPane` | per-tab title, tooltip, icon |
+| `ResourcefulJInternalFrame` | `JInternalFrame` | title, frame icon |
+| `ResourcefulJLayeredPane` | `JLayeredPane` | — |
+| `ResourcefulJDesktopPane` | `JDesktopPane` | — |
+| `ResourcefulJDesktopIcon` | `JDesktopIcon` | — |
+| `ResourcefulJRootPane` | `JRootPane` | — |
+| `ResourcefulJViewport` | `JViewport` | — |
+| `ResourcefulJOptionPane` | `JOptionPane` | dialog title, button option labels |]]></entry>
+    <entry key='resourcefulComponents.12'>**レイアウトヘルパー**</entry>
+    <entry key='resourcefulComponents.13'><![CDATA[| クラス | 拡張 | 追加のローカライズプロパティ |
+|---|---|---|
+| `ResourcefulBox` | `Box` | — |
+| `ResourcefulBoxFiller` | `Box.Filler` | — |
+| `ResourcefulJLabel` | `JLabel` | text, mnemonic, icon, disabled icon |
+| `ResourcefulJSeparator` | `JSeparator` | — |
+| `ResourcefulJToolBar` | `JToolBar` | — |
+| `ResourcefulJToolBarSeparator` | `JToolBar.Separator` | — |
+| `ResourcefulJToolTip` | `JToolTip` | tip text |]]></entry>
+    <entry key='resourcefulComponents.14'>**スピナーエディタ**</entry>
+    <entry key='resourcefulComponents.15'><![CDATA[| クラス | 拡張 |
+|---|---|
+| `ResourcefulJSpinnerDefaultEditor` | `JSpinner.DefaultEditor` |
+| `ResourcefulJSpinnerDateEditor` | `JSpinner.DateEditor` |
+| `ResourcefulJSpinnerNumberEditor` | `JSpinner.NumberEditor` |
+| `ResourcefulJSpinnerListEditor` | `JSpinner.ListEditor` |]]></entry>
+    <entry key='resourcefulComponents.16'>**ユーティリティメニュー項目**</entry>
+    <entry key='resourcefulComponents.17'><![CDATA[| クラス | 拡張 | 説明 |
+|---|---|---|
+| `LocaleJMenuItem` | `ResourcefulJRadioButtonMenuItem` | ロケール名を表示；選択時にアプリケーションロケールを設定；アクティブなロケールのラジオボタンチェックマークを表示 |
+| `LookAndFeelJMenuItem` | `ResourcefulJMenuItem` | Look and Feel名を表示；選択時に適用 |]]></entry>
+    <entry key='propertyBundles.heading'>## プロパティバンドル</entry>
+    <entry key='propertyBundles.1'><![CDATA[| バンドル | 拡張 | フィールド |
+|---|---|---|
+| `ComponentPropertyBundle` | — | name, font, accessible name, accessible description |
+| `JComponentPropertyBundle` | `ComponentPropertyBundle` | + tooltip |
+| `AbstractButtonPropertyBundle` | `JComponentPropertyBundle` | + text, label, mnemonic, icon, pressed, selected, disabled, disabled-selected, rollover, rollover-selected icons |
+| `JLabelPropertyBundle` | `JComponentPropertyBundle` | + text, mnemonic, icon, disabled icon |
+| `JComboBoxPropertyBundle` | `JComponentPropertyBundle` | + values (string array) |
+| `JProgressBarPropertyBundle` | `JComponentPropertyBundle` | + progress string |
+| `JInternalFramePropertyBundle` | `JComponentPropertyBundle` | + title, frame icon |
+| `JTabbedPaneTabPropertyBundle` | — | tab title, tab tooltip, tab icon (one entry per tab) |
+| `JOptionPanePropertyBundle` | `JComponentPropertyBundle` | + title, options (string array) |
+| `JFileChooserPropertyBundle` | `JComponentPropertyBundle` | + dialog title, approve button text/tooltip |
+| `JToolTipPropertyBundle` | `JComponentPropertyBundle` | + tip text |
+| `WindowPropertyBundle` | `ComponentPropertyBundle` | + icon images (list) |
+| `FramePropertyBundle` | `WindowPropertyBundle` | + title |]]></entry>
+    <entry key='discardingComponents.heading'>## コンポーネントの破棄</entry>
+    <entry key='discardingComponents.1'>Resourcefulコンポーネントは、作成時にリソースのソースへロケールイベントのリスナーとして登録され、`dispose()`メソッドを呼び出すまで登録されたままです。ソースは各リスナーへの強参照を保持するため、画面から取り除いても破棄していないコンポーネントはメモリに残り、ソースが存在する限り、ロケールが変わるたびに内容を再読み込みし続けます。</entry>
+    <entry key='discardingComponents.2'>これが問題になるのは、ソースがコンポーネントより長く存在する場合です。たとえば、作成しては破棄するパネルのソースになっている、長く存在するメインフレームです。コンポーネントを破棄するときは、それぞれに`dispose()`を呼び出してください。</entry>
+    <entry key='discardingComponents.3'><![CDATA[```java
+ResourcefulJLabel status = ResourcefulJLabel.create(new Resource(mainFrame, "status"));
+detailsPanel.add(status);
+
+// 後で、パネルを破棄するとき:
+detailsPanel.remove(status);
+status.dispose();
+```]]></entry>
+    <entry key='discardingComponents.4'>コンポーネントとそのソースを一緒に破棄する場合、たとえばダイアログ自体がソースになっているそのダイアログのコンポーネントは、両方が同時に到達不能になり、`dispose()`なしでガベージコレクションされます。`setResource()`を呼び出すと、リスナーは古いソースから新しいソースに移ります。</entry>
+    <entry key='discardingComponents.5'>`dispose()`は`Resourceful`インターフェースではなく、各Resourcefulクラスで宣言されています。そのため、多くのコンポーネントを破棄するコードは、具体的な型ごとに呼び出す必要があります。</entry>
+    <entry key='demoApplication.heading'>## デモアプリケーション</entry>
+    <entry key='demoApplication.1'>テストソースには、このページのほとんどのコンポーネントを使ったファイルエクスプローラーが含まれています。ディレクトリツリー、並べ替えできるファイルテーブル、タブ、内部フレーム、コンテキストメニュー、ローカライズされたダイアログがあります。実行中に「設定」メニューからロケールとルック・アンド・フィールを切り替えられます。</entry>
+    <entry key='demoApplication.2'>[ファイルエクスプローラーをブラウザで試す →](/demo/?lang=ja) WebAssemblyにコンパイルされたJavaランタイム上で動くので、インストールは不要です。</entry>
+    <entry key='demoApplication.3'>自分のマシンで実行するには、リポジトリのクローンから次を実行します。</entry>
+    <entry key='testingNotes.heading'>## テストに関する注意事項</entry>
+    <entry key='testingNotes.1'>`LocalizationDelegate`は、生成時に`Locale.getDefault()`からロケールを初期化します。Maven Surefireの`-Duser.language`は、フォークされたJVMの`Locale.getDefault()`を変更**しません**。SurefireはJVMのデフォルトロケールが決まった後で、`System.setProperty()`によってこの値を渡すからです。</entry>
+    <entry key='testingNotes.2'>**ルール:** バンドルから特定の文字列値を検証するテストでは、`Localizable`オブジェクトを構築する前に常にロケールを明示的にピン設定してください：</entry>
+    <entry key='testingNotes.3'><![CDATA[```java
+TestComponentSource source = TestComponentSource.create();
+// create()は構築直後にsetBundleLocale(Locale.ROOT)を呼び出す
+
+ResourceBundle rb = ResourceBundle.getBundle(
+    "com.example.MyFrameBundle", Locale.ROOT); // 常に明示的なロケールを渡す
+```]]></entry>
+    <entry key='testingNotes.4'>詳細な説明は[完全ガイド](/guides/surefire-locale-trap/)を参照してください。</entry>
+</properties>

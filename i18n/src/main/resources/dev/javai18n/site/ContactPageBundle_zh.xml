@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
+<properties>
+    <entry key='title'>联系方式</entry>
+    <entry key='description'>javai18n 库的作者，以及问题、错误报告、本站更正和安全报告的提交途径。</entry>
+    <entry key='intro.1'>javai18n 库和本站由 Clyde Gerber 编写和维护。</entry>
+    <entry key='questionsAndBugReports.heading'>## 问题和错误报告</entry>
+    <entry key='questionsAndBugReports.1'>请在相应库的仓库中提交 issue：</entry>
+    <entry key='questionsAndBugReports.3'>issue 是公开的，这样下一个有同样问题的人也能找到答案。报告错误时，请注明库的版本、Java 版本，以及应用程序运行在类路径还是模块路径上，这有助于重现问题。</entry>
+    <entry key='correctionsToThisSite.heading'>## 本站更正</entry>
+    <entry key='correctionsToThisSite.1'>如果发现文档或翻译中的错误，请在[本站的仓库](https://github.com/clydegerber/javai18n-site)中提交 issue 或 pull request。每个页面的源文件位于 `src/content/docs/`，中文页面位于 `src/content/docs/zh/`。</entry>
+    <entry key='securityProblems.heading'>## 安全问题</entry>
+    <entry key='securityProblems.1'>请不要在公开的 issue 中报告安全问题。请按照各个库的安全策略所述，通过 GitHub 私下报告：</entry>
+</properties>

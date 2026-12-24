@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
+<properties>
+    <entry key='path'>libraries/icui18n</entry>
+    <entry key='title'>icui18n</entry>
+    <entry key='description'>C++20 library for polymorphic ICU resource bundle inheritance and locale-change events.</entry>
+    <entry key='outline'>
+        <array>
+            <item>intro.1</item>
+            <item>intro.2</item>
+            <item>integration.heading</item>
+            <item>integration.1</item>
+            <item>integration.2</item>
+            <item>coreAbstractions.heading</item>
+            <item>localizable.heading</item>
+            <item>localizable.1</item>
+            <item>localizableForSelfParent.heading</item>
+            <item>localizableForSelfParent.1</item>
+            <item>localizableForSelfParent.2</item>
+            <item>localizableForSelfParent.3</item>
+            <item>localizableForSelfParent.4</item>
+            <item>localeSubscription.heading</item>
+            <item>localeSubscription.1</item>
+            <item>resource.heading</item>
+            <item>resource.1</item>
+            <item>resourceful.heading</item>
+            <item>resourceful.1</item>
+            <item>polymorphicInheritance.heading</item>
+            <item>polymorphicInheritance.1</item>
+            <item>polymorphicInheritance.2</item>
+            <item>polymorphicInheritance.3</item>
+            <item>polymorphicInheritance.4</item>
+            <item>bundleFileFormat.heading</item>
+            <item>bundleFileFormat.1</item>
+            <item>bundleFileFormat.2</item>
+            <item>bundleFileFormat.3</item>
+            <item>bundleFileFormat.4</item>
+            <item>bundleFileFormat.5</item>
+            <item>readingValues.heading</item>
+            <item>readingValues.1</item>
+            <item>localeChangeEvents.heading</item>
+            <item>localeChangeEvents.1</item>
+            <item>resourceful2.heading</item>
+            <item>resourceful2.1</item>
+            <item>resourceful2.2</item>
+            <item>threadSafety.heading</item>
+            <item>threadSafety.1</item>
+            <item>threadSafety.2</item>
+        </array>
+    </entry>
+    <entry key='intro.1'>`icui18n` layers polymorphic resource bundle inheritance and locale-change events on top of ICU's `ResourceBundle` API. It follows the same design as the Java libraries, written in C++20: bundles follow the class hierarchy, a locale change is sent to every listener, and each object keeps its own locale.</entry>
+    <entry key='intro.2'><![CDATA[<LibraryFacts library="icui18n" />]]></entry>
+    <entry key='integration.heading'>## Integration</entry>
+    <entry key='integration.1'>Add the following to your project's `CMakeLists.txt`. ICU must be installed on the build machine; set `ICU_ROOT` if it is not on the default search path.</entry>
+    <entry key='integration.2'><![CDATA[```cmake
+include(FetchContent)
+
+FetchContent_Declare(
+    icui18n
+    GIT_REPOSITORY https://github.com/clydegerber/icui18n.git
+    GIT_TAG        v1.0.0
+)
+FetchContent_MakeAvailable(icui18n)
+
+target_link_libraries(my_target PRIVATE icui18n::icui18n)
+```]]></entry>
+    <entry key='coreAbstractions.heading'>## Core abstractions</entry>
+    <entry key='localizable.heading'>### `Localizable`</entry>
+    <entry key='localizable.1'>The bundle chain owner and locale-event source. Holds the current `icu::Locale`, an ordered chain of ICU `ResourceBundle` nodes (most-derived class → hierarchy root), and a map of locale-change listeners. Key lookup walks the chain; ICU handles per-bundle locale fallback (`en_US → en → root`) automatically within each node. All public methods are thread-safe after construction.</entry>
+    <entry key='localizableForSelfParent.heading'><![CDATA[### `LocalizableFor<Self, Parent>`]]></entry>
+    <entry key='localizableForSelfParent.1'>CRTP mixin that wires a concrete class into the bundle chain. Declare two `public static constexpr std::string_view` members:</entry>
+    <entry key='localizableForSelfParent.2'><![CDATA[- `bundle_root` — filesystem path to the directory containing the compiled `.res` files.
+- `bundle_name` — relative bundle path (e.g. `com/example/ServiceBundle`).]]></entry>
+    <entry key='localizableForSelfParent.3'>Two specialisations cover the two usage patterns:</entry>
+    <entry key='localizableForSelfParent.4'><![CDATA[| Specialisation | When to use |
+|---|---|
+| `LocalizableFor<Self>` | Self is the root of a localizable hierarchy |
+| `LocalizableFor<Self, Parent>` | Self extends a localizable parent class |]]></entry>
+    <entry key='localeSubscription.heading'>### `LocaleSubscription`</entry>
+    <entry key='localeSubscription.1'>Move-only RAII handle returned by `addLocaleListener()`. The listener is automatically deregistered when the subscription is destroyed or move-assigned over.</entry>
+    <entry key='resource.heading'>### `Resource`</entry>
+    <entry key='resource.1'><![CDATA[Non-owning `(Localizable&, key)` handle. Lazy accessors — `getString()`, `getInteger()`, `getDouble()`, `getTable()` — always reflect the source's current locale with no caching.]]></entry>
+    <entry key='resourceful.heading'>### `Resourceful`</entry>
+    <entry key='resourceful.1'>Mixin for objects that display content from an external `Localizable`. Manages a `Resource` binding and an optional callback that fires when the source changes locale. Move-only; copy is deleted to prevent lambda capture bugs.</entry>
+    <entry key='polymorphicInheritance.heading'>## Polymorphic inheritance</entry>
+    <entry key='polymorphicInheritance.1'>Bundles follow the class hierarchy. A subclass only needs the entries it overrides — everything else falls through to the parent bundle.</entry>
+    <entry key='polymorphicInheritance.2'><![CDATA[```cpp
+#include <icui18n/Localizable.hpp>
+
+// Root of the hierarchy
+class Service : public icui18n::LocalizableFor<Service>
+{
+public:
+    static constexpr std::string_view bundle_root = "/usr/share/myapp/i18n";
+    static constexpr std::string_view bundle_name = "com/example/ServiceBundle";
+};
+
+// Extends Service — inherits bundle_root, overrides "greeting"
+class UserService : public icui18n::LocalizableFor<UserService, Service>
+{
+public:
+    static constexpr std::string_view bundle_name = "com/example/UserServiceBundle";
+};
+```]]></entry>
+    <entry key='polymorphicInheritance.3'>A cross-library subclass that must store its bundles under its own install path redeclares `bundle_root` independently:</entry>
+    <entry key='polymorphicInheritance.4'><![CDATA[```cpp
+class ExtService : public icui18n::LocalizableFor<ExtService, Service>
+{
+public:
+    static constexpr std::string_view bundle_root = "/usr/lib/ext/i18n";
+    static constexpr std::string_view bundle_name = "com/ext/ExtServiceBundle";
+};
+```]]></entry>
+    <entry key='bundleFileFormat.heading'>## Bundle file format</entry>
+    <entry key='bundleFileFormat.1'>ICU resource bundles are plain-text `.txt` files compiled to binary `.res` files by `genrb`. The root bundle provides the fallback for all locales:</entry>
+    <entry key='bundleFileFormat.2'><![CDATA[```
+// com/example/ServiceBundle/root.txt
+root {
+    greeting { "Hello" }
+    farewell  { "Goodbye" }
+}
+```]]></entry>
+    <entry key='bundleFileFormat.3'><![CDATA[```
+// com/example/ServiceBundle/fr.txt
+fr {
+    greeting { "Bonjour" }
+    farewell  { "Au revoir" }
+}
+```]]></entry>
+    <entry key='bundleFileFormat.4'>Compile with:</entry>
+    <entry key='bundleFileFormat.5'><![CDATA[```bash
+genrb -d /usr/share/myapp/i18n/com/example/ServiceBundle  root.txt  fr.txt
+```]]></entry>
+    <entry key='readingValues.heading'>## Reading values</entry>
+    <entry key='readingValues.1'><![CDATA[```cpp
+Service svc;
+svc.setBundleLocale(icu::Locale::getFrench());
+
+std::optional<icu::UnicodeString>  greeting = svc.getString("greeting");  // "Bonjour"
+std::optional<std::int32_t>        retries  = svc.getInteger("max_retries");
+std::optional<double>              ratio    = svc.getDouble("threshold");  // stored as string
+std::optional<icu::ResourceBundle> errors   = svc.getTable("errors");
+```]]></entry>
+    <entry key='localeChangeEvents.heading'>## Locale-change events</entry>
+    <entry key='localeChangeEvents.1'><![CDATA[```cpp
+auto sub = svc.addLocaleListener(
+    [](const icu::Locale& prev, const icu::Locale& next)
+    {
+        // re-render, reformat, etc.
+    });
+
+svc.setBundleLocale(icu::Locale::getGerman()); // listener fires here
+
+// sub goes out of scope → listener automatically deregistered
+```]]></entry>
+    <entry key='resourceful2.heading'>## Resourceful</entry>
+    <entry key='resourceful2.1'>Objects that display content from an external `Localizable` without owning a bundle:</entry>
+    <entry key='resourceful2.2'><![CDATA[```cpp
+#include <icui18n/Resourceful.hpp>
+
+class GreetingLabel : public icui18n::Resourceful
+{
+public:
+    void bind(const Service& svc)
+    {
+        setResource({svc, "greeting"},
+            [this](const icu::Locale&, const icu::Locale&)
+            {
+                refresh();
+            });
+    }
+
+    void refresh()
+    {
+        if (auto r = getResource())
+            display(r->getString());
+    }
+};
+```]]></entry>
+    <entry key='threadSafety.heading'>## Thread safety</entry>
+    <entry key='threadSafety.1'><![CDATA[- `getString`, `getInteger`, `getDouble`, `getTable`, `getBundleLocale`, `addLocaleListener` — shared lock; safe to call concurrently with each other.
+- `setBundleLocale` — exclusive lock during bundle installation; listeners are fired outside the lock. Not safe to call concurrently with itself.]]></entry>
+    <entry key='threadSafety.2'><![CDATA[<SeeAlso library="icui18n" />]]></entry>
+</properties>

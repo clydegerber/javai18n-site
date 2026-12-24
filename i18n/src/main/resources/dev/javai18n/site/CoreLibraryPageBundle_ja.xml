@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
+<properties>
+    <entry key='description'>基盤ライブラリ。LocalizableとResourcefulのインターフェース、クラス階層に沿うことができるバンドル、クラスパスでもモジュールパスでも同じコード、ロケール変更イベント、ローカライズされたログ、型付きエントリを持つJSON・XMLバンドルを提供します。Java 17+。</entry>
+    <entry key='intro.1'>`i18n-core`ライブラリは、`Resource`で結ばれた2つのインターフェース、`Localizable`と`Resourceful`を中心に設計されています。その周りに、クラス階層に沿うことができるバンドル、クラスパスでもモジュールパスでも同じコード、ロケール変更イベント、ローカライズされた`System.Logger`、型付きエントリを持つJSON・XMLバンドルを提供します。UIへの依存はなく、どのJavaアプリケーションでも動作します。</entry>
+    <entry key='localizableResourceAndResourceful.heading'>## Localizable、Resource、Resourceful</entry>
+    <entry key='localizable.1'>`Localizable`インターフェースは、ロケールとリソースバンドルを持つオブジェクトが実装します。`setBundleLocale()`はロケールを変更し、登録されたすべての`LocaleEventListener`に`LocaleEvent`を送ります。`getResourceBundle()`は現在のロケールのバンドルを返し、`getAvailableLocales()`はオブジェクトが対応するロケールを列挙します。</entry>
+    <entry key='localizable.2'>このインターフェースは、`java.awt.Component`などのよく使われる基底クラスにある既存メソッドとの衝突を避けるため、`getLocale` / `setLocale`ではなく`getBundleLocale` / `setBundleLocale`を使います。</entry>
+    <entry key='resource.1'>`Resource`は、`Localizable`オブジェクトとキーを組み合わせて、そのオブジェクトのバンドル内のエントリを指します。`getString()`、`getStringArray()`、`getObject()`はソースの現在のロケールのバンドルでキーを検索するため、ソースのロケールが変わると、同じ`Resource`が新しい内容を返します。</entry>
+    <entry key='resourceful.1'>`Resourceful`インターフェースは、`Resource`から内容を取得するオブジェクトが実装します。メソッドは`getResource()`と`setResource()`の2つです。実装は通常、リソースのソースからのロケールイベントを監視し、イベントが届くと内容を再読み込みします。i18n-swingとi18n-fxの`Resourceful`クラスは、これをツールキットのUIスレッドで行います。</entry>
+    <entry key='bundleInheritance.heading'>## バンドルの継承</entry>
+    <entry key='bundleInheritance.1'>バンドルの継承は任意です。`Localizable`を自分で実装するクラスは、どの`ResourceBundle`を返してもかまいません。`LocalizationDelegate`を組み込んでインターフェースのメソッドを委譲するクラス、またはそれを代わりに行う`LocalizableImpl`を継承するクラスは、クラス階層に沿うバンドルを得られます。</entry>
+    <entry key='bundleInheritance.2'>各クラスのバンドル名は、完全修飾クラス名に指定のサフィックスを付けたものです。サフィックスは`AssociativeResourceBundleLocator`で設定し、ライブラリに付属のコントロールとプロバイダはデフォルトの`Bundle`を使います。したがって`com.example.Invoice`のバンドルは`com/example/InvoiceBundle`です。デリゲートはキーを解決するとき、具象クラスからすべての`Localizable`スーパークラスをたどり、`NestedResourceBundle`のチェーンを構築します。サブクラスのバンドルには、上書きするエントリだけが必要です。それ以外のキーは親クラスのバンドルで検索されます。</entry>
+    <entry key='bundleInheritance.3'><![CDATA[```java
+class Report extends LocalizableImpl {}   // ReportBundle.json:  title, footer
+class Invoice extends Report {}           // InvoiceBundle.json: title
+
+ResourceBundle bundle = new Invoice().getResourceBundle();
+bundle.getString("title");    // 取得元: InvoiceBundle
+bundle.getString("footer");   // 取得元: ReportBundle
+```]]></entry>
+    <entry key='bundleInheritance.4'>各レベルで、検索はまずロケールのフォールバックを試します。`Locale.CANADA_FRENCH`の場合、`InvoiceBundle_fr_CA`、`InvoiceBundle_fr`、`InvoiceBundle`を検索してから`ReportBundle`に上がります。メソッド呼び出しが、それを定義する最も具体的なクラスで解決されるのと同じです。</entry>
+    <entry key='bundleInheritance.5'>`ResourceBundle.getBundle`と同じく、検索はJVMのデフォルトロケール`Locale.getDefault()`も試します。各レベルで、要求されたロケールとその親ロケールのバンドルが基底バンドル以外に存在しない場合、基底バンドルの前にデフォルトロケールのバンドルを試します。デフォルトが`en_US`なら、`Locale.GERMANY`に設定された`Invoice`は、`InvoiceBundle_de`がなく`InvoiceBundle_en_US`があればそれを使います。デフォルトロケールはJVMが動くマシンによって決まるため、同じアプリケーションでもマシンによって結果が異なることがあります。どこでも基底バンドルを最後のフォールバックにするには、起動時に`Locale.setDefault(Locale.ROOT)`を呼び出すか、対応するすべてのロケールにバンドルを用意してください。</entry>
+    <entry key='classPathAndModule.heading'>## クラスパスとモジュールパス</entry>
+    <entry key='classPathAndModule.1'>アプリケーションをクラスパスで動かしてもJPMSモジュールとして動かしても、同じ`Localizable`クラスと同じバンドルファイルが使えます。違うのはデプロイ用の宣言だけです。</entry>
+    <entry key='classPathAndModule.2'>**クラスパスでは**、追加の宣言は不要です。`i18n-core`ライブラリが`META-INF/services`を通じて`ResourceBundleControlProvider`を登録するため、標準の`ResourceBundle`検索がそのままJSONとXMLのバンドルを扱えます。</entry>
+    <entry key='classPathAndModule.3'>**モジュールパスでは**、JDKはモジュールのバンドルを`ResourceBundleProvider`サービスを通じてしか見つけません。`Localizable`クラスごとにプロバイダインターフェースを宣言し、`module-info.java`に記載します。1つのクラスでモジュールのすべてのプロバイダインターフェースを実装できます。</entry>
+    <entry key='classPathAndModule.6'>モジュールパスでは、各モジュールが最初のバンドルを読み込む前に、`GetResourceBundleCallback`を1つ登録します。クラスパスではすべてのクラスが1つの無名モジュールを共有し、`i18n-core`ライブラリ自身のコールバックがそれを担当します。バンドルはクラス階層に沿うため、あなたのモジュールのクラスがi18n-swingやi18n-fxのクラスを継承でき、各レベルのバンドルはそれを所有するモジュールから読み込まれます。</entry>
+    <entry key='classPathAndModule.7'>i18n-core、i18n-swing、i18n-fxの各ライブラリは、リリースのたびに両方のモードで全テストスイートを実行しています。</entry>
+    <entry key='localeChangeEvents.heading'>## ロケール変更イベント</entry>
+    <entry key='localeChangeEvents.1'>任意の`Localizable`で`setBundleLocale()`を呼び出すと、各リスナーに`LocaleEvent`が送られます。</entry>
+    <entry key='localeChangeEvents.2'><![CDATA[```java
+report.addLocaleEventListener(event -> {
+    Locale locale = event.getLocalizableSource().getBundleLocale();
+    System.out.println("Report locale is now " + locale.getDisplayName());
+});
+
+report.setBundleLocale(Locale.JAPAN);   // すべてのリスナーに通知
+```]]></entry>
+    <entry key='localeChangeEvents.3'>リスナーは、`setBundleLocale()`を呼び出したスレッドで同期的に呼ばれます。i18n-swingとi18n-fxの`Resourceful`クラスは更新をツールキットのUIスレッドに移します。それ以外のリスナーは、自分で対処する必要があります。</entry>
+    <entry key='localizedLogging.heading'>## ローカライズされたログ</entry>
+    <entry key='localizedLogging.1'>`LocalizableLogger`は`System.Logger`と`Localizable`の両方を実装します。ログメッセージはリソースバンドルのキーなので、ログ出力はロガーのロケールで書かれ、`setBundleLocale()`を呼び出すと切り替わります。</entry>
+    <entry key='localizedLogging.2'>独自のメッセージをログに出すには、自分のモジュールでサブクラスを作り、バンドルを与えます。どのバンドルも親クラスから継承するのと同じように、サブクラスのバンドルはフレームワーク自身のメッセージを継承します。</entry>
+    <entry key='localizedLogging.6'>i18n-swingの`SwingLogger`とi18n-fxの`FXLogger`は、この方法で作られています。</entry>
+    <entry key='jSONAndXMLBundles.heading'>## JSONとXMLのバンドル</entry>
+    <entry key='bundleFormats.heading'>### バンドルの形式</entry>
+    <entry key='bundleFormats.1'>ライブラリは各クラスのバンドルを、4つの形式で次の順に検索します。</entry>
+    <entry key='bundleFormats.2'><![CDATA[| 優先順位 | 形式 | ファイル |
+|---|---|---|
+| 1 | Javaクラス | `InvoiceBundle.class` |
+| 2 | JSON | `InvoiceBundle.json` |
+| 3 | XML | `InvoiceBundle.xml` |
+| 4 | Properties | `InvoiceBundle.properties` |]]></entry>
+    <entry key='bundleFormats.3'>検索はクラスパスでもモジュールパスでも同じです。</entry>
+    <entry key='typedEntries.heading'>### 型付きエントリ</entry>
+    <entry key='typedEntries.1'>JSONやXMLのエントリは、文字列ではなく型付きオブジェクトにできます。その`type`は`AttributeCollection`を実装するクラスを指します。これは引数なしのpublicコンストラクタと`setAttribute(String, Object)`メソッドを持つ普通のクラスで、デシリアライザは属性ごとにこのメソッドを1回呼び出します。ビルド時に生成されるものはありません。たとえば、レポートの用紙サイズはロケールによって異なります。</entry>
+    <entry key='typedEntries.2'><![CDATA[```java
+public class PaperSize implements AttributeCollection {
+    private String name;
+    private int width;    // ミリメートル
+    private int height;
+
+    public PaperSize() {}
+
+    @Override
+    public void setAttribute(String attribute, Object value) {
+        switch (attribute) {
+            case "name"   -> name = (String) value;
+            case "width"  -> width = ((Number) value).intValue();
+            case "height" -> height = ((Number) value).intValue();
+        }
+    }
+
+    public String getName() { return name; }
+    public int getWidth() { return width; }
+    public int getHeight() { return height; }
+}
+```]]></entry>
+    <entry key='typedEntries.4'>そのクラスを使うバンドルを読み込む前にクラスのパッケージを登録し、`getObject()`でエントリを読み取ります。</entry>
+    <entry key='typedEntries.6'>ロケールのバリアントには、異なるキーのエントリだけがあれば十分です。バリアントにないキーはデフォルトのバンドルにフォールバックします。ただし、存在するエントリはすべての属性を指定しなければなりません。欠けた属性は`null`になり、デフォルトロケールでのその属性の値にはなりません。そのため`ReportBundle_en_US.json`は`paper`のすべての属性を繰り返しています。</entry>
+    <entry key='quickStart.heading'>## クイックスタート</entry>
+    <entry key='quickStart.1'><![CDATA[<Tabs>
+<TabItem label="クラスパス">
+
+```java
+public class Report extends LocalizableImpl {
+
+    @Override
+    public Locale[] getAvailableLocales() {
+        return new Locale[]{ Locale.ROOT, Locale.FRANCE };
+    }
+}
+
+// 作成して使用
+Report report = new Report();
+report.setBundleLocale(Locale.FRANCE);
+ResourceBundle rb = report.getResourceBundle();
+```
+
+</TabItem>
+<TabItem label="モジュールパス">
+
+モジュール内で`GetResourceBundleCallback`のシングルトンを登録し、`module-info.java`で`uses` / `provides`を宣言します。完全な例は、上の[クラスパスとモジュールパス](#クラスパスとモジュールパス)とリポジトリのテストモジュールを参照してください。
+
+</TabItem>
+</Tabs>]]></entry>
+</properties>

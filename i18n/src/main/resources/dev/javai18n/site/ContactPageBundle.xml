@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
+<properties>
+    <entry key='path'>about/contact</entry>
+    <entry key='title'>Contact</entry>
+    <entry key='description'>Who writes the javai18n libraries, and where to send questions, bug reports, corrections to this site and security reports.</entry>
+    <entry key='outline'>
+        <array>
+            <item>intro.1</item>
+            <item>questionsAndBugReports.heading</item>
+            <item>questionsAndBugReports.1</item>
+            <item>questionsAndBugReports.2</item>
+            <item>questionsAndBugReports.3</item>
+            <item>correctionsToThisSite.heading</item>
+            <item>correctionsToThisSite.1</item>
+            <item>securityProblems.heading</item>
+            <item>securityProblems.1</item>
+            <item>securityProblems.2</item>
+        </array>
+    </entry>
+    <entry key='intro.1'>The javai18n libraries and this site are written and maintained by Clyde Gerber.</entry>
+    <entry key='questionsAndBugReports.heading'>## Questions and bug reports</entry>
+    <entry key='questionsAndBugReports.1'>Open an issue in the library's repository:</entry>
+    <entry key='questionsAndBugReports.2'><![CDATA[- [i18n-core](https://github.com/clydegerber/i18n-core/issues)
+- [i18n-swing](https://github.com/clydegerber/i18n-swing/issues)
+- [i18n-fx](https://github.com/clydegerber/i18n-fx/issues)
+- [icui18n](https://github.com/clydegerber/icui18n/issues)]]></entry>
+    <entry key='questionsAndBugReports.3'>Issues are public, so the next person with the same question can find the answer. For a bug, the library's version, the Java version, and whether the application runs on the class path or the module path help to reproduce it.</entry>
+    <entry key='correctionsToThisSite.heading'>## Corrections to this site</entry>
+    <entry key='correctionsToThisSite.1'>For a mistake in the documentation or in a translation, open an issue or a pull request in the [site's repository](https://github.com/clydegerber/javai18n-site). Each page's source is in `src/content/docs/`, with the translations in a folder for each language.</entry>
+    <entry key='securityProblems.heading'>## Security problems</entry>
+    <entry key='securityProblems.1'>Please don't report a security problem in a public issue. Report it privately through GitHub, as each library's security policy describes:</entry>
+    <entry key='securityProblems.2'><![CDATA[- [i18n-core](https://github.com/clydegerber/i18n-core/security/policy)
+- [i18n-swing](https://github.com/clydegerber/i18n-swing/security/policy)
+- [i18n-fx](https://github.com/clydegerber/i18n-fx/security/policy)
+- [icui18n](https://github.com/clydegerber/icui18n/security/policy)]]></entry>
+</properties>
