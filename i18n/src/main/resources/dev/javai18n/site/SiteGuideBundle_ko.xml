@@ -99,5 +99,5 @@ for (Localizable part : parts.values()) {
 }
 ```]]></entry>
     <entry key='howTheSiteReads.3'>[사이트 설정](https://github.com/clydegerber/javai18n-site/blob/main/astro.config.mjs)은 이 파일로 사이드바 레이블과 언어 메뉴를 만듭니다. 홈페이지의 [첫머리](https://github.com/clydegerber/javai18n-site/blob/main/src/components/Hero.astro)와 [나머지 부분](https://github.com/clydegerber/javai18n-site/blob/main/src/components/HomeBody.astro)은 페이지 언어의 항목을 사용하고, 라이브러리 페이지의 [정보 줄](https://github.com/clydegerber/javai18n-site/blob/main/src/components/LibraryFacts.astro)과 ['함께 보기' 줄](https://github.com/clydegerber/javai18n-site/blob/main/src/components/SeeAlso.astro)도 마찬가지입니다. 아직 번역되지 않은 페이지는 영어 페이지를 보여 주고 영어 항목을 사용하므로, 텍스트가 모두 한 언어로 됩니다. [데모 페이지](https://github.com/clydegerber/javai18n-site/blob/main/src/pages/demo/index.astro)는 모든 언어의 텍스트를 담고 브라우저에서 하나를 고르므로, 방문자는 자신의 언어로 페이지를 봅니다.</entry>
-    <entry key='howTheSiteReads.4'>이 텍스트를 바꾸려면 번들을 편집하고, 생성기를 다시 실행한 다음, 둘 다 커밋합니다. 8개 언어의 번들이 나란히 있어서 어떤 언어가 다른 언어와 맞지 않으면 쉽게 알 수 있습니다.</entry>
+    <entry key='howTheSiteReads.5'>이 텍스트를 바꾸려면 번들을 편집하고, 생성기를 다시 실행한 다음, 둘 다 커밋합니다. 8개 언어의 번들이 나란히 있어서 어떤 언어가 다른 언어와 맞지 않으면 쉽게 알 수 있습니다.</entry>
 </properties>

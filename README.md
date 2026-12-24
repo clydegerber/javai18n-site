@@ -32,24 +32,28 @@ ahead of time and committed, as described below.
 
 | Path | What it holds |
 | :--- | :--- |
-| `src/content/docs/` | The pages, in English. Each other language has its own folder (`fr/`, `de/` and so on) with a copy of each page. |
-| `src/components/` | The parts of pages whose text comes from the generated file below: the home page's hero and body, and the library pages' facts and "See also" lines. |
+| `src/components/` | The parts of pages built from the generated file below: the home page's hero and body, and the library pages' facts and "See also" lines. |
 | `src/pages/demo/` | The page for the in-browser demo. |
-| `i18n/` | The site's interface text, as `i18n-core` resource bundles, and the program that reads them. |
-| `src/generated/site-text.json` | The interface text in every language, written by `i18n/build.sh`. |
+| `i18n/` | All of the site's text, as `i18n-core` resource bundles, and the program that reads them. |
+| `src/generated/site-text.json` | The text in every language, written by `i18n/build.sh`. |
+| `doc-pages.mjs` | Writes the pages' MDX files in `src/content/docs/` from that file at the start of each build. They are not committed. |
 | `demo/` | The script that builds the in-browser demo. |
 | `public/demo/lib/` | The demo's jars, written by `demo/build.sh`. |
 | `public/docs/` | The Javadoc for each library, copied from `target/reports/apidocs/` after the library's release build. |
 | `public/llms.txt` | A summary of the site for language models. |
 | `design/` | The source of the social card, `public/og-image.png`. |
 
-## The site's interface text
+## The site's text
 
-The home page, the sidebar's group names, the language menu, the library pages' facts
-and "See also" lines and the demo page's text come from `i18n-core` resource bundles in
-`i18n/src/main/resources/dev/javai18n/site/`. So do the library versions, which are in
-`LibrariesBundle.json`: after a release, change them there. To change any of this text,
-edit the bundle, then regenerate the JSON file and commit both:
+All of the site's text comes from `i18n-core` resource bundles in
+`i18n/src/main/resources/dev/javai18n/site/`: every page, the sidebar, the language menu,
+the demo page, and Starlight's interface strings. Each documentation page has XML
+bundles, such as `CoreLibraryPageBundle.xml` and its translations, with an entry for each
+heading, paragraph, code block or component and an outline that lists them in order. A
+translation holds only the blocks it translates; the others come from the English. The
+library versions are in `LibrariesBundle.json`: after a release, change them there.
+
+To change any of the text, edit the bundle, then regenerate the JSON file and commit both:
 
 ```sh
 i18n/build.sh     # needs Java 17 or later and Maven; set MVN if mvn is not on the PATH

@@ -99,5 +99,5 @@ for (Localizable part : parts.values()) {
 }
 ```]]></entry>
     <entry key='howTheSiteReads.3'>[サイトの設定](https://github.com/clydegerber/javai18n-site/blob/main/astro.config.mjs)は、このファイルからサイドバーのラベルと言語メニューを組み立てます。ホームページの[冒頭部分](https://github.com/clydegerber/javai18n-site/blob/main/src/components/Hero.astro)と[それ以降の部分](https://github.com/clydegerber/javai18n-site/blob/main/src/components/HomeBody.astro)は、ページの言語のエントリーを使います。ライブラリページの[情報行](https://github.com/clydegerber/javai18n-site/blob/main/src/components/LibraryFacts.astro)と[「関連項目」の行](https://github.com/clydegerber/javai18n-site/blob/main/src/components/SeeAlso.astro)も同じです。まだ翻訳されていないページは英語のページを表示し、英語のエントリーを使うので、テキストはすべて1つの言語になります。[デモページ](https://github.com/clydegerber/javai18n-site/blob/main/src/pages/demo/index.astro)はすべての言語のテキストを含み、ブラウザで1つを選ぶので、訪問者は自分の言語でページを見られます。</entry>
-    <entry key='howTheSiteReads.4'>これらのテキストを変更するには、バンドルを編集し、ジェネレーターを再実行して、両方をコミットします。8言語のバンドルが並んでいるので、ある言語がほかの言語とずれていればすぐにわかります。</entry>
+    <entry key='howTheSiteReads.5'>これらのテキストを変更するには、バンドルを編集し、ジェネレーターを再実行して、両方をコミットします。8言語のバンドルが並んでいるので、ある言語がほかの言語とずれていればすぐにわかります。</entry>
 </properties>

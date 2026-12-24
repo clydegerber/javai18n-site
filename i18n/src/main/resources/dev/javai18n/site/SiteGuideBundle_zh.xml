@@ -99,5 +99,5 @@ for (Localizable part : parts.values()) {
 }
 ```]]></entry>
     <entry key='howTheSiteReads.3'>[网站的配置](https://github.com/clydegerber/javai18n-site/blob/main/astro.config.mjs)据此生成侧边栏的标签和语言菜单。首页的[开头部分](https://github.com/clydegerber/javai18n-site/blob/main/src/components/Hero.astro)和[其余部分](https://github.com/clydegerber/javai18n-site/blob/main/src/components/HomeBody.astro)选取页面语言对应的条目，库页面的[信息行](https://github.com/clydegerber/javai18n-site/blob/main/src/components/LibraryFacts.astro)和[“另请参阅”行](https://github.com/clydegerber/javai18n-site/blob/main/src/components/SeeAlso.astro)也是如此。尚未翻译的页面显示英文页面并使用英文条目，因此其全部文本都是同一种语言。[演示页面](https://github.com/clydegerber/javai18n-site/blob/main/src/pages/demo/index.astro)包含所有语言的文本，并在浏览器中选择其一，让访问者看到自己语言的页面。</entry>
-    <entry key='howTheSiteReads.4'>修改其中任何文本，都需要编辑资源包、重新运行生成器，并将两者一起提交。八种语言的资源包并排存放，因此很容易发现某种语言与其他语言不一致。</entry>
+    <entry key='howTheSiteReads.5'>修改其中任何文本，都需要编辑资源包、重新运行生成器，并将两者一起提交。八种语言的资源包并排存放，因此很容易发现某种语言与其他语言不一致。</entry>
 </properties>
