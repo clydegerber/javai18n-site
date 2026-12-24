@@ -1,11 +1,40 @@
 {
   "title": "Internazionalizzazione dinamica per Java",
-  "description": "Librerie Java di internazionalizzazione. i18n-core estende ResourceBundle con l'ereditarietà lungo la gerarchia delle classi, i bundle JSON e XML e gli eventi di locale; i18n-swing e i18n-fx vi costruiscono sopra componenti Swing e JavaFX.",
+  "description": "Rendete il comportamento dipendente dal locale parte del progetto di una classe Java, non un adattamento successivo. Librerie per Java, Swing, JavaFX e C++, con bundle che seguono la gerarchia delle classi.",
   "hero.title": "Internazionalizzazione Java fin dalla progettazione",
-  "hero.tagline": "Cambiate dinamicamente la lingua di un’applicazione Java, dichiarate esplicitamente quali classi hanno un comportamento che dipende dal locale e gestite le risorse allo stesso modo in modalità classpath o modulo.\n\nLa libreria <code>i18n-core</code> è progettata attorno a due interfacce. L’interfaccia <code>Localizable</code> è implementata dagli oggetti che possiedono un locale e un bundle di risorse e che annunciano i cambi di locale ai propri listener. Una <code>Resource</code> indica una voce del bundle di un oggetto <code>Localizable</code> associando l’oggetto a una chiave. L’interfaccia <code>Resourceful</code> è implementata dagli oggetti che prendono il contenuto da una <code>Resource</code>, così da poterlo ricaricare ogni volta che il locale di quell’oggetto cambia. Se lo desiderate, i vostri bundle possono formare una gerarchia che rispecchia quella delle classi, in modo che il bundle di una sottoclasse contenga solo le chiavi che cambia. Lo stesso codice funziona sul classpath o sul module path. La libreria include anche un <code>System.Logger</code> localizzato i cui messaggi sono chiavi di bundle, quindi l’output del log segue il locale del logger. Le voci dei bundle possono essere oggetti tipizzati scritti in JSON o XML.\n\nTre librerie portano avanti il progetto. <code>i18n-swing</code> e <code>i18n-fx</code> forniscono finestre <code>Localizable</code> e versioni <code>Resourceful</code> dei componenti standard di Swing e JavaFX, che si ricaricano sul thread dell’interfaccia del toolkit quando cambia il locale della loro finestra. <code>icui18n</code> porta l’ereditarietà dei bundle e gli eventi di cambio di locale in C++, sopra i bundle di risorse ICU.",
+  "hero.tagline": "La maggior parte del software viene scritta per un mercato e adattata agli altri in seguito, e quell’adattamento significa rifare lavoro già fatto.\n\nPrima di poter localizzare qualsiasi cosa, bisogna trovare in codice che già funziona tutto ciò che dipende dal locale: il testo, ma anche immagini, icone, font, suoni e formati. Questo mette a rischio codice funzionante e trattiene ogni mercato finché il lavoro non è finito. E poiché nulla nel progetto originale diceva quali classi dipendono dal locale, è difficile farlo a fondo: un’etichetta viene tradotta, ma non il suo mnemonico, la sua icona o il suo nome accessibile. Quando una classe dichiara nel suo progetto che il suo comportamento dipende dal locale, revisori e strumenti possono vederlo, le sue risorse restano con la classe, e una nuova lingua significa nuove risorse anziché modifiche al codice.",
   "hero.start": "Iniziare con i18n-core",
   "hero.source": "Codice sorgente su GitHub",
+  "why.heading": "Previsto nel progetto, non aggiunto dopo",
+  "why.reasons": [
+    {
+      "type": "dev.javai18n.site.Feature",
+      "title": "Le classi che dipendono dal locale lo dichiarano",
+      "text": "Una classe che implementa <code dir=\"auto\">Localizable</code> o <code dir=\"auto\">Resourceful</code> dichiara, nel suo tipo, che il suo comportamento dipende dal locale. Il requisito viene soddisfatto mentre la classe viene scritta, dove revisori e strumenti possono vederlo, invece di essere scoperto alla prima localizzazione del prodotto. Anche una classe senza questa dichiarazione vi dice qualcosa. I suoi sviluppatori non hanno problemi di locale da affrontare, e hanno un limite da rispettare: mostrare a un utente un testo, un’immagine o una data renderebbe la classe dipendente dal locale, e quel cambiamento va espresso nel suo tipo."
+    },
+    {
+      "type": "dev.javai18n.site.Feature",
+      "title": "Ogni classe conserva le proprie risorse",
+      "text": "Quando tutte le classi leggono dagli stessi pochi file di bundle, qualsiasi classe può usare le chiavi di un’altra, così nessuno può rinominarne o rimuoverne una in sicurezza, e sviluppatori che lavorano su schermate diverse modificano lo stesso file. Una classe <code dir=\"auto\">Localizable</code> può avere un bundle tutto suo, accanto a sé nello stesso package, e porta con sé il suo testo, le sue immagini e le altre risorse ovunque venga riutilizzata."
+    },
+    {
+      "type": "dev.javai18n.site.Feature",
+      "title": "Le traduzioni conservano il loro contesto",
+      "text": "Riutilizzare una traduzione fa risparmiare, ma una parola riutilizzata fuori contesto viene spesso tradotta male. Una classe fornisce quel contesto. Con l’ereditarietà dei bundle, una sottoclasse riceve le risorse della classe madre e ridefinisce solo quelle il cui significato cambia per lei, così una risorsa è condivisa dove il suo contesto è condiviso e localizzata di nuovo dove non lo è."
+    },
+    {
+      "type": "dev.javai18n.site.Feature",
+      "title": "La lingua cambia mentre l’applicazione è in esecuzione",
+      "text": "Molte applicazioni leggono il locale una sola volta, all’avvio. Qui ogni oggetto <code dir=\"auto\">Localizable</code> ha il proprio locale, e cambiarlo è un evento a cui ogni componente che ne dipende risponde ricaricandosi. Un utente può cambiare lingua a metà sessione, e due finestre possono mostrare due lingue contemporaneamente."
+    },
+    {
+      "type": "dev.javai18n.site.Feature",
+      "title": "Una nuova lingua è fatta di dati, non di codice",
+      "text": "Un componente ha bisogno di più di una stringa: un pulsante ha un testo, un mnemonico, un’icona, un tooltip e un nome accessibile. I bundle JSON e XML possono tenerli insieme come un oggetto tipizzato, e una voce può essere di qualsiasi tipo definiate, come un’immagine, un font o un suono. Aggiungere una lingua, o cambiare un’icona, significa aggiungere o modificare un file di dati, senza nulla da scrivere o compilare."
+    }
+  ],
   "libraries.heading": "Librerie",
+  "libraries.intro": "<code>i18n-core</code> realizza questo con due interfacce, <code>Localizable</code> e <code>Resourceful</code>, che qualsiasi classe può implementare, e non ha dipendenze dall’interfaccia grafica. <code>i18n-swing</code> e <code>i18n-fx</code> vi costruiscono sopra componenti Swing e JavaFX, e <code>icui18n</code> porta lo stesso modello in C++.",
   "features.heading": "Cosa fanno le librerie",
   "features.localizable": {
     "type": "dev.javai18n.site.Feature",

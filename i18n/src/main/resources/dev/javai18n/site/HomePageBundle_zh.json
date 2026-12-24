@@ -1,11 +1,40 @@
 {
   "title": "Java 的动态国际化",
-  "description": "Java 国际化库。i18n-core 为 ResourceBundle 增加了沿类层次结构的继承、JSON 和 XML 资源包以及 locale 事件；i18n-swing 和 i18n-fx 在此基础上提供 Swing 和 JavaFX 组件。",
+  "description": "让依赖 locale 的行为成为 Java 类设计的一部分，而不是事后改造。适用于 Java、Swing、JavaFX 和 C++ 的库，资源包沿类层次结构继承。",
   "hero.title": "从设计出发的 Java 国际化",
-  "hero.tagline": "动态切换 Java 应用程序的语言，显式声明哪些类具有依赖区域设置的行为，并在类路径模式和模块模式下以相同的方式管理资源。\n\n<code>i18n-core</code> 库围绕两个接口设计。<code>Localizable</code> 接口由拥有区域设置和资源包、并向监听器通告区域设置变化的对象实现。<code>Resource</code> 将一个 <code>Localizable</code> 对象与一个键配对，指向该对象资源包中的一个条目。<code>Resourceful</code> 接口由从 <code>Resource</code> 获取内容的对象实现，因此每当那个对象的区域设置改变，它们都能重新加载内容。如果你愿意，资源包可以形成与类层次结构相对应的层次，这样子类的资源包只需包含它更改的键。同样的代码可在类路径或模块路径上运行。该库还包含一个本地化的 <code>System.Logger</code>，其消息是资源包中的键，因此日志输出跟随日志记录器的区域设置。资源包条目可以是用 JSON 或 XML 编写的类型化对象。\n\n另外三个库将这一设计进一步延伸。<code>i18n-swing</code> 和 <code>i18n-fx</code> 提供 <code>Localizable</code> 窗口，以及 Swing 和 JavaFX 标准组件的 <code>Resourceful</code> 版本，当所在窗口的区域设置改变时，它们会在工具包的 UI 线程上重新加载。<code>icui18n</code> 基于 ICU 资源包，将资源包继承和区域设置变更事件带到 C++。",
+  "hero.tagline": "大多数软件先为一个市场编写，之后再适配其他市场，而这种适配就是返工。\n\n在本地化任何内容之前，必须先在已经能正常工作的代码中找出所有依赖 locale 的东西：不只是文本，还有图像、图标、字体、声音和格式。这会让正常工作的代码面临风险，并让每个市场都等到这项工作完成。而且由于原始设计中没有说明哪些类依赖 locale，很难做得彻底：标签翻译了，它的助记符、图标或无障碍名称却没有。当一个类在设计中声明其行为依赖 locale 时，评审者和工具都能看到这一点，它的资源随类而存，新增一种语言意味着新增资源，而不是修改代码。",
   "hero.start": "从 i18n-core 开始",
   "hero.source": "GitHub 上的源代码",
+  "why.heading": "从设计之初就内建，而非事后添加",
+  "why.reasons": [
+    {
+      "type": "dev.javai18n.site.Feature",
+      "title": "依赖 locale 的类会声明这一点",
+      "text": "实现 <code dir=\"auto\">Localizable</code> 或 <code dir=\"auto\">Resourceful</code> 的类在其类型中声明：它的行为依赖 locale。这一要求在编写类时就得到满足，评审者和工具都能看到，而不是等到产品首次本地化时才被发现。没有这一声明的类同样传达了信息：它的开发者无需处理 locale 问题，但有一条护栏要遵守——向用户显示文本、图像或日期会使该类依赖 locale，而这一变化应当体现在它的类型中。"
+    },
+    {
+      "type": "dev.javai18n.site.Feature",
+      "title": "每个类保有自己的资源",
+      "text": "当所有类都从同样几个资源包文件中读取时，任何类都可以使用另一个类的键，于是没有人能安全地重命名或删除某个键，负责不同界面的开发者也会编辑同一个文件。一个 <code dir=\"auto\">Localizable</code> 类可以拥有自己的资源包，就放在同一个包中、紧挨着它；无论在哪里被复用，它都会带着自己的文本、图像和其他资源。"
+    },
+    {
+      "type": "dev.javai18n.site.Feature",
+      "title": "翻译保留其上下文",
+      "text": "复用翻译可以省钱，但脱离上下文复用的词常常被译错。类提供了这一上下文。借助资源包继承，子类获得父类的资源，只覆盖那些对它而言含义有变化的资源，因此资源在上下文相同时共享，在上下文不同时重新本地化。"
+    },
+    {
+      "type": "dev.javai18n.site.Feature",
+      "title": "应用运行时即可切换语言",
+      "text": "许多应用只在启动时读取一次 locale。在这里，每个 <code dir=\"auto\">Localizable</code> 对象都有自己的 locale，更改它是一个事件，每个依赖它的组件都会通过重新加载来响应。用户可以在会话中途切换语言，两个窗口也可以同时显示两种语言。"
+    },
+    {
+      "type": "dev.javai18n.site.Feature",
+      "title": "新增语言是数据，而不是代码",
+      "text": "组件需要的不只是一个字符串：按钮有文本、助记符、图标、工具提示和无障碍名称。JSON 和 XML 资源包可以把这些作为一个类型化对象放在一起，而且条目可以是你定义的任何类型，例如图像、字体或声音。添加一种语言或更换一个图标，只需添加或编辑一个数据文件，无需编写或编译任何代码。"
+    }
+  ],
   "libraries.heading": "库",
+  "libraries.intro": "<code>i18n-core</code> 通过两个任何类都可以实现的接口 <code>Localizable</code> 和 <code>Resourceful</code> 来实现这一点，并且不依赖任何 UI。<code>i18n-swing</code> 和 <code>i18n-fx</code> 在其上构建 Swing 和 JavaFX 组件，<code>icui18n</code> 则把同一模型带到 C++。",
   "features.heading": "这些库做什么",
   "features.localizable": {
     "type": "dev.javai18n.site.Feature",
