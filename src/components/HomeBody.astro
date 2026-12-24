@@ -1,11 +1,11 @@
 ---
 /*
- * The home page below the hero: the libraries, what they do, the demo, installation and
- * the project table. Every word comes from the HomePage bundles in i18n/, where each
- * feature card is a typed Feature entry and the table's headers are an array, and each
- * library's version and requirements come from the Libraries bundle's Library entries, through
- * src/generated/site-text.json. The headings get the same ids and anchor links that
- * Starlight gives Markdown headings.
+ * The home page below the hero: why the design is built in, the
+ * libraries, what they do, the demo, installation and the project table. Every word comes
+ * from the HomePage bundles in i18n/, where each card is a typed Feature entry and the
+ * table's headers are an array, and each library's version and requirements come from the
+ * Libraries bundle's Library entries, through src/generated/site-text.json. The headings get
+ * the same ids and anchor links that Starlight gives Markdown headings.
  */
 import { Code } from '@astrojs/starlight/components';
 import GithubSlugger from 'github-slugger';
@@ -49,6 +49,9 @@ const dependencies = [
 const repository = (name: string) => `https://github.com/clydegerber/${name}`;
 const language = route.locale ?? 'en';
 
+const whyHeading = heading(t['why.heading']);
+const reasons: { title: string; text: string }[] = t['why.reasons'];
+const reasonHeadings = reasons.map(({ title }) => heading(title));
 const librariesHeading = heading(t['libraries.heading']);
 const featuresHeading = heading(t['features.heading']);
 const featureHeadings = FEATURES.map(({ cards }) => cards.map((card) => heading(t[`features.${card}`].title)));
@@ -57,7 +60,18 @@ const installHeading = heading(t['install.heading']);
 const projectHeading = heading(t['project.heading']);
 ---
 
+<BundleHeading level={2} id={whyHeading.id} html={whyHeading.html} />
+<div class="features">
+	{reasons.map(({ text }, i) => (
+		<div>
+			<BundleHeading level={3} id={reasonHeadings[i].id} html={reasonHeadings[i].html} />
+			<p set:html={text} />
+		</div>
+	))}
+</div>
+
 <BundleHeading level={2} id={librariesHeading.id} html={librariesHeading.html} />
+<p set:html={t['libraries.intro']} />
 <ul class="library-list">
 	{LIBRARIES.map(({ id, name, requires }) => (
 		<li><a href={`${prefix}/libraries/${id}/`}>{name}</a><span set:html={t[`libraries.${id}`]} /><span class="req">{requires}</span></li>

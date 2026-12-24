@@ -1,14 +1,14 @@
 {
   "path": "index",
   "title": "Dynamic internationalization for Java",
-  "description": "Java internationalization libraries. i18n-core extends ResourceBundle with class-hierarchy inheritance, JSON and XML bundles and locale events; i18n-swing and i18n-fx build Swing and JavaFX components on it.",
+  "description": "Make locale-sensitive behavior part of a Java class's design, not a retrofit. Libraries for Java, Swing, JavaFX and C++, with bundles that follow the class hierarchy.",
   "frontmatter": "tableOfContents: false\n# The page's text comes from i18n-core bundles; see i18n/, src/components/Hero.astro\n# and src/components/HomeBody.astro.\nhero: {}",
   "outline": [
     "intro.1"
   ],
   "intro.1": "<HomeBody />",
   "hero.title": "Java internationalization by&nbsp;design",
-  "hero.tagline": "Change a Java application's language dynamically, declare explicitly which classes have locale-sensitive behavior, and manage resources the same way in class-path or module mode.\n\nThe <code>i18n-core</code> library is designed around two interfaces. The <code>Localizable</code> interface is implemented by objects that own a locale and a resource bundle and announce locale changes to their listeners. A <code>Resource</code> names an entry in a <code>Localizable</code> object's bundle by pairing the object with a key. The <code>Resourceful</code> interface is implemented by objects that take their content from a <code>Resource</code>, so they can reload whenever that object's locale changes. If you choose, your bundles can form a hierarchy that mirrors your class hierarchy, so a subclass's bundle holds only the keys it changes. The same code works on the class path or the module path. The library also includes a localized <code>System.Logger</code> whose messages are bundle keys, so log output follows the logger's locale. Bundle entries can be typed objects written in JSON or XML.\n\nThree libraries carry the design further. <code>i18n-swing</code> and <code>i18n-fx</code> provide <code>Localizable</code> windows and <code>Resourceful</code> versions of the standard Swing and JavaFX components, which reload on the toolkit's UI thread when their window's locale changes. <code>icui18n</code> brings bundle inheritance and locale-change events to C++, on top of ICU resource bundles.",
+  "hero.tagline": "Most software is written for one market and adapted for others afterwards, and that adaptation is rework.\n\nBefore anything can be localized, everything that depends on the locale has to be found in code that already works: the text, but also images, icons, fonts, sounds and formats. That puts working code at risk and holds back every market until it is finished. And because nothing in the original design said which classes depend on the locale, it is hard to do thoroughly, so a label gets translated but its mnemonic, its icon or its accessible name does not. When a class declares in its design that its behavior depends on the locale, reviewers and tools can see it, its resources stay with the class, and a new language means new resources rather than changes to code.",
   "hero.start": "Start with i18n-core",
   "hero.source": "Source on GitHub",
   "hero.example": [
@@ -31,7 +31,36 @@
       "code": "{\n  \"title\": \"Invoice\"\n}"
     }
   ],
+  "why.heading": "Designed in, not added on",
+  "why.reasons": [
+    {
+      "type": "dev.javai18n.site.Feature",
+      "title": "Locale-sensitive classes say so",
+      "text": "A class that implements <code dir=\"auto\">Localizable</code> or <code dir=\"auto\">Resourceful</code> declares, in its type, that its behavior depends on the locale. The requirement is met as the class is written, where reviewers and tools can see it, rather than discovered when the product is first localized. A class without the declaration tells you something too. Its developers have no locale issues to address, and one guardrail to respect: showing a user text, an image or a date would make the class locale-sensitive, and that change belongs in its type."
+    },
+    {
+      "type": "dev.javai18n.site.Feature",
+      "title": "Each class keeps its own resources",
+      "text": "When every class reads from the same few bundle files, any class can use another's keys, so no one can safely rename or remove one, and developers working on different screens edit the same file. A <code dir=\"auto\">Localizable</code> class can have a bundle of its own, beside it in the same package, and it takes its text, images and other resources with it wherever it is reused."
+    },
+    {
+      "type": "dev.javai18n.site.Feature",
+      "title": "Translations keep their context",
+      "text": "Reusing a translation saves money, but a word reused out of context is often translated wrongly. A class supplies that context. With bundle inheritance, a subclass gets its parent's resources and overrides only those whose meaning changes for it, so a resource is shared where its context is shared and localized again where it isn't."
+    },
+    {
+      "type": "dev.javai18n.site.Feature",
+      "title": "The language changes while the application runs",
+      "text": "Many applications read the locale once, at startup. Here each <code dir=\"auto\">Localizable</code> object has its own locale, and changing it is an event that every component depending on it answers by reloading. A user can switch languages mid-session, and two windows can show two languages at once."
+    },
+    {
+      "type": "dev.javai18n.site.Feature",
+      "title": "A new language is data, not code",
+      "text": "A component needs more than a string: a button has text, a mnemonic, an icon, a tooltip and an accessible name. JSON and XML bundles can hold these together as a typed object, and an entry can be any type you define, such as an image, a font or a sound. Adding a language, or changing an icon, means adding or editing a data file, with nothing to write or compile."
+    }
+  ],
   "libraries.heading": "Libraries",
+  "libraries.intro": "<code>i18n-core</code> puts this into two interfaces, <code>Localizable</code> and <code>Resourceful</code>, that any class can implement, and it has no UI dependency. <code>i18n-swing</code> and <code>i18n-fx</code> build Swing and JavaFX components on them, and <code>icui18n</code> brings the same model to C++.",
   "features.heading": "What the libraries do",
   "features.localizable": {
     "type": "dev.javai18n.site.Feature",
