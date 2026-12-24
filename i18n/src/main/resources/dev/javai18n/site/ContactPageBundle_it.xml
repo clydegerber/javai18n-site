@@ -8,7 +8,7 @@
     <entry key='questionsAndBugReports.1'>Aprite una issue nel repository della libreria:</entry>
     <entry key='questionsAndBugReports.3'>Le issue sono pubbliche, così la prossima persona con la stessa domanda può trovare la risposta. Per un bug, la versione della libreria, la versione di Java e se l'applicazione gira sul classpath o sul module path aiutano a riprodurlo.</entry>
     <entry key='correctionsToThisSite.heading'>## Correzioni a questo sito</entry>
-    <entry key='correctionsToThisSite.1'>Per un errore nella documentazione o in una traduzione, aprite una issue o una pull request nel [repository del sito](https://github.com/clydegerber/javai18n-site). Il sorgente di ogni pagina è in `src/content/docs/`, e le pagine in italiano in `src/content/docs/it/`.</entry>
+    <entry key='correctionsToThisSite.1'>Per un errore nella documentazione o in una traduzione, aprite una issue o una pull request nel [repository del sito](https://github.com/clydegerber/javai18n-site). Il testo di ogni pagina si trova in un bundle XML in `i18n/src/main/resources/dev/javai18n/site/`, con un file per lingua, come `CoreLibraryPageBundle_it.xml`.</entry>
     <entry key='securityProblems.heading'>## Problemi di sicurezza</entry>
     <entry key='securityProblems.1'>Vi preghiamo di non segnalare un problema di sicurezza in una issue pubblica. Segnalatelo in privato tramite GitHub, come descrive la politica di sicurezza di ogni libreria:</entry>
 </properties>

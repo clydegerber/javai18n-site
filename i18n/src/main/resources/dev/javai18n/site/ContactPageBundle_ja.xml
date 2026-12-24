@@ -8,7 +8,7 @@
     <entry key='questionsAndBugReports.1'>ライブラリのリポジトリでissueを作成してください。</entry>
     <entry key='questionsAndBugReports.3'>issueは公開されるので、同じ疑問を持った次の人が答えを見つけられます。バグの場合は、ライブラリのバージョン、Javaのバージョン、アプリケーションをクラスパスとモジュールパスのどちらで実行しているかがわかると、再現に役立ちます。</entry>
     <entry key='correctionsToThisSite.heading'>## このサイトの修正</entry>
-    <entry key='correctionsToThisSite.1'>ドキュメントや翻訳の誤りは、[サイトのリポジトリ](https://github.com/clydegerber/javai18n-site)でissueかプルリクエストを作成してください。各ページのソースは`src/content/docs/`にあり、日本語のページは`src/content/docs/ja/`にあります。</entry>
+    <entry key='correctionsToThisSite.1'>ドキュメントや翻訳の誤りは、[サイトのリポジトリ](https://github.com/clydegerber/javai18n-site)でissueかプルリクエストを作成してください。各ページのテキストは`i18n/src/main/resources/dev/javai18n/site/`のXMLバンドルにあり、`CoreLibraryPageBundle_ja.xml`のように言語ごとにファイルがあります。</entry>
     <entry key='securityProblems.heading'>## セキュリティの問題</entry>
     <entry key='securityProblems.1'>セキュリティの問題は公開のissueで報告しないでください。各ライブラリのセキュリティポリシーにあるとおり、GitHubで非公開で報告してください。</entry>
 </properties>

@@ -2,14 +2,14 @@
 <!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
 <properties>
     <entry key='title'>이 사이트가 i18n-core를 사용하는 방법</entry>
-    <entry key='description'>이 사이트의 인터페이스 텍스트는 홈페이지 소개부터 사이드바와 데모 페이지까지 i18n-core 리소스 번들에서 나옵니다. 번들 상속과 로케일 폴백의 실제 예입니다.</entry>
-    <entry key='intro.1'>이 사이트는 Astro로 만든 8개 언어의 정적 사이트입니다. 인터페이스 텍스트는 `i18n-core` 리소스 번들에서 나옵니다. 홈페이지 전체, 사이드바의 그룹 이름, 언어 메뉴, 각 라이브러리 페이지 맨 위의 정보 줄과 맨 아래의 '함께 보기' 줄, 그리고 [브라우저 데모](/demo/?lang=ko) 페이지의 모든 텍스트가 그렇습니다. 의존성 코드 예제에 나오는 라이브러리 버전도 번들에서 나옵니다. 문서 페이지는 제목, 코드 예제, 링크를 갖춘 완전한 문서이므로 각 언어가 페이지마다 자체 사본을 가집니다. 이 사이트의 기반 프레임워크인 Starlight가 번역된 페이지를 관리하는 방식이 이렇습니다.</entry>
-    <entry key='intro.2'>정적 사이트는 누군가 읽을 때 Java를 실행하지 않으므로, 번들은 사이트를 빌드할 때 읽습니다. 작은 Java 프로그램이 사이트의 각 부분을 차례로 각 언어로 설정하고, `i18n-core`로 텍스트를 읽어 모두 JSON 파일 하나(`src/generated/site-text.json`)에 씁니다. Astro 빌드는 이 파일을 가져옵니다. 프로그램은 작성자의 컴퓨터에서 실행하고 출력은 커밋하므로, 사이트를 빌드하는 서버에는 Java가 필요 없습니다.</entry>
+    <entry key='description'>이 사이트의 모든 텍스트는 문서 페이지부터 사이드바와 검색 상자까지 i18n-core 리소스 번들에서 나옵니다. 번들 상속, 로케일 폴백, 타입이 있는 항목의 실제 예입니다.</entry>
+    <entry key='intro.1'>이 사이트는 Astro로 만든 8개 언어의 정적 사이트입니다. 모든 텍스트는 `i18n-core` 리소스 번들에서 나옵니다. 이 페이지를 포함한 모든 문서 페이지, 홈페이지 전체, 사이드바, 언어 메뉴, [브라우저 데모](/demo/?lang=ko) 페이지의 모든 텍스트, 그리고 검색 상자와 목차 같은, 이 사이트의 기반 프레임워크인 Starlight의 인터페이스가 그렇습니다. 의존성 코드 예제에 나오는 라이브러리 버전도 번들에서 나옵니다.</entry>
+    <entry key='intro.2'>정적 사이트는 누군가 읽을 때 Java를 실행하지 않으므로, 번들은 사이트를 빌드할 때 읽습니다. 작은 Java 프로그램이 사이트의 각 부분을 차례로 각 언어로 설정하고, `i18n-core`로 텍스트를 읽어 모두 JSON 파일 하나(`src/generated/site-text.json`)에 씁니다. Astro 빌드는 이 파일로 문서 페이지를 쓰고, 나머지 부분에서는 이 파일을 가져옵니다. 프로그램은 작성자의 컴퓨터에서 실행하고 출력은 커밋하므로, 사이트를 빌드하는 서버에는 Java가 필요 없습니다.</entry>
     <entry key='intro.3'>사이트의 소스는 [GitHub](https://github.com/clydegerber/javai18n-site)에 있습니다. 이 가이드의 코드는 그곳의 파일을 간추린 것이며, 아래 링크에서 전체 버전을 볼 수 있습니다.</entry>
     <entry key='oneClassForEach.heading'>## 사이트의 각 부분마다 클래스 하나</entry>
     <entry key='oneClassForEach.1'>텍스트가 있는 사이트의 각 부분은 `Localizable` 클래스입니다. 각 부분이 공통 기본 클래스를 가지므로, 공유 텍스트는 번들 하나에 들어 있습니다. [각 부분의 클래스](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/java/dev/javai18n/site)를 요약하면 다음과 같습니다.</entry>
     <entry key='oneClassForEach.3'>각 클래스의 번들은 클래스 이름에 `Bundle`을 붙인 이름이며, 같은 패키지에서 클래스 옆에 있습니다. [번들](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/resources/dev/javai18n/site)은 `i18n/` 폴더에 있습니다.</entry>
-    <entry key='oneClassForEach.5'>언어 접미사가 없는 번들이 기본 번들이며 영어 텍스트를 담고 있습니다. 각 언어에는 자체 `Sidebar`, `HomePage`, `LibraryPage`, `DemoPage` 번들이 있습니다. `SiteText`는 각 부분이 공유하는 텍스트를 담습니다. 사이트 이름은 모든 언어에서 같으므로 기본 번들에만 있습니다. 각 언어의 번들은 언어 메뉴를 위해 그 언어의 이름을 더합니다.</entry>
+    <entry key='oneClassForEach.5'>언어 접미사가 없는 번들이 기본 번들이며 영어 텍스트를 담고 있습니다. 각 언어는 번역하는 부분마다 자체 번들을 가집니다. `SiteText`는 각 부분이 공유하는 텍스트를 담습니다. 사이트 이름은 모든 언어에서 같으므로 기본 번들에만 있습니다. 각 언어의 번들은 언어 메뉴를 위해 그 언어의 이름을 더합니다.</entry>
     <entry key='oneClassForEach.7'><![CDATA[```json title="SiteTextBundle_ko.json"
 {
   "languageName": "한국어"
@@ -56,6 +56,26 @@
 ```]]></entry>
     <entry key='typedEntriesOneCard.5'>타입이 있는 항목은 통째로 결정됩니다. 어떤 언어의 번들에 그 항목이 있으면 모든 속성을 그 번들에서 가져오며, 빠진 속성은 영어 값이 아니라 `null`이 됩니다. 그래서 타입이 있는 항목은 카드의 제목과 본문처럼 항상 함께 쓰이는 부분을 가진 것에 알맞습니다. 설치 안내처럼 페이지의 같은 섹션에 있을 뿐인 텍스트는 별도의 키로 둡니다.</entry>
     <entry key='typedEntriesOneCard.6'>`Feature`와 `Library`는 각각 필수 속성을 정해 둡니다. 항목에 필수 속성이 빠져 있거나 타입이 모르는 속성이 있으면, 생성기는 언어와 키를 알려 주는 오류를 내고 멈춥니다. 이 검사가 없다면 페이지의 그 자리에는 아무 표시 없이 아무것도 나타나지 않을 것입니다.</entry>
+    <entry key='pages.heading'>## 페이지: 블록마다 항목 하나</entry>
+    <entry key='pages.1'>각 문서 페이지는 [`DocPage`](https://github.com/clydegerber/javai18n-site/blob/main/i18n/src/main/java/dev/javai18n/site/DocPage.java)의 하위 클래스이며, 번들은 XML입니다. 페이지는 코드 예제가 들어 있는 긴 Markdown입니다. XML에서는 `CDATA` 안에 그대로 쓸 수 있지만, JSON에서는 줄바꿈과 따옴표를 모두 이스케이프해야 합니다. 페이지는 블록으로 나뉩니다. 제목, 문단, 목록, 표, 코드 블록, 컴포넌트가 각각 하나의 항목입니다. 기본 번들에는 페이지의 경로와 제목, 그리고 블록의 키를 순서대로 담은 배열인 개요도 있습니다.</entry>
+    <entry key='pages.2'><![CDATA[```xml title="CoreLibraryPageBundle.xml (발췌)"
+<entry key='path'>libraries/core</entry>
+<entry key='title'>i18n-core</entry>
+<entry key='outline'>
+    <array>
+        <item>intro.1</item>
+        …
+        <item>bundleInheritance.heading</item>
+        <item>bundleInheritance.1</item>
+        …
+    </array>
+</entry>
+<entry key='bundleInheritance.heading'>## Bundle inheritance</entry>
+<entry key='bundleInheritance.1'>Bundle inheritance is optional. …</entry>
+```]]></entry>
+    <entry key='pages.3'>각 언어의 번들에는 그 언어가 번역하는 블록만 있습니다. i18n-core 페이지 맨 위의 모듈 선언 `intro.3`처럼 번역할 것이 없는 코드 예제는 어느 번역에도 없으며, 로케일 폴백으로 기본 번들에서 가져옵니다. `bundleInheritance.3`처럼 주석을 번역한 코드 예제는 각 언어의 번들에 자체 사본이 있습니다. 이 페이지의 블록 53개 중 각 번역에는 38개가 있습니다.</entry>
+    <entry key='pages.4'>어떤 언어에 페이지가 생기는 것은 그 언어가 해당 페이지의 자체 번들을 가질 때뿐입니다. icui18n 페이지는 영어로만 되어 있으므로, 다른 모든 언어에서 생성기는 기본 번들만 찾고, 사이트는 아직 번역되지 않았다는 Starlight의 안내와 함께 영어 페이지를 보여 줍니다. 생성기는 각 페이지도 검사합니다. 개요의 모든 키에 항목이 있어야 하고, 각 언어 번들의 모든 키가 기본 번들에도 있어야 합니다. 그래서 번역에서 키를 잘못 입력하면 블록이 영어로 남는 대신 생성기가 멈춥니다.</entry>
+    <entry key='pages.5'>번들은 JSON 파일을 거쳐 페이지에 도달합니다. Starlight가 페이지를 읽기 전에 [`doc-pages.mjs`](https://github.com/clydegerber/javai18n-site/blob/main/doc-pages.mjs)가 각 페이지의 MDX 파일을 제목, 설명, 개요 순서대로 놓은 블록으로 쓰고, 블록이 사용하는 컴포넌트마다 import를 추가합니다. MDX 파일은 완성된 사이트처럼 빌드 출력이며 커밋하지 않습니다.</entry>
     <entry key='theGenerator.heading'>## 생성기</entry>
     <entry key='theGenerator.1'>JSON 파일을 쓰는 프로그램은 각 객체의 로케일을 설정한 다음, 번들 체인이 제공하는 모든 키를 복사합니다. `keySet()`은 체인 전체를 다루므로 상속받은 키와 폴백으로 얻은 키도 포함됩니다. [`GenerateSiteText`](https://github.com/clydegerber/javai18n-site/blob/main/i18n/src/main/java/dev/javai18n/site/GenerateSiteText.java)가 하는 JSON 쓰기를 빼면, 개략적으로는 다음과 같습니다.</entry>
     <entry key='theGenerator.2'><![CDATA[```java
@@ -65,6 +85,7 @@ AttributeCollectionResourceBundle.registerAttributeCollectionPackage("dev.javai1
 Map<String, Localizable> parts = Map.of(
         "sidebar", new Sidebar(),
         "home", new HomePage(),
+        "corePage", new CoreLibraryPage(),
         "demo", new DemoPage());
 
 for (Localizable part : parts.values()) {
@@ -99,5 +120,6 @@ for (Localizable part : parts.values()) {
 }
 ```]]></entry>
     <entry key='howTheSiteReads.3'>[사이트 설정](https://github.com/clydegerber/javai18n-site/blob/main/astro.config.mjs)은 이 파일로 사이드바 레이블과 언어 메뉴를 만듭니다. 홈페이지의 [첫머리](https://github.com/clydegerber/javai18n-site/blob/main/src/components/Hero.astro)와 [나머지 부분](https://github.com/clydegerber/javai18n-site/blob/main/src/components/HomeBody.astro)은 페이지 언어의 항목을 사용하고, 라이브러리 페이지의 [정보 줄](https://github.com/clydegerber/javai18n-site/blob/main/src/components/LibraryFacts.astro)과 ['함께 보기' 줄](https://github.com/clydegerber/javai18n-site/blob/main/src/components/SeeAlso.astro)도 마찬가지입니다. 아직 번역되지 않은 페이지는 영어 페이지를 보여 주고 영어 항목을 사용하므로, 텍스트가 모두 한 언어로 됩니다. [데모 페이지](https://github.com/clydegerber/javai18n-site/blob/main/src/pages/demo/index.astro)는 모든 언어의 텍스트를 담고 브라우저에서 하나를 고르므로, 방문자는 자신의 언어로 페이지를 봅니다.</entry>
+    <entry key='howTheSiteReads.4'>Starlight에는 여러 언어의 인터페이스 문자열이 들어 있습니다. [`StarlightText`](https://github.com/clydegerber/javai18n-site/blob/main/i18n/src/main/java/dev/javai18n/site/StarlightText.java) 번들은 사이트의 8개 언어에 대해 이를 복사한 것에서 시작했으며, 코드 블록의 복사 버튼과 검색 결과의 문자열도 함께 담고 있습니다. [콘텐츠 설정](https://github.com/clydegerber/javai18n-site/blob/main/src/content.config.ts)은 이를 Starlight의 `i18n` 컬렉션으로 넘깁니다. Starlight는 자체 키만 받아들이므로 `StarlightText`는 `SiteText`를 확장하지 않습니다.</entry>
     <entry key='howTheSiteReads.5'>이 텍스트를 바꾸려면 번들을 편집하고, 생성기를 다시 실행한 다음, 둘 다 커밋합니다. 8개 언어의 번들이 나란히 있어서 어떤 언어가 다른 언어와 맞지 않으면 쉽게 알 수 있습니다.</entry>
 </properties>

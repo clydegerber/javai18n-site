@@ -2,14 +2,14 @@
 <!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
 <properties>
     <entry key='title'>このサイトでのi18n-coreの使い方</entry>
-    <entry key='description'>このサイトのインターフェースのテキストは、ホームページの紹介文からサイドバー、デモページまで、i18n-coreのリソースバンドルから来ています。バンドルの継承とロケールのフォールバックの実例です。</entry>
-    <entry key='intro.1'>このサイトは、Astroで構築した8言語の静的サイトです。インターフェースのテキストは`i18n-core`のリソースバンドルから来ています。ホームページ全体、サイドバーのグループ名、言語メニュー、各ライブラリページの冒頭にある情報行と末尾の「関連項目」の行、そして[ブラウザで動くデモ](/demo/?lang=ja)のページのすべてのテキストです。依存関係のコード例に出てくるライブラリのバージョンもバンドルから来ています。ドキュメントページは見出し、コード例、リンクを含む完結した文書なので、各ページを言語ごとに1つずつ用意しています。これは、サイトの土台であるフレームワークStarlightが翻訳ページを管理する方法です。</entry>
-    <entry key='intro.2'>静的サイトは読まれるときにJavaを実行しないので、バンドルはサイトのビルド時に読み込みます。小さなJavaプログラムが、サイトの各部分を順に各言語に設定し、`i18n-core`を通してテキストを読み取り、すべてを1つのJSONファイル（`src/generated/site-text.json`）に書き出します。Astroのビルドはこのファイルをインポートします。プログラムは作者のマシンで実行し、出力はコミットするので、サイトをビルドするサーバーにJavaは必要ありません。</entry>
+    <entry key='description'>このサイトのすべてのテキストは、ドキュメントページからサイドバー、検索ボックスまで、i18n-coreのリソースバンドルから来ています。バンドルの継承、ロケールのフォールバック、型付きエントリの実例です。</entry>
+    <entry key='intro.1'>このサイトは、Astroで構築した8言語の静的サイトです。すべてのテキストは`i18n-core`のリソースバンドルから来ています。このページを含むすべてのドキュメントページ、ホームページ全体、サイドバー、言語メニュー、[ブラウザで動くデモ](/demo/?lang=ja)のページのすべてのテキスト、そして検索ボックスや目次など、サイトの土台であるフレームワークStarlightのインターフェースです。依存関係のコード例に出てくるライブラリのバージョンもバンドルから来ています。</entry>
+    <entry key='intro.2'>静的サイトは読まれるときにJavaを実行しないので、バンドルはサイトのビルド時に読み込みます。小さなJavaプログラムが、サイトの各部分を順に各言語に設定し、`i18n-core`を通してテキストを読み取り、すべてを1つのJSONファイル（`src/generated/site-text.json`）に書き出します。Astroのビルドは、このファイルからドキュメントページを書き出し、それ以外の部分ではこのファイルをインポートします。プログラムは作者のマシンで実行し、出力はコミットするので、サイトをビルドするサーバーにJavaは必要ありません。</entry>
     <entry key='intro.3'>サイトのソースは[GitHub](https://github.com/clydegerber/javai18n-site)にあります。このガイドのコードはそこにあるファイルを簡略化したもので、以下のリンクから完全なものを見られます。</entry>
     <entry key='oneClassForEach.heading'>## サイトの部分ごとに1つのクラス</entry>
     <entry key='oneClassForEach.1'>テキストを持つサイトの各部分は`Localizable`クラスです。各部分は共通の基底クラスを持つので、共有のテキストは1つのバンドルにまとまります。[各部分のクラス](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/java/dev/javai18n/site)を要約すると次のようになります。</entry>
     <entry key='oneClassForEach.3'>各クラスのバンドルはクラス名に`Bundle`を付けた名前で、同じパッケージのクラスの隣に置きます。[バンドル](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/resources/dev/javai18n/site)は`i18n/`フォルダーにあります。</entry>
-    <entry key='oneClassForEach.5'>言語の接尾辞がないバンドルが基底バンドルで、英語のテキストを持ちます。各言語には専用の`Sidebar`、`HomePage`、`LibraryPage`、`DemoPage`のバンドルがあります。`SiteText`は各部分が共有するテキストを持ちます。サイト名はどの言語でも同じなので、基底バンドルにだけあります。各言語のバンドルは、言語メニューのためにその言語の名前を加えます。</entry>
+    <entry key='oneClassForEach.5'>言語の接尾辞がないバンドルが基底バンドルで、英語のテキストを持ちます。各言語は、翻訳する部分ごとに専用のバンドルを持ちます。`SiteText`は各部分が共有するテキストを持ちます。サイト名はどの言語でも同じなので、基底バンドルにだけあります。各言語のバンドルは、言語メニューのためにその言語の名前を加えます。</entry>
     <entry key='oneClassForEach.7'><![CDATA[```json title="SiteTextBundle_ja.json"
 {
   "languageName": "日本語"
@@ -56,6 +56,26 @@
 ```]]></entry>
     <entry key='typedEntriesOneCard.5'>型付きエントリは丸ごと解決されます。ある言語のバンドルにそのエントリーがあれば、すべての属性がそのバンドルから取られ、欠けている属性は英語の値ではなく`null`になります。そのため型付きエントリは、カードのタイトルと本文のように、常にそろって使う部分を持つものに向いています。インストール手順のように、ページの同じセクションにあるだけのテキストは、別々のキーのままにしています。</entry>
     <entry key='typedEntriesOneCard.6'>`Feature`と`Library`は、それぞれ必須の属性を定めています。エントリーにそれが欠けていたり、型が知らない属性があったりすると、ジェネレーターは言語とキーを示すエラーで停止します。この確認がなければ、ページのその場所には何も表示されず、誰も気づきません。</entry>
+    <entry key='pages.heading'>## ページ：ブロックごとに1つのエントリー</entry>
+    <entry key='pages.1'>各ドキュメントページは[`DocPage`](https://github.com/clydegerber/javai18n-site/blob/main/i18n/src/main/java/dev/javai18n/site/DocPage.java)のサブクラスで、バンドルはXMLです。ページはコード例を含む長いMarkdownです。XMLなら`CDATA`の中にそのまま書けますが、JSONでは改行や引用符をすべてエスケープしなければなりません。ページはブロックに分かれています。見出し、段落、リスト、表、コードブロック、コンポーネントがそれぞれ1つのエントリーです。基底バンドルには、ページのパスとタイトル、そしてブロックのキーを順に並べた配列であるアウトラインもあります。</entry>
+    <entry key='pages.2'><![CDATA[```xml title="CoreLibraryPageBundle.xml （抜粋）"
+<entry key='path'>libraries/core</entry>
+<entry key='title'>i18n-core</entry>
+<entry key='outline'>
+    <array>
+        <item>intro.1</item>
+        …
+        <item>bundleInheritance.heading</item>
+        <item>bundleInheritance.1</item>
+        …
+    </array>
+</entry>
+<entry key='bundleInheritance.heading'>## Bundle inheritance</entry>
+<entry key='bundleInheritance.1'>Bundle inheritance is optional. …</entry>
+```]]></entry>
+    <entry key='pages.3'>各言語のバンドルには、その言語が翻訳するブロックだけがあります。i18n-coreのページ冒頭にあるモジュール宣言`intro.3`のように、翻訳するものがないコード例はどの翻訳にもなく、ロケールのフォールバックによって基底バンドルから取られます。`bundleInheritance.3`のようにコメントを翻訳したコード例は、各言語のバンドルに専用のコピーがあります。このページの53ブロックのうち、各翻訳が持つのは38です。</entry>
+    <entry key='pages.4'>ある言語にページができるのは、その言語がページ専用のバンドルを持つときだけです。icui18nのページは英語だけなので、ほかの言語ではジェネレーターは基底バンドルしか見つけず、サイトは英語のページを、まだ翻訳されていないというStarlightのお知らせとともに表示します。ジェネレーターは各ページの確認も行います。アウトラインのすべてのキーにエントリーがあること、そして各言語のバンドルのすべてのキーが基底バンドルにもあることです。そのため、翻訳でキーを打ち間違えると、ブロックが英語のまま残るのではなく、ジェネレーターが停止します。</entry>
+    <entry key='pages.5'>バンドルはJSONファイルを通じてページに届きます。Starlightがページを読む前に、[`doc-pages.mjs`](https://github.com/clydegerber/javai18n-site/blob/main/doc-pages.mjs)が各ページのMDXファイルを、タイトル、説明、アウトラインの順に並べたブロックから書き出し、ブロックが使うコンポーネントごとにインポートを加えます。MDXファイルは完成したサイトと同じくビルドの出力であり、コミットしません。</entry>
     <entry key='theGenerator.heading'>## ジェネレーター</entry>
     <entry key='theGenerator.1'>JSONファイルを書き出すプログラムは、各オブジェクトのロケールを設定し、バンドルのチェーンが提供するすべてのキーをコピーします。`keySet()`はチェーン全体を対象にするので、継承したキーやフォールバックで得たキーも含まれます。[`GenerateSiteText`](https://github.com/clydegerber/javai18n-site/blob/main/i18n/src/main/java/dev/javai18n/site/GenerateSiteText.java)が行うJSONの書き出しを省くと、概略は次のとおりです。</entry>
     <entry key='theGenerator.2'><![CDATA[```java
@@ -65,6 +85,7 @@ AttributeCollectionResourceBundle.registerAttributeCollectionPackage("dev.javai1
 Map<String, Localizable> parts = Map.of(
         "sidebar", new Sidebar(),
         "home", new HomePage(),
+        "corePage", new CoreLibraryPage(),
         "demo", new DemoPage());
 
 for (Localizable part : parts.values()) {
@@ -99,5 +120,6 @@ for (Localizable part : parts.values()) {
 }
 ```]]></entry>
     <entry key='howTheSiteReads.3'>[サイトの設定](https://github.com/clydegerber/javai18n-site/blob/main/astro.config.mjs)は、このファイルからサイドバーのラベルと言語メニューを組み立てます。ホームページの[冒頭部分](https://github.com/clydegerber/javai18n-site/blob/main/src/components/Hero.astro)と[それ以降の部分](https://github.com/clydegerber/javai18n-site/blob/main/src/components/HomeBody.astro)は、ページの言語のエントリーを使います。ライブラリページの[情報行](https://github.com/clydegerber/javai18n-site/blob/main/src/components/LibraryFacts.astro)と[「関連項目」の行](https://github.com/clydegerber/javai18n-site/blob/main/src/components/SeeAlso.astro)も同じです。まだ翻訳されていないページは英語のページを表示し、英語のエントリーを使うので、テキストはすべて1つの言語になります。[デモページ](https://github.com/clydegerber/javai18n-site/blob/main/src/pages/demo/index.astro)はすべての言語のテキストを含み、ブラウザで1つを選ぶので、訪問者は自分の言語でページを見られます。</entry>
+    <entry key='howTheSiteReads.4'>Starlightには、多くの言語のインターフェース文字列が付属しています。[`StarlightText`](https://github.com/clydegerber/javai18n-site/blob/main/i18n/src/main/java/dev/javai18n/site/StarlightText.java)のバンドルは、サイトの8言語についてそれをコピーしたもので、コードブロックのコピーボタンと検索結果の文字列も含みます。[コンテンツ設定](https://github.com/clydegerber/javai18n-site/blob/main/src/content.config.ts)がそれをStarlightの`i18n`コレクションとして渡します。Starlightは自身のキーしか受け付けないので、`StarlightText`は`SiteText`を継承しません。</entry>
     <entry key='howTheSiteReads.5'>これらのテキストを変更するには、バンドルを編集し、ジェネレーターを再実行して、両方をコミットします。8言語のバンドルが並んでいるので、ある言語がほかの言語とずれていればすぐにわかります。</entry>
 </properties>

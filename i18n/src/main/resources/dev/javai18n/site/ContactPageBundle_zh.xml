@@ -8,7 +8,7 @@
     <entry key='questionsAndBugReports.1'>请在相应库的仓库中提交 issue：</entry>
     <entry key='questionsAndBugReports.3'>issue 是公开的，这样下一个有同样问题的人也能找到答案。报告错误时，请注明库的版本、Java 版本，以及应用程序运行在类路径还是模块路径上，这有助于重现问题。</entry>
     <entry key='correctionsToThisSite.heading'>## 本站更正</entry>
-    <entry key='correctionsToThisSite.1'>如果发现文档或翻译中的错误，请在[本站的仓库](https://github.com/clydegerber/javai18n-site)中提交 issue 或 pull request。每个页面的源文件位于 `src/content/docs/`，中文页面位于 `src/content/docs/zh/`。</entry>
+    <entry key='correctionsToThisSite.1'>如果发现文档或翻译中的错误，请在[本站的仓库](https://github.com/clydegerber/javai18n-site)中提交 issue 或 pull request。每个页面的文本位于 `i18n/src/main/resources/dev/javai18n/site/` 中的 XML 资源包里，每种语言一个文件，比如 `CoreLibraryPageBundle_zh.xml`。</entry>
     <entry key='securityProblems.heading'>## 安全问题</entry>
     <entry key='securityProblems.1'>请不要在公开的 issue 中报告安全问题。请按照各个库的安全策略所述，通过 GitHub 私下报告：</entry>
 </properties>

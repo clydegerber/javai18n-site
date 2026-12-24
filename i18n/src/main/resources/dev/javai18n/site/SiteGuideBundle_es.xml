@@ -2,14 +2,14 @@
 <!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
 <properties>
     <entry key='title'>Cómo usa este sitio i18n-core</entry>
-    <entry key='description'>Los textos de la interfaz de este sitio, desde la introducción de la página de inicio hasta la barra lateral y la página de la demo, provienen de bundles de recursos de i18n-core. Un ejemplo práctico de herencia de bundles y de configuraciones regionales de respaldo.</entry>
-    <entry key='intro.1'>Este sitio es un sitio estático creado con Astro, en ocho idiomas. Los textos de su interfaz provienen de bundles de recursos de `i18n-core`: toda la página de inicio, los nombres de los grupos de la barra lateral, el menú de idiomas, la línea de datos al principio de cada página de biblioteca y la línea «Véase también» al final, y cada texto de la página de la [demo en el navegador](/demo/?lang=es). También las versiones de las bibliotecas en los fragmentos de dependencia. Las páginas de documentación son documentos completos, con títulos, ejemplos de código y enlaces, así que cada idioma tiene su propia copia de cada página. Así es como Starlight, el framework sobre el que está construido el sitio, organiza las páginas traducidas.</entry>
-    <entry key='intro.2'>Un sitio estático no ejecuta Java cuando alguien lo lee, así que los bundles se leen al generar el sitio. Un pequeño programa Java configura por turnos cada parte del sitio en cada idioma, lee sus textos mediante `i18n-core` y los escribe todos en un único archivo JSON, `src/generated/site-text.json`, que importa la compilación de Astro. El programa se ejecuta en la máquina del autor y su resultado se guarda en el repositorio, de modo que el servidor que genera el sitio no necesita Java.</entry>
+    <entry key='description'>Todos los textos de este sitio, desde las páginas de documentación hasta la barra lateral y el cuadro de búsqueda, provienen de bundles de recursos de i18n-core. Un ejemplo práctico de herencia de bundles, de configuraciones regionales de respaldo y de entradas tipadas.</entry>
+    <entry key='intro.1'>Este sitio es un sitio estático creado con Astro, en ocho idiomas. Todos sus textos provienen de bundles de recursos de `i18n-core`: cada página de documentación, incluida esta, toda la página de inicio, la barra lateral, el menú de idiomas, cada texto de la página de la [demo en el navegador](/demo/?lang=es) y la interfaz de Starlight, el framework sobre el que está construido el sitio, como el cuadro de búsqueda y la tabla de contenidos. También las versiones de las bibliotecas en los fragmentos de dependencia.</entry>
+    <entry key='intro.2'>Un sitio estático no ejecuta Java cuando alguien lo lee, así que los bundles se leen al generar el sitio. Un pequeño programa Java configura por turnos cada parte del sitio en cada idioma, lee sus textos mediante `i18n-core` y los escribe todos en un único archivo JSON, `src/generated/site-text.json`. La compilación de Astro escribe las páginas de documentación a partir de ese archivo y lo importa para lo demás. El programa se ejecuta en la máquina del autor y su resultado se guarda en el repositorio, de modo que el servidor que genera el sitio no necesita Java.</entry>
     <entry key='intro.3'>El código fuente del sitio está [en GitHub](https://github.com/clydegerber/javai18n-site). El código de esta guía está simplificado a partir de los archivos que hay allí, y los enlaces de abajo llevan a las versiones completas.</entry>
     <entry key='oneClassForEach.heading'>## Una clase para cada parte del sitio</entry>
     <entry key='oneClassForEach.1'>Cada parte del sitio que tiene texto es una clase `Localizable`. Las partes comparten una clase base, de modo que los textos comunes están en un solo bundle. Las [clases de las partes](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/java/dev/javai18n/site) se reducen a esto:</entry>
     <entry key='oneClassForEach.3'>El bundle de cada clase lleva el nombre de la clase seguido de `Bundle` y está junto a ella, en el mismo paquete. Los [bundles](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/resources/dev/javai18n/site) están en la carpeta `i18n/`:</entry>
-    <entry key='oneClassForEach.5'>Los bundles sin sufijo de idioma son los bundles base y contienen el texto en inglés. Cada idioma tiene sus propios bundles `Sidebar`, `HomePage`, `LibraryPage` y `DemoPage`. `SiteText` contiene los textos que comparten las partes. El nombre del sitio es el mismo en todos los idiomas, así que solo está en el bundle base. El bundle de cada idioma añade el nombre de ese idioma, para el menú de idiomas:</entry>
+    <entry key='oneClassForEach.5'>Los bundles sin sufijo de idioma son los bundles base y contienen el texto en inglés. Cada idioma tiene su propio bundle para cada parte que traduce. `SiteText` contiene los textos que comparten las partes. El nombre del sitio es el mismo en todos los idiomas, así que solo está en el bundle base. El bundle de cada idioma añade el nombre de ese idioma, para el menú de idiomas:</entry>
     <entry key='oneClassForEach.7'><![CDATA[```json title="SiteTextBundle_es.json"
 {
   "languageName": "Español"
@@ -56,6 +56,26 @@
 ```]]></entry>
     <entry key='typedEntriesOneCard.5'>Una entrada tipada se resuelve entera. Cuando el bundle de un idioma tiene la entrada, cada atributo sale de ese bundle, y uno ausente es `null` en lugar del valor en inglés. Por eso una entrada tipada conviene a cosas cuyas partes van siempre juntas, como el título y el texto de una tarjeta. Los textos que solo comparten una sección de una página, como las instrucciones de instalación, siguen siendo claves separadas.</entry>
     <entry key='typedEntriesOneCard.6'>`Feature` y `Library` nombran los atributos que exigen. Cuando a una entrada le falta uno, o tiene uno que su tipo no conoce, el generador se detiene con un error que indica el idioma y la clave. Sin esa comprobación, la página no mostraría nada en su lugar, sin avisar.</entry>
+    <entry key='pages.heading'>## Páginas: una entrada por bloque</entry>
+    <entry key='pages.1'>Cada página de documentación es una subclase de [`DocPage`](https://github.com/clydegerber/javai18n-site/blob/main/i18n/src/main/java/dev/javai18n/site/DocPage.java), y sus bundles son XML. Una página es Markdown extenso, con ejemplos de código; en XML puede escribirse tal cual dentro de una sección `CDATA`, mientras que en JSON habría que escapar cada salto de línea y cada comilla. La página se divide en bloques: cada título, párrafo, lista, tabla, bloque de código o componente es una entrada propia. El bundle base también contiene la ruta y el título de la página, y su esquema, un array con las claves de los bloques en orden:</entry>
+    <entry key='pages.2'><![CDATA[```xml title="CoreLibraryPageBundle.xml (extracto)"
+<entry key='path'>libraries/core</entry>
+<entry key='title'>i18n-core</entry>
+<entry key='outline'>
+    <array>
+        <item>intro.1</item>
+        …
+        <item>bundleInheritance.heading</item>
+        <item>bundleInheritance.1</item>
+        …
+    </array>
+</entry>
+<entry key='bundleInheritance.heading'>## Bundle inheritance</entry>
+<entry key='bundleInheritance.1'>Bundle inheritance is optional. …</entry>
+```]]></entry>
+    <entry key='pages.3'>El bundle de un idioma contiene solo los bloques que traduce. Un ejemplo de código sin nada que traducir, como la declaración de módulo `intro.3` al principio de la página de i18n-core, no está en ninguna traducción y sale del bundle base por respaldo de configuración regional. Un ejemplo de código cuyos comentarios están traducidos, como `bundleInheritance.3`, tiene su propia copia en el bundle de cada idioma. De los 53 bloques de esa página, cada traducción contiene 38.</entry>
+    <entry key='pages.4'>Un idioma tiene una página solo si tiene su propio bundle para ella. La página de icui18n está solo en inglés, así que para los demás idiomas el generador encuentra únicamente el bundle base, y el sitio muestra la página en inglés con el aviso de Starlight de que aún no está traducida. El generador también comprueba cada página: cada clave del esquema debe tener una entrada, y cada clave del bundle de un idioma debe estar también en el bundle base. Así, una clave mal escrita en una traducción detiene el generador en lugar de dejar un bloque en inglés.</entry>
+    <entry key='pages.5'>Los bundles llegan a las páginas a través del archivo JSON. Antes de que Starlight lea las páginas, [`doc-pages.mjs`](https://github.com/clydegerber/javai18n-site/blob/main/doc-pages.mjs) escribe el archivo MDX de cada una a partir de su título, su descripción y sus bloques en el orden del esquema, y añade un import por cada componente que usan los bloques. Los archivos MDX son resultado de la compilación, como el sitio terminado, y no se guardan en el repositorio.</entry>
     <entry key='theGenerator.heading'>## El generador</entry>
     <entry key='theGenerator.1'>El programa que escribe el archivo JSON establece la configuración regional de cada objeto y luego copia todas las claves que proporciona su cadena de bundles. Se incluyen las claves heredadas y las obtenidas por respaldo, porque `keySet()` abarca toda la cadena. A grandes rasgos, sin la escritura del JSON que hace [`GenerateSiteText`](https://github.com/clydegerber/javai18n-site/blob/main/i18n/src/main/java/dev/javai18n/site/GenerateSiteText.java):</entry>
     <entry key='theGenerator.2'><![CDATA[```java
@@ -65,6 +85,7 @@ AttributeCollectionResourceBundle.registerAttributeCollectionPackage("dev.javai1
 Map<String, Localizable> parts = Map.of(
         "sidebar", new Sidebar(),
         "home", new HomePage(),
+        "corePage", new CoreLibraryPage(),
         "demo", new DemoPage());
 
 for (Localizable part : parts.values()) {
@@ -99,5 +120,6 @@ for (Localizable part : parts.values()) {
 }
 ```]]></entry>
     <entry key='howTheSiteReads.3'>La [configuración del sitio](https://github.com/clydegerber/javai18n-site/blob/main/astro.config.mjs) construye a partir de él las etiquetas de la barra lateral y el menú de idiomas. La [cabecera](https://github.com/clydegerber/javai18n-site/blob/main/src/components/Hero.astro) y [el resto de la página de inicio](https://github.com/clydegerber/javai18n-site/blob/main/src/components/HomeBody.astro) toman la entrada del idioma de la página, igual que la [línea de datos](https://github.com/clydegerber/javai18n-site/blob/main/src/components/LibraryFacts.astro) y la [línea «Véase también»](https://github.com/clydegerber/javai18n-site/blob/main/src/components/SeeAlso.astro) de las páginas de biblioteca. Una página que aún no está traducida muestra la página en inglés y usa la entrada en inglés, para que todo su texto esté en un solo idioma. La [página de la demo](https://github.com/clydegerber/javai18n-site/blob/main/src/pages/demo/index.astro) incluye los textos de todos los idiomas y elige uno en el navegador, para que cada visitante vea la página en su propio idioma.</entry>
+    <entry key='howTheSiteReads.4'>Starlight incluye los textos de su interfaz en muchos idiomas. Los bundles [`StarlightText`](https://github.com/clydegerber/javai18n-site/blob/main/i18n/src/main/java/dev/javai18n/site/StarlightText.java) empezaron como copias de ellos para los ocho idiomas del sitio, junto con los textos del botón de copiar de los bloques de código y de los resultados de búsqueda, y la [configuración del contenido](https://github.com/clydegerber/javai18n-site/blob/main/src/content.config.ts) se los pasa a Starlight como su colección `i18n`. `StarlightText` no extiende `SiteText`, porque Starlight solo acepta sus propias claves.</entry>
     <entry key='howTheSiteReads.5'>Para cambiar cualquiera de estos textos, se edita un bundle, se vuelve a ejecutar el generador y se guardan ambos en el repositorio. Los bundles de los ocho idiomas están uno junto a otro, lo que permite ver fácilmente cuándo un idioma se ha quedado desfasado respecto a los demás.</entry>
 </properties>

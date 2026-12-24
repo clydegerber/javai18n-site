@@ -2,14 +2,14 @@
 <!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
 <properties>
     <entry key='title'>本站如何使用 i18n-core</entry>
-    <entry key='description'>本站的界面文本，从首页的介绍到侧边栏和演示页面，都来自 i18n-core 资源包。这是资源包继承和区域设置回退的一个实际示例。</entry>
-    <entry key='intro.1'>本站是用 Astro 构建的静态网站，共有八种语言。它的界面文本来自 `i18n-core` 资源包：整个首页，侧边栏的分组名称，语言菜单，每个库页面顶部的信息行和末尾的“另请参阅”行，以及[浏览器内演示](/demo/?lang=zh)页面上的每一段文本。依赖代码示例中的库版本也来自资源包。文档页面是包含标题、代码示例和链接的完整文档，因此每种语言都有每个页面的独立副本。这正是本站所基于的框架 Starlight 组织翻译页面的方式。</entry>
-    <entry key='intro.2'>静态网站在被阅读时不运行 Java，因此资源包在构建网站时读取。一个小型 Java 程序依次将网站的每个部分设置为每种语言，通过 `i18n-core` 读取其文本，并将它们全部写入一个 JSON 文件（`src/generated/site-text.json`），由 Astro 构建导入。该程序在作者的机器上运行，其输出会提交到仓库，因此构建网站的服务器不需要 Java。</entry>
+    <entry key='description'>本站的所有文本，从文档页面到侧边栏和搜索框，都来自 i18n-core 资源包。这是资源包继承、区域设置回退和类型化条目的一个实际示例。</entry>
+    <entry key='intro.1'>本站是用 Astro 构建的静态网站，共有八种语言。它的所有文本都来自 `i18n-core` 资源包：每个文档页面（包括本页），整个首页，侧边栏，语言菜单，[浏览器内演示](/demo/?lang=zh)页面上的每一段文本，以及本站所基于的框架 Starlight 的界面，比如搜索框和目录。依赖代码示例中的库版本也来自资源包。</entry>
+    <entry key='intro.2'>静态网站在被阅读时不运行 Java，因此资源包在构建网站时读取。一个小型 Java 程序依次将网站的每个部分设置为每种语言，通过 `i18n-core` 读取其文本，并将它们全部写入一个 JSON 文件（`src/generated/site-text.json`）。Astro 构建根据这个文件写出文档页面，其余部分则直接导入它。该程序在作者的机器上运行，其输出会提交到仓库，因此构建网站的服务器不需要 Java。</entry>
     <entry key='intro.3'>本站的源代码在 [GitHub](https://github.com/clydegerber/javai18n-site) 上。本指南中的代码是从那里的文件简化而来的，下面的链接指向完整版本。</entry>
     <entry key='oneClassForEach.heading'>## 网站的每个部分对应一个类</entry>
     <entry key='oneClassForEach.1'>网站中每个包含文本的部分都是一个 `Localizable` 类。这些部分共享一个基类，因此共用的文本放在一个资源包中。这些[部分对应的类](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/java/dev/javai18n/site)归结起来如下：</entry>
     <entry key='oneClassForEach.3'>每个类的资源包以类名加上 `Bundle` 命名，与类放在同一个包中。[资源包](https://github.com/clydegerber/javai18n-site/tree/main/i18n/src/main/resources/dev/javai18n/site)位于 `i18n/` 文件夹中：</entry>
-    <entry key='oneClassForEach.5'>没有语言后缀的资源包是基础资源包，包含英文文本。每种语言都有自己的 `Sidebar`、`HomePage`、`LibraryPage` 和 `DemoPage` 资源包。`SiteText` 存放各部分共用的文本。网站名称在每种语言中都相同，所以只在基础资源包中。每种语言的资源包为语言菜单加上该语言的名称：</entry>
+    <entry key='oneClassForEach.5'>没有语言后缀的资源包是基础资源包，包含英文文本。每种语言为它翻译的每个部分都有自己的资源包。`SiteText` 存放各部分共用的文本。网站名称在每种语言中都相同，所以只在基础资源包中。每种语言的资源包为语言菜单加上该语言的名称：</entry>
     <entry key='oneClassForEach.7'><![CDATA[```json title="SiteTextBundle_zh.json"
 {
   "languageName": "中文"
@@ -56,6 +56,26 @@
 ```]]></entry>
     <entry key='typedEntriesOneCard.5'>类型化条目作为一个整体解析。某种语言的资源包中有该条目时，每个属性都来自这个资源包，缺少的属性为 `null`，而不是英文的值。因此，类型化条目适合各部分总是一起出现的内容，比如卡片的标题和正文。只是位于页面同一部分的文本，比如安装说明，仍然是各自独立的键。</entry>
     <entry key='typedEntriesOneCard.6'>`Feature` 和 `Library` 各自规定了必需的属性。如果某个条目缺少必需属性，或者包含其类型不认识的属性，生成器就会报错停止，并指出语言和键。没有这项检查，页面上的相应位置就会悄无声息地什么都不显示。</entry>
+    <entry key='pages.heading'>## 页面：每个块一个条目</entry>
+    <entry key='pages.1'>每个文档页面都是 [`DocPage`](https://github.com/clydegerber/javai18n-site/blob/main/i18n/src/main/java/dev/javai18n/site/DocPage.java) 的子类，其资源包是 XML 格式。页面是带有代码示例的长篇 Markdown，在 XML 中可以原样写在 `CDATA` 里，而在 JSON 中则需要转义每个换行符和引号。页面被分成若干块：每个标题、段落、列表、表格、代码块或组件都是一个单独的条目。基础资源包还包含页面的路径和标题，以及它的大纲，即按顺序排列的块键数组：</entry>
+    <entry key='pages.2'><![CDATA[```xml title="CoreLibraryPageBundle.xml （节选）"
+<entry key='path'>libraries/core</entry>
+<entry key='title'>i18n-core</entry>
+<entry key='outline'>
+    <array>
+        <item>intro.1</item>
+        …
+        <item>bundleInheritance.heading</item>
+        <item>bundleInheritance.1</item>
+        …
+    </array>
+</entry>
+<entry key='bundleInheritance.heading'>## Bundle inheritance</entry>
+<entry key='bundleInheritance.1'>Bundle inheritance is optional. …</entry>
+```]]></entry>
+    <entry key='pages.3'>每种语言的资源包只包含它翻译的块。没有需要翻译的内容的代码示例，比如 i18n-core 页面顶部的模块声明 `intro.3`，不在任何译文中，而是通过区域设置回退从基础资源包获取。注释经过翻译的代码示例，比如 `bundleInheritance.3`，在每种语言的资源包中都有自己的副本。该页面的 53 个块中，每种译文包含 38 个。</entry>
+    <entry key='pages.4'>只有当某种语言有该页面自己的资源包时，这种语言才会有这个页面。icui18n 页面只有英文，因此对于其他每种语言，生成器只找到基础资源包，网站显示英文页面，并附上 Starlight 的“尚未翻译”提示。生成器还会检查每个页面：大纲中的每个键都必须有条目，每种语言资源包中的每个键也必须存在于基础资源包中。因此，译文中键名拼写错误会让生成器停止，而不是让某个块留在英文。</entry>
+    <entry key='pages.5'>资源包通过 JSON 文件到达页面。在 Starlight 读取页面之前，[`doc-pages.mjs`](https://github.com/clydegerber/javai18n-site/blob/main/doc-pages.mjs) 根据每个页面的标题、描述以及按大纲顺序排列的块写出它的 MDX 文件，并为块中用到的每个组件添加导入。MDX 文件和构建好的网站一样是构建输出，不会提交到仓库。</entry>
     <entry key='theGenerator.heading'>## 生成器</entry>
     <entry key='theGenerator.1'>写入 JSON 文件的程序设置每个对象的区域设置，然后复制其资源包链提供的每个键。由于 `keySet()` 覆盖整个链，继承的键和通过回退得到的键都会包含在内。省略 [`GenerateSiteText`](https://github.com/clydegerber/javai18n-site/blob/main/i18n/src/main/java/dev/javai18n/site/GenerateSiteText.java) 中写入 JSON 的部分，大致如下：</entry>
     <entry key='theGenerator.2'><![CDATA[```java
@@ -65,6 +85,7 @@ AttributeCollectionResourceBundle.registerAttributeCollectionPackage("dev.javai1
 Map<String, Localizable> parts = Map.of(
         "sidebar", new Sidebar(),
         "home", new HomePage(),
+        "corePage", new CoreLibraryPage(),
         "demo", new DemoPage());
 
 for (Localizable part : parts.values()) {
@@ -99,5 +120,6 @@ for (Localizable part : parts.values()) {
 }
 ```]]></entry>
     <entry key='howTheSiteReads.3'>[网站的配置](https://github.com/clydegerber/javai18n-site/blob/main/astro.config.mjs)据此生成侧边栏的标签和语言菜单。首页的[开头部分](https://github.com/clydegerber/javai18n-site/blob/main/src/components/Hero.astro)和[其余部分](https://github.com/clydegerber/javai18n-site/blob/main/src/components/HomeBody.astro)选取页面语言对应的条目，库页面的[信息行](https://github.com/clydegerber/javai18n-site/blob/main/src/components/LibraryFacts.astro)和[“另请参阅”行](https://github.com/clydegerber/javai18n-site/blob/main/src/components/SeeAlso.astro)也是如此。尚未翻译的页面显示英文页面并使用英文条目，因此其全部文本都是同一种语言。[演示页面](https://github.com/clydegerber/javai18n-site/blob/main/src/pages/demo/index.astro)包含所有语言的文本，并在浏览器中选择其一，让访问者看到自己语言的页面。</entry>
+    <entry key='howTheSiteReads.4'>Starlight 自带多种语言的界面字符串。[`StarlightText`](https://github.com/clydegerber/javai18n-site/blob/main/i18n/src/main/java/dev/javai18n/site/StarlightText.java) 资源包最初是这些字符串在本站八种语言中的副本，还包括代码块复制按钮和搜索结果的字符串，[内容配置](https://github.com/clydegerber/javai18n-site/blob/main/src/content.config.ts)把它们作为 Starlight 的 `i18n` 集合交给 Starlight。`StarlightText` 不继承 `SiteText`，因为 Starlight 只接受它自己的键。</entry>
     <entry key='howTheSiteReads.5'>修改其中任何文本，都需要编辑资源包、重新运行生成器，并将两者一起提交。八种语言的资源包并排存放，因此很容易发现某种语言与其他语言不一致。</entry>
 </properties>
