@@ -1,8 +1,8 @@
 {
-  "title": "Java 的动态国际化",
+  "title": "从设计出发的 Java 与 C++ 国际化（i18n）",
   "description": "让依赖 locale 的行为成为 Java 类设计的一部分，而不是事后改造。适用于 Java、Swing、JavaFX 和 C++ 的库，资源包沿类层次结构继承。",
-  "hero.title": "从设计出发的 Java 国际化",
-  "hero.tagline": "大多数软件先为一个市场编写，之后再适配其他市场，而这种适配就是返工。\n\n在本地化任何内容之前，必须先在已经能正常工作的代码中找出所有依赖 locale 的东西：不只是文本，还有图像、图标、字体、声音和格式。这会让正常工作的代码面临风险，并让每个市场都等到这项工作完成。而且由于原始设计中没有说明哪些类依赖 locale，很难做得彻底：标签翻译了，它的助记符、图标或无障碍名称却没有。当一个类在设计中声明其行为依赖 locale 时，评审者和工具都能看到这一点，它的资源随类而存，新增一种语言意味着新增资源，而不是修改代码。\n\n<code>i18n-core</code> 通过两个任何类都可以实现的接口 <code>Localizable</code> 和 <code>Resourceful</code> 来实现这一点，并且不依赖任何 UI。<code>i18n-swing</code> 和 <code>i18n-fx</code> 在其上构建 Swing 和 JavaFX 组件，<code>icui18n</code> 则把同一模型带到 C++。",
+  "hero.title": "从设计出发的 Java 与 C++ 国际化（i18n）",
+  "hero.tagline": "大多数软件先为一个市场编写，之后再适配其他市场，而这种适配就是返工。\n\n在本地化任何内容之前，必须先在代码中找出所有依赖 locale 的东西（文本、图像、图标、字体、声音、格式等），并加以修改，使其能在其他 locale 中得到恰当处理。修改正常工作的代码会让它面临风险，而每个市场都要等到这项工作完成。由于原始设计从未说明哪些类依赖 locale，这项工作很少能做得彻底：标签翻译了，它的助记符、图标或无障碍名称却没有。\n\n本站介绍的库让开发者可以把这些需求变成类设计的一部分，让评审者和工具都能看到。核心 Java 库（<code>i18n-core</code>）提供 <code>Localizable</code> 和 <code>Resourceful</code> 两个接口，并扩展标准的 <code>ResourceBundle</code>，加入沿类层次结构继承的资源包、JSON 和 XML 中的类型化条目以及 locale 变化事件。<code>i18n-swing</code> 和 <code>i18n-fx</code> 库提供在其之上构建的 Swing 和 JavaFX 组件，<code>icui18n</code> 则把同样的能力带到 C++。",
   "hero.start": "从 i18n-core 开始",
   "hero.source": "GitHub 上的源代码",
   "why.heading": "从设计之初就内建，而非事后添加",
@@ -10,12 +10,12 @@
     {
       "type": "dev.javai18n.site.Feature",
       "title": "依赖 locale 的类会声明这一点",
-      "text": "实现 <code dir=\"auto\">Localizable</code> 或 <code dir=\"auto\">Resourceful</code> 的类在其类型中声明：它的行为依赖 locale。这一要求在编写类时就得到满足，评审者和工具都能看到，而不是等到产品首次本地化时才被发现。没有这一声明的类同样传达了信息：它的开发者无需处理 locale 问题，但有一条护栏要遵守——向用户显示文本、图像或日期会使该类依赖 locale，而这一变化应当体现在它的类型中。"
+      "text": "实现 <code dir=\"auto\">Localizable</code> 或 <code dir=\"auto\">Resourceful</code> 的类在其类型中声明：它的行为依赖 locale。这一要求在编写类时就得到处理，而不是等到产品首次本地化时才被发现，而且很容易检查：IDE 可以列出所有实现，用 ArchUnit 等工具编写的架构测试可以标出未作声明却加载资源包的类。没有这一声明的类同样传达了信息：它没有需要本地化的内容，但有一条护栏要遵守——它所做的格式化、解析、比较或大小写转换，都应使用 <code dir=\"auto\">Locale.ROOT</code> 这样的显式 locale，而不是默认 locale。如果它将来需要向用户显示文本、图像或日期，它就变成依赖 locale 的类，而这一变化应当体现在它的类型中。"
     },
     {
       "type": "dev.javai18n.site.Feature",
       "title": "每个类保有自己的资源",
-      "text": "当所有类都从同样几个资源包文件中读取时，任何类都可以使用另一个类的键，于是没有人能安全地重命名或删除某个键，负责不同界面的开发者也会编辑同一个文件。一个 <code dir=\"auto\">Localizable</code> 类可以拥有自己的资源包，就放在同一个包中、紧挨着它；无论在哪里被复用，它都会带着自己的文本、图像和其他资源。"
+      "text": "当所有类都从同样几个资源包文件中读取时，任何类都可以使用另一个类的键，于是没有人能安全地重命名或删除某个键，负责不同界面的开发者也会编辑同一个文件。一个 <code dir=\"auto\">Localizable</code> 类可以拥有自己的资源包，就放在同一个包中、紧挨着它；无论在哪里被复用，它都会带着自己的文本、图像和其他资源。在模块路径上，JDK 通过提供者接口查找每个类的资源包，因此每个这样的类还要增加一个一行的接口，以及 <code dir=\"auto\">module-info.java</code> 中的两行声明。"
     },
     {
       "type": "dev.javai18n.site.Feature",
@@ -53,12 +53,32 @@
   "features.events": {
     "type": "dev.javai18n.site.Feature",
     "title": "locale 变化是事件",
-    "text": "在窗口上调用 <code dir=\"auto\">setBundleLocale()</code>，会向所有附加到该窗口的组件发送 <code dir=\"auto\">LocaleEvent</code>，每个组件各自重新加载属性。无需重建任何界面。"
+    "text": "在 <code dir=\"auto\">Localizable</code> 对象上调用 <code dir=\"auto\">setBundleLocale()</code> 会向其监听器发送 <code dir=\"auto\">LocaleEvent</code>，与之关联的每个 <code dir=\"auto\">Resourceful</code> 组件都会重新加载自己的属性。无需重建任何东西。这些库从不调用 <code dir=\"auto\">Locale.setDefault()</code>，因此更改一个对象的 locale 不会影响其他任何对象，也不会影响 JVM。"
   },
   "features.logging": {
     "type": "dev.javai18n.site.Feature",
     "title": "本地化日志",
     "text": "<code dir=\"auto\">LocalizableLogger</code> 是一个以资源包键作为消息的 <code dir=\"auto\">System.Logger</code>。修改它的 locale 就会改变日志输出的语言。在你自己的模块中继承它，即可记录你自己的消息。"
+  },
+  "features.formats": {
+    "type": "dev.javai18n.site.Feature",
+    "title": "四种资源包格式",
+    "text": "资源包可以是 Java 类、JSON 文件、XML 文件或 <code dir=\"auto\">.properties</code> 文件，按此顺序查找，因此现有资源包照常可用。JSON 和 XML 条目可以是类型化对象，不生成任何代码；类型所在的包只需在任何使用它的资源包加载之前注册一次。"
+  },
+  "features.swingComponents": {
+    "type": "dev.javai18n.site.Feature",
+    "title": "每个 Swing 组件都有 Resourceful 版本",
+    "text": "<code dir=\"auto\">ResourcefulJButton</code>、<code dir=\"auto\">ResourcefulJLabel</code>、<code dir=\"auto\">ResourcefulJTable</code> 等扩展了标准组件，因此可以直接放进现有布局。每个组件都从其资源中获取文本、助记符、工具提示、字体、图标以及无障碍名称和描述。<code dir=\"auto\">LocalizableJFrame</code>、<code dir=\"auto\">LocalizableJDialog</code> 和 <code dir=\"auto\">LocalizableJWindow</code> 是 locale 的来源，无论 locale 是在哪个线程上修改的，更新都在事件分派线程上执行。"
+  },
+  "features.languageMenu": {
+    "type": "dev.javai18n.site.Feature",
+    "title": "语言菜单",
+    "text": "<code dir=\"auto\">LocaleJMenuItem</code> 先用当前语言显示某个 locale 的名称，再附上它用自身语言写出的名称，例如“法语 [français]”，因此切换语言的菜单在每种语言下都能正确阅读。"
+  },
+  "features.fxControls": {
+    "type": "dev.javai18n.site.Feature",
+    "title": "每个 JavaFX 控件都有 Resourceful 版本",
+    "text": "<code dir=\"auto\">ResourcefulButton</code>、<code dir=\"auto\">ResourcefulTab</code>、<code dir=\"auto\">ResourcefulTableColumn</code> 等扩展了标准控件、菜单项、标签页、表格列和工具提示，每个都从其资源中获取文本、图形、工具提示和无障碍文本。<code dir=\"auto\">LocalizableStage</code> 和 <code dir=\"auto\">LocalizablePopup</code> 是 locale 的来源，无论 locale 是在哪个线程上修改的，更新都在 JavaFX 应用程序线程上执行。"
   },
   "features.fxml": {
     "type": "dev.javai18n.site.Feature",
@@ -80,7 +100,7 @@
   "demo.try": "在浏览器中试用 i18n-swing 文件浏览器 →",
   "demo.tryNote": " 它以中文启动，运行时可以通过“首选项”菜单切换语言。",
   "demo.text": "i18n-swing 和 i18n-fx 的测试源码中各有一个文件浏览器。运行时可以通过“首选项”菜单切换语言，所有标签、菜单、列标题和对话框都来自资源包。Swing 版本还可以切换外观；JavaFX 版本还能打开一个 FXML 表单和一个混合 Swing 与 JavaFX 的窗口。要运行其中任一个，请克隆对应仓库并执行：",
-  "install.text": "三个 Java 库都发布在 Maven Central 的 <code dir=\"auto\">dev.javai18n</code> 下。Swing 和 JavaFX 库会自动引入 i18n-core。",
+  "install.text": "三个 Java 库都发布在 Maven Central 的 <code dir=\"auto\">dev.javai18n</code> 下。Swing 和 JavaFX 库会自动引入 i18n-core，i18n-core 则引入 Jackson 3 来读取 JSON 资源包。如需逐个类地将它加入现有应用，请参阅<a href=\"/zh/libraries/core/#在现有应用中采用-i18n-core\">在现有应用中采用 i18n-core</a>。",
   "project.text": "这四个库都在 <a href=\"https://www.apache.org/licenses/LICENSE-2.0\">Apache License 2.0</a> 下开源。每个仓库都为每次发布记录变更日志，并提供安全策略；Java 库还在 Maven Central 上提供签名的构件。",
   "project.columns": [
     "库",

@@ -78,6 +78,17 @@ public class PaperSize implements AttributeCollection {
 ```]]></entry>
     <entry key='typedEntries.4'>在加载任何使用该类的资源包之前注册类所在的包，然后用 `getObject()` 读取条目：</entry>
     <entry key='typedEntries.6'>区域设置变体只需包含值不同的键。变体中没有的键会回退到默认资源包。但是，变体中出现的条目必须提供全部属性：缺少的属性为 `null`，而不是默认区域设置中该属性的值。因此 `ReportBundle_en_US.json` 重复了 `paper` 的每个属性：</entry>
+    <entry key='bundleFormats.4'>JSON 资源包使用 Jackson 3（`jackson-databind`）读取，`i18n-core` 会把它作为依赖引入；XML 资源包使用 JDK 自带的 `java.xml`。Jackson 3 的包名以 `tools.jackson` 开头，因此可以和 Jackson 2 共存于同一个应用中。不过，两个版本共用 `jackson-annotations` 构件，所以如果你的构建固定了 Jackson 2 的版本，请确保它没有把 `jackson-annotations` 压在 Jackson 3 所需的版本之下。</entry>
+    <entry key='adopting.heading'>## 在现有应用中采用 i18n-core</entry>
+    <entry key='adopting.1'>你不必一次性改造整个应用。这个库可以逐个类地采用，而类只通过两个小接口依赖它。</entry>
+    <entry key='existingBundles.heading'>### 现有资源包照常可用</entry>
+    <entry key='existingBundles.1'>添加依赖不会破坏已经调用 `ResourceBundle.getBundle` 的代码。在类路径上，i18n-core 会为所有资源包名称安装自己的查找逻辑。对于 `getBundle("messages")`，它先尝试 `messagesBundle`，再尝试 `messages`，因此应用的 Java 类资源包和 `.properties` 资源包照旧加载，而同一个调用现在还能找到 JSON 和 XML 资源包。唯一要避免的是同时存在 `messages` 和 `messagesBundle` 两个资源包，因为后者会优先。</entry>
+    <entry key='startWithOneClass.heading'>### 从一个类开始</entry>
+    <entry key='startWithOneClass.1'>选一个依赖 locale 的类，例如一个窗口或一份报表，让它成为 `Localizable`。自己实现该接口的类可以返回应用已经在用的资源包，因此暂时不必移动任何键。当你需要每个类一个资源包以及资源包继承时，让这个类继承 `LocalizableImpl` 或嵌入一个 `LocalizationDelegate`，并把它的键移到以它命名的资源包中。在 Swing 和 JavaFX 中，组件之后可以逐个替换，例如把 `JButton` 换成 `ResourcefulJButton`——它是子类，可以直接放进同一个布局。</entry>
+    <entry key='libraryDependence.heading'>### 你的代码在多大程度上依赖这个库</entry>
+    <entry key='libraryDependence.1'>`Localizable` 有六个方法，`Resourceful` 有两个。`LocalizableImpl` 和 `LocalizationDelegate` 会替你实现它们，但它们只是便利，而非必需。读取资源的代码调用 `getResourceBundle()`，得到的是普通的 `java.util.ResourceBundle`，因此查找使用的是 JDK 自己的 API。Java 类资源包和 `.properties` 资源包仍是不依赖该库也能工作的标准资源包；JSON 和 XML 资源包以及类型化条目则需要它才能加载。</entry>
+    <entry key='threadsAndCaching.heading'>### 线程、缓存与组件生命周期</entry>
+    <entry key='threadsAndCaching.1'>`LocalizationDelegate` 是线程安全的。每个对象在第一次被请求时构建自己的资源包链，并一直保留到它的 locale 改变。链中的每一层都通过 `ResourceBundle.getBundle` 加载，因此 JDK 的资源包缓存会让所有对象共享已加载的资源包，每个对象只增加一条由小型包装器组成的短链。`setBundleLocale()` 在释放锁之后，于调用线程上通知监听器；i18n-swing 和 i18n-fx 会把组件更新转到 UI 线程上。监听器在被移除之前一直保持注册，因此在其来源仍然存活时被丢弃的组件应调用 `dispose()` 释放：参见 [i18n-swing](/zh/libraries/swing/#丢弃组件) 页面的“丢弃组件”和 [i18n-fx](/zh/libraries/fx/#丢弃控件) 页面的“丢弃控件”。</entry>
     <entry key='quickStart.heading'>## 快速入门</entry>
     <entry key='quickStart.1'><![CDATA[<Tabs>
 <TabItem label="类路径">

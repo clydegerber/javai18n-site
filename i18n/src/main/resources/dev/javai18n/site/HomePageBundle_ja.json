@@ -1,8 +1,8 @@
 {
-  "title": "Javaのための動的な国際化",
+  "title": "設計から考えるJavaとC++の国際化（i18n）",
   "description": "ロケールに依存する振る舞いを、後付けではなくJavaクラスの設計の一部に。Java・Swing・JavaFX・C++向けのライブラリで、バンドルはクラス階層に沿って継承されます。",
-  "hero.title": "設計から考えるJavaの国際化",
-  "hero.tagline": "ほとんどのソフトウェアはまず1つの市場向けに書かれ、ほかの市場には後から対応させます。その対応作業は手戻りにほかなりません。\n\n何かをローカライズする前に、すでに動いているコードの中から、ロケールに依存するものをすべて見つけ出さなければなりません。テキストだけでなく、画像、アイコン、フォント、音声、書式もです。これは動いているコードを危険にさらし、作業が終わるまですべての市場を待たせます。しかも元の設計にはどのクラスがロケールに依存するかが書かれていないため、漏れなく行うのは困難です。ラベルは翻訳されても、そのニーモニックやアイコン、アクセシブル名は手つかずのまま残ります。クラスがロケールに依存する振る舞いを設計の中で宣言していれば、レビュー担当者やツールがそれを確認でき、リソースはクラスとともにあり、新しい言語に必要なのはコードの変更ではなく新しいリソースです。\n\n<code>i18n-core</code>はこれを、どのクラスでも実装できる2つのインターフェース<code>Localizable</code>と<code>Resourceful</code>で実現し、UIには依存しません。<code>i18n-swing</code>と<code>i18n-fx</code>はその上にSwingとJavaFXのコンポーネントを構築し、<code>icui18n</code>は同じモデルをC++にもたらします。",
+  "hero.title": "設計から考えるJavaとC++の国際化（i18n）",
+  "hero.tagline": "ほとんどのソフトウェアはまず1つの市場向けに書かれ、ほかの市場には後から対応させます。その対応作業は手戻りにほかなりません。\n\n何かをローカライズする前に、ロケールに依存するもの（テキスト、画像、アイコン、フォント、音声、書式など）をすべてコードの中から見つけ出し、別のロケールで適切に扱えるように修正しなければなりません。動いているコードを修正すればそのコードを危険にさらし、作業が終わるまですべての市場が待たされます。元の設計ではどのクラスがロケールに依存するかが一度も示されていないため、作業が漏れなく行われることはまれです。ラベルは翻訳されても、そのニーモニックやアイコン、アクセシブル名は手つかずのまま残ります。\n\nこのサイトで紹介するライブラリを使えば、開発者はこうした要件をクラスの設計の一部にでき、レビュー担当者やツールからも見えるようになります。中心となるJavaライブラリ（<code>i18n-core</code>）は、<code>Localizable</code>と<code>Resourceful</code>という2つのインターフェースを提供し、標準の<code>ResourceBundle</code>を拡張して、クラス階層に沿ったバンドル、JSONとXMLの型付きエントリ、ロケール変更イベントを加えます。<code>i18n-swing</code>と<code>i18n-fx</code>はその上に構築したSwingとJavaFXのコンポーネントを提供し、<code>icui18n</code>は同じ機能をC++にもたらします。",
   "hero.start": "i18n-coreから始める",
   "hero.source": "GitHubのソースコード",
   "why.heading": "後付けではなく、設計に組み込む",
@@ -10,12 +10,12 @@
     {
       "type": "dev.javai18n.site.Feature",
       "title": "ロケールに依存するクラスはそれを宣言する",
-      "text": "<code dir=\"auto\">Localizable</code>または<code dir=\"auto\">Resourceful</code>を実装するクラスは、その振る舞いがロケールに依存することを型で宣言します。この要件はクラスを書く時点で、レビュー担当者やツールから見える形で満たされ、製品を初めてローカライズするときになって発覚することはありません。宣言のないクラスからもわかることがあります。その開発者が対処すべきロケールの問題はなく、守るべきガードレールが1つあるということです。ユーザーにテキストや画像、日付を表示すればそのクラスはロケールに依存することになり、その変更は型に表すべきものです。"
+      "text": "<code dir=\"auto\">Localizable</code>または<code dir=\"auto\">Resourceful</code>を実装するクラスは、その振る舞いがロケールに依存することを型で宣言します。この要件は、製品を初めてローカライズするときに発覚するのではなく、クラスを書く時点で扱われ、確認も容易です。IDEはすべての実装を一覧でき、ArchUnitなどのツールで書いたアーキテクチャテストは、宣言なしにリソースバンドルを読み込むクラスを検出できます。宣言のないクラスからもわかることがあります。そのクラスにはローカライズすべきものがなく、守るべきガードレールが1つあるということです。そのクラスが行う書式化、解析、比較、大文字・小文字の変換はすべて、デフォルトではなく<code dir=\"auto\">Locale.ROOT</code>のような明示的なロケールを使うべきです。いつかユーザーにテキストや画像、日付を表示する必要が出てくれば、そのクラスはロケールに依存することになり、その変更は型に表すべきものです。"
     },
     {
       "type": "dev.javai18n.site.Feature",
       "title": "各クラスが自分のリソースを持つ",
-      "text": "すべてのクラスが同じ少数のバンドルファイルを読むと、どのクラスもほかのクラスのキーを使えるため、誰もキーを安全に名前変更・削除できず、別々の画面を担当する開発者が同じファイルを編集することになります。<code dir=\"auto\">Localizable</code>なクラスは、同じパッケージ内のすぐ隣に専用のバンドルを持てます。そしてどこで再利用されても、テキストや画像などのリソースを一緒に持っていきます。"
+      "text": "すべてのクラスが同じ少数のバンドルファイルを読むと、どのクラスもほかのクラスのキーを使えるため、誰もキーを安全に名前変更・削除できず、別々の画面を担当する開発者が同じファイルを編集することになります。<code dir=\"auto\">Localizable</code>なクラスは、同じパッケージ内のすぐ隣に専用のバンドルを持てます。そしてどこで再利用されても、テキストや画像などのリソースを一緒に持っていきます。モジュールパスでは、JDKは各クラスのバンドルをプロバイダインターフェースを通じて見つけるため、そうしたクラスごとに1行のインターフェースと<code dir=\"auto\">module-info.java</code>の2行が加わります。"
     },
     {
       "type": "dev.javai18n.site.Feature",
@@ -53,12 +53,32 @@
   "features.events": {
     "type": "dev.javai18n.site.Feature",
     "title": "ロケール変更はイベント",
-    "text": "ウィンドウで<code dir=\"auto\">setBundleLocale()</code>を呼ぶと、そのウィンドウに結び付いたすべてのコンポーネントに<code dir=\"auto\">LocaleEvent</code>が送られ、各コンポーネントが自分のプロパティを読み込み直します。画面を作り直す必要はありません。"
+    "text": "<code dir=\"auto\">Localizable</code>オブジェクトで<code dir=\"auto\">setBundleLocale()</code>を呼び出すと、そのリスナーに<code dir=\"auto\">LocaleEvent</code>が送られ、関連付けられた各<code dir=\"auto\">Resourceful</code>コンポーネントが自分のプロパティを再読み込みします。何も作り直す必要はありません。ライブラリは<code dir=\"auto\">Locale.setDefault()</code>を決して呼び出さないため、あるオブジェクトのロケールを変更しても、ほかのオブジェクトやJVMはそのままです。"
   },
   "features.logging": {
     "type": "dev.javai18n.site.Feature",
     "title": "ローカライズされたログ",
     "text": "<code dir=\"auto\">LocalizableLogger</code>は、メッセージがバンドルのキーになっている<code dir=\"auto\">System.Logger</code>です。ロケールを変えるとログ出力の言語が変わります。自分のモジュールでサブクラスを作れば、独自のメッセージを記録できます。"
+  },
+  "features.formats": {
+    "type": "dev.javai18n.site.Feature",
+    "title": "4つのバンドル形式",
+    "text": "バンドルはJavaクラス、JSONファイル、XMLファイル、<code dir=\"auto\">.properties</code>ファイルのいずれでもよく、この順に検索されるため、既存のバンドルもそのまま使えます。JSONとXMLのエントリは型付きオブジェクトにでき、コード生成は不要です。型のパッケージは、それを使うバンドルが読み込まれる前に一度だけ登録します。"
+  },
+  "features.swingComponents": {
+    "type": "dev.javai18n.site.Feature",
+    "title": "各SwingコンポーネントのResourceful版",
+    "text": "<code dir=\"auto\">ResourcefulJButton</code>、<code dir=\"auto\">ResourcefulJLabel</code>、<code dir=\"auto\">ResourcefulJTable</code>などは標準コンポーネントを拡張しているため、既存のレイアウトにそのまま組み込めます。それぞれがテキスト、ニーモニック、ツールチップ、フォント、アイコン、アクセシブル名と説明をリソースから取得します。<code dir=\"auto\">LocalizableJFrame</code>、<code dir=\"auto\">LocalizableJDialog</code>、<code dir=\"auto\">LocalizableJWindow</code>がロケールの発信元となり、どのスレッドからロケールを変更しても、更新はイベントディスパッチスレッドで実行されます。"
+  },
+  "features.languageMenu": {
+    "type": "dev.javai18n.site.Feature",
+    "title": "言語メニュー",
+    "text": "<code dir=\"auto\">LocaleJMenuItem</code>は、ロケールの名前を現在の言語で表示し、その後にその言語自身での名前を続けます（例：「フランス語 [français]」）。そのため、言語を切り替えるメニューがどの言語でも正しく読めます。"
+  },
+  "features.fxControls": {
+    "type": "dev.javai18n.site.Feature",
+    "title": "各JavaFXコントロールのResourceful版",
+    "text": "<code dir=\"auto\">ResourcefulButton</code>、<code dir=\"auto\">ResourcefulTab</code>、<code dir=\"auto\">ResourcefulTableColumn</code>などは標準のコントロール、メニュー項目、タブ、テーブル列、ツールチップを拡張し、それぞれがテキスト、グラフィック、ツールチップ、アクセシブルテキストをリソースから取得します。<code dir=\"auto\">LocalizableStage</code>と<code dir=\"auto\">LocalizablePopup</code>がロケールの発信元となり、どのスレッドからロケールを変更しても、更新はJavaFXアプリケーションスレッドで実行されます。"
   },
   "features.fxml": {
     "type": "dev.javai18n.site.Feature",
@@ -80,7 +100,7 @@
   "demo.try": "i18n-swingのファイルエクスプローラーをブラウザで試す →",
   "demo.tryNote": " 日本語で起動し、実行中に「設定」メニューから言語を切り替えられます。",
   "demo.text": "i18n-swingとi18n-fxには、それぞれテストソースにファイルエクスプローラーが含まれています。実行中に「設定」メニューから言語を切り替えられ、ラベル、メニュー、列見出し、ダイアログはすべてバンドルから読み込まれます。Swing版はルック・アンド・フィールも切り替えられ、JavaFX版ではFXMLのフォームとSwingとJavaFXを混在させたウィンドウも開けます。どちらも、リポジトリをクローンして次を実行します。",
-  "install.text": "3つのJavaライブラリはすべて<code dir=\"auto\">dev.javai18n</code>としてMaven Centralにあります。SwingとJavaFXのライブラリはi18n-coreを取り込みます。",
+  "install.text": "3つのJavaライブラリはすべて<code dir=\"auto\">dev.javai18n</code>としてMaven Centralにあります。SwingとJavaFXのライブラリはi18n-coreを取り込み、i18n-coreはJSONバンドルを読むためにJackson 3を取り込みます。既存のアプリケーションにクラス単位で導入する方法は、<a href=\"/ja/libraries/core/#既存のアプリケーションにi18n-coreを導入する\">既存のアプリケーションにi18n-coreを導入する</a>を参照してください。",
   "project.text": "4つのライブラリはすべて<a href=\"https://www.apache.org/licenses/LICENSE-2.0\">Apache License 2.0</a>のもとで公開されているオープンソースです。各リポジトリにはすべてのリリースの変更履歴とセキュリティポリシーがあり、Javaライブラリは署名済みのアーティファクトをMaven Centralで配布しています。",
   "project.columns": [
     "ライブラリ",

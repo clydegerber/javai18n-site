@@ -78,6 +78,17 @@ public class PaperSize implements AttributeCollection {
 ```]]></entry>
     <entry key='typedEntries.4'>そのクラスを使うバンドルを読み込む前にクラスのパッケージを登録し、`getObject()`でエントリを読み取ります。</entry>
     <entry key='typedEntries.6'>ロケールのバリアントには、異なるキーのエントリだけがあれば十分です。バリアントにないキーはデフォルトのバンドルにフォールバックします。ただし、存在するエントリはすべての属性を指定しなければなりません。欠けた属性は`null`になり、デフォルトロケールでのその属性の値にはなりません。そのため`ReportBundle_en_US.json`は`paper`のすべての属性を繰り返しています。</entry>
+    <entry key='bundleFormats.4'>JSONバンドルはJackson 3（`jackson-databind`）で読み込まれ、`i18n-core`はこれを依存関係として取り込みます。XMLバンドルにはJDK自身の`java.xml`を使います。Jackson 3のパッケージは`tools.jackson`で始まるため、同じアプリケーション内でJackson 2と共存できます。ただし、2つのバージョンは`jackson-annotations`アーティファクトを共有しているので、ビルドでJackson 2のバージョンを固定している場合は、`jackson-annotations`がJackson 3の必要とするバージョンより低く抑えられていないことを確認してください。</entry>
+    <entry key='adopting.heading'>## 既存のアプリケーションにi18n-coreを導入する</entry>
+    <entry key='adopting.1'>アプリケーションを一度にすべて移行する必要はありません。ライブラリは1クラスずつ導入でき、クラスがライブラリに依存するのは2つの小さなインターフェースを通じてだけです。</entry>
+    <entry key='existingBundles.heading'>### 既存のバンドルはそのまま使える</entry>
+    <entry key='existingBundles.1'>依存関係を追加しても、すでに`ResourceBundle.getBundle`を呼び出しているコードは壊れません。クラスパスでは、i18n-coreがあらゆるバンドル名に対して独自の検索を組み込みます。`getBundle("messages")`に対しては`messagesBundle`、次に`messages`を試すため、アプリケーションのJavaクラスと`.properties`のバンドルはこれまでどおり読み込まれ、同じ呼び出しでJSONとXMLのバンドルも見つけられるようになります。避けるべきなのは、`messages`と`messagesBundle`の両方のバンドルを置くことだけです。その場合は後者が優先されます。</entry>
+    <entry key='startWithOneClass.heading'>### 1つのクラスから始める</entry>
+    <entry key='startWithOneClass.1'>ウィンドウやレポートなど、ロケールに依存するクラスを1つ選び、`Localizable`にします。インターフェースを自分で実装するクラスは、アプリケーションがすでに使っているバンドルを返せるので、当面はキーを移す必要はありません。クラスごとのバンドルとバンドルの継承が必要になったら、そのクラスに`LocalizableImpl`を継承させるか`LocalizationDelegate`を組み込み、キーをクラス名に対応するバンドルに移します。SwingやJavaFXでは、その後コンポーネントを1つずつ置き換えられます。たとえば`JButton`を`ResourcefulJButton`にします。これはサブクラスなので、同じレイアウトにそのまま収まります。</entry>
+    <entry key='libraryDependence.heading'>### コードがライブラリにどの程度依存するか</entry>
+    <entry key='libraryDependence.1'>`Localizable`のメソッドは6つ、`Resourceful`は2つです。`LocalizableImpl`と`LocalizationDelegate`がこれらを実装してくれますが、あくまで便宜のためのもので、必須ではありません。リソースを読むコードは`getResourceBundle()`を呼び出して通常の`java.util.ResourceBundle`を受け取るため、検索にはJDK自身のAPIを使います。Javaクラスと`.properties`のバンドルはライブラリがなくても動く標準のバンドルのままです。JSONとXMLのバンドル、および型付きエントリの読み込みにはライブラリが必要です。</entry>
+    <entry key='threadsAndCaching.heading'>### スレッド、キャッシュ、コンポーネントの寿命</entry>
+    <entry key='threadsAndCaching.1'>`LocalizationDelegate`はスレッドセーフです。各オブジェクトは、初めて要求されたときにバンドルチェーンを構築し、ロケールが変わるまで保持します。チェーンの各レベルは`ResourceBundle.getBundle`で読み込まれるため、JDKのバンドルキャッシュが読み込み済みのバンドルをすべてのオブジェクトで共有し、各オブジェクトが加えるのは小さなラッパーの短いチェーンだけです。`setBundleLocale()`はロックを解放してから、呼び出し元のスレッドでリスナーに通知します。i18n-swingとi18n-fxは、コンポーネントの更新をUIスレッドに移します。リスナーは削除されるまで登録されたままなので、ソースが存続している間に破棄するコンポーネントは`dispose()`で解放してください。[i18n-swing](/ja/libraries/swing/#コンポーネントの破棄)の「コンポーネントの破棄」と[i18n-fx](/ja/libraries/fx/#コントロールの破棄)の「コントロールの破棄」を参照してください。</entry>
     <entry key='quickStart.heading'>## クイックスタート</entry>
     <entry key='quickStart.1'><![CDATA[<Tabs>
 <TabItem label="クラスパス">
