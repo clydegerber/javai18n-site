@@ -21,7 +21,15 @@
       "description" : "Make locale-sensitive behavior part of a Java class's design, not a retrofit. Libraries for Java, Swing, JavaFX and C++, with bundles that follow the class hierarchy.",
       "features.events" : {
         "title" : "Locale changes are events",
-        "text" : "Calling <code dir=\"auto\">setBundleLocale()</code> on a window sends a <code dir=\"auto\">LocaleEvent</code> to every component attached to it, and each component reloads its own properties. Nothing has to be rebuilt."
+        "text" : "Calling <code dir=\"auto\">setBundleLocale()</code> on a <code dir=\"auto\">Localizable</code> object sends a <code dir=\"auto\">LocaleEvent</code> to its listeners, and each <code dir=\"auto\">Resourceful</code> component attached to it reloads its own properties. Nothing has to be rebuilt. The libraries never call <code dir=\"auto\">Locale.setDefault()</code>, so changing one object's locale leaves every other object, and the JVM, as it was."
+      },
+      "features.formats" : {
+        "title" : "Four bundle formats",
+        "text" : "A bundle can be a Java class, a JSON file, an XML file or a <code dir=\"auto\">.properties</code> file, tried in that order, so existing bundles keep working. JSON and XML entries can be typed objects, with no generated code; the type's package is registered once, before any bundle that uses it is loaded."
+      },
+      "features.fxControls" : {
+        "title" : "A Resourceful version of each JavaFX control",
+        "text" : "<code dir=\"auto\">ResourcefulButton</code>, <code dir=\"auto\">ResourcefulTab</code>, <code dir=\"auto\">ResourcefulTableColumn</code> and the rest extend the standard controls, menu items, tabs, table columns and tooltips, and each takes its text, graphic, tooltip and accessible text from its resource. <code dir=\"auto\">LocalizableStage</code> and <code dir=\"auto\">LocalizablePopup</code> are the locale sources, and updates run on the JavaFX Application Thread, whichever thread changed the locale."
       },
       "features.fxml" : {
         "title" : "FXML",
@@ -31,6 +39,10 @@
       "features.inheritance" : {
         "title" : "Bundles can inherit along the class hierarchy",
         "text" : "This is optional. A class that delegates to <code dir=\"auto\">LocalizationDelegate</code>, or extends <code dir=\"auto\">LocalizableImpl</code>, gets bundles that inherit: a subclass’s bundle holds only the keys it changes, and lookup tries the subclass’s bundle, with locale fallback, before moving to its parent’s, the same way a method call resolves. A class that implements <code dir=\"auto\">Localizable</code> itself can return any bundle it likes."
+      },
+      "features.languageMenu" : {
+        "title" : "A language menu",
+        "text" : "<code dir=\"auto\">LocaleJMenuItem</code> shows a locale's name in the current language followed by its own name, such as “French [français]”, so a menu that switches languages reads correctly in every one of them."
       },
       "features.localizable" : {
         "title" : "Localizable and Resourceful",
@@ -48,17 +60,9 @@
         "title" : "Class path or module path, same code",
         "text" : "The same classes and bundle files load on the class path or as JPMS modules. Moving to modules adds a <code dir=\"auto\">module-info.java</code> and provider declarations; the code and bundles stay as they are. Every test suite runs in both modes."
       },
-      "features.perWindow" : {
-        "title" : "A locale for each window",
-        "text" : "The locale belongs to each <code dir=\"auto\">Localizable</code> object, not to the JVM, so two windows can show two languages at once. The libraries never call <code dir=\"auto\">Locale.setDefault()</code>."
-      },
-      "features.typed" : {
-        "title" : "Typed entries in JSON and XML",
-        "text" : "A bundle entry can be an object, such as a button’s text, mnemonic, icon and tooltip together. There is no generated code, and Java class and <code dir=\"auto\">.properties</code> bundles still work."
-      },
-      "features.uiThread" : {
-        "title" : "Updates run on the UI thread",
-        "text" : "Swing components update on the Event Dispatch Thread and JavaFX controls on the Application Thread, whichever thread changed the locale."
+      "features.swingComponents" : {
+        "title" : "A Resourceful version of each Swing component",
+        "text" : "<code dir=\"auto\">ResourcefulJButton</code>, <code dir=\"auto\">ResourcefulJLabel</code>, <code dir=\"auto\">ResourcefulJTable</code> and the rest extend the standard components, so they drop into existing layouts. Each takes its text, mnemonic, tooltip, font, icons and accessible name and description from its resource. <code dir=\"auto\">LocalizableJFrame</code>, <code dir=\"auto\">LocalizableJDialog</code> and <code dir=\"auto\">LocalizableJWindow</code> are the locale sources, and updates run on the Event Dispatch Thread, whichever thread changed the locale."
       },
       "frontmatter" : "tableOfContents: false\n# The page's text comes from i18n-core bundles; see i18n/, src/components/Hero.astro\n# and src/components/HomeBody.astro.\nhero: {}",
       "hero.example" : [ {
@@ -76,11 +80,11 @@
       } ],
       "hero.source" : "Source on GitHub",
       "hero.start" : "Start with i18n-core",
-      "hero.tagline" : "Most software is written for one market and adapted for others afterwards, and that adaptation is rework.\n\nBefore anything can be localized, everything that depends on the locale has to be found in code that already works: the text, but also images, icons, fonts, sounds and formats. That puts working code at risk and holds back every market until it is finished. And because nothing in the original design said which classes depend on the locale, it is hard to do thoroughly, so a label gets translated but its mnemonic, its icon or its accessible name does not. When a class declares in its design that its behavior depends on the locale, reviewers and tools can see it, its resources stay with the class, and a new language means new resources rather than changes to code.",
-      "hero.title" : "Java internationalization by&nbsp;design",
+      "hero.tagline" : "Most software is written for one market and adapted for others afterwards, and that adaptation is rework.\n\nBefore anything can be localized, everything that depends on the locale (text, images, icons, fonts, sounds, formats, etc.) has to be found in code and modified so that it can be handled appropriately in a different locale. Modifying working code puts it at risk, and every market waits until the work is finished. Because the original design never said which classes depend on the locale, the work is rarely thorough: a label gets translated, but its mnemonic, icon or accessible name does not.\n\nThe libraries documented on this site let developers make those requirements part of a class's design instead, where reviewers and tools can see them. The primary Java library (<code>i18n-core</code>) provides two interfaces, <code>Localizable</code> and <code>Resourceful</code>, and extends the standard <code>ResourceBundle</code> with bundles that follow the class hierarchy, typed entries in JSON and XML, and locale-change events. The <code>i18n-swing</code> and <code>i18n-fx</code> libraries provide Swing and JavaFX components built on it, and <code>icui18n</code> brings the same capabilities to C++.",
+      "hero.title" : "Java and C++ internationalization (i18n) by&nbsp;design",
       "install.coreOnly" : "Core only",
       "install.heading" : "Installation",
-      "install.text" : "All three Java libraries are on Maven Central under <code dir=\"auto\">dev.javai18n</code>. The Swing and JavaFX libraries bring in i18n-core.",
+      "install.text" : "All three Java libraries are on Maven Central under <code dir=\"auto\">dev.javai18n</code>. The Swing and JavaFX libraries bring in i18n-core, and i18n-core brings in Jackson 3 to read JSON bundles. To add it to an existing application one class at a time, see <a href=\"/libraries/core/#adopting-i18n-core-in-an-existing-application\">Adopting i18n-core in an existing application</a>.",
       "install.withRequires" : "{0} ({1})",
       "intro.1" : "<HomeBody />",
       "languageName" : "English",
@@ -88,7 +92,6 @@
       "libraries.fx" : "<code>Localizable</code> stages and popups, and <code>Resourceful</code> versions of the JavaFX controls, menu items, tabs, table columns and tooltips.",
       "libraries.heading" : "Libraries",
       "libraries.icui18n" : "The same model in C++, built on ICU resource bundles.",
-      "libraries.intro" : "<code>i18n-core</code> puts this into two interfaces, <code>Localizable</code> and <code>Resourceful</code>, that any class can implement, and it has no UI dependency. <code>i18n-swing</code> and <code>i18n-fx</code> build Swing and JavaFX components on them, and <code>icui18n</code> brings the same model to C++.",
       "libraries.swing" : "<code>Localizable</code> frames, dialogs and windows, and a <code>Resourceful</code> subclass of each standard Swing component.",
       "outline" : [ "intro.1" ],
       "path" : "index",
@@ -100,15 +103,15 @@
       "project.security" : "Security",
       "project.text" : "All four libraries are open source under the <a href=\"https://www.apache.org/licenses/LICENSE-2.0\">Apache License 2.0</a>. Each repository keeps a changelog of every release and a security policy, and the Java libraries publish signed artifacts on Maven Central.",
       "siteName" : "javai18n",
-      "title" : "Dynamic internationalization for Java",
+      "title" : "Java and C++ internationalization (i18n) by design",
       "translated" : false,
       "why.heading" : "Designed in, not added on",
       "why.reasons" : [ {
         "title" : "Locale-sensitive classes say so",
-        "text" : "A class that implements <code dir=\"auto\">Localizable</code> or <code dir=\"auto\">Resourceful</code> declares, in its type, that its behavior depends on the locale. The requirement is met as the class is written, where reviewers and tools can see it, rather than discovered when the product is first localized. A class without the declaration tells you something too. Its developers have no locale issues to address, and one guardrail to respect: showing a user text, an image or a date would make the class locale-sensitive, and that change belongs in its type."
+        "text" : "A class that implements <code dir=\"auto\">Localizable</code> or <code dir=\"auto\">Resourceful</code> declares, in its type, that its behavior depends on the locale. The requirement is addressed as the class is written instead of discovered when the product is first localized, and it is easy to check: an IDE can list every implementation, and an architecture test, written with a tool such as ArchUnit, can flag a class that loads resource bundles without the declaration. A class without the declaration tells you something too: it has nothing to localize, and one guardrail to respect. Anything it formats, parses, compares or changes the case of should use an explicit locale such as <code dir=\"auto\">Locale.ROOT</code>, not the default. If it ever needs to show a user text, an image or a date, it becomes locale-sensitive, and that change belongs in its type."
       }, {
         "title" : "Each class keeps its own resources",
-        "text" : "When every class reads from the same few bundle files, any class can use another's keys, so no one can safely rename or remove one, and developers working on different screens edit the same file. A <code dir=\"auto\">Localizable</code> class can have a bundle of its own, beside it in the same package, and it takes its text, images and other resources with it wherever it is reused."
+        "text" : "When every class reads from the same few bundle files, any class can use another's keys, so no one can safely rename or remove one, and developers working on different screens edit the same file. A <code dir=\"auto\">Localizable</code> class can have a bundle of its own, beside it in the same package, and it takes its text, images and other resources with it wherever it is reused. On the module path, the JDK finds each class's bundles through a provider interface, so each such class also adds a one-line interface and two lines to <code dir=\"auto\">module-info.java</code>."
       }, {
         "title" : "Translations keep their context",
         "text" : "Reusing a translation saves money, but a word reused out of context is often translated wrongly. A class supplies that context. With bundle inheritance, a subclass gets its parent's resources and overrides only those whose meaning changes for it, so a resource is shared where its context is shared and localized again where it isn't."
@@ -171,7 +174,7 @@
       "description" : "Java internationalization by design: libraries that make locale-sensitive behavior part of a class's design, for Java, Swing, JavaFX and C++.",
       "languageName" : "English",
       "siteName" : "javai18n",
-      "socialImageAlt" : "Java internationalization by design: i18n-core, i18n-swing, i18n-fx and icui18n"
+      "socialImageAlt" : "Java and C++ internationalization (i18n) by design: i18n-core, i18n-swing, i18n-fx and icui18n"
     },
     "starlight" : {
       "404.text" : "Page not found. Check the URL or try using the search bar.",
@@ -217,9 +220,12 @@
       "themeSelect.light" : "Light"
     },
     "corePage" : {
+      "adopting.1" : "You don't have to convert an application all at once. The library can be adopted one class at a time, and a class depends on it only through two small interfaces.",
+      "adopting.heading" : "## Adopting i18n-core in an existing application",
       "bundleFormats.1" : "For each class, the library searches for its bundle in four formats, in order:",
       "bundleFormats.2" : "| Priority | Format | File |\n|---|---|---|\n| 1 | Java class | `InvoiceBundle.class` |\n| 2 | JSON | `InvoiceBundle.json` |\n| 3 | XML | `InvoiceBundle.xml` |\n| 4 | Properties | `InvoiceBundle.properties` |",
       "bundleFormats.3" : "The search is the same on the class path and on the module path.",
+      "bundleFormats.4" : "JSON bundles are read with Jackson 3 (`jackson-databind`), which `i18n-core` brings in as a dependency; XML bundles use the JDK's own `java.xml`. Jackson 3's packages start with `tools.jackson`, so it can sit beside Jackson 2 in the same application. The two versions share the `jackson-annotations` artifact, though, so if your build pins Jackson 2's version, make sure it doesn't hold `jackson-annotations` below the version Jackson 3 needs.",
       "bundleFormats.heading" : "### Bundle formats",
       "bundleInheritance.1" : "Bundle inheritance is optional. A class that implements `Localizable` itself can return any `ResourceBundle` it likes. A class that embeds a `LocalizationDelegate` and forwards the interface's methods to it, or that extends `LocalizableImpl`, which does this for you, gets bundles that follow the class hierarchy.",
       "bundleInheritance.2" : "Each class's bundle is named by appending a designated suffix to its fully qualified class name. The suffix is set on `AssociativeResourceBundleLocator`, and the control and provider that come with the library use the default, `Bundle`, so the bundle for `com.example.Invoice` is `com/example/InvoiceBundle`. When the delegate resolves a key, it walks from the concrete class up through every `Localizable` superclass, building a `NestedResourceBundle` chain. A subclass's bundle needs only the entries it overrides. Any other key is looked up in the parent's bundle:",
@@ -236,6 +242,8 @@
       "classPathAndModule.7" : "The i18n-core, i18n-swing and i18n-fx libraries run their full test suites in both modes before each release.",
       "classPathAndModule.heading" : "## Class path and module path",
       "description" : "The base library: the Localizable and Resourceful interfaces, bundles that can follow the class hierarchy, the same code on the class path or the module path, locale-change events, localized logging, and JSON and XML bundles with typed entries. Java 17+.",
+      "existingBundles.1" : "Adding the dependency doesn't break code that already calls `ResourceBundle.getBundle`. On the class path, i18n-core installs its own lookup for every bundle name. For `getBundle(\"messages\")` it tries `messagesBundle`, then `messages`, so the application's Java class and `.properties` bundles load as before, and the same call can now also find JSON and XML bundles. The one thing to avoid is having both a `messages` and a `messagesBundle` bundle, because the second one would win.",
+      "existingBundles.heading" : "### Existing bundles keep working",
       "facts.artifact" : "Artifact:",
       "facts.github" : "View on GitHub →",
       "facts.javadoc" : "View Javadoc →",
@@ -246,6 +254,8 @@
       "intro.3" : "```java\nmodule my.module {\n    requires dev.javai18n.core;\n}\n```",
       "jSONAndXMLBundles.heading" : "## JSON and XML bundles",
       "languageName" : "English",
+      "libraryDependence.1" : "`Localizable` has six methods and `Resourceful` has two. `LocalizableImpl` and `LocalizationDelegate` implement them for you, but they're conveniences, not requirements. Code that reads resources calls `getResourceBundle()` and gets an ordinary `java.util.ResourceBundle`, so lookups use the JDK's own API. Java class and `.properties` bundles remain standard bundles that work without the library; JSON and XML bundles, and typed entries, need it to load.",
+      "libraryDependence.heading" : "### How much of your code depends on the library",
       "localeChangeEvents.1" : "Calling `setBundleLocale()` on any `Localizable` sends a `LocaleEvent` to each of its listeners:",
       "localeChangeEvents.2" : "```java\nreport.addLocaleEventListener(event -> {\n    Locale locale = event.getLocalizableSource().getBundleLocale();\n    System.out.println(\"Report locale is now \" + locale.getDisplayName());\n});\n\nreport.setBundleLocale(Locale.JAPAN);   // notifies every listener\n```",
       "localeChangeEvents.3" : "Listeners are called synchronously, on the thread that called `setBundleLocale()`. The `Resourceful` classes in i18n-swing and i18n-fx move their updates to the toolkit's UI thread; other listeners must arrange that themselves.",
@@ -261,7 +271,7 @@
       "localizedLogging.5" : "```java\nAppLogger log = AppLogger.create(\"com.example\");\nlog.log(System.Logger.Level.INFO, \"file.opened\", path);\n```",
       "localizedLogging.6" : "i18n-swing's `SwingLogger` and i18n-fx's `FXLogger` are built this way.",
       "localizedLogging.heading" : "## Localized logging",
-      "outline" : [ "intro.1", "intro.2", "intro.3", "localizableResourceAndResourceful.heading", "localizable.heading", "localizable.1", "localizable.2", "resource.heading", "resource.1", "resource.2", "resourceful.heading", "resourceful.1", "bundleInheritance.heading", "bundleInheritance.1", "bundleInheritance.2", "bundleInheritance.3", "bundleInheritance.4", "bundleInheritance.5", "classPathAndModule.heading", "classPathAndModule.1", "classPathAndModule.2", "classPathAndModule.3", "classPathAndModule.4", "classPathAndModule.5", "classPathAndModule.6", "classPathAndModule.7", "localeChangeEvents.heading", "localeChangeEvents.1", "localeChangeEvents.2", "localeChangeEvents.3", "localizedLogging.heading", "localizedLogging.1", "localizedLogging.2", "localizedLogging.3", "localizedLogging.4", "localizedLogging.5", "localizedLogging.6", "jSONAndXMLBundles.heading", "bundleFormats.heading", "bundleFormats.1", "bundleFormats.2", "bundleFormats.3", "typedEntries.heading", "typedEntries.1", "typedEntries.2", "typedEntries.3", "typedEntries.4", "typedEntries.5", "typedEntries.6", "typedEntries.7", "quickStart.heading", "quickStart.1", "quickStart.2" ],
+      "outline" : [ "intro.1", "intro.2", "intro.3", "localizableResourceAndResourceful.heading", "localizable.heading", "localizable.1", "localizable.2", "resource.heading", "resource.1", "resource.2", "resourceful.heading", "resourceful.1", "bundleInheritance.heading", "bundleInheritance.1", "bundleInheritance.2", "bundleInheritance.3", "bundleInheritance.4", "bundleInheritance.5", "classPathAndModule.heading", "classPathAndModule.1", "classPathAndModule.2", "classPathAndModule.3", "classPathAndModule.4", "classPathAndModule.5", "classPathAndModule.6", "classPathAndModule.7", "localeChangeEvents.heading", "localeChangeEvents.1", "localeChangeEvents.2", "localeChangeEvents.3", "localizedLogging.heading", "localizedLogging.1", "localizedLogging.2", "localizedLogging.3", "localizedLogging.4", "localizedLogging.5", "localizedLogging.6", "jSONAndXMLBundles.heading", "bundleFormats.heading", "bundleFormats.1", "bundleFormats.2", "bundleFormats.3", "bundleFormats.4", "typedEntries.heading", "typedEntries.1", "typedEntries.2", "typedEntries.3", "typedEntries.4", "typedEntries.5", "typedEntries.6", "typedEntries.7", "adopting.heading", "adopting.1", "existingBundles.heading", "existingBundles.1", "startWithOneClass.heading", "startWithOneClass.1", "libraryDependence.heading", "libraryDependence.1", "threadsAndCaching.heading", "threadsAndCaching.1", "quickStart.heading", "quickStart.1", "quickStart.2" ],
       "path" : "libraries/core",
       "quickStart.1" : "<Tabs>\n<TabItem label=\"Class path\">\n\n```java\npublic class Report extends LocalizableImpl {\n\n    @Override\n    public Locale[] getAvailableLocales() {\n        return new Locale[]{ Locale.ROOT, Locale.FRANCE };\n    }\n}\n\n// Create and use\nReport report = new Report();\nreport.setBundleLocale(Locale.FRANCE);\nResourceBundle rb = report.getResourceBundle();\n```\n\n</TabItem>\n<TabItem label=\"Module path\">\n\nRegister a `GetResourceBundleCallback` singleton in your module, then declare `uses` / `provides` in `module-info.java`. See [Class path and module path](#class-path-and-module-path) above and the test module in the repository for a complete example.\n\n</TabItem>\n</Tabs>",
       "quickStart.2" : "<SeeAlso library=\"core\" />",
@@ -276,6 +286,10 @@
       "seeAlso.github" : "icui18n on GitHub",
       "seeAlso.sameModel" : "{0}, the Java library with the same model",
       "siteName" : "javai18n",
+      "startWithOneClass.1" : "Pick one locale-sensitive class, such as a window or a report, and make it `Localizable`. A class that implements the interface itself can return the bundle the application already uses, so no keys have to move yet. When you want a bundle for each class and bundle inheritance, have the class extend `LocalizableImpl` or embed a `LocalizationDelegate`, and move its keys into a bundle named after it. In Swing and JavaFX, components can then change one at a time, for example a `JButton` to a `ResourcefulJButton`, which is a subclass and fits in the same layout.",
+      "startWithOneClass.heading" : "### Start with one class",
+      "threadsAndCaching.1" : "`LocalizationDelegate` is thread-safe. Each object builds its bundle chain the first time it's asked for it and keeps it until its locale changes. Each level of the chain is loaded through `ResourceBundle.getBundle`, so the JDK's bundle cache shares loaded bundles among all objects, and each object adds only a short chain of small wrappers. `setBundleLocale()` notifies listeners on the calling thread, after releasing its lock; i18n-swing and i18n-fx move component updates to the UI thread. A listener stays registered until it's removed, so components discarded while their source lives on should be disposed: see \"Discarding components\" on the [i18n-swing](/libraries/swing/#discarding-components) and [i18n-fx](/libraries/fx/#discarding-components) pages.",
+      "threadsAndCaching.heading" : "### Threads, caching and component lifetime",
       "title" : "i18n-core",
       "translated" : false,
       "typedEntries.1" : "A JSON or XML entry can be a typed object rather than a string. Its `type` names a class that implements `AttributeCollection`: an ordinary class with a public no-argument constructor and a `setAttribute(String, Object)` method, which the deserializer calls once for each attribute. Nothing is generated at build time. For example, a report's paper size differs by locale:",
@@ -721,6 +735,14 @@
         "title" : "Les changements de locale sont des événements",
         "text" : "Appeler <code dir=\"auto\">setBundleLocale()</code> sur une fenêtre envoie un <code dir=\"auto\">LocaleEvent</code> à chaque composant qui lui est rattaché, et chaque composant recharge ses propres propriétés. Rien n’est à reconstruire."
       },
+      "features.formats" : {
+        "title" : "Four bundle formats",
+        "text" : "A bundle can be a Java class, a JSON file, an XML file or a <code dir=\"auto\">.properties</code> file, tried in that order, so existing bundles keep working. JSON and XML entries can be typed objects, with no generated code; the type's package is registered once, before any bundle that uses it is loaded."
+      },
+      "features.fxControls" : {
+        "title" : "A Resourceful version of each JavaFX control",
+        "text" : "<code dir=\"auto\">ResourcefulButton</code>, <code dir=\"auto\">ResourcefulTab</code>, <code dir=\"auto\">ResourcefulTableColumn</code> and the rest extend the standard controls, menu items, tabs, table columns and tooltips, and each takes its text, graphic, tooltip and accessible text from its resource. <code dir=\"auto\">LocalizableStage</code> and <code dir=\"auto\">LocalizablePopup</code> are the locale sources, and updates run on the JavaFX Application Thread, whichever thread changed the locale."
+      },
       "features.fxml" : {
         "title" : "FXML",
         "text" : "Chaque composant i18n-fx a un constructeur sans argument pour <code dir=\"auto\">FXMLLoader</code>. Après le chargement, le contrôleur associe la ressource de chaque composant en appelant <code dir=\"auto\">initialize(Resource)</code>."
@@ -729,6 +751,10 @@
       "features.inheritance" : {
         "title" : "Les bundles peuvent hériter le long de la hiérarchie des classes",
         "text" : "C’est facultatif. Une classe qui délègue à <code dir=\"auto\">LocalizationDelegate</code>, ou qui étend <code dir=\"auto\">LocalizableImpl</code>, obtient des bundles qui héritent : le bundle d’une sous-classe ne contient que les clés qu’elle modifie, et la recherche essaie le bundle de la sous-classe, avec repli de locale, avant de passer à celui de la classe parente, comme se résout un appel de méthode. Une classe qui implémente elle-même <code dir=\"auto\">Localizable</code> peut renvoyer n’importe quel bundle."
+      },
+      "features.languageMenu" : {
+        "title" : "A language menu",
+        "text" : "<code dir=\"auto\">LocaleJMenuItem</code> shows a locale's name in the current language followed by its own name, such as “French [français]”, so a menu that switches languages reads correctly in every one of them."
       },
       "features.localizable" : {
         "title" : "Localizable et Resourceful",
@@ -746,17 +772,9 @@
         "title" : "Classpath ou module path, même code",
         "text" : "Les mêmes classes et les mêmes fichiers de bundle se chargent depuis le classpath ou en tant que modules JPMS. Passer aux modules ajoute un <code dir=\"auto\">module-info.java</code> et des déclarations de fournisseurs ; le code et les bundles restent tels quels. Chaque suite de tests s’exécute dans les deux modes."
       },
-      "features.perWindow" : {
-        "title" : "Une locale par fenêtre",
-        "text" : "La locale appartient à chaque objet <code dir=\"auto\">Localizable</code>, pas à la JVM : deux fenêtres peuvent afficher deux langues en même temps. Les bibliothèques n’appellent jamais <code dir=\"auto\">Locale.setDefault()</code>."
-      },
-      "features.typed" : {
-        "title" : "Entrées typées en JSON et XML",
-        "text" : "Une entrée de bundle peut être un objet, par exemple le texte, le mnémonique, l’icône et l’infobulle d’un bouton ensemble. Aucun code n’est généré, et les bundles en classes Java et en <code dir=\"auto\">.properties</code> fonctionnent toujours."
-      },
-      "features.uiThread" : {
-        "title" : "Les mises à jour s’exécutent sur le thread d’interface",
-        "text" : "Les composants Swing se mettent à jour sur l’Event Dispatch Thread et les contrôles JavaFX sur l’Application Thread, quel que soit le thread qui a changé la locale."
+      "features.swingComponents" : {
+        "title" : "A Resourceful version of each Swing component",
+        "text" : "<code dir=\"auto\">ResourcefulJButton</code>, <code dir=\"auto\">ResourcefulJLabel</code>, <code dir=\"auto\">ResourcefulJTable</code> and the rest extend the standard components, so they drop into existing layouts. Each takes its text, mnemonic, tooltip, font, icons and accessible name and description from its resource. <code dir=\"auto\">LocalizableJFrame</code>, <code dir=\"auto\">LocalizableJDialog</code> and <code dir=\"auto\">LocalizableJWindow</code> are the locale sources, and updates run on the Event Dispatch Thread, whichever thread changed the locale."
       },
       "frontmatter" : "tableOfContents: false\n# The page's text comes from i18n-core bundles; see i18n/, src/components/Hero.astro\n# and src/components/HomeBody.astro.\nhero: {}",
       "hero.example" : [ {
@@ -774,7 +792,7 @@
       } ],
       "hero.source" : "Code source sur GitHub",
       "hero.start" : "Commencer par i18n-core",
-      "hero.tagline" : "La plupart des logiciels sont écrits pour un marché, puis adaptés aux autres après coup, et cette adaptation revient à refaire le travail.\n\nAvant de pouvoir localiser quoi que ce soit, il faut retrouver dans du code qui fonctionne déjà tout ce qui dépend de la locale : le texte, mais aussi les images, les icônes, les polices, les sons et les formats. Cela met en danger du code qui fonctionne et retient tous les marchés jusqu’à ce que le travail soit terminé. Et comme rien dans la conception d’origine n’indiquait quelles classes dépendent de la locale, il est difficile d’être exhaustif : un libellé est traduit, mais pas son mnémonique, son icône ou son nom accessible. Lorsqu’une classe déclare dans sa conception que son comportement dépend de la locale, les relecteurs et les outils le voient, ses ressources restent avec la classe, et une nouvelle langue demande de nouvelles ressources plutôt que des modifications du code.",
+      "hero.tagline" : "La plupart des logiciels sont écrits pour un marché, puis adaptés aux autres après coup, et cette adaptation revient à refaire le travail.\n\nAvant de pouvoir localiser quoi que ce soit, il faut retrouver dans du code qui fonctionne déjà tout ce qui dépend de la locale : le texte, mais aussi les images, les icônes, les polices, les sons et les formats. Cela met en danger du code qui fonctionne et retient tous les marchés jusqu’à ce que le travail soit terminé. Et comme rien dans la conception d’origine n’indiquait quelles classes dépendent de la locale, il est difficile d’être exhaustif : un libellé est traduit, mais pas son mnémonique, son icône ou son nom accessible. Lorsqu’une classe déclare dans sa conception que son comportement dépend de la locale, les relecteurs et les outils le voient, ses ressources restent avec la classe, et une nouvelle langue demande de nouvelles ressources plutôt que des modifications du code.\n\n<code>i18n-core</code> met cela en œuvre avec deux interfaces, <code>Localizable</code> et <code>Resourceful</code>, que n’importe quelle classe peut implémenter, et ne dépend d’aucune interface graphique. <code>i18n-swing</code> et <code>i18n-fx</code> construisent sur elles des composants Swing et JavaFX, et <code>icui18n</code> apporte le même modèle en C++.",
       "hero.title" : "L’internationalisation Java pensée dès la conception",
       "install.coreOnly" : "Core seul",
       "install.heading" : "Installation",
@@ -786,7 +804,6 @@
       "libraries.fx" : "Stages et popups <code>Localizable</code>, et des versions <code>Resourceful</code> des contrôles JavaFX, éléments de menu, onglets, colonnes de tableau et infobulles.",
       "libraries.heading" : "Bibliothèques",
       "libraries.icui18n" : "Le même modèle en C++, construit sur les bundles de ressources ICU.",
-      "libraries.intro" : "<code>i18n-core</code> met cela en œuvre avec deux interfaces, <code>Localizable</code> et <code>Resourceful</code>, que n’importe quelle classe peut implémenter, et ne dépend d’aucune interface graphique. <code>i18n-swing</code> et <code>i18n-fx</code> construisent sur elles des composants Swing et JavaFX, et <code>icui18n</code> apporte le même modèle en C++.",
       "libraries.swing" : "Cadres, dialogues et fenêtres <code>Localizable</code>, et une sous-classe <code>Resourceful</code> de chaque composant Swing standard.",
       "outline" : [ "intro.1" ],
       "path" : "index",
@@ -869,7 +886,7 @@
       "description" : "Java internationalization by design: libraries that make locale-sensitive behavior part of a class's design, for Java, Swing, JavaFX and C++.",
       "languageName" : "Français",
       "siteName" : "javai18n",
-      "socialImageAlt" : "Java internationalization by design: i18n-core, i18n-swing, i18n-fx and icui18n"
+      "socialImageAlt" : "Java and C++ internationalization (i18n) by design: i18n-core, i18n-swing, i18n-fx and icui18n"
     },
     "starlight" : {
       "404.text" : "Page non trouvée. Vérifiez l’URL ou essayez d’utiliser la barre de recherche.",
@@ -915,9 +932,12 @@
       "themeSelect.light" : "Clair"
     },
     "corePage" : {
+      "adopting.1" : "You don't have to convert an application all at once. The library can be adopted one class at a time, and a class depends on it only through two small interfaces.",
+      "adopting.heading" : "## Adopting i18n-core in an existing application",
       "bundleFormats.1" : "Pour chaque classe, la bibliothèque cherche son bundle dans quatre formats, dans cet ordre :",
       "bundleFormats.2" : "| Priorité | Format | Fichier |\n|---|---|---|\n| 1 | Classe Java | `InvoiceBundle.class` |\n| 2 | JSON | `InvoiceBundle.json` |\n| 3 | XML | `InvoiceBundle.xml` |\n| 4 | Properties | `InvoiceBundle.properties` |",
       "bundleFormats.3" : "La recherche est la même sur le classpath et sur le module path.",
+      "bundleFormats.4" : "JSON bundles are read with Jackson 3 (`jackson-databind`), which `i18n-core` brings in as a dependency; XML bundles use the JDK's own `java.xml`. Jackson 3's packages start with `tools.jackson`, so it can sit beside Jackson 2 in the same application. The two versions share the `jackson-annotations` artifact, though, so if your build pins Jackson 2's version, make sure it doesn't hold `jackson-annotations` below the version Jackson 3 needs.",
       "bundleFormats.heading" : "### Formats de bundle",
       "bundleInheritance.1" : "L'héritage des bundles est facultatif. Une classe qui implémente elle-même `Localizable` peut renvoyer n'importe quel `ResourceBundle`. Une classe qui intègre un `LocalizationDelegate` et lui transmet les méthodes de l'interface, ou qui étend `LocalizableImpl`, qui le fait pour vous, obtient des bundles qui suivent la hiérarchie des classes.",
       "bundleInheritance.2" : "Le nom du bundle d'une classe s'obtient en ajoutant un suffixe défini à son nom de classe pleinement qualifié. Le suffixe est fixé sur `AssociativeResourceBundleLocator`, et le control et le provider fournis avec la bibliothèque utilisent la valeur par défaut, `Bundle` : le bundle de `com.example.Invoice` est donc `com/example/InvoiceBundle`. Pour résoudre une clé, le délégué remonte de la classe concrète à travers chaque superclasse `Localizable` et construit une chaîne de `NestedResourceBundle`. Le bundle d'une sous-classe ne contient que les entrées qu'il redéfinit. Toute autre clé est cherchée dans le bundle de la classe parente :",
@@ -934,6 +954,8 @@
       "classPathAndModule.7" : "Les bibliothèques i18n-core, i18n-swing et i18n-fx exécutent leurs suites de tests complètes dans les deux modes avant chaque version.",
       "classPathAndModule.heading" : "## Classpath et module path",
       "description" : "La bibliothèque de base : les interfaces Localizable et Resourceful, des bundles qui peuvent suivre la hiérarchie des classes, le même code sur le classpath ou le module path, des événements de changement de locale, une journalisation localisée et des bundles JSON et XML aux entrées typées. Java 17+.",
+      "existingBundles.1" : "Adding the dependency doesn't break code that already calls `ResourceBundle.getBundle`. On the class path, i18n-core installs its own lookup for every bundle name. For `getBundle(\"messages\")` it tries `messagesBundle`, then `messages`, so the application's Java class and `.properties` bundles load as before, and the same call can now also find JSON and XML bundles. The one thing to avoid is having both a `messages` and a `messagesBundle` bundle, because the second one would win.",
+      "existingBundles.heading" : "### Existing bundles keep working",
       "facts.artifact" : "Artefact :",
       "facts.github" : "View on GitHub →",
       "facts.javadoc" : "Voir la Javadoc →",
@@ -944,6 +966,8 @@
       "intro.3" : "```java\nmodule my.module {\n    requires dev.javai18n.core;\n}\n```",
       "jSONAndXMLBundles.heading" : "## Bundles JSON et XML",
       "languageName" : "Français",
+      "libraryDependence.1" : "`Localizable` has six methods and `Resourceful` has two. `LocalizableImpl` and `LocalizationDelegate` implement them for you, but they're conveniences, not requirements. Code that reads resources calls `getResourceBundle()` and gets an ordinary `java.util.ResourceBundle`, so lookups use the JDK's own API. Java class and `.properties` bundles remain standard bundles that work without the library; JSON and XML bundles, and typed entries, need it to load.",
+      "libraryDependence.heading" : "### How much of your code depends on the library",
       "localeChangeEvents.1" : "Appeler `setBundleLocale()` sur n'importe quel `Localizable` envoie un `LocaleEvent` à chacun de ses écouteurs :",
       "localeChangeEvents.2" : "```java\nreport.addLocaleEventListener(event -> {\n    Locale locale = event.getLocalizableSource().getBundleLocale();\n    System.out.println(\"Report locale is now \" + locale.getDisplayName());\n});\n\nreport.setBundleLocale(Locale.JAPAN);   // notifie chaque écouteur\n```",
       "localeChangeEvents.3" : "Les écouteurs sont appelés de façon synchrone, sur le thread qui a appelé `setBundleLocale()`. Les classes `Resourceful` d'i18n-swing et d'i18n-fx transfèrent leurs mises à jour sur le thread d'interface du toolkit ; les autres écouteurs doivent s'en charger eux-mêmes.",
@@ -959,7 +983,7 @@
       "localizedLogging.5" : "```java\nAppLogger log = AppLogger.create(\"com.example\");\nlog.log(System.Logger.Level.INFO, \"file.opened\", path);\n```",
       "localizedLogging.6" : "`SwingLogger` d'i18n-swing et `FXLogger` d'i18n-fx sont construits de cette façon.",
       "localizedLogging.heading" : "## Journalisation localisée",
-      "outline" : [ "intro.1", "intro.2", "intro.3", "localizableResourceAndResourceful.heading", "localizable.heading", "localizable.1", "localizable.2", "resource.heading", "resource.1", "resource.2", "resourceful.heading", "resourceful.1", "bundleInheritance.heading", "bundleInheritance.1", "bundleInheritance.2", "bundleInheritance.3", "bundleInheritance.4", "bundleInheritance.5", "classPathAndModule.heading", "classPathAndModule.1", "classPathAndModule.2", "classPathAndModule.3", "classPathAndModule.4", "classPathAndModule.5", "classPathAndModule.6", "classPathAndModule.7", "localeChangeEvents.heading", "localeChangeEvents.1", "localeChangeEvents.2", "localeChangeEvents.3", "localizedLogging.heading", "localizedLogging.1", "localizedLogging.2", "localizedLogging.3", "localizedLogging.4", "localizedLogging.5", "localizedLogging.6", "jSONAndXMLBundles.heading", "bundleFormats.heading", "bundleFormats.1", "bundleFormats.2", "bundleFormats.3", "typedEntries.heading", "typedEntries.1", "typedEntries.2", "typedEntries.3", "typedEntries.4", "typedEntries.5", "typedEntries.6", "typedEntries.7", "quickStart.heading", "quickStart.1", "quickStart.2" ],
+      "outline" : [ "intro.1", "intro.2", "intro.3", "localizableResourceAndResourceful.heading", "localizable.heading", "localizable.1", "localizable.2", "resource.heading", "resource.1", "resource.2", "resourceful.heading", "resourceful.1", "bundleInheritance.heading", "bundleInheritance.1", "bundleInheritance.2", "bundleInheritance.3", "bundleInheritance.4", "bundleInheritance.5", "classPathAndModule.heading", "classPathAndModule.1", "classPathAndModule.2", "classPathAndModule.3", "classPathAndModule.4", "classPathAndModule.5", "classPathAndModule.6", "classPathAndModule.7", "localeChangeEvents.heading", "localeChangeEvents.1", "localeChangeEvents.2", "localeChangeEvents.3", "localizedLogging.heading", "localizedLogging.1", "localizedLogging.2", "localizedLogging.3", "localizedLogging.4", "localizedLogging.5", "localizedLogging.6", "jSONAndXMLBundles.heading", "bundleFormats.heading", "bundleFormats.1", "bundleFormats.2", "bundleFormats.3", "bundleFormats.4", "typedEntries.heading", "typedEntries.1", "typedEntries.2", "typedEntries.3", "typedEntries.4", "typedEntries.5", "typedEntries.6", "typedEntries.7", "adopting.heading", "adopting.1", "existingBundles.heading", "existingBundles.1", "startWithOneClass.heading", "startWithOneClass.1", "libraryDependence.heading", "libraryDependence.1", "threadsAndCaching.heading", "threadsAndCaching.1", "quickStart.heading", "quickStart.1", "quickStart.2" ],
       "path" : "libraries/core",
       "quickStart.1" : "<Tabs>\n<TabItem label=\"Classpath\">\n\n```java\npublic class Report extends LocalizableImpl {\n\n    @Override\n    public Locale[] getAvailableLocales() {\n        return new Locale[]{ Locale.ROOT, Locale.FRANCE };\n    }\n}\n\n// Créer et utiliser\nReport report = new Report();\nreport.setBundleLocale(Locale.FRANCE);\nResourceBundle rb = report.getResourceBundle();\n```\n\n</TabItem>\n<TabItem label=\"Module path\">\n\nEnregistrez un singleton `GetResourceBundleCallback` dans votre module, puis déclarez `uses` / `provides` dans `module-info.java`. Voir [Classpath et module path](#classpath-et-module-path) ci-dessus et le module de test du dépôt pour un exemple complet.\n\n</TabItem>\n</Tabs>",
       "quickStart.2" : "<SeeAlso library=\"core\" />",
@@ -974,6 +998,10 @@
       "seeAlso.github" : "icui18n on GitHub",
       "seeAlso.sameModel" : "{0}, the Java library with the same model",
       "siteName" : "javai18n",
+      "startWithOneClass.1" : "Pick one locale-sensitive class, such as a window or a report, and make it `Localizable`. A class that implements the interface itself can return the bundle the application already uses, so no keys have to move yet. When you want a bundle for each class and bundle inheritance, have the class extend `LocalizableImpl` or embed a `LocalizationDelegate`, and move its keys into a bundle named after it. In Swing and JavaFX, components can then change one at a time, for example a `JButton` to a `ResourcefulJButton`, which is a subclass and fits in the same layout.",
+      "startWithOneClass.heading" : "### Start with one class",
+      "threadsAndCaching.1" : "`LocalizationDelegate` is thread-safe. Each object builds its bundle chain the first time it's asked for it and keeps it until its locale changes. Each level of the chain is loaded through `ResourceBundle.getBundle`, so the JDK's bundle cache shares loaded bundles among all objects, and each object adds only a short chain of small wrappers. `setBundleLocale()` notifies listeners on the calling thread, after releasing its lock; i18n-swing and i18n-fx move component updates to the UI thread. A listener stays registered until it's removed, so components discarded while their source lives on should be disposed: see \"Discarding components\" on the [i18n-swing](/libraries/swing/#discarding-components) and [i18n-fx](/libraries/fx/#discarding-components) pages.",
+      "threadsAndCaching.heading" : "### Threads, caching and component lifetime",
       "title" : "i18n-core",
       "translated" : true,
       "typedEntries.1" : "Une entrée JSON ou XML peut être un objet typé plutôt qu'une chaîne. Son `type` désigne une classe qui implémente `AttributeCollection` : une classe ordinaire dotée d'un constructeur public sans argument et d'une méthode `setAttribute(String, Object)`, que le désérialiseur appelle une fois par attribut. Rien n'est généré à la compilation. Par exemple, le format de papier d'un rapport varie selon la locale :",
@@ -1419,6 +1447,14 @@
         "title" : "Locale-Wechsel sind Ereignisse",
         "text" : "Ein Aufruf von <code dir=\"auto\">setBundleLocale()</code> an einem Fenster sendet ein <code dir=\"auto\">LocaleEvent</code> an jede daran angebundene Komponente, und jede Komponente lädt ihre eigenen Eigenschaften neu. Nichts muss neu aufgebaut werden."
       },
+      "features.formats" : {
+        "title" : "Four bundle formats",
+        "text" : "A bundle can be a Java class, a JSON file, an XML file or a <code dir=\"auto\">.properties</code> file, tried in that order, so existing bundles keep working. JSON and XML entries can be typed objects, with no generated code; the type's package is registered once, before any bundle that uses it is loaded."
+      },
+      "features.fxControls" : {
+        "title" : "A Resourceful version of each JavaFX control",
+        "text" : "<code dir=\"auto\">ResourcefulButton</code>, <code dir=\"auto\">ResourcefulTab</code>, <code dir=\"auto\">ResourcefulTableColumn</code> and the rest extend the standard controls, menu items, tabs, table columns and tooltips, and each takes its text, graphic, tooltip and accessible text from its resource. <code dir=\"auto\">LocalizableStage</code> and <code dir=\"auto\">LocalizablePopup</code> are the locale sources, and updates run on the JavaFX Application Thread, whichever thread changed the locale."
+      },
       "features.fxml" : {
         "title" : "FXML",
         "text" : "Jede i18n-fx-Komponente hat einen Konstruktor ohne Argumente für <code dir=\"auto\">FXMLLoader</code>. Nach dem Laden weist der Controller jeder Komponente ihre Ressource zu, indem er <code dir=\"auto\">initialize(Resource)</code> aufruft."
@@ -1427,6 +1463,10 @@
       "features.inheritance" : {
         "title" : "Bundles können entlang der Klassenhierarchie erben",
         "text" : "Das ist optional. Eine Klasse, die an <code dir=\"auto\">LocalizationDelegate</code> delegiert oder <code dir=\"auto\">LocalizableImpl</code> erweitert, erhält Bundles, die erben: Das Bundle einer Unterklasse enthält nur die Schlüssel, die sie ändert, und die Suche prüft das Bundle der Unterklasse samt Locale-Fallback, bevor sie zum Bundle der Elternklasse übergeht, so wie ein Methodenaufruf aufgelöst wird. Eine Klasse, die <code dir=\"auto\">Localizable</code> selbst implementiert, kann jedes beliebige Bundle zurückgeben."
+      },
+      "features.languageMenu" : {
+        "title" : "A language menu",
+        "text" : "<code dir=\"auto\">LocaleJMenuItem</code> shows a locale's name in the current language followed by its own name, such as “French [français]”, so a menu that switches languages reads correctly in every one of them."
       },
       "features.localizable" : {
         "title" : "Localizable und Resourceful",
@@ -1444,17 +1484,9 @@
         "title" : "Classpath oder Modulpfad, derselbe Code",
         "text" : "Dieselben Klassen und Bundle-Dateien laden über den Classpath oder als JPMS-Module. Der Umstieg auf Module fügt eine <code dir=\"auto\">module-info.java</code> und Provider-Deklarationen hinzu; Code und Bundles bleiben, wie sie sind. Jede Testsuite läuft in beiden Modi."
       },
-      "features.perWindow" : {
-        "title" : "Ein Locale pro Fenster",
-        "text" : "Das Locale gehört zu jedem <code dir=\"auto\">Localizable</code>-Objekt, nicht zur JVM, deshalb können zwei Fenster gleichzeitig zwei Sprachen zeigen. Die Bibliotheken rufen nie <code dir=\"auto\">Locale.setDefault()</code> auf."
-      },
-      "features.typed" : {
-        "title" : "Typisierte Einträge in JSON und XML",
-        "text" : "Ein Bundle-Eintrag kann ein Objekt sein, etwa Text, Mnemonic, Icon und Tooltip eines Buttons zusammen. Es wird kein Code generiert, und Bundles als Java-Klassen und <code dir=\"auto\">.properties</code>-Dateien funktionieren weiterhin."
-      },
-      "features.uiThread" : {
-        "title" : "Aktualisierungen laufen im UI-Thread",
-        "text" : "Swing-Komponenten aktualisieren sich im Event Dispatch Thread, JavaFX-Controls im Application Thread, egal welcher Thread das Locale geändert hat."
+      "features.swingComponents" : {
+        "title" : "A Resourceful version of each Swing component",
+        "text" : "<code dir=\"auto\">ResourcefulJButton</code>, <code dir=\"auto\">ResourcefulJLabel</code>, <code dir=\"auto\">ResourcefulJTable</code> and the rest extend the standard components, so they drop into existing layouts. Each takes its text, mnemonic, tooltip, font, icons and accessible name and description from its resource. <code dir=\"auto\">LocalizableJFrame</code>, <code dir=\"auto\">LocalizableJDialog</code> and <code dir=\"auto\">LocalizableJWindow</code> are the locale sources, and updates run on the Event Dispatch Thread, whichever thread changed the locale."
       },
       "frontmatter" : "tableOfContents: false\n# The page's text comes from i18n-core bundles; see i18n/, src/components/Hero.astro\n# and src/components/HomeBody.astro.\nhero: {}",
       "hero.example" : [ {
@@ -1472,7 +1504,7 @@
       } ],
       "hero.source" : "Quellcode auf GitHub",
       "hero.start" : "Mit i18n-core beginnen",
-      "hero.tagline" : "Die meiste Software wird für einen Markt geschrieben und erst danach für andere angepasst, und diese Anpassung ist Nacharbeit.\n\nBevor sich irgendetwas lokalisieren lässt, muss alles, was von der Locale abhängt, in bereits funktionierendem Code gefunden werden: der Text, aber auch Bilder, Icons, Schriften, Klänge und Formate. Das gefährdet funktionierenden Code und hält jeden Markt zurück, bis die Arbeit erledigt ist. Und weil nichts im ursprünglichen Entwurf sagte, welche Klassen von der Locale abhängen, ist es schwer, gründlich zu sein: Ein Label wird übersetzt, sein Mnemonic, sein Icon oder sein barrierefreier Name aber nicht. Wenn eine Klasse in ihrem Entwurf erklärt, dass ihr Verhalten von der Locale abhängt, sehen Reviewer und Werkzeuge das, ihre Ressourcen bleiben bei der Klasse, und eine neue Sprache bedeutet neue Ressourcen statt Änderungen am Code.",
+      "hero.tagline" : "Die meiste Software wird für einen Markt geschrieben und erst danach für andere angepasst, und diese Anpassung ist Nacharbeit.\n\nBevor sich irgendetwas lokalisieren lässt, muss alles, was von der Locale abhängt, in bereits funktionierendem Code gefunden werden: der Text, aber auch Bilder, Icons, Schriften, Klänge und Formate. Das gefährdet funktionierenden Code und hält jeden Markt zurück, bis die Arbeit erledigt ist. Und weil nichts im ursprünglichen Entwurf sagte, welche Klassen von der Locale abhängen, ist es schwer, gründlich zu sein: Ein Label wird übersetzt, sein Mnemonic, sein Icon oder sein barrierefreier Name aber nicht. Wenn eine Klasse in ihrem Entwurf erklärt, dass ihr Verhalten von der Locale abhängt, sehen Reviewer und Werkzeuge das, ihre Ressourcen bleiben bei der Klasse, und eine neue Sprache bedeutet neue Ressourcen statt Änderungen am Code.\n\n<code>i18n-core</code> setzt das mit zwei Interfaces um, <code>Localizable</code> und <code>Resourceful</code>, die jede Klasse implementieren kann, und hat keine UI-Abhängigkeit. <code>i18n-swing</code> und <code>i18n-fx</code> bauen darauf Swing- und JavaFX-Komponenten auf, und <code>icui18n</code> bringt dasselbe Modell nach C++.",
       "hero.title" : "Java-Internationalisierung by&nbsp;Design",
       "install.coreOnly" : "Nur Core",
       "install.heading" : "Installation",
@@ -1484,7 +1516,6 @@
       "libraries.fx" : "<code>Localizable</code> Stages und Popups sowie <code>Resourceful</code>-Versionen der JavaFX-Controls, Menüeinträge, Tabs, Tabellenspalten und Tooltips.",
       "libraries.heading" : "Bibliotheken",
       "libraries.icui18n" : "Dasselbe Modell in C++, aufgebaut auf ICU-Resource-Bundles.",
-      "libraries.intro" : "<code>i18n-core</code> setzt das mit zwei Interfaces um, <code>Localizable</code> und <code>Resourceful</code>, die jede Klasse implementieren kann, und hat keine UI-Abhängigkeit. <code>i18n-swing</code> und <code>i18n-fx</code> bauen darauf Swing- und JavaFX-Komponenten auf, und <code>icui18n</code> bringt dasselbe Modell nach C++.",
       "libraries.swing" : "<code>Localizable</code> Frames, Dialoge und Fenster sowie eine <code>Resourceful</code>-Unterklasse jeder Standard-Swing-Komponente.",
       "outline" : [ "intro.1" ],
       "path" : "index",
@@ -1567,7 +1598,7 @@
       "description" : "Java internationalization by design: libraries that make locale-sensitive behavior part of a class's design, for Java, Swing, JavaFX and C++.",
       "languageName" : "Deutsch",
       "siteName" : "javai18n",
-      "socialImageAlt" : "Java internationalization by design: i18n-core, i18n-swing, i18n-fx and icui18n"
+      "socialImageAlt" : "Java and C++ internationalization (i18n) by design: i18n-core, i18n-swing, i18n-fx and icui18n"
     },
     "starlight" : {
       "404.text" : "Seite nicht gefunden. Überprüfe die URL oder nutze die Suchleiste.",
@@ -1613,9 +1644,12 @@
       "themeSelect.light" : "Hell"
     },
     "corePage" : {
+      "adopting.1" : "You don't have to convert an application all at once. The library can be adopted one class at a time, and a class depends on it only through two small interfaces.",
+      "adopting.heading" : "## Adopting i18n-core in an existing application",
       "bundleFormats.1" : "Für jede Klasse sucht die Bibliothek ihr Bundle in vier Formaten, in dieser Reihenfolge:",
       "bundleFormats.2" : "| Priorität | Format | Datei |\n|---|---|---|\n| 1 | Java-Klasse | `InvoiceBundle.class` |\n| 2 | JSON | `InvoiceBundle.json` |\n| 3 | XML | `InvoiceBundle.xml` |\n| 4 | Properties | `InvoiceBundle.properties` |",
       "bundleFormats.3" : "Die Suche ist auf dem Classpath und auf dem Modulpfad dieselbe.",
+      "bundleFormats.4" : "JSON bundles are read with Jackson 3 (`jackson-databind`), which `i18n-core` brings in as a dependency; XML bundles use the JDK's own `java.xml`. Jackson 3's packages start with `tools.jackson`, so it can sit beside Jackson 2 in the same application. The two versions share the `jackson-annotations` artifact, though, so if your build pins Jackson 2's version, make sure it doesn't hold `jackson-annotations` below the version Jackson 3 needs.",
       "bundleFormats.heading" : "### Bundle-Formate",
       "bundleInheritance.1" : "Bundle-Vererbung ist optional. Eine Klasse, die `Localizable` selbst implementiert, kann jedes beliebige `ResourceBundle` zurückgeben. Eine Klasse, die einen `LocalizationDelegate` einbettet und die Methoden des Interfaces an ihn weiterleitet, oder die `LocalizableImpl` erweitert, das dies für Sie erledigt, erhält Bundles, die der Klassenhierarchie folgen.",
       "bundleInheritance.2" : "Der Name des Bundles einer Klasse entsteht, indem ein festgelegtes Suffix an den voll qualifizierten Klassennamen angehängt wird. Das Suffix wird an `AssociativeResourceBundleLocator` festgelegt, und Control und Provider der Bibliothek verwenden den Standardwert `Bundle`. Das Bundle für `com.example.Invoice` ist also `com/example/InvoiceBundle`. Wenn der Delegate einen Schlüssel auflöst, geht er von der konkreten Klasse durch jede `Localizable`-Oberklasse nach oben und baut dabei eine Kette aus `NestedResourceBundle`-Objekten auf. Das Bundle einer Unterklasse braucht nur die Einträge, die es überschreibt. Jeder andere Schlüssel wird im Bundle der Elternklasse gesucht:",
@@ -1632,6 +1666,8 @@
       "classPathAndModule.7" : "Die Bibliotheken i18n-core, i18n-swing und i18n-fx führen vor jedem Release ihre vollständigen Testsuiten in beiden Modi aus.",
       "classPathAndModule.heading" : "## Classpath und Modulpfad",
       "description" : "Die Basisbibliothek: die Interfaces Localizable und Resourceful, Bundles, die der Klassenhierarchie folgen können, derselbe Code auf dem Classpath oder dem Modulpfad, Locale-Wechsel-Ereignisse, lokalisiertes Logging sowie JSON- und XML-Bundles mit typisierten Einträgen. Java 17+.",
+      "existingBundles.1" : "Adding the dependency doesn't break code that already calls `ResourceBundle.getBundle`. On the class path, i18n-core installs its own lookup for every bundle name. For `getBundle(\"messages\")` it tries `messagesBundle`, then `messages`, so the application's Java class and `.properties` bundles load as before, and the same call can now also find JSON and XML bundles. The one thing to avoid is having both a `messages` and a `messagesBundle` bundle, because the second one would win.",
+      "existingBundles.heading" : "### Existing bundles keep working",
       "facts.artifact" : "Artefakt:",
       "facts.github" : "View on GitHub →",
       "facts.javadoc" : "Javadoc ansehen →",
@@ -1642,6 +1678,8 @@
       "intro.3" : "```java\nmodule my.module {\n    requires dev.javai18n.core;\n}\n```",
       "jSONAndXMLBundles.heading" : "## JSON- und XML-Bundles",
       "languageName" : "Deutsch",
+      "libraryDependence.1" : "`Localizable` has six methods and `Resourceful` has two. `LocalizableImpl` and `LocalizationDelegate` implement them for you, but they're conveniences, not requirements. Code that reads resources calls `getResourceBundle()` and gets an ordinary `java.util.ResourceBundle`, so lookups use the JDK's own API. Java class and `.properties` bundles remain standard bundles that work without the library; JSON and XML bundles, and typed entries, need it to load.",
+      "libraryDependence.heading" : "### How much of your code depends on the library",
       "localeChangeEvents.1" : "Ein Aufruf von `setBundleLocale()` an einem beliebigen `Localizable` sendet ein `LocaleEvent` an jeden seiner Listener:",
       "localeChangeEvents.2" : "```java\nreport.addLocaleEventListener(event -> {\n    Locale locale = event.getLocalizableSource().getBundleLocale();\n    System.out.println(\"Report locale is now \" + locale.getDisplayName());\n});\n\nreport.setBundleLocale(Locale.JAPAN);   // benachrichtigt jeden Listener\n```",
       "localeChangeEvents.3" : "Listener werden synchron aufgerufen, in dem Thread, der `setBundleLocale()` aufgerufen hat. Die `Resourceful`-Klassen in i18n-swing und i18n-fx verlagern ihre Aktualisierungen in den UI-Thread des Toolkits; andere Listener müssen sich selbst darum kümmern.",
@@ -1657,7 +1695,7 @@
       "localizedLogging.5" : "```java\nAppLogger log = AppLogger.create(\"com.example\");\nlog.log(System.Logger.Level.INFO, \"file.opened\", path);\n```",
       "localizedLogging.6" : "`SwingLogger` in i18n-swing und `FXLogger` in i18n-fx sind auf diese Weise gebaut.",
       "localizedLogging.heading" : "## Lokalisiertes Logging",
-      "outline" : [ "intro.1", "intro.2", "intro.3", "localizableResourceAndResourceful.heading", "localizable.heading", "localizable.1", "localizable.2", "resource.heading", "resource.1", "resource.2", "resourceful.heading", "resourceful.1", "bundleInheritance.heading", "bundleInheritance.1", "bundleInheritance.2", "bundleInheritance.3", "bundleInheritance.4", "bundleInheritance.5", "classPathAndModule.heading", "classPathAndModule.1", "classPathAndModule.2", "classPathAndModule.3", "classPathAndModule.4", "classPathAndModule.5", "classPathAndModule.6", "classPathAndModule.7", "localeChangeEvents.heading", "localeChangeEvents.1", "localeChangeEvents.2", "localeChangeEvents.3", "localizedLogging.heading", "localizedLogging.1", "localizedLogging.2", "localizedLogging.3", "localizedLogging.4", "localizedLogging.5", "localizedLogging.6", "jSONAndXMLBundles.heading", "bundleFormats.heading", "bundleFormats.1", "bundleFormats.2", "bundleFormats.3", "typedEntries.heading", "typedEntries.1", "typedEntries.2", "typedEntries.3", "typedEntries.4", "typedEntries.5", "typedEntries.6", "typedEntries.7", "quickStart.heading", "quickStart.1", "quickStart.2" ],
+      "outline" : [ "intro.1", "intro.2", "intro.3", "localizableResourceAndResourceful.heading", "localizable.heading", "localizable.1", "localizable.2", "resource.heading", "resource.1", "resource.2", "resourceful.heading", "resourceful.1", "bundleInheritance.heading", "bundleInheritance.1", "bundleInheritance.2", "bundleInheritance.3", "bundleInheritance.4", "bundleInheritance.5", "classPathAndModule.heading", "classPathAndModule.1", "classPathAndModule.2", "classPathAndModule.3", "classPathAndModule.4", "classPathAndModule.5", "classPathAndModule.6", "classPathAndModule.7", "localeChangeEvents.heading", "localeChangeEvents.1", "localeChangeEvents.2", "localeChangeEvents.3", "localizedLogging.heading", "localizedLogging.1", "localizedLogging.2", "localizedLogging.3", "localizedLogging.4", "localizedLogging.5", "localizedLogging.6", "jSONAndXMLBundles.heading", "bundleFormats.heading", "bundleFormats.1", "bundleFormats.2", "bundleFormats.3", "bundleFormats.4", "typedEntries.heading", "typedEntries.1", "typedEntries.2", "typedEntries.3", "typedEntries.4", "typedEntries.5", "typedEntries.6", "typedEntries.7", "adopting.heading", "adopting.1", "existingBundles.heading", "existingBundles.1", "startWithOneClass.heading", "startWithOneClass.1", "libraryDependence.heading", "libraryDependence.1", "threadsAndCaching.heading", "threadsAndCaching.1", "quickStart.heading", "quickStart.1", "quickStart.2" ],
       "path" : "libraries/core",
       "quickStart.1" : "<Tabs>\n<TabItem label=\"Classpath\">\n\n```java\npublic class Report extends LocalizableImpl {\n\n    @Override\n    public Locale[] getAvailableLocales() {\n        return new Locale[]{ Locale.ROOT, Locale.FRANCE };\n    }\n}\n\n// Erstellen und verwenden\nReport report = new Report();\nreport.setBundleLocale(Locale.FRANCE);\nResourceBundle rb = report.getResourceBundle();\n```\n\n</TabItem>\n<TabItem label=\"Modulpfad\">\n\nRegistrieren Sie ein `GetResourceBundleCallback`-Singleton in Ihrem Modul und deklarieren Sie dann `uses` / `provides` in `module-info.java`. Ein vollständiges Beispiel finden Sie oben unter [Classpath und Modulpfad](#classpath-und-modulpfad) und im Testmodul des Repositorys.\n\n</TabItem>\n</Tabs>",
       "quickStart.2" : "<SeeAlso library=\"core\" />",
@@ -1672,6 +1710,10 @@
       "seeAlso.github" : "icui18n on GitHub",
       "seeAlso.sameModel" : "{0}, the Java library with the same model",
       "siteName" : "javai18n",
+      "startWithOneClass.1" : "Pick one locale-sensitive class, such as a window or a report, and make it `Localizable`. A class that implements the interface itself can return the bundle the application already uses, so no keys have to move yet. When you want a bundle for each class and bundle inheritance, have the class extend `LocalizableImpl` or embed a `LocalizationDelegate`, and move its keys into a bundle named after it. In Swing and JavaFX, components can then change one at a time, for example a `JButton` to a `ResourcefulJButton`, which is a subclass and fits in the same layout.",
+      "startWithOneClass.heading" : "### Start with one class",
+      "threadsAndCaching.1" : "`LocalizationDelegate` is thread-safe. Each object builds its bundle chain the first time it's asked for it and keeps it until its locale changes. Each level of the chain is loaded through `ResourceBundle.getBundle`, so the JDK's bundle cache shares loaded bundles among all objects, and each object adds only a short chain of small wrappers. `setBundleLocale()` notifies listeners on the calling thread, after releasing its lock; i18n-swing and i18n-fx move component updates to the UI thread. A listener stays registered until it's removed, so components discarded while their source lives on should be disposed: see \"Discarding components\" on the [i18n-swing](/libraries/swing/#discarding-components) and [i18n-fx](/libraries/fx/#discarding-components) pages.",
+      "threadsAndCaching.heading" : "### Threads, caching and component lifetime",
       "title" : "i18n-core",
       "translated" : true,
       "typedEntries.1" : "Ein JSON- oder XML-Eintrag kann statt eines Strings ein typisiertes Objekt sein. Sein `type` nennt eine Klasse, die `AttributeCollection` implementiert: eine gewöhnliche Klasse mit einem öffentlichen Konstruktor ohne Argumente und einer Methode `setAttribute(String, Object)`, die der Deserialisierer für jedes Attribut einmal aufruft. Beim Build wird nichts generiert. Zum Beispiel unterscheidet sich das Papierformat eines Berichts je nach Locale:",
@@ -2117,6 +2159,14 @@
         "title" : "Los cambios de locale son eventos",
         "text" : "Llamar a <code dir=\"auto\">setBundleLocale()</code> en una ventana envía un <code dir=\"auto\">LocaleEvent</code> a cada componente asociado a ella, y cada componente recarga sus propias propiedades. No hay que reconstruir nada."
       },
+      "features.formats" : {
+        "title" : "Four bundle formats",
+        "text" : "A bundle can be a Java class, a JSON file, an XML file or a <code dir=\"auto\">.properties</code> file, tried in that order, so existing bundles keep working. JSON and XML entries can be typed objects, with no generated code; the type's package is registered once, before any bundle that uses it is loaded."
+      },
+      "features.fxControls" : {
+        "title" : "A Resourceful version of each JavaFX control",
+        "text" : "<code dir=\"auto\">ResourcefulButton</code>, <code dir=\"auto\">ResourcefulTab</code>, <code dir=\"auto\">ResourcefulTableColumn</code> and the rest extend the standard controls, menu items, tabs, table columns and tooltips, and each takes its text, graphic, tooltip and accessible text from its resource. <code dir=\"auto\">LocalizableStage</code> and <code dir=\"auto\">LocalizablePopup</code> are the locale sources, and updates run on the JavaFX Application Thread, whichever thread changed the locale."
+      },
       "features.fxml" : {
         "title" : "FXML",
         "text" : "Cada componente de i18n-fx tiene un constructor sin argumentos para <code dir=\"auto\">FXMLLoader</code>. Después de la carga, el controlador asigna el recurso de cada componente llamando a <code dir=\"auto\">initialize(Resource)</code>."
@@ -2125,6 +2175,10 @@
       "features.inheritance" : {
         "title" : "Los bundles pueden heredar a lo largo de la jerarquía de clases",
         "text" : "Es opcional. Una clase que delega en <code dir=\"auto\">LocalizationDelegate</code>, o que extiende <code dir=\"auto\">LocalizableImpl</code>, obtiene bundles que heredan: el bundle de una subclase solo contiene las claves que cambia, y la búsqueda prueba el bundle de la subclase, con respaldo de configuración regional, antes de pasar al de su clase padre, igual que se resuelve una llamada a un método. Una clase que implementa <code dir=\"auto\">Localizable</code> por sí misma puede devolver el bundle que quiera."
+      },
+      "features.languageMenu" : {
+        "title" : "A language menu",
+        "text" : "<code dir=\"auto\">LocaleJMenuItem</code> shows a locale's name in the current language followed by its own name, such as “French [français]”, so a menu that switches languages reads correctly in every one of them."
       },
       "features.localizable" : {
         "title" : "Localizable y Resourceful",
@@ -2142,17 +2196,9 @@
         "title" : "Classpath o module path, el mismo código",
         "text" : "Las mismas clases y los mismos archivos de bundle se cargan desde el classpath o como módulos JPMS. Pasar a módulos añade un <code dir=\"auto\">module-info.java</code> y declaraciones de proveedores; el código y los bundles quedan como están. Cada suite de pruebas se ejecuta en ambos modos."
       },
-      "features.perWindow" : {
-        "title" : "Un locale para cada ventana",
-        "text" : "El locale pertenece a cada objeto <code dir=\"auto\">Localizable</code>, no a la JVM, así que dos ventanas pueden mostrar dos idiomas a la vez. Las bibliotecas nunca llaman a <code dir=\"auto\">Locale.setDefault()</code>."
-      },
-      "features.typed" : {
-        "title" : "Entradas tipadas en JSON y XML",
-        "text" : "Una entrada de bundle puede ser un objeto, como el texto, el mnemónico, el icono y el tooltip de un botón juntos. No se genera código, y los bundles en clases Java y en <code dir=\"auto\">.properties</code> siguen funcionando."
-      },
-      "features.uiThread" : {
-        "title" : "Las actualizaciones se ejecutan en el hilo de interfaz",
-        "text" : "Los componentes Swing se actualizan en el Event Dispatch Thread y los controles JavaFX en el Application Thread, sea cual sea el hilo que cambió el locale."
+      "features.swingComponents" : {
+        "title" : "A Resourceful version of each Swing component",
+        "text" : "<code dir=\"auto\">ResourcefulJButton</code>, <code dir=\"auto\">ResourcefulJLabel</code>, <code dir=\"auto\">ResourcefulJTable</code> and the rest extend the standard components, so they drop into existing layouts. Each takes its text, mnemonic, tooltip, font, icons and accessible name and description from its resource. <code dir=\"auto\">LocalizableJFrame</code>, <code dir=\"auto\">LocalizableJDialog</code> and <code dir=\"auto\">LocalizableJWindow</code> are the locale sources, and updates run on the Event Dispatch Thread, whichever thread changed the locale."
       },
       "frontmatter" : "tableOfContents: false\n# The page's text comes from i18n-core bundles; see i18n/, src/components/Hero.astro\n# and src/components/HomeBody.astro.\nhero: {}",
       "hero.example" : [ {
@@ -2170,7 +2216,7 @@
       } ],
       "hero.source" : "Código fuente en GitHub",
       "hero.start" : "Empezar con i18n-core",
-      "hero.tagline" : "La mayor parte del software se escribe para un mercado y se adapta a los demás después, y esa adaptación supone rehacer trabajo.\n\nAntes de poder localizar nada, hay que encontrar en código que ya funciona todo lo que depende del locale: el texto, pero también imágenes, iconos, fuentes, sonidos y formatos. Eso pone en riesgo código que funciona y retiene todos los mercados hasta que el trabajo termina. Y como nada en el diseño original indicaba qué clases dependen del locale, es difícil hacerlo a fondo: se traduce una etiqueta, pero no su mnemónico, su icono ni su nombre accesible. Cuando una clase declara en su diseño que su comportamiento depende del locale, los revisores y las herramientas pueden verlo, sus recursos permanecen con la clase, y un idioma nuevo significa recursos nuevos en lugar de cambios en el código.",
+      "hero.tagline" : "La mayor parte del software se escribe para un mercado y se adapta a los demás después, y esa adaptación supone rehacer trabajo.\n\nAntes de poder localizar nada, hay que encontrar en código que ya funciona todo lo que depende del locale: el texto, pero también imágenes, iconos, fuentes, sonidos y formatos. Eso pone en riesgo código que funciona y retiene todos los mercados hasta que el trabajo termina. Y como nada en el diseño original indicaba qué clases dependen del locale, es difícil hacerlo a fondo: se traduce una etiqueta, pero no su mnemónico, su icono ni su nombre accesible. Cuando una clase declara en su diseño que su comportamiento depende del locale, los revisores y las herramientas pueden verlo, sus recursos permanecen con la clase, y un idioma nuevo significa recursos nuevos en lugar de cambios en el código.\n\n<code>i18n-core</code> plasma esto en dos interfaces, <code>Localizable</code> y <code>Resourceful</code>, que cualquier clase puede implementar, y no depende de ninguna interfaz gráfica. <code>i18n-swing</code> e <code>i18n-fx</code> construyen sobre ellas componentes Swing y JavaFX, e <code>icui18n</code> lleva el mismo modelo a C++.",
       "hero.title" : "Internacionalización Java desde el diseño",
       "install.coreOnly" : "Solo core",
       "install.heading" : "Instalación",
@@ -2182,7 +2228,6 @@
       "libraries.fx" : "Stages y popups <code>Localizable</code>, y versiones <code>Resourceful</code> de los controles JavaFX, elementos de menú, pestañas, columnas de tabla y tooltips.",
       "libraries.heading" : "Bibliotecas",
       "libraries.icui18n" : "El mismo modelo en C++, construido sobre los resource bundles de ICU.",
-      "libraries.intro" : "<code>i18n-core</code> plasma esto en dos interfaces, <code>Localizable</code> y <code>Resourceful</code>, que cualquier clase puede implementar, y no depende de ninguna interfaz gráfica. <code>i18n-swing</code> e <code>i18n-fx</code> construyen sobre ellas componentes Swing y JavaFX, e <code>icui18n</code> lleva el mismo modelo a C++.",
       "libraries.swing" : "Marcos, diálogos y ventanas <code>Localizable</code>, y una subclase <code>Resourceful</code> de cada componente Swing estándar.",
       "outline" : [ "intro.1" ],
       "path" : "index",
@@ -2265,7 +2310,7 @@
       "description" : "Java internationalization by design: libraries that make locale-sensitive behavior part of a class's design, for Java, Swing, JavaFX and C++.",
       "languageName" : "Español",
       "siteName" : "javai18n",
-      "socialImageAlt" : "Java internationalization by design: i18n-core, i18n-swing, i18n-fx and icui18n"
+      "socialImageAlt" : "Java and C++ internationalization (i18n) by design: i18n-core, i18n-swing, i18n-fx and icui18n"
     },
     "starlight" : {
       "404.text" : "Página no encontrada. Verifica la URL o intenta usar la barra de búsqueda.",
@@ -2311,9 +2356,12 @@
       "themeSelect.light" : "Claro"
     },
     "corePage" : {
+      "adopting.1" : "You don't have to convert an application all at once. The library can be adopted one class at a time, and a class depends on it only through two small interfaces.",
+      "adopting.heading" : "## Adopting i18n-core in an existing application",
       "bundleFormats.1" : "Para cada clase, la biblioteca busca su bundle en cuatro formatos, en este orden:",
       "bundleFormats.2" : "| Prioridad | Formato | Archivo |\n|---|---|---|\n| 1 | Clase Java | `InvoiceBundle.class` |\n| 2 | JSON | `InvoiceBundle.json` |\n| 3 | XML | `InvoiceBundle.xml` |\n| 4 | Properties | `InvoiceBundle.properties` |",
       "bundleFormats.3" : "La búsqueda es la misma en el classpath y en el module path.",
+      "bundleFormats.4" : "JSON bundles are read with Jackson 3 (`jackson-databind`), which `i18n-core` brings in as a dependency; XML bundles use the JDK's own `java.xml`. Jackson 3's packages start with `tools.jackson`, so it can sit beside Jackson 2 in the same application. The two versions share the `jackson-annotations` artifact, though, so if your build pins Jackson 2's version, make sure it doesn't hold `jackson-annotations` below the version Jackson 3 needs.",
       "bundleFormats.heading" : "### Formatos de bundle",
       "bundleInheritance.1" : "La herencia de bundles es opcional. Una clase que implementa `Localizable` por sí misma puede devolver el `ResourceBundle` que quiera. Una clase que incorpora un `LocalizationDelegate` y le reenvía los métodos de la interfaz, o que extiende `LocalizableImpl`, que lo hace por usted, obtiene bundles que siguen la jerarquía de clases.",
       "bundleInheritance.2" : "El nombre del bundle de una clase se forma añadiendo un sufijo designado a su nombre de clase completo. El sufijo se fija en `AssociativeResourceBundleLocator`, y el control y el provider que incluye la biblioteca usan el valor predeterminado, `Bundle`, así que el bundle de `com.example.Invoice` es `com/example/InvoiceBundle`. Para resolver una clave, el delegado sube desde la clase concreta por cada superclase `Localizable` y construye una cadena de `NestedResourceBundle`. El bundle de una subclase solo necesita las entradas que redefine. Cualquier otra clave se busca en el bundle de la clase padre:",
@@ -2330,6 +2378,8 @@
       "classPathAndModule.7" : "Las bibliotecas i18n-core, i18n-swing e i18n-fx ejecutan sus suites de pruebas completas en ambos modos antes de cada versión.",
       "classPathAndModule.heading" : "## Classpath y module path",
       "description" : "La biblioteca base: las interfaces Localizable y Resourceful, bundles que pueden seguir la jerarquía de clases, el mismo código en el classpath o en el module path, eventos de cambio de configuración regional, registro localizado y bundles JSON y XML con entradas tipadas. Java 17+.",
+      "existingBundles.1" : "Adding the dependency doesn't break code that already calls `ResourceBundle.getBundle`. On the class path, i18n-core installs its own lookup for every bundle name. For `getBundle(\"messages\")` it tries `messagesBundle`, then `messages`, so the application's Java class and `.properties` bundles load as before, and the same call can now also find JSON and XML bundles. The one thing to avoid is having both a `messages` and a `messagesBundle` bundle, because the second one would win.",
+      "existingBundles.heading" : "### Existing bundles keep working",
       "facts.artifact" : "Artefacto:",
       "facts.github" : "View on GitHub →",
       "facts.javadoc" : "Ver Javadoc →",
@@ -2340,6 +2390,8 @@
       "intro.3" : "```java\nmodule my.module {\n    requires dev.javai18n.core;\n}\n```",
       "jSONAndXMLBundles.heading" : "## Bundles JSON y XML",
       "languageName" : "Español",
+      "libraryDependence.1" : "`Localizable` has six methods and `Resourceful` has two. `LocalizableImpl` and `LocalizationDelegate` implement them for you, but they're conveniences, not requirements. Code that reads resources calls `getResourceBundle()` and gets an ordinary `java.util.ResourceBundle`, so lookups use the JDK's own API. Java class and `.properties` bundles remain standard bundles that work without the library; JSON and XML bundles, and typed entries, need it to load.",
+      "libraryDependence.heading" : "### How much of your code depends on the library",
       "localeChangeEvents.1" : "Llamar a `setBundleLocale()` en cualquier `Localizable` envía un `LocaleEvent` a cada uno de sus listeners:",
       "localeChangeEvents.2" : "```java\nreport.addLocaleEventListener(event -> {\n    Locale locale = event.getLocalizableSource().getBundleLocale();\n    System.out.println(\"Report locale is now \" + locale.getDisplayName());\n});\n\nreport.setBundleLocale(Locale.JAPAN);   // notifica a cada listener\n```",
       "localeChangeEvents.3" : "Los listeners se llaman de forma síncrona, en el hilo que llamó a `setBundleLocale()`. Las clases `Resourceful` de i18n-swing e i18n-fx trasladan sus actualizaciones al hilo de interfaz del toolkit; los demás listeners deben encargarse de ello por su cuenta.",
@@ -2355,7 +2407,7 @@
       "localizedLogging.5" : "```java\nAppLogger log = AppLogger.create(\"com.example\");\nlog.log(System.Logger.Level.INFO, \"file.opened\", path);\n```",
       "localizedLogging.6" : "`SwingLogger` de i18n-swing y `FXLogger` de i18n-fx están construidos así.",
       "localizedLogging.heading" : "## Registro localizado",
-      "outline" : [ "intro.1", "intro.2", "intro.3", "localizableResourceAndResourceful.heading", "localizable.heading", "localizable.1", "localizable.2", "resource.heading", "resource.1", "resource.2", "resourceful.heading", "resourceful.1", "bundleInheritance.heading", "bundleInheritance.1", "bundleInheritance.2", "bundleInheritance.3", "bundleInheritance.4", "bundleInheritance.5", "classPathAndModule.heading", "classPathAndModule.1", "classPathAndModule.2", "classPathAndModule.3", "classPathAndModule.4", "classPathAndModule.5", "classPathAndModule.6", "classPathAndModule.7", "localeChangeEvents.heading", "localeChangeEvents.1", "localeChangeEvents.2", "localeChangeEvents.3", "localizedLogging.heading", "localizedLogging.1", "localizedLogging.2", "localizedLogging.3", "localizedLogging.4", "localizedLogging.5", "localizedLogging.6", "jSONAndXMLBundles.heading", "bundleFormats.heading", "bundleFormats.1", "bundleFormats.2", "bundleFormats.3", "typedEntries.heading", "typedEntries.1", "typedEntries.2", "typedEntries.3", "typedEntries.4", "typedEntries.5", "typedEntries.6", "typedEntries.7", "quickStart.heading", "quickStart.1", "quickStart.2" ],
+      "outline" : [ "intro.1", "intro.2", "intro.3", "localizableResourceAndResourceful.heading", "localizable.heading", "localizable.1", "localizable.2", "resource.heading", "resource.1", "resource.2", "resourceful.heading", "resourceful.1", "bundleInheritance.heading", "bundleInheritance.1", "bundleInheritance.2", "bundleInheritance.3", "bundleInheritance.4", "bundleInheritance.5", "classPathAndModule.heading", "classPathAndModule.1", "classPathAndModule.2", "classPathAndModule.3", "classPathAndModule.4", "classPathAndModule.5", "classPathAndModule.6", "classPathAndModule.7", "localeChangeEvents.heading", "localeChangeEvents.1", "localeChangeEvents.2", "localeChangeEvents.3", "localizedLogging.heading", "localizedLogging.1", "localizedLogging.2", "localizedLogging.3", "localizedLogging.4", "localizedLogging.5", "localizedLogging.6", "jSONAndXMLBundles.heading", "bundleFormats.heading", "bundleFormats.1", "bundleFormats.2", "bundleFormats.3", "bundleFormats.4", "typedEntries.heading", "typedEntries.1", "typedEntries.2", "typedEntries.3", "typedEntries.4", "typedEntries.5", "typedEntries.6", "typedEntries.7", "adopting.heading", "adopting.1", "existingBundles.heading", "existingBundles.1", "startWithOneClass.heading", "startWithOneClass.1", "libraryDependence.heading", "libraryDependence.1", "threadsAndCaching.heading", "threadsAndCaching.1", "quickStart.heading", "quickStart.1", "quickStart.2" ],
       "path" : "libraries/core",
       "quickStart.1" : "<Tabs>\n<TabItem label=\"Classpath\">\n\n```java\npublic class Report extends LocalizableImpl {\n\n    @Override\n    public Locale[] getAvailableLocales() {\n        return new Locale[]{ Locale.ROOT, Locale.FRANCE };\n    }\n}\n\n// Crear y usar\nReport report = new Report();\nreport.setBundleLocale(Locale.FRANCE);\nResourceBundle rb = report.getResourceBundle();\n```\n\n</TabItem>\n<TabItem label=\"Module path\">\n\nRegistre un singleton `GetResourceBundleCallback` en su módulo y luego declare `uses` / `provides` en `module-info.java`. Consulte [Classpath y module path](#classpath-y-module-path) más arriba y el módulo de pruebas del repositorio para ver un ejemplo completo.\n\n</TabItem>\n</Tabs>",
       "quickStart.2" : "<SeeAlso library=\"core\" />",
@@ -2370,6 +2422,10 @@
       "seeAlso.github" : "icui18n on GitHub",
       "seeAlso.sameModel" : "{0}, the Java library with the same model",
       "siteName" : "javai18n",
+      "startWithOneClass.1" : "Pick one locale-sensitive class, such as a window or a report, and make it `Localizable`. A class that implements the interface itself can return the bundle the application already uses, so no keys have to move yet. When you want a bundle for each class and bundle inheritance, have the class extend `LocalizableImpl` or embed a `LocalizationDelegate`, and move its keys into a bundle named after it. In Swing and JavaFX, components can then change one at a time, for example a `JButton` to a `ResourcefulJButton`, which is a subclass and fits in the same layout.",
+      "startWithOneClass.heading" : "### Start with one class",
+      "threadsAndCaching.1" : "`LocalizationDelegate` is thread-safe. Each object builds its bundle chain the first time it's asked for it and keeps it until its locale changes. Each level of the chain is loaded through `ResourceBundle.getBundle`, so the JDK's bundle cache shares loaded bundles among all objects, and each object adds only a short chain of small wrappers. `setBundleLocale()` notifies listeners on the calling thread, after releasing its lock; i18n-swing and i18n-fx move component updates to the UI thread. A listener stays registered until it's removed, so components discarded while their source lives on should be disposed: see \"Discarding components\" on the [i18n-swing](/libraries/swing/#discarding-components) and [i18n-fx](/libraries/fx/#discarding-components) pages.",
+      "threadsAndCaching.heading" : "### Threads, caching and component lifetime",
       "title" : "i18n-core",
       "translated" : true,
       "typedEntries.1" : "Una entrada JSON o XML puede ser un objeto tipado en lugar de una cadena. Su `type` nombra una clase que implementa `AttributeCollection`: una clase normal con un constructor público sin argumentos y un método `setAttribute(String, Object)`, al que el deserializador llama una vez por atributo. No se genera nada al compilar. Por ejemplo, el tamaño de papel de un informe varía según la configuración regional:",
@@ -2815,6 +2871,14 @@
         "title" : "I cambi di locale sono eventi",
         "text" : "Chiamare <code dir=\"auto\">setBundleLocale()</code> su una finestra invia un <code dir=\"auto\">LocaleEvent</code> a ogni componente collegato, e ogni componente ricarica le proprie proprietà. Non c’è niente da ricostruire."
       },
+      "features.formats" : {
+        "title" : "Four bundle formats",
+        "text" : "A bundle can be a Java class, a JSON file, an XML file or a <code dir=\"auto\">.properties</code> file, tried in that order, so existing bundles keep working. JSON and XML entries can be typed objects, with no generated code; the type's package is registered once, before any bundle that uses it is loaded."
+      },
+      "features.fxControls" : {
+        "title" : "A Resourceful version of each JavaFX control",
+        "text" : "<code dir=\"auto\">ResourcefulButton</code>, <code dir=\"auto\">ResourcefulTab</code>, <code dir=\"auto\">ResourcefulTableColumn</code> and the rest extend the standard controls, menu items, tabs, table columns and tooltips, and each takes its text, graphic, tooltip and accessible text from its resource. <code dir=\"auto\">LocalizableStage</code> and <code dir=\"auto\">LocalizablePopup</code> are the locale sources, and updates run on the JavaFX Application Thread, whichever thread changed the locale."
+      },
       "features.fxml" : {
         "title" : "FXML",
         "text" : "Ogni componente di i18n-fx ha un costruttore senza argomenti per <code dir=\"auto\">FXMLLoader</code>. Dopo il caricamento, il controller assegna la risorsa a ogni componente chiamando <code dir=\"auto\">initialize(Resource)</code>."
@@ -2823,6 +2887,10 @@
       "features.inheritance" : {
         "title" : "I bundle possono ereditare lungo la gerarchia delle classi",
         "text" : "È facoltativo. Una classe che delega a <code dir=\"auto\">LocalizationDelegate</code>, o che estende <code dir=\"auto\">LocalizableImpl</code>, ottiene bundle che ereditano: il bundle di una sottoclasse contiene solo le chiavi che cambia, e la ricerca prova il bundle della sottoclasse, con ripiego sul locale, prima di passare a quello della classe padre, così come si risolve una chiamata di metodo. Una classe che implementa direttamente <code dir=\"auto\">Localizable</code> può restituire qualsiasi bundle."
+      },
+      "features.languageMenu" : {
+        "title" : "A language menu",
+        "text" : "<code dir=\"auto\">LocaleJMenuItem</code> shows a locale's name in the current language followed by its own name, such as “French [français]”, so a menu that switches languages reads correctly in every one of them."
       },
       "features.localizable" : {
         "title" : "Localizable e Resourceful",
@@ -2840,17 +2908,9 @@
         "title" : "Classpath o module path, stesso codice",
         "text" : "Le stesse classi e gli stessi file di bundle si caricano dal classpath o come moduli JPMS. Passare ai moduli aggiunge un <code dir=\"auto\">module-info.java</code> e dichiarazioni di provider; codice e bundle restano come sono. Ogni suite di test viene eseguita in entrambe le modalità."
       },
-      "features.perWindow" : {
-        "title" : "Un locale per ogni finestra",
-        "text" : "Il locale appartiene a ogni oggetto <code dir=\"auto\">Localizable</code>, non alla JVM, quindi due finestre possono mostrare due lingue contemporaneamente. Le librerie non chiamano mai <code dir=\"auto\">Locale.setDefault()</code>."
-      },
-      "features.typed" : {
-        "title" : "Voci tipizzate in JSON e XML",
-        "text" : "Una voce di bundle può essere un oggetto, per esempio testo, mnemonico, icona e tooltip di un pulsante insieme. Non viene generato codice, e i bundle come classi Java e come <code dir=\"auto\">.properties</code> continuano a funzionare."
-      },
-      "features.uiThread" : {
-        "title" : "Gli aggiornamenti avvengono sul thread di interfaccia",
-        "text" : "I componenti Swing si aggiornano sull’Event Dispatch Thread e i controlli JavaFX sull’Application Thread, qualunque sia il thread che ha cambiato il locale."
+      "features.swingComponents" : {
+        "title" : "A Resourceful version of each Swing component",
+        "text" : "<code dir=\"auto\">ResourcefulJButton</code>, <code dir=\"auto\">ResourcefulJLabel</code>, <code dir=\"auto\">ResourcefulJTable</code> and the rest extend the standard components, so they drop into existing layouts. Each takes its text, mnemonic, tooltip, font, icons and accessible name and description from its resource. <code dir=\"auto\">LocalizableJFrame</code>, <code dir=\"auto\">LocalizableJDialog</code> and <code dir=\"auto\">LocalizableJWindow</code> are the locale sources, and updates run on the Event Dispatch Thread, whichever thread changed the locale."
       },
       "frontmatter" : "tableOfContents: false\n# The page's text comes from i18n-core bundles; see i18n/, src/components/Hero.astro\n# and src/components/HomeBody.astro.\nhero: {}",
       "hero.example" : [ {
@@ -2868,7 +2928,7 @@
       } ],
       "hero.source" : "Codice sorgente su GitHub",
       "hero.start" : "Iniziare con i18n-core",
-      "hero.tagline" : "La maggior parte del software viene scritta per un mercato e adattata agli altri in seguito, e quell’adattamento significa rifare lavoro già fatto.\n\nPrima di poter localizzare qualsiasi cosa, bisogna trovare in codice che già funziona tutto ciò che dipende dal locale: il testo, ma anche immagini, icone, font, suoni e formati. Questo mette a rischio codice funzionante e trattiene ogni mercato finché il lavoro non è finito. E poiché nulla nel progetto originale diceva quali classi dipendono dal locale, è difficile farlo a fondo: un’etichetta viene tradotta, ma non il suo mnemonico, la sua icona o il suo nome accessibile. Quando una classe dichiara nel suo progetto che il suo comportamento dipende dal locale, revisori e strumenti possono vederlo, le sue risorse restano con la classe, e una nuova lingua significa nuove risorse anziché modifiche al codice.",
+      "hero.tagline" : "La maggior parte del software viene scritta per un mercato e adattata agli altri in seguito, e quell’adattamento significa rifare lavoro già fatto.\n\nPrima di poter localizzare qualsiasi cosa, bisogna trovare in codice che già funziona tutto ciò che dipende dal locale: il testo, ma anche immagini, icone, font, suoni e formati. Questo mette a rischio codice funzionante e trattiene ogni mercato finché il lavoro non è finito. E poiché nulla nel progetto originale diceva quali classi dipendono dal locale, è difficile farlo a fondo: un’etichetta viene tradotta, ma non il suo mnemonico, la sua icona o il suo nome accessibile. Quando una classe dichiara nel suo progetto che il suo comportamento dipende dal locale, revisori e strumenti possono vederlo, le sue risorse restano con la classe, e una nuova lingua significa nuove risorse anziché modifiche al codice.\n\n<code>i18n-core</code> realizza questo con due interfacce, <code>Localizable</code> e <code>Resourceful</code>, che qualsiasi classe può implementare, e non ha dipendenze dall’interfaccia grafica. <code>i18n-swing</code> e <code>i18n-fx</code> vi costruiscono sopra componenti Swing e JavaFX, e <code>icui18n</code> porta lo stesso modello in C++.",
       "hero.title" : "Internazionalizzazione Java fin dalla progettazione",
       "install.coreOnly" : "Solo core",
       "install.heading" : "Installazione",
@@ -2880,7 +2940,6 @@
       "libraries.fx" : "Stage e popup <code>Localizable</code>, e versioni <code>Resourceful</code> dei controlli JavaFX, delle voci di menu, delle schede, delle colonne di tabella e dei tooltip.",
       "libraries.heading" : "Librerie",
       "libraries.icui18n" : "Lo stesso modello in C++, costruito sui resource bundle di ICU.",
-      "libraries.intro" : "<code>i18n-core</code> realizza questo con due interfacce, <code>Localizable</code> e <code>Resourceful</code>, che qualsiasi classe può implementare, e non ha dipendenze dall’interfaccia grafica. <code>i18n-swing</code> e <code>i18n-fx</code> vi costruiscono sopra componenti Swing e JavaFX, e <code>icui18n</code> porta lo stesso modello in C++.",
       "libraries.swing" : "Frame, dialoghi e finestre <code>Localizable</code>, e una sottoclasse <code>Resourceful</code> di ogni componente Swing standard.",
       "outline" : [ "intro.1" ],
       "path" : "index",
@@ -2963,7 +3022,7 @@
       "description" : "Java internationalization by design: libraries that make locale-sensitive behavior part of a class's design, for Java, Swing, JavaFX and C++.",
       "languageName" : "Italiano",
       "siteName" : "javai18n",
-      "socialImageAlt" : "Java internationalization by design: i18n-core, i18n-swing, i18n-fx and icui18n"
+      "socialImageAlt" : "Java and C++ internationalization (i18n) by design: i18n-core, i18n-swing, i18n-fx and icui18n"
     },
     "starlight" : {
       "404.text" : "Pagina non trovata. Verifica l'URL o prova a utilizzare la barra di ricerca.",
@@ -3009,9 +3068,12 @@
       "themeSelect.light" : "Chiaro"
     },
     "corePage" : {
+      "adopting.1" : "You don't have to convert an application all at once. The library can be adopted one class at a time, and a class depends on it only through two small interfaces.",
+      "adopting.heading" : "## Adopting i18n-core in an existing application",
       "bundleFormats.1" : "Per ogni classe, la libreria cerca il suo bundle in quattro formati, in quest'ordine:",
       "bundleFormats.2" : "| Priorità | Formato | File |\n|---|---|---|\n| 1 | Classe Java | `InvoiceBundle.class` |\n| 2 | JSON | `InvoiceBundle.json` |\n| 3 | XML | `InvoiceBundle.xml` |\n| 4 | Properties | `InvoiceBundle.properties` |",
       "bundleFormats.3" : "La ricerca è la stessa sul classpath e sul module path.",
+      "bundleFormats.4" : "JSON bundles are read with Jackson 3 (`jackson-databind`), which `i18n-core` brings in as a dependency; XML bundles use the JDK's own `java.xml`. Jackson 3's packages start with `tools.jackson`, so it can sit beside Jackson 2 in the same application. The two versions share the `jackson-annotations` artifact, though, so if your build pins Jackson 2's version, make sure it doesn't hold `jackson-annotations` below the version Jackson 3 needs.",
       "bundleFormats.heading" : "### Formati dei bundle",
       "bundleInheritance.1" : "L'ereditarietà dei bundle è facoltativa. Una classe che implementa direttamente `Localizable` può restituire qualsiasi `ResourceBundle`. Una classe che incorpora un `LocalizationDelegate` e gli inoltra i metodi dell'interfaccia, oppure che estende `LocalizableImpl`, che lo fa per voi, ottiene bundle che seguono la gerarchia delle classi.",
       "bundleInheritance.2" : "Il nome del bundle di una classe si ottiene aggiungendo un suffisso designato al nome completo della classe. Il suffisso si imposta su `AssociativeResourceBundleLocator`, e il control e il provider forniti con la libreria usano il valore predefinito, `Bundle`, quindi il bundle di `com.example.Invoice` è `com/example/InvoiceBundle`. Per risolvere una chiave, il delegato risale dalla classe concreta attraverso ogni superclasse `Localizable`, costruendo una catena di `NestedResourceBundle`. Il bundle di una sottoclasse contiene solo le voci che ridefinisce. Ogni altra chiave viene cercata nel bundle della classe padre:",
@@ -3028,6 +3090,8 @@
       "classPathAndModule.7" : "Le librerie i18n-core, i18n-swing e i18n-fx eseguono le loro suite di test complete in entrambe le modalità prima di ogni release.",
       "classPathAndModule.heading" : "## Classpath e module path",
       "description" : "La libreria di base: le interfacce Localizable e Resourceful, bundle che possono seguire la gerarchia delle classi, lo stesso codice sul classpath o sul module path, eventi di cambio di locale, logging localizzato e bundle JSON e XML con voci tipizzate. Java 17+.",
+      "existingBundles.1" : "Adding the dependency doesn't break code that already calls `ResourceBundle.getBundle`. On the class path, i18n-core installs its own lookup for every bundle name. For `getBundle(\"messages\")` it tries `messagesBundle`, then `messages`, so the application's Java class and `.properties` bundles load as before, and the same call can now also find JSON and XML bundles. The one thing to avoid is having both a `messages` and a `messagesBundle` bundle, because the second one would win.",
+      "existingBundles.heading" : "### Existing bundles keep working",
       "facts.artifact" : "Artefatto:",
       "facts.github" : "View on GitHub →",
       "facts.javadoc" : "Vedi Javadoc →",
@@ -3038,6 +3102,8 @@
       "intro.3" : "```java\nmodule my.module {\n    requires dev.javai18n.core;\n}\n```",
       "jSONAndXMLBundles.heading" : "## Bundle JSON e XML",
       "languageName" : "Italiano",
+      "libraryDependence.1" : "`Localizable` has six methods and `Resourceful` has two. `LocalizableImpl` and `LocalizationDelegate` implement them for you, but they're conveniences, not requirements. Code that reads resources calls `getResourceBundle()` and gets an ordinary `java.util.ResourceBundle`, so lookups use the JDK's own API. Java class and `.properties` bundles remain standard bundles that work without the library; JSON and XML bundles, and typed entries, need it to load.",
+      "libraryDependence.heading" : "### How much of your code depends on the library",
       "localeChangeEvents.1" : "Chiamare `setBundleLocale()` su qualsiasi `Localizable` invia un `LocaleEvent` a ciascuno dei suoi listener:",
       "localeChangeEvents.2" : "```java\nreport.addLocaleEventListener(event -> {\n    Locale locale = event.getLocalizableSource().getBundleLocale();\n    System.out.println(\"Report locale is now \" + locale.getDisplayName());\n});\n\nreport.setBundleLocale(Locale.JAPAN);   // notifica ogni listener\n```",
       "localeChangeEvents.3" : "I listener vengono chiamati in modo sincrono, sul thread che ha chiamato `setBundleLocale()`. Le classi `Resourceful` di i18n-swing e i18n-fx spostano i loro aggiornamenti sul thread dell'interfaccia del toolkit; gli altri listener devono provvedere da soli.",
@@ -3053,7 +3119,7 @@
       "localizedLogging.5" : "```java\nAppLogger log = AppLogger.create(\"com.example\");\nlog.log(System.Logger.Level.INFO, \"file.opened\", path);\n```",
       "localizedLogging.6" : "`SwingLogger` di i18n-swing e `FXLogger` di i18n-fx sono costruiti in questo modo.",
       "localizedLogging.heading" : "## Logging localizzato",
-      "outline" : [ "intro.1", "intro.2", "intro.3", "localizableResourceAndResourceful.heading", "localizable.heading", "localizable.1", "localizable.2", "resource.heading", "resource.1", "resource.2", "resourceful.heading", "resourceful.1", "bundleInheritance.heading", "bundleInheritance.1", "bundleInheritance.2", "bundleInheritance.3", "bundleInheritance.4", "bundleInheritance.5", "classPathAndModule.heading", "classPathAndModule.1", "classPathAndModule.2", "classPathAndModule.3", "classPathAndModule.4", "classPathAndModule.5", "classPathAndModule.6", "classPathAndModule.7", "localeChangeEvents.heading", "localeChangeEvents.1", "localeChangeEvents.2", "localeChangeEvents.3", "localizedLogging.heading", "localizedLogging.1", "localizedLogging.2", "localizedLogging.3", "localizedLogging.4", "localizedLogging.5", "localizedLogging.6", "jSONAndXMLBundles.heading", "bundleFormats.heading", "bundleFormats.1", "bundleFormats.2", "bundleFormats.3", "typedEntries.heading", "typedEntries.1", "typedEntries.2", "typedEntries.3", "typedEntries.4", "typedEntries.5", "typedEntries.6", "typedEntries.7", "quickStart.heading", "quickStart.1", "quickStart.2" ],
+      "outline" : [ "intro.1", "intro.2", "intro.3", "localizableResourceAndResourceful.heading", "localizable.heading", "localizable.1", "localizable.2", "resource.heading", "resource.1", "resource.2", "resourceful.heading", "resourceful.1", "bundleInheritance.heading", "bundleInheritance.1", "bundleInheritance.2", "bundleInheritance.3", "bundleInheritance.4", "bundleInheritance.5", "classPathAndModule.heading", "classPathAndModule.1", "classPathAndModule.2", "classPathAndModule.3", "classPathAndModule.4", "classPathAndModule.5", "classPathAndModule.6", "classPathAndModule.7", "localeChangeEvents.heading", "localeChangeEvents.1", "localeChangeEvents.2", "localeChangeEvents.3", "localizedLogging.heading", "localizedLogging.1", "localizedLogging.2", "localizedLogging.3", "localizedLogging.4", "localizedLogging.5", "localizedLogging.6", "jSONAndXMLBundles.heading", "bundleFormats.heading", "bundleFormats.1", "bundleFormats.2", "bundleFormats.3", "bundleFormats.4", "typedEntries.heading", "typedEntries.1", "typedEntries.2", "typedEntries.3", "typedEntries.4", "typedEntries.5", "typedEntries.6", "typedEntries.7", "adopting.heading", "adopting.1", "existingBundles.heading", "existingBundles.1", "startWithOneClass.heading", "startWithOneClass.1", "libraryDependence.heading", "libraryDependence.1", "threadsAndCaching.heading", "threadsAndCaching.1", "quickStart.heading", "quickStart.1", "quickStart.2" ],
       "path" : "libraries/core",
       "quickStart.1" : "<Tabs>\n<TabItem label=\"Classpath\">\n\n```java\npublic class Report extends LocalizableImpl {\n\n    @Override\n    public Locale[] getAvailableLocales() {\n        return new Locale[]{ Locale.ROOT, Locale.FRANCE };\n    }\n}\n\n// Creare e usare\nReport report = new Report();\nreport.setBundleLocale(Locale.FRANCE);\nResourceBundle rb = report.getResourceBundle();\n```\n\n</TabItem>\n<TabItem label=\"Module path\">\n\nRegistrate un singleton `GetResourceBundleCallback` nel vostro modulo, poi dichiarate `uses` / `provides` in `module-info.java`. Vedere [Classpath e module path](#classpath-e-module-path) sopra e il modulo di test nel repository per un esempio completo.\n\n</TabItem>\n</Tabs>",
       "quickStart.2" : "<SeeAlso library=\"core\" />",
@@ -3068,6 +3134,10 @@
       "seeAlso.github" : "icui18n on GitHub",
       "seeAlso.sameModel" : "{0}, the Java library with the same model",
       "siteName" : "javai18n",
+      "startWithOneClass.1" : "Pick one locale-sensitive class, such as a window or a report, and make it `Localizable`. A class that implements the interface itself can return the bundle the application already uses, so no keys have to move yet. When you want a bundle for each class and bundle inheritance, have the class extend `LocalizableImpl` or embed a `LocalizationDelegate`, and move its keys into a bundle named after it. In Swing and JavaFX, components can then change one at a time, for example a `JButton` to a `ResourcefulJButton`, which is a subclass and fits in the same layout.",
+      "startWithOneClass.heading" : "### Start with one class",
+      "threadsAndCaching.1" : "`LocalizationDelegate` is thread-safe. Each object builds its bundle chain the first time it's asked for it and keeps it until its locale changes. Each level of the chain is loaded through `ResourceBundle.getBundle`, so the JDK's bundle cache shares loaded bundles among all objects, and each object adds only a short chain of small wrappers. `setBundleLocale()` notifies listeners on the calling thread, after releasing its lock; i18n-swing and i18n-fx move component updates to the UI thread. A listener stays registered until it's removed, so components discarded while their source lives on should be disposed: see \"Discarding components\" on the [i18n-swing](/libraries/swing/#discarding-components) and [i18n-fx](/libraries/fx/#discarding-components) pages.",
+      "threadsAndCaching.heading" : "### Threads, caching and component lifetime",
       "title" : "i18n-core",
       "translated" : true,
       "typedEntries.1" : "Una voce JSON o XML può essere un oggetto tipizzato anziché una stringa. Il suo `type` indica una classe che implementa `AttributeCollection`: una classe ordinaria con un costruttore pubblico senza argomenti e un metodo `setAttribute(String, Object)`, che il deserializzatore chiama una volta per ogni attributo. Non viene generato nulla in fase di build. Per esempio, il formato della carta di un report varia a seconda del locale:",
@@ -3513,6 +3583,14 @@
         "title" : "ロケール変更はイベント",
         "text" : "ウィンドウで<code dir=\"auto\">setBundleLocale()</code>を呼ぶと、そのウィンドウに結び付いたすべてのコンポーネントに<code dir=\"auto\">LocaleEvent</code>が送られ、各コンポーネントが自分のプロパティを読み込み直します。画面を作り直す必要はありません。"
       },
+      "features.formats" : {
+        "title" : "Four bundle formats",
+        "text" : "A bundle can be a Java class, a JSON file, an XML file or a <code dir=\"auto\">.properties</code> file, tried in that order, so existing bundles keep working. JSON and XML entries can be typed objects, with no generated code; the type's package is registered once, before any bundle that uses it is loaded."
+      },
+      "features.fxControls" : {
+        "title" : "A Resourceful version of each JavaFX control",
+        "text" : "<code dir=\"auto\">ResourcefulButton</code>, <code dir=\"auto\">ResourcefulTab</code>, <code dir=\"auto\">ResourcefulTableColumn</code> and the rest extend the standard controls, menu items, tabs, table columns and tooltips, and each takes its text, graphic, tooltip and accessible text from its resource. <code dir=\"auto\">LocalizableStage</code> and <code dir=\"auto\">LocalizablePopup</code> are the locale sources, and updates run on the JavaFX Application Thread, whichever thread changed the locale."
+      },
       "features.fxml" : {
         "title" : "FXML",
         "text" : "i18n-fxのすべてのコンポーネントには、<code dir=\"auto\">FXMLLoader</code>用の引数なしコンストラクタがあります。読み込み後、コントローラが<code dir=\"auto\">initialize(Resource)</code>を呼んで各コンポーネントにリソースを割り当てます。"
@@ -3521,6 +3599,10 @@
       "features.inheritance" : {
         "title" : "バンドルはクラス階層に沿って継承できる",
         "text" : "これは任意です。<code dir=\"auto\">LocalizationDelegate</code>に委譲するクラス、または<code dir=\"auto\">LocalizableImpl</code>を継承するクラスは、継承するバンドルを得られます。サブクラスのバンドルには変更するキーだけを置き、検索はロケールのフォールバックを含めてサブクラスのバンドルを試してから親クラスのバンドルに移ります。メソッド呼び出しの解決と同じです。<code dir=\"auto\">Localizable</code>を自分で実装するクラスは、どのバンドルを返してもかまいません。"
+      },
+      "features.languageMenu" : {
+        "title" : "A language menu",
+        "text" : "<code dir=\"auto\">LocaleJMenuItem</code> shows a locale's name in the current language followed by its own name, such as “French [français]”, so a menu that switches languages reads correctly in every one of them."
       },
       "features.localizable" : {
         "title" : "LocalizableとResourceful",
@@ -3538,17 +3620,9 @@
         "title" : "クラスパスでもモジュールパスでも同じコード",
         "text" : "同じクラスと同じバンドルファイルが、クラスパスからでもJPMSモジュールとしても読み込めます。モジュールへの移行で増えるのは<code dir=\"auto\">module-info.java</code>とプロバイダ宣言だけで、コードとバンドルはそのままです。どのテストスイートも両方のモードで実行しています。"
       },
-      "features.perWindow" : {
-        "title" : "ウィンドウごとのロケール",
-        "text" : "ロケールはJVMではなく各<code dir=\"auto\">Localizable</code>オブジェクトが持つので、2つのウィンドウで同時に別の言語を表示できます。ライブラリが<code dir=\"auto\">Locale.setDefault()</code>を呼ぶことはありません。"
-      },
-      "features.typed" : {
-        "title" : "JSONとXMLの型付きエントリ",
-        "text" : "バンドルのエントリはオブジェクトにでき、たとえばボタンのテキスト、ニーモニック、アイコン、ツールチップをまとめて持てます。コード生成はなく、Javaクラスや<code dir=\"auto\">.properties</code>のバンドルもそのまま使えます。"
-      },
-      "features.uiThread" : {
-        "title" : "更新はUIスレッドで実行される",
-        "text" : "Swingコンポーネントはイベントディスパッチスレッドで、JavaFXコントロールはアプリケーションスレッドで更新されます。どのスレッドからロケールを変更しても同じです。"
+      "features.swingComponents" : {
+        "title" : "A Resourceful version of each Swing component",
+        "text" : "<code dir=\"auto\">ResourcefulJButton</code>, <code dir=\"auto\">ResourcefulJLabel</code>, <code dir=\"auto\">ResourcefulJTable</code> and the rest extend the standard components, so they drop into existing layouts. Each takes its text, mnemonic, tooltip, font, icons and accessible name and description from its resource. <code dir=\"auto\">LocalizableJFrame</code>, <code dir=\"auto\">LocalizableJDialog</code> and <code dir=\"auto\">LocalizableJWindow</code> are the locale sources, and updates run on the Event Dispatch Thread, whichever thread changed the locale."
       },
       "frontmatter" : "tableOfContents: false\n# The page's text comes from i18n-core bundles; see i18n/, src/components/Hero.astro\n# and src/components/HomeBody.astro.\nhero: {}",
       "hero.example" : [ {
@@ -3566,7 +3640,7 @@
       } ],
       "hero.source" : "GitHubのソースコード",
       "hero.start" : "i18n-coreから始める",
-      "hero.tagline" : "ほとんどのソフトウェアはまず1つの市場向けに書かれ、ほかの市場には後から対応させます。その対応作業は手戻りにほかなりません。\n\n何かをローカライズする前に、すでに動いているコードの中から、ロケールに依存するものをすべて見つけ出さなければなりません。テキストだけでなく、画像、アイコン、フォント、音声、書式もです。これは動いているコードを危険にさらし、作業が終わるまですべての市場を待たせます。しかも元の設計にはどのクラスがロケールに依存するかが書かれていないため、漏れなく行うのは困難です。ラベルは翻訳されても、そのニーモニックやアイコン、アクセシブル名は手つかずのまま残ります。クラスがロケールに依存する振る舞いを設計の中で宣言していれば、レビュー担当者やツールがそれを確認でき、リソースはクラスとともにあり、新しい言語に必要なのはコードの変更ではなく新しいリソースです。",
+      "hero.tagline" : "ほとんどのソフトウェアはまず1つの市場向けに書かれ、ほかの市場には後から対応させます。その対応作業は手戻りにほかなりません。\n\n何かをローカライズする前に、すでに動いているコードの中から、ロケールに依存するものをすべて見つけ出さなければなりません。テキストだけでなく、画像、アイコン、フォント、音声、書式もです。これは動いているコードを危険にさらし、作業が終わるまですべての市場を待たせます。しかも元の設計にはどのクラスがロケールに依存するかが書かれていないため、漏れなく行うのは困難です。ラベルは翻訳されても、そのニーモニックやアイコン、アクセシブル名は手つかずのまま残ります。クラスがロケールに依存する振る舞いを設計の中で宣言していれば、レビュー担当者やツールがそれを確認でき、リソースはクラスとともにあり、新しい言語に必要なのはコードの変更ではなく新しいリソースです。\n\n<code>i18n-core</code>はこれを、どのクラスでも実装できる2つのインターフェース<code>Localizable</code>と<code>Resourceful</code>で実現し、UIには依存しません。<code>i18n-swing</code>と<code>i18n-fx</code>はその上にSwingとJavaFXのコンポーネントを構築し、<code>icui18n</code>は同じモデルをC++にもたらします。",
       "hero.title" : "設計から考えるJavaの国際化",
       "install.coreOnly" : "coreのみ",
       "install.heading" : "インストール",
@@ -3578,7 +3652,6 @@
       "libraries.fx" : "<code>Localizable</code>なステージとポップアップのほかJavaFXのコントロール、メニュー項目、タブ、テーブル列、ツールチップの<code>Resourceful</code>版。",
       "libraries.heading" : "ライブラリ",
       "libraries.icui18n" : "同じモデルのC++版。ICUのリソースバンドルを基盤にしています。",
-      "libraries.intro" : "<code>i18n-core</code>はこれを、どのクラスでも実装できる2つのインターフェース<code>Localizable</code>と<code>Resourceful</code>で実現し、UIには依存しません。<code>i18n-swing</code>と<code>i18n-fx</code>はその上にSwingとJavaFXのコンポーネントを構築し、<code>icui18n</code>は同じモデルをC++にもたらします。",
       "libraries.swing" : "<code>Localizable</code>なフレーム・ダイアログ・ウィンドウと、標準Swingコンポーネントそれぞれに対応する<code>Resourceful</code>サブクラス。",
       "outline" : [ "intro.1" ],
       "path" : "index",
@@ -3661,7 +3734,7 @@
       "description" : "Java internationalization by design: libraries that make locale-sensitive behavior part of a class's design, for Java, Swing, JavaFX and C++.",
       "languageName" : "日本語",
       "siteName" : "javai18n",
-      "socialImageAlt" : "Java internationalization by design: i18n-core, i18n-swing, i18n-fx and icui18n"
+      "socialImageAlt" : "Java and C++ internationalization (i18n) by design: i18n-core, i18n-swing, i18n-fx and icui18n"
     },
     "starlight" : {
       "404.text" : "ページが見つかりません。 URL を確認するか、検索バーを使用してみてください。",
@@ -3707,9 +3780,12 @@
       "themeSelect.light" : "ライト"
     },
     "corePage" : {
+      "adopting.1" : "You don't have to convert an application all at once. The library can be adopted one class at a time, and a class depends on it only through two small interfaces.",
+      "adopting.heading" : "## Adopting i18n-core in an existing application",
       "bundleFormats.1" : "ライブラリは各クラスのバンドルを、4つの形式で次の順に検索します。",
       "bundleFormats.2" : "| 優先順位 | 形式 | ファイル |\n|---|---|---|\n| 1 | Javaクラス | `InvoiceBundle.class` |\n| 2 | JSON | `InvoiceBundle.json` |\n| 3 | XML | `InvoiceBundle.xml` |\n| 4 | Properties | `InvoiceBundle.properties` |",
       "bundleFormats.3" : "検索はクラスパスでもモジュールパスでも同じです。",
+      "bundleFormats.4" : "JSON bundles are read with Jackson 3 (`jackson-databind`), which `i18n-core` brings in as a dependency; XML bundles use the JDK's own `java.xml`. Jackson 3's packages start with `tools.jackson`, so it can sit beside Jackson 2 in the same application. The two versions share the `jackson-annotations` artifact, though, so if your build pins Jackson 2's version, make sure it doesn't hold `jackson-annotations` below the version Jackson 3 needs.",
       "bundleFormats.heading" : "### バンドルの形式",
       "bundleInheritance.1" : "バンドルの継承は任意です。`Localizable`を自分で実装するクラスは、どの`ResourceBundle`を返してもかまいません。`LocalizationDelegate`を組み込んでインターフェースのメソッドを委譲するクラス、またはそれを代わりに行う`LocalizableImpl`を継承するクラスは、クラス階層に沿うバンドルを得られます。",
       "bundleInheritance.2" : "各クラスのバンドル名は、完全修飾クラス名に指定のサフィックスを付けたものです。サフィックスは`AssociativeResourceBundleLocator`で設定し、ライブラリに付属のコントロールとプロバイダはデフォルトの`Bundle`を使います。したがって`com.example.Invoice`のバンドルは`com/example/InvoiceBundle`です。デリゲートはキーを解決するとき、具象クラスからすべての`Localizable`スーパークラスをたどり、`NestedResourceBundle`のチェーンを構築します。サブクラスのバンドルには、上書きするエントリだけが必要です。それ以外のキーは親クラスのバンドルで検索されます。",
@@ -3726,6 +3802,8 @@
       "classPathAndModule.7" : "i18n-core、i18n-swing、i18n-fxの各ライブラリは、リリースのたびに両方のモードで全テストスイートを実行しています。",
       "classPathAndModule.heading" : "## クラスパスとモジュールパス",
       "description" : "基盤ライブラリ。LocalizableとResourcefulのインターフェース、クラス階層に沿うことができるバンドル、クラスパスでもモジュールパスでも同じコード、ロケール変更イベント、ローカライズされたログ、型付きエントリを持つJSON・XMLバンドルを提供します。Java 17+。",
+      "existingBundles.1" : "Adding the dependency doesn't break code that already calls `ResourceBundle.getBundle`. On the class path, i18n-core installs its own lookup for every bundle name. For `getBundle(\"messages\")` it tries `messagesBundle`, then `messages`, so the application's Java class and `.properties` bundles load as before, and the same call can now also find JSON and XML bundles. The one thing to avoid is having both a `messages` and a `messagesBundle` bundle, because the second one would win.",
+      "existingBundles.heading" : "### Existing bundles keep working",
       "facts.artifact" : "アーティファクト:",
       "facts.github" : "View on GitHub →",
       "facts.javadoc" : "Javadocを見る →",
@@ -3736,6 +3814,8 @@
       "intro.3" : "```java\nmodule my.module {\n    requires dev.javai18n.core;\n}\n```",
       "jSONAndXMLBundles.heading" : "## JSONとXMLのバンドル",
       "languageName" : "日本語",
+      "libraryDependence.1" : "`Localizable` has six methods and `Resourceful` has two. `LocalizableImpl` and `LocalizationDelegate` implement them for you, but they're conveniences, not requirements. Code that reads resources calls `getResourceBundle()` and gets an ordinary `java.util.ResourceBundle`, so lookups use the JDK's own API. Java class and `.properties` bundles remain standard bundles that work without the library; JSON and XML bundles, and typed entries, need it to load.",
+      "libraryDependence.heading" : "### How much of your code depends on the library",
       "localeChangeEvents.1" : "任意の`Localizable`で`setBundleLocale()`を呼び出すと、各リスナーに`LocaleEvent`が送られます。",
       "localeChangeEvents.2" : "```java\nreport.addLocaleEventListener(event -> {\n    Locale locale = event.getLocalizableSource().getBundleLocale();\n    System.out.println(\"Report locale is now \" + locale.getDisplayName());\n});\n\nreport.setBundleLocale(Locale.JAPAN);   // すべてのリスナーに通知\n```",
       "localeChangeEvents.3" : "リスナーは、`setBundleLocale()`を呼び出したスレッドで同期的に呼ばれます。i18n-swingとi18n-fxの`Resourceful`クラスは更新をツールキットのUIスレッドに移します。それ以外のリスナーは、自分で対処する必要があります。",
@@ -3751,7 +3831,7 @@
       "localizedLogging.5" : "```java\nAppLogger log = AppLogger.create(\"com.example\");\nlog.log(System.Logger.Level.INFO, \"file.opened\", path);\n```",
       "localizedLogging.6" : "i18n-swingの`SwingLogger`とi18n-fxの`FXLogger`は、この方法で作られています。",
       "localizedLogging.heading" : "## ローカライズされたログ",
-      "outline" : [ "intro.1", "intro.2", "intro.3", "localizableResourceAndResourceful.heading", "localizable.heading", "localizable.1", "localizable.2", "resource.heading", "resource.1", "resource.2", "resourceful.heading", "resourceful.1", "bundleInheritance.heading", "bundleInheritance.1", "bundleInheritance.2", "bundleInheritance.3", "bundleInheritance.4", "bundleInheritance.5", "classPathAndModule.heading", "classPathAndModule.1", "classPathAndModule.2", "classPathAndModule.3", "classPathAndModule.4", "classPathAndModule.5", "classPathAndModule.6", "classPathAndModule.7", "localeChangeEvents.heading", "localeChangeEvents.1", "localeChangeEvents.2", "localeChangeEvents.3", "localizedLogging.heading", "localizedLogging.1", "localizedLogging.2", "localizedLogging.3", "localizedLogging.4", "localizedLogging.5", "localizedLogging.6", "jSONAndXMLBundles.heading", "bundleFormats.heading", "bundleFormats.1", "bundleFormats.2", "bundleFormats.3", "typedEntries.heading", "typedEntries.1", "typedEntries.2", "typedEntries.3", "typedEntries.4", "typedEntries.5", "typedEntries.6", "typedEntries.7", "quickStart.heading", "quickStart.1", "quickStart.2" ],
+      "outline" : [ "intro.1", "intro.2", "intro.3", "localizableResourceAndResourceful.heading", "localizable.heading", "localizable.1", "localizable.2", "resource.heading", "resource.1", "resource.2", "resourceful.heading", "resourceful.1", "bundleInheritance.heading", "bundleInheritance.1", "bundleInheritance.2", "bundleInheritance.3", "bundleInheritance.4", "bundleInheritance.5", "classPathAndModule.heading", "classPathAndModule.1", "classPathAndModule.2", "classPathAndModule.3", "classPathAndModule.4", "classPathAndModule.5", "classPathAndModule.6", "classPathAndModule.7", "localeChangeEvents.heading", "localeChangeEvents.1", "localeChangeEvents.2", "localeChangeEvents.3", "localizedLogging.heading", "localizedLogging.1", "localizedLogging.2", "localizedLogging.3", "localizedLogging.4", "localizedLogging.5", "localizedLogging.6", "jSONAndXMLBundles.heading", "bundleFormats.heading", "bundleFormats.1", "bundleFormats.2", "bundleFormats.3", "bundleFormats.4", "typedEntries.heading", "typedEntries.1", "typedEntries.2", "typedEntries.3", "typedEntries.4", "typedEntries.5", "typedEntries.6", "typedEntries.7", "adopting.heading", "adopting.1", "existingBundles.heading", "existingBundles.1", "startWithOneClass.heading", "startWithOneClass.1", "libraryDependence.heading", "libraryDependence.1", "threadsAndCaching.heading", "threadsAndCaching.1", "quickStart.heading", "quickStart.1", "quickStart.2" ],
       "path" : "libraries/core",
       "quickStart.1" : "<Tabs>\n<TabItem label=\"クラスパス\">\n\n```java\npublic class Report extends LocalizableImpl {\n\n    @Override\n    public Locale[] getAvailableLocales() {\n        return new Locale[]{ Locale.ROOT, Locale.FRANCE };\n    }\n}\n\n// 作成して使用\nReport report = new Report();\nreport.setBundleLocale(Locale.FRANCE);\nResourceBundle rb = report.getResourceBundle();\n```\n\n</TabItem>\n<TabItem label=\"モジュールパス\">\n\nモジュール内で`GetResourceBundleCallback`のシングルトンを登録し、`module-info.java`で`uses` / `provides`を宣言します。完全な例は、上の[クラスパスとモジュールパス](#クラスパスとモジュールパス)とリポジトリのテストモジュールを参照してください。\n\n</TabItem>\n</Tabs>",
       "quickStart.2" : "<SeeAlso library=\"core\" />",
@@ -3766,6 +3846,10 @@
       "seeAlso.github" : "icui18n on GitHub",
       "seeAlso.sameModel" : "{0}, the Java library with the same model",
       "siteName" : "javai18n",
+      "startWithOneClass.1" : "Pick one locale-sensitive class, such as a window or a report, and make it `Localizable`. A class that implements the interface itself can return the bundle the application already uses, so no keys have to move yet. When you want a bundle for each class and bundle inheritance, have the class extend `LocalizableImpl` or embed a `LocalizationDelegate`, and move its keys into a bundle named after it. In Swing and JavaFX, components can then change one at a time, for example a `JButton` to a `ResourcefulJButton`, which is a subclass and fits in the same layout.",
+      "startWithOneClass.heading" : "### Start with one class",
+      "threadsAndCaching.1" : "`LocalizationDelegate` is thread-safe. Each object builds its bundle chain the first time it's asked for it and keeps it until its locale changes. Each level of the chain is loaded through `ResourceBundle.getBundle`, so the JDK's bundle cache shares loaded bundles among all objects, and each object adds only a short chain of small wrappers. `setBundleLocale()` notifies listeners on the calling thread, after releasing its lock; i18n-swing and i18n-fx move component updates to the UI thread. A listener stays registered until it's removed, so components discarded while their source lives on should be disposed: see \"Discarding components\" on the [i18n-swing](/libraries/swing/#discarding-components) and [i18n-fx](/libraries/fx/#discarding-components) pages.",
+      "threadsAndCaching.heading" : "### Threads, caching and component lifetime",
       "title" : "i18n-core",
       "translated" : true,
       "typedEntries.1" : "JSONやXMLのエントリは、文字列ではなく型付きオブジェクトにできます。その`type`は`AttributeCollection`を実装するクラスを指します。これは引数なしのpublicコンストラクタと`setAttribute(String, Object)`メソッドを持つ普通のクラスで、デシリアライザは属性ごとにこのメソッドを1回呼び出します。ビルド時に生成されるものはありません。たとえば、レポートの用紙サイズはロケールによって異なります。",
@@ -4211,6 +4295,14 @@
         "title" : "로케일 변경은 이벤트입니다",
         "text" : "창에서 <code dir=\"auto\">setBundleLocale()</code>을 호출하면 그 창에 연결된 모든 컴포넌트에 <code dir=\"auto\">LocaleEvent</code>가 전달되고, 각 컴포넌트가 자신의 속성을 다시 불러옵니다. 화면을 다시 만들 필요가 없습니다."
       },
+      "features.formats" : {
+        "title" : "Four bundle formats",
+        "text" : "A bundle can be a Java class, a JSON file, an XML file or a <code dir=\"auto\">.properties</code> file, tried in that order, so existing bundles keep working. JSON and XML entries can be typed objects, with no generated code; the type's package is registered once, before any bundle that uses it is loaded."
+      },
+      "features.fxControls" : {
+        "title" : "A Resourceful version of each JavaFX control",
+        "text" : "<code dir=\"auto\">ResourcefulButton</code>, <code dir=\"auto\">ResourcefulTab</code>, <code dir=\"auto\">ResourcefulTableColumn</code> and the rest extend the standard controls, menu items, tabs, table columns and tooltips, and each takes its text, graphic, tooltip and accessible text from its resource. <code dir=\"auto\">LocalizableStage</code> and <code dir=\"auto\">LocalizablePopup</code> are the locale sources, and updates run on the JavaFX Application Thread, whichever thread changed the locale."
+      },
       "features.fxml" : {
         "title" : "FXML",
         "text" : "모든 i18n-fx 컴포넌트에는 <code dir=\"auto\">FXMLLoader</code>용 인수 없는 생성자가 있습니다. 로드가 끝나면 컨트롤러가 <code dir=\"auto\">initialize(Resource)</code>를 호출해 각 컴포넌트에 리소스를 연결합니다."
@@ -4219,6 +4311,10 @@
       "features.inheritance" : {
         "title" : "번들은 클래스 계층을 따라 상속될 수 있습니다",
         "text" : "이는 선택 사항입니다. <code dir=\"auto\">LocalizationDelegate</code>에 위임하거나 <code dir=\"auto\">LocalizableImpl</code>을 상속하는 클래스는 상속되는 번들을 얻습니다. 하위 클래스의 번들에는 바꾸는 키만 있고, 검색은 로케일 폴백을 포함해 하위 클래스의 번들을 먼저 시도한 뒤 부모 클래스의 번들로 넘어갑니다. 메서드 호출이 결정되는 방식과 같습니다. <code dir=\"auto\">Localizable</code>을 직접 구현하는 클래스는 어떤 번들이든 반환할 수 있습니다."
+      },
+      "features.languageMenu" : {
+        "title" : "A language menu",
+        "text" : "<code dir=\"auto\">LocaleJMenuItem</code> shows a locale's name in the current language followed by its own name, such as “French [français]”, so a menu that switches languages reads correctly in every one of them."
       },
       "features.localizable" : {
         "title" : "Localizable과 Resourceful",
@@ -4236,17 +4332,9 @@
         "title" : "클래스패스든 모듈패스든 같은 코드",
         "text" : "같은 클래스와 같은 번들 파일을 클래스패스에서도, JPMS 모듈로도 불러올 수 있습니다. 모듈로 옮길 때 추가되는 것은 <code dir=\"auto\">module-info.java</code>와 프로바이더 선언뿐이며, 코드와 번들은 그대로입니다. 모든 테스트 스위트를 두 모드에서 모두 실행합니다."
       },
-      "features.perWindow" : {
-        "title" : "창마다 다른 로케일",
-        "text" : "로케일은 JVM이 아니라 각 <code dir=\"auto\">Localizable</code> 객체에 속하므로, 두 창이 동시에 서로 다른 언어를 보여 줄 수 있습니다. 라이브러리는 <code dir=\"auto\">Locale.setDefault()</code>를 호출하지 않습니다."
-      },
-      "features.typed" : {
-        "title" : "JSON과 XML의 타입이 있는 항목",
-        "text" : "번들 항목은 객체일 수 있습니다. 예를 들어 버튼의 텍스트, 니모닉, 아이콘, 툴팁을 하나로 묶을 수 있습니다. 생성되는 코드는 없으며, Java 클래스 번들과 <code dir=\"auto\">.properties</code> 번들도 그대로 동작합니다."
-      },
-      "features.uiThread" : {
-        "title" : "업데이트는 UI 스레드에서 실행됩니다",
-        "text" : "Swing 컴포넌트는 이벤트 디스패치 스레드에서, JavaFX 컨트롤은 애플리케이션 스레드에서 업데이트됩니다. 어느 스레드에서 로케일을 바꾸든 마찬가지입니다."
+      "features.swingComponents" : {
+        "title" : "A Resourceful version of each Swing component",
+        "text" : "<code dir=\"auto\">ResourcefulJButton</code>, <code dir=\"auto\">ResourcefulJLabel</code>, <code dir=\"auto\">ResourcefulJTable</code> and the rest extend the standard components, so they drop into existing layouts. Each takes its text, mnemonic, tooltip, font, icons and accessible name and description from its resource. <code dir=\"auto\">LocalizableJFrame</code>, <code dir=\"auto\">LocalizableJDialog</code> and <code dir=\"auto\">LocalizableJWindow</code> are the locale sources, and updates run on the Event Dispatch Thread, whichever thread changed the locale."
       },
       "frontmatter" : "tableOfContents: false\n# The page's text comes from i18n-core bundles; see i18n/, src/components/Hero.astro\n# and src/components/HomeBody.astro.\nhero: {}",
       "hero.example" : [ {
@@ -4264,7 +4352,7 @@
       } ],
       "hero.source" : "GitHub 소스 코드",
       "hero.start" : "i18n-core부터 시작하기",
-      "hero.tagline" : "대부분의 소프트웨어는 한 시장을 위해 작성된 뒤 나중에 다른 시장에 맞게 고쳐지며, 그 작업은 재작업입니다.\n\n무엇이든 지역화하려면 먼저 이미 동작하는 코드에서 로케일에 따라 달라지는 모든 것을 찾아내야 합니다. 텍스트뿐 아니라 이미지, 아이콘, 글꼴, 소리, 형식도 마찬가지입니다. 이는 동작하는 코드를 위험에 빠뜨리고, 작업이 끝날 때까지 모든 시장을 기다리게 합니다. 게다가 원래 설계에는 어떤 클래스가 로케일에 의존하는지 나와 있지 않으므로 빠짐없이 하기가 어렵습니다. 레이블은 번역되어도 니모닉, 아이콘, 접근성 이름은 그대로 남곤 합니다. 클래스가 설계에서 자신의 동작이 로케일에 의존한다고 선언하면 리뷰어와 도구가 이를 볼 수 있고, 리소스는 클래스와 함께 있으며, 새 언어에는 코드 변경이 아니라 새 리소스가 필요할 뿐입니다.",
+      "hero.tagline" : "대부분의 소프트웨어는 한 시장을 위해 작성된 뒤 나중에 다른 시장에 맞게 고쳐지며, 그 작업은 재작업입니다.\n\n무엇이든 지역화하려면 먼저 이미 동작하는 코드에서 로케일에 따라 달라지는 모든 것을 찾아내야 합니다. 텍스트뿐 아니라 이미지, 아이콘, 글꼴, 소리, 형식도 마찬가지입니다. 이는 동작하는 코드를 위험에 빠뜨리고, 작업이 끝날 때까지 모든 시장을 기다리게 합니다. 게다가 원래 설계에는 어떤 클래스가 로케일에 의존하는지 나와 있지 않으므로 빠짐없이 하기가 어렵습니다. 레이블은 번역되어도 니모닉, 아이콘, 접근성 이름은 그대로 남곤 합니다. 클래스가 설계에서 자신의 동작이 로케일에 의존한다고 선언하면 리뷰어와 도구가 이를 볼 수 있고, 리소스는 클래스와 함께 있으며, 새 언어에는 코드 변경이 아니라 새 리소스가 필요할 뿐입니다.\n\n<code>i18n-core</code>는 이를 어떤 클래스든 구현할 수 있는 두 인터페이스 <code>Localizable</code>과 <code>Resourceful</code>로 담아내며, UI에 의존하지 않습니다. <code>i18n-swing</code>과 <code>i18n-fx</code>는 그 위에 Swing과 JavaFX 컴포넌트를 만들고, <code>icui18n</code>은 같은 모델을 C++로 가져옵니다.",
       "hero.title" : "설계로 완성하는 Java 국제화",
       "install.coreOnly" : "core만",
       "install.heading" : "설치",
@@ -4276,7 +4364,6 @@
       "libraries.fx" : "<code>Localizable</code> 스테이지와 팝업, 그리고 JavaFX 컨트롤, 메뉴 항목, 탭, 테이블 열, 툴팁의 <code>Resourceful</code> 버전.",
       "libraries.heading" : "라이브러리",
       "libraries.icui18n" : "같은 모델을 C++로 구현한 것으로, ICU 리소스 번들을 기반으로 합니다.",
-      "libraries.intro" : "<code>i18n-core</code>는 이를 어떤 클래스든 구현할 수 있는 두 인터페이스 <code>Localizable</code>과 <code>Resourceful</code>로 담아내며, UI에 의존하지 않습니다. <code>i18n-swing</code>과 <code>i18n-fx</code>는 그 위에 Swing과 JavaFX 컴포넌트를 만들고, <code>icui18n</code>은 같은 모델을 C++로 가져옵니다.",
       "libraries.swing" : "<code>Localizable</code> 프레임·대화상자·창, 그리고 모든 표준 Swing 컴포넌트의 <code>Resourceful</code> 하위 클래스.",
       "outline" : [ "intro.1" ],
       "path" : "index",
@@ -4359,7 +4446,7 @@
       "description" : "Java internationalization by design: libraries that make locale-sensitive behavior part of a class's design, for Java, Swing, JavaFX and C++.",
       "languageName" : "한국어",
       "siteName" : "javai18n",
-      "socialImageAlt" : "Java internationalization by design: i18n-core, i18n-swing, i18n-fx and icui18n"
+      "socialImageAlt" : "Java and C++ internationalization (i18n) by design: i18n-core, i18n-swing, i18n-fx and icui18n"
     },
     "starlight" : {
       "404.text" : "페이지를 찾을 수 없습니다. URL을 다시 확인해보거나 검색을 사용해보세요.",
@@ -4405,9 +4492,12 @@
       "themeSelect.light" : "밝은 테마"
     },
     "corePage" : {
+      "adopting.1" : "You don't have to convert an application all at once. The library can be adopted one class at a time, and a class depends on it only through two small interfaces.",
+      "adopting.heading" : "## Adopting i18n-core in an existing application",
       "bundleFormats.1" : "라이브러리는 각 클래스의 번들을 네 가지 형식으로 다음 순서에 따라 찾습니다.",
       "bundleFormats.2" : "| 우선순위 | 형식 | 파일 |\n|---|---|---|\n| 1 | Java 클래스 | `InvoiceBundle.class` |\n| 2 | JSON | `InvoiceBundle.json` |\n| 3 | XML | `InvoiceBundle.xml` |\n| 4 | Properties | `InvoiceBundle.properties` |",
       "bundleFormats.3" : "검색 방식은 클래스패스와 모듈패스에서 같습니다.",
+      "bundleFormats.4" : "JSON bundles are read with Jackson 3 (`jackson-databind`), which `i18n-core` brings in as a dependency; XML bundles use the JDK's own `java.xml`. Jackson 3's packages start with `tools.jackson`, so it can sit beside Jackson 2 in the same application. The two versions share the `jackson-annotations` artifact, though, so if your build pins Jackson 2's version, make sure it doesn't hold `jackson-annotations` below the version Jackson 3 needs.",
       "bundleFormats.heading" : "### 번들 형식",
       "bundleInheritance.1" : "번들 상속은 선택 사항입니다. `Localizable`을 직접 구현하는 클래스는 어떤 `ResourceBundle`이든 반환할 수 있습니다. `LocalizationDelegate`를 포함하고 인터페이스의 메서드를 그것에 위임하는 클래스, 또는 이를 대신 해 주는 `LocalizableImpl`을 상속하는 클래스는 클래스 계층을 따르는 번들을 얻습니다.",
       "bundleInheritance.2" : "각 클래스의 번들 이름은 정규화된 클래스 이름에 지정된 접미사를 붙여 만듭니다. 접미사는 `AssociativeResourceBundleLocator`에서 설정하며, 라이브러리에 포함된 컨트롤과 프로바이더는 기본값 `Bundle`을 사용합니다. 따라서 `com.example.Invoice`의 번들은 `com/example/InvoiceBundle`입니다. 델리게이트는 키를 찾을 때 구체 클래스에서 모든 `Localizable` 상위 클래스를 거슬러 올라가며 `NestedResourceBundle` 체인을 만듭니다. 하위 클래스의 번들에는 재정의하는 항목만 있으면 됩니다. 그 밖의 키는 부모 클래스의 번들에서 찾습니다.",
@@ -4424,6 +4514,8 @@
       "classPathAndModule.7" : "i18n-core, i18n-swing, i18n-fx 라이브러리는 릴리스마다 두 모드에서 전체 테스트 스위트를 실행합니다.",
       "classPathAndModule.heading" : "## 클래스패스와 모듈패스",
       "description" : "기반 라이브러리. Localizable과 Resourceful 인터페이스, 클래스 계층을 따를 수 있는 번들, 클래스패스와 모듈패스에서 똑같은 코드, 로케일 변경 이벤트, 지역화된 로깅, 타입이 있는 항목을 가진 JSON·XML 번들을 제공합니다. Java 17+.",
+      "existingBundles.1" : "Adding the dependency doesn't break code that already calls `ResourceBundle.getBundle`. On the class path, i18n-core installs its own lookup for every bundle name. For `getBundle(\"messages\")` it tries `messagesBundle`, then `messages`, so the application's Java class and `.properties` bundles load as before, and the same call can now also find JSON and XML bundles. The one thing to avoid is having both a `messages` and a `messagesBundle` bundle, because the second one would win.",
+      "existingBundles.heading" : "### Existing bundles keep working",
       "facts.artifact" : "아티팩트:",
       "facts.github" : "View on GitHub →",
       "facts.javadoc" : "Javadoc 보기 →",
@@ -4434,6 +4526,8 @@
       "intro.3" : "```java\nmodule my.module {\n    requires dev.javai18n.core;\n}\n```",
       "jSONAndXMLBundles.heading" : "## JSON과 XML 번들",
       "languageName" : "한국어",
+      "libraryDependence.1" : "`Localizable` has six methods and `Resourceful` has two. `LocalizableImpl` and `LocalizationDelegate` implement them for you, but they're conveniences, not requirements. Code that reads resources calls `getResourceBundle()` and gets an ordinary `java.util.ResourceBundle`, so lookups use the JDK's own API. Java class and `.properties` bundles remain standard bundles that work without the library; JSON and XML bundles, and typed entries, need it to load.",
+      "libraryDependence.heading" : "### How much of your code depends on the library",
       "localeChangeEvents.1" : "어떤 `Localizable`에서든 `setBundleLocale()`을 호출하면 각 리스너에 `LocaleEvent`가 전달됩니다.",
       "localeChangeEvents.2" : "```java\nreport.addLocaleEventListener(event -> {\n    Locale locale = event.getLocalizableSource().getBundleLocale();\n    System.out.println(\"Report locale is now \" + locale.getDisplayName());\n});\n\nreport.setBundleLocale(Locale.JAPAN);   // 모든 리스너에 알림\n```",
       "localeChangeEvents.3" : "리스너는 `setBundleLocale()`을 호출한 스레드에서 동기적으로 호출됩니다. i18n-swing과 i18n-fx의 `Resourceful` 클래스는 업데이트를 툴킷의 UI 스레드로 옮깁니다. 다른 리스너는 이를 직접 처리해야 합니다.",
@@ -4449,7 +4543,7 @@
       "localizedLogging.5" : "```java\nAppLogger log = AppLogger.create(\"com.example\");\nlog.log(System.Logger.Level.INFO, \"file.opened\", path);\n```",
       "localizedLogging.6" : "i18n-swing의 `SwingLogger`와 i18n-fx의 `FXLogger`가 이 방식으로 만들어졌습니다.",
       "localizedLogging.heading" : "## 지역화된 로깅",
-      "outline" : [ "intro.1", "intro.2", "intro.3", "localizableResourceAndResourceful.heading", "localizable.heading", "localizable.1", "localizable.2", "resource.heading", "resource.1", "resource.2", "resourceful.heading", "resourceful.1", "bundleInheritance.heading", "bundleInheritance.1", "bundleInheritance.2", "bundleInheritance.3", "bundleInheritance.4", "bundleInheritance.5", "classPathAndModule.heading", "classPathAndModule.1", "classPathAndModule.2", "classPathAndModule.3", "classPathAndModule.4", "classPathAndModule.5", "classPathAndModule.6", "classPathAndModule.7", "localeChangeEvents.heading", "localeChangeEvents.1", "localeChangeEvents.2", "localeChangeEvents.3", "localizedLogging.heading", "localizedLogging.1", "localizedLogging.2", "localizedLogging.3", "localizedLogging.4", "localizedLogging.5", "localizedLogging.6", "jSONAndXMLBundles.heading", "bundleFormats.heading", "bundleFormats.1", "bundleFormats.2", "bundleFormats.3", "typedEntries.heading", "typedEntries.1", "typedEntries.2", "typedEntries.3", "typedEntries.4", "typedEntries.5", "typedEntries.6", "typedEntries.7", "quickStart.heading", "quickStart.1", "quickStart.2" ],
+      "outline" : [ "intro.1", "intro.2", "intro.3", "localizableResourceAndResourceful.heading", "localizable.heading", "localizable.1", "localizable.2", "resource.heading", "resource.1", "resource.2", "resourceful.heading", "resourceful.1", "bundleInheritance.heading", "bundleInheritance.1", "bundleInheritance.2", "bundleInheritance.3", "bundleInheritance.4", "bundleInheritance.5", "classPathAndModule.heading", "classPathAndModule.1", "classPathAndModule.2", "classPathAndModule.3", "classPathAndModule.4", "classPathAndModule.5", "classPathAndModule.6", "classPathAndModule.7", "localeChangeEvents.heading", "localeChangeEvents.1", "localeChangeEvents.2", "localeChangeEvents.3", "localizedLogging.heading", "localizedLogging.1", "localizedLogging.2", "localizedLogging.3", "localizedLogging.4", "localizedLogging.5", "localizedLogging.6", "jSONAndXMLBundles.heading", "bundleFormats.heading", "bundleFormats.1", "bundleFormats.2", "bundleFormats.3", "bundleFormats.4", "typedEntries.heading", "typedEntries.1", "typedEntries.2", "typedEntries.3", "typedEntries.4", "typedEntries.5", "typedEntries.6", "typedEntries.7", "adopting.heading", "adopting.1", "existingBundles.heading", "existingBundles.1", "startWithOneClass.heading", "startWithOneClass.1", "libraryDependence.heading", "libraryDependence.1", "threadsAndCaching.heading", "threadsAndCaching.1", "quickStart.heading", "quickStart.1", "quickStart.2" ],
       "path" : "libraries/core",
       "quickStart.1" : "<Tabs>\n<TabItem label=\"클래스패스\">\n\n```java\npublic class Report extends LocalizableImpl {\n\n    @Override\n    public Locale[] getAvailableLocales() {\n        return new Locale[]{ Locale.ROOT, Locale.FRANCE };\n    }\n}\n\n// 생성 및 사용\nReport report = new Report();\nreport.setBundleLocale(Locale.FRANCE);\nResourceBundle rb = report.getResourceBundle();\n```\n\n</TabItem>\n<TabItem label=\"모듈 패스\">\n\n모듈에 `GetResourceBundleCallback` 싱글턴을 등록한 다음 `module-info.java`에 `uses` / `provides`를 선언합니다. 전체 예제는 위의 [클래스패스와 모듈패스](#클래스패스와-모듈패스)와 저장소의 테스트 모듈을 참고하세요.\n\n</TabItem>\n</Tabs>",
       "quickStart.2" : "<SeeAlso library=\"core\" />",
@@ -4464,6 +4558,10 @@
       "seeAlso.github" : "icui18n on GitHub",
       "seeAlso.sameModel" : "{0}, the Java library with the same model",
       "siteName" : "javai18n",
+      "startWithOneClass.1" : "Pick one locale-sensitive class, such as a window or a report, and make it `Localizable`. A class that implements the interface itself can return the bundle the application already uses, so no keys have to move yet. When you want a bundle for each class and bundle inheritance, have the class extend `LocalizableImpl` or embed a `LocalizationDelegate`, and move its keys into a bundle named after it. In Swing and JavaFX, components can then change one at a time, for example a `JButton` to a `ResourcefulJButton`, which is a subclass and fits in the same layout.",
+      "startWithOneClass.heading" : "### Start with one class",
+      "threadsAndCaching.1" : "`LocalizationDelegate` is thread-safe. Each object builds its bundle chain the first time it's asked for it and keeps it until its locale changes. Each level of the chain is loaded through `ResourceBundle.getBundle`, so the JDK's bundle cache shares loaded bundles among all objects, and each object adds only a short chain of small wrappers. `setBundleLocale()` notifies listeners on the calling thread, after releasing its lock; i18n-swing and i18n-fx move component updates to the UI thread. A listener stays registered until it's removed, so components discarded while their source lives on should be disposed: see \"Discarding components\" on the [i18n-swing](/libraries/swing/#discarding-components) and [i18n-fx](/libraries/fx/#discarding-components) pages.",
+      "threadsAndCaching.heading" : "### Threads, caching and component lifetime",
       "title" : "i18n-core",
       "translated" : true,
       "typedEntries.1" : "JSON이나 XML 항목은 문자열 대신 타입이 있는 객체일 수 있습니다. 항목의 `type`은 `AttributeCollection`을 구현하는 클래스를 가리킵니다. 이 클래스는 인자 없는 public 생성자와 `setAttribute(String, Object)` 메서드를 가진 평범한 클래스이며, 역직렬화기가 속성마다 이 메서드를 한 번씩 호출합니다. 빌드 시 생성되는 코드는 없습니다. 예를 들어, 보고서의 용지 크기는 로케일에 따라 다릅니다.",
@@ -4909,6 +5007,14 @@
         "title" : "locale 变化是事件",
         "text" : "在窗口上调用 <code dir=\"auto\">setBundleLocale()</code>，会向所有附加到该窗口的组件发送 <code dir=\"auto\">LocaleEvent</code>，每个组件各自重新加载属性。无需重建任何界面。"
       },
+      "features.formats" : {
+        "title" : "Four bundle formats",
+        "text" : "A bundle can be a Java class, a JSON file, an XML file or a <code dir=\"auto\">.properties</code> file, tried in that order, so existing bundles keep working. JSON and XML entries can be typed objects, with no generated code; the type's package is registered once, before any bundle that uses it is loaded."
+      },
+      "features.fxControls" : {
+        "title" : "A Resourceful version of each JavaFX control",
+        "text" : "<code dir=\"auto\">ResourcefulButton</code>, <code dir=\"auto\">ResourcefulTab</code>, <code dir=\"auto\">ResourcefulTableColumn</code> and the rest extend the standard controls, menu items, tabs, table columns and tooltips, and each takes its text, graphic, tooltip and accessible text from its resource. <code dir=\"auto\">LocalizableStage</code> and <code dir=\"auto\">LocalizablePopup</code> are the locale sources, and updates run on the JavaFX Application Thread, whichever thread changed the locale."
+      },
       "features.fxml" : {
         "title" : "FXML",
         "text" : "每个 i18n-fx 组件都有供 <code dir=\"auto\">FXMLLoader</code> 使用的无参构造函数。加载完成后，控制器调用 <code dir=\"auto\">initialize(Resource)</code> 为每个组件关联资源。"
@@ -4917,6 +5023,10 @@
       "features.inheritance" : {
         "title" : "资源包可以沿类层次结构继承",
         "text" : "这是可选的。委托给 <code dir=\"auto\">LocalizationDelegate</code> 或继承 <code dir=\"auto\">LocalizableImpl</code> 的类会得到可继承的资源包：子类的资源包只包含它更改的键，查找会先尝试子类的资源包（包括区域设置回退），再转到父类的资源包，与方法调用的解析方式相同。自行实现 <code dir=\"auto\">Localizable</code> 的类可以返回任何资源包。"
+      },
+      "features.languageMenu" : {
+        "title" : "A language menu",
+        "text" : "<code dir=\"auto\">LocaleJMenuItem</code> shows a locale's name in the current language followed by its own name, such as “French [français]”, so a menu that switches languages reads correctly in every one of them."
       },
       "features.localizable" : {
         "title" : "Localizable 与 Resourceful",
@@ -4934,17 +5044,9 @@
         "title" : "类路径或模块路径，同一套代码",
         "text" : "同样的类和资源包文件既可以从类路径加载，也可以作为 JPMS 模块加载。改用模块只需添加 <code dir=\"auto\">module-info.java</code> 和提供者声明，代码和资源包保持不变。每个测试套件都在两种模式下运行。"
       },
-      "features.perWindow" : {
-        "title" : "每个窗口一个 locale",
-        "text" : "locale 属于每个 <code dir=\"auto\">Localizable</code> 对象，而不属于 JVM，因此两个窗口可以同时显示两种语言。这些库从不调用 <code dir=\"auto\">Locale.setDefault()</code>。"
-      },
-      "features.typed" : {
-        "title" : "JSON 和 XML 中的类型化条目",
-        "text" : "资源包条目可以是一个对象，例如把按钮的文本、助记符、图标和工具提示放在一起。不生成任何代码，Java 类资源包和 <code dir=\"auto\">.properties</code> 资源包也照常可用。"
-      },
-      "features.uiThread" : {
-        "title" : "更新在 UI 线程上执行",
-        "text" : "Swing 组件在事件分派线程上更新，JavaFX 控件在应用程序线程上更新，无论 locale 是在哪个线程上修改的。"
+      "features.swingComponents" : {
+        "title" : "A Resourceful version of each Swing component",
+        "text" : "<code dir=\"auto\">ResourcefulJButton</code>, <code dir=\"auto\">ResourcefulJLabel</code>, <code dir=\"auto\">ResourcefulJTable</code> and the rest extend the standard components, so they drop into existing layouts. Each takes its text, mnemonic, tooltip, font, icons and accessible name and description from its resource. <code dir=\"auto\">LocalizableJFrame</code>, <code dir=\"auto\">LocalizableJDialog</code> and <code dir=\"auto\">LocalizableJWindow</code> are the locale sources, and updates run on the Event Dispatch Thread, whichever thread changed the locale."
       },
       "frontmatter" : "tableOfContents: false\n# The page's text comes from i18n-core bundles; see i18n/, src/components/Hero.astro\n# and src/components/HomeBody.astro.\nhero: {}",
       "hero.example" : [ {
@@ -4962,7 +5064,7 @@
       } ],
       "hero.source" : "GitHub 上的源代码",
       "hero.start" : "从 i18n-core 开始",
-      "hero.tagline" : "大多数软件先为一个市场编写，之后再适配其他市场，而这种适配就是返工。\n\n在本地化任何内容之前，必须先在已经能正常工作的代码中找出所有依赖 locale 的东西：不只是文本，还有图像、图标、字体、声音和格式。这会让正常工作的代码面临风险，并让每个市场都等到这项工作完成。而且由于原始设计中没有说明哪些类依赖 locale，很难做得彻底：标签翻译了，它的助记符、图标或无障碍名称却没有。当一个类在设计中声明其行为依赖 locale 时，评审者和工具都能看到这一点，它的资源随类而存，新增一种语言意味着新增资源，而不是修改代码。",
+      "hero.tagline" : "大多数软件先为一个市场编写，之后再适配其他市场，而这种适配就是返工。\n\n在本地化任何内容之前，必须先在已经能正常工作的代码中找出所有依赖 locale 的东西：不只是文本，还有图像、图标、字体、声音和格式。这会让正常工作的代码面临风险，并让每个市场都等到这项工作完成。而且由于原始设计中没有说明哪些类依赖 locale，很难做得彻底：标签翻译了，它的助记符、图标或无障碍名称却没有。当一个类在设计中声明其行为依赖 locale 时，评审者和工具都能看到这一点，它的资源随类而存，新增一种语言意味着新增资源，而不是修改代码。\n\n<code>i18n-core</code> 通过两个任何类都可以实现的接口 <code>Localizable</code> 和 <code>Resourceful</code> 来实现这一点，并且不依赖任何 UI。<code>i18n-swing</code> 和 <code>i18n-fx</code> 在其上构建 Swing 和 JavaFX 组件，<code>icui18n</code> 则把同一模型带到 C++。",
       "hero.title" : "从设计出发的 Java 国际化",
       "install.coreOnly" : "仅 core",
       "install.heading" : "安装",
@@ -4974,7 +5076,6 @@
       "libraries.fx" : "<code>Localizable</code> 的 Stage 和 Popup，以及 JavaFX 控件、菜单项、选项卡、表格列和工具提示的 <code>Resourceful</code> 版本。",
       "libraries.heading" : "库",
       "libraries.icui18n" : "同一模型的 C++ 实现，基于 ICU 资源包。",
-      "libraries.intro" : "<code>i18n-core</code> 通过两个任何类都可以实现的接口 <code>Localizable</code> 和 <code>Resourceful</code> 来实现这一点，并且不依赖任何 UI。<code>i18n-swing</code> 和 <code>i18n-fx</code> 在其上构建 Swing 和 JavaFX 组件，<code>icui18n</code> 则把同一模型带到 C++。",
       "libraries.swing" : "<code>Localizable</code> 的框架、对话框和窗口，以及每个标准 Swing 组件对应的 <code>Resourceful</code> 子类。",
       "outline" : [ "intro.1" ],
       "path" : "index",
@@ -5057,7 +5158,7 @@
       "description" : "Java internationalization by design: libraries that make locale-sensitive behavior part of a class's design, for Java, Swing, JavaFX and C++.",
       "languageName" : "中文",
       "siteName" : "javai18n",
-      "socialImageAlt" : "Java internationalization by design: i18n-core, i18n-swing, i18n-fx and icui18n"
+      "socialImageAlt" : "Java and C++ internationalization (i18n) by design: i18n-core, i18n-swing, i18n-fx and icui18n"
     },
     "starlight" : {
       "404.text" : "页面未找到。检查 URL 或尝试使用搜索栏。",
@@ -5103,9 +5204,12 @@
       "themeSelect.light" : "浅色"
     },
     "corePage" : {
+      "adopting.1" : "You don't have to convert an application all at once. The library can be adopted one class at a time, and a class depends on it only through two small interfaces.",
+      "adopting.heading" : "## Adopting i18n-core in an existing application",
       "bundleFormats.1" : "对于每个类，库按以下顺序以四种格式查找其资源包：",
       "bundleFormats.2" : "| 优先级 | 格式 | 文件 |\n|---|---|---|\n| 1 | Java 类 | `InvoiceBundle.class` |\n| 2 | JSON | `InvoiceBundle.json` |\n| 3 | XML | `InvoiceBundle.xml` |\n| 4 | Properties | `InvoiceBundle.properties` |",
       "bundleFormats.3" : "在类路径和模块路径上，查找方式相同。",
+      "bundleFormats.4" : "JSON bundles are read with Jackson 3 (`jackson-databind`), which `i18n-core` brings in as a dependency; XML bundles use the JDK's own `java.xml`. Jackson 3's packages start with `tools.jackson`, so it can sit beside Jackson 2 in the same application. The two versions share the `jackson-annotations` artifact, though, so if your build pins Jackson 2's version, make sure it doesn't hold `jackson-annotations` below the version Jackson 3 needs.",
       "bundleFormats.heading" : "### 资源包格式",
       "bundleInheritance.1" : "资源包继承是可选的。自行实现 `Localizable` 的类可以返回任何 `ResourceBundle`。内嵌 `LocalizationDelegate` 并将接口方法转发给它的类，或者继承 `LocalizableImpl`（它会替你完成转发）的类，会得到沿类层次结构继承的资源包。",
       "bundleInheritance.2" : "每个类的资源包名称由其完全限定类名加上指定的后缀构成。后缀在 `AssociativeResourceBundleLocator` 上设置，库自带的 control 和 provider 使用默认后缀 `Bundle`，因此 `com.example.Invoice` 的资源包是 `com/example/InvoiceBundle`。委托在解析键时，从具体类开始向上经过每个 `Localizable` 超类，构建一条 `NestedResourceBundle` 链。子类的资源包只需包含它覆盖的条目，其他键会在父类的资源包中查找：",
@@ -5122,6 +5226,8 @@
       "classPathAndModule.7" : "i18n-core、i18n-swing 和 i18n-fx 库在每次发布前都会在两种模式下运行完整的测试套件。",
       "classPathAndModule.heading" : "## 类路径与模块路径",
       "description" : "基础库：Localizable 和 Resourceful 接口、可以沿类层次结构继承的资源包、在类路径和模块路径上相同的代码、区域设置变更事件、本地化日志，以及带类型化条目的 JSON 和 XML 资源包。Java 17+。",
+      "existingBundles.1" : "Adding the dependency doesn't break code that already calls `ResourceBundle.getBundle`. On the class path, i18n-core installs its own lookup for every bundle name. For `getBundle(\"messages\")` it tries `messagesBundle`, then `messages`, so the application's Java class and `.properties` bundles load as before, and the same call can now also find JSON and XML bundles. The one thing to avoid is having both a `messages` and a `messagesBundle` bundle, because the second one would win.",
+      "existingBundles.heading" : "### Existing bundles keep working",
       "facts.artifact" : "构件：",
       "facts.github" : "View on GitHub →",
       "facts.javadoc" : "查看 Javadoc →",
@@ -5132,6 +5238,8 @@
       "intro.3" : "```java\nmodule my.module {\n    requires dev.javai18n.core;\n}\n```",
       "jSONAndXMLBundles.heading" : "## JSON 和 XML 资源包",
       "languageName" : "中文",
+      "libraryDependence.1" : "`Localizable` has six methods and `Resourceful` has two. `LocalizableImpl` and `LocalizationDelegate` implement them for you, but they're conveniences, not requirements. Code that reads resources calls `getResourceBundle()` and gets an ordinary `java.util.ResourceBundle`, so lookups use the JDK's own API. Java class and `.properties` bundles remain standard bundles that work without the library; JSON and XML bundles, and typed entries, need it to load.",
+      "libraryDependence.heading" : "### How much of your code depends on the library",
       "localeChangeEvents.1" : "在任何 `Localizable` 上调用 `setBundleLocale()`，都会向它的每个监听器发送 `LocaleEvent`：",
       "localeChangeEvents.2" : "```java\nreport.addLocaleEventListener(event -> {\n    Locale locale = event.getLocalizableSource().getBundleLocale();\n    System.out.println(\"Report locale is now \" + locale.getDisplayName());\n});\n\nreport.setBundleLocale(Locale.JAPAN);   // 通知每个监听器\n```",
       "localeChangeEvents.3" : "监听器在调用 `setBundleLocale()` 的线程上被同步调用。i18n-swing 和 i18n-fx 中的 `Resourceful` 类会把更新转到工具包的 UI 线程上；其他监听器需要自行处理。",
@@ -5147,7 +5255,7 @@
       "localizedLogging.5" : "```java\nAppLogger log = AppLogger.create(\"com.example\");\nlog.log(System.Logger.Level.INFO, \"file.opened\", path);\n```",
       "localizedLogging.6" : "i18n-swing 的 `SwingLogger` 和 i18n-fx 的 `FXLogger` 就是这样构建的。",
       "localizedLogging.heading" : "## 本地化日志",
-      "outline" : [ "intro.1", "intro.2", "intro.3", "localizableResourceAndResourceful.heading", "localizable.heading", "localizable.1", "localizable.2", "resource.heading", "resource.1", "resource.2", "resourceful.heading", "resourceful.1", "bundleInheritance.heading", "bundleInheritance.1", "bundleInheritance.2", "bundleInheritance.3", "bundleInheritance.4", "bundleInheritance.5", "classPathAndModule.heading", "classPathAndModule.1", "classPathAndModule.2", "classPathAndModule.3", "classPathAndModule.4", "classPathAndModule.5", "classPathAndModule.6", "classPathAndModule.7", "localeChangeEvents.heading", "localeChangeEvents.1", "localeChangeEvents.2", "localeChangeEvents.3", "localizedLogging.heading", "localizedLogging.1", "localizedLogging.2", "localizedLogging.3", "localizedLogging.4", "localizedLogging.5", "localizedLogging.6", "jSONAndXMLBundles.heading", "bundleFormats.heading", "bundleFormats.1", "bundleFormats.2", "bundleFormats.3", "typedEntries.heading", "typedEntries.1", "typedEntries.2", "typedEntries.3", "typedEntries.4", "typedEntries.5", "typedEntries.6", "typedEntries.7", "quickStart.heading", "quickStart.1", "quickStart.2" ],
+      "outline" : [ "intro.1", "intro.2", "intro.3", "localizableResourceAndResourceful.heading", "localizable.heading", "localizable.1", "localizable.2", "resource.heading", "resource.1", "resource.2", "resourceful.heading", "resourceful.1", "bundleInheritance.heading", "bundleInheritance.1", "bundleInheritance.2", "bundleInheritance.3", "bundleInheritance.4", "bundleInheritance.5", "classPathAndModule.heading", "classPathAndModule.1", "classPathAndModule.2", "classPathAndModule.3", "classPathAndModule.4", "classPathAndModule.5", "classPathAndModule.6", "classPathAndModule.7", "localeChangeEvents.heading", "localeChangeEvents.1", "localeChangeEvents.2", "localeChangeEvents.3", "localizedLogging.heading", "localizedLogging.1", "localizedLogging.2", "localizedLogging.3", "localizedLogging.4", "localizedLogging.5", "localizedLogging.6", "jSONAndXMLBundles.heading", "bundleFormats.heading", "bundleFormats.1", "bundleFormats.2", "bundleFormats.3", "bundleFormats.4", "typedEntries.heading", "typedEntries.1", "typedEntries.2", "typedEntries.3", "typedEntries.4", "typedEntries.5", "typedEntries.6", "typedEntries.7", "adopting.heading", "adopting.1", "existingBundles.heading", "existingBundles.1", "startWithOneClass.heading", "startWithOneClass.1", "libraryDependence.heading", "libraryDependence.1", "threadsAndCaching.heading", "threadsAndCaching.1", "quickStart.heading", "quickStart.1", "quickStart.2" ],
       "path" : "libraries/core",
       "quickStart.1" : "<Tabs>\n<TabItem label=\"类路径\">\n\n```java\npublic class Report extends LocalizableImpl {\n\n    @Override\n    public Locale[] getAvailableLocales() {\n        return new Locale[]{ Locale.ROOT, Locale.FRANCE };\n    }\n}\n\n// 创建并使用\nReport report = new Report();\nreport.setBundleLocale(Locale.FRANCE);\nResourceBundle rb = report.getResourceBundle();\n```\n\n</TabItem>\n<TabItem label=\"模块路径\">\n\n在你的模块中注册一个 `GetResourceBundleCallback` 单例，然后在 `module-info.java` 中声明 `uses` / `provides`。完整示例请参阅上文的[类路径与模块路径](#类路径与模块路径)以及仓库中的测试模块。\n\n</TabItem>\n</Tabs>",
       "quickStart.2" : "<SeeAlso library=\"core\" />",
@@ -5162,6 +5270,10 @@
       "seeAlso.github" : "icui18n on GitHub",
       "seeAlso.sameModel" : "{0}, the Java library with the same model",
       "siteName" : "javai18n",
+      "startWithOneClass.1" : "Pick one locale-sensitive class, such as a window or a report, and make it `Localizable`. A class that implements the interface itself can return the bundle the application already uses, so no keys have to move yet. When you want a bundle for each class and bundle inheritance, have the class extend `LocalizableImpl` or embed a `LocalizationDelegate`, and move its keys into a bundle named after it. In Swing and JavaFX, components can then change one at a time, for example a `JButton` to a `ResourcefulJButton`, which is a subclass and fits in the same layout.",
+      "startWithOneClass.heading" : "### Start with one class",
+      "threadsAndCaching.1" : "`LocalizationDelegate` is thread-safe. Each object builds its bundle chain the first time it's asked for it and keeps it until its locale changes. Each level of the chain is loaded through `ResourceBundle.getBundle`, so the JDK's bundle cache shares loaded bundles among all objects, and each object adds only a short chain of small wrappers. `setBundleLocale()` notifies listeners on the calling thread, after releasing its lock; i18n-swing and i18n-fx move component updates to the UI thread. A listener stays registered until it's removed, so components discarded while their source lives on should be disposed: see \"Discarding components\" on the [i18n-swing](/libraries/swing/#discarding-components) and [i18n-fx](/libraries/fx/#discarding-components) pages.",
+      "threadsAndCaching.heading" : "### Threads, caching and component lifetime",
       "title" : "i18n-core",
       "translated" : true,
       "typedEntries.1" : "JSON 或 XML 条目可以是类型化对象，而不只是字符串。它的 `type` 指向一个实现 `AttributeCollection` 的类：这是一个普通类，带有公共无参构造函数和 `setAttribute(String, Object)` 方法，反序列化器会对每个属性调用一次该方法。构建时不会生成任何代码。例如，报表的纸张尺寸因区域设置而异：",

@@ -1,14 +1,14 @@
 {
   "path": "index",
-  "title": "Dynamic internationalization for Java",
+  "title": "Java and C++ internationalization (i18n) by design",
   "description": "Make locale-sensitive behavior part of a Java class's design, not a retrofit. Libraries for Java, Swing, JavaFX and C++, with bundles that follow the class hierarchy.",
   "frontmatter": "tableOfContents: false\n# The page's text comes from i18n-core bundles; see i18n/, src/components/Hero.astro\n# and src/components/HomeBody.astro.\nhero: {}",
   "outline": [
     "intro.1"
   ],
   "intro.1": "<HomeBody />",
-  "hero.title": "Java internationalization by&nbsp;design",
-  "hero.tagline": "Most software is written for one market and adapted for others afterwards, and that adaptation is rework.\n\nBefore anything can be localized, everything that depends on the locale has to be found in code that already works: the text, but also images, icons, fonts, sounds and formats. That puts working code at risk and holds back every market until it is finished. And because nothing in the original design said which classes depend on the locale, it is hard to do thoroughly, so a label gets translated but its mnemonic, its icon or its accessible name does not. When a class declares in its design that its behavior depends on the locale, reviewers and tools can see it, its resources stay with the class, and a new language means new resources rather than changes to code.",
+  "hero.title": "Java and C++ internationalization (i18n) by&nbsp;design",
+  "hero.tagline": "Most software is written for one market and adapted for others afterwards, and that adaptation is rework.\n\nBefore anything can be localized, everything that depends on the locale (text, images, icons, fonts, sounds, formats, etc.) has to be found in code and modified so that it can be handled appropriately in a different locale. Modifying working code puts it at risk, and every market waits until the work is finished. Because the original design never said which classes depend on the locale, the work is rarely thorough: a label gets translated, but its mnemonic, icon or accessible name does not.\n\nThe libraries documented on this site let developers make those requirements part of a class's design instead, where reviewers and tools can see them. The primary Java library (<code>i18n-core</code>) provides two interfaces, <code>Localizable</code> and <code>Resourceful</code>, and extends the standard <code>ResourceBundle</code> with bundles that follow the class hierarchy, typed entries in JSON and XML, and locale-change events. The <code>i18n-swing</code> and <code>i18n-fx</code> libraries provide Swing and JavaFX components built on it, and <code>icui18n</code> brings the same capabilities to C++.",
   "hero.start": "Start with i18n-core",
   "hero.source": "Source on GitHub",
   "hero.example": [
@@ -36,12 +36,12 @@
     {
       "type": "dev.javai18n.site.Feature",
       "title": "Locale-sensitive classes say so",
-      "text": "A class that implements <code dir=\"auto\">Localizable</code> or <code dir=\"auto\">Resourceful</code> declares, in its type, that its behavior depends on the locale. The requirement is met as the class is written, where reviewers and tools can see it, rather than discovered when the product is first localized. A class without the declaration tells you something too. Its developers have no locale issues to address, and one guardrail to respect: showing a user text, an image or a date would make the class locale-sensitive, and that change belongs in its type."
+      "text": "A class that implements <code dir=\"auto\">Localizable</code> or <code dir=\"auto\">Resourceful</code> declares, in its type, that its behavior depends on the locale. The requirement is addressed as the class is written instead of discovered when the product is first localized, and it is easy to check: an IDE can list every implementation, and an architecture test, written with a tool such as ArchUnit, can flag a class that loads resource bundles without the declaration. A class without the declaration tells you something too: it has nothing to localize, and one guardrail to respect. Anything it formats, parses, compares or changes the case of should use an explicit locale such as <code dir=\"auto\">Locale.ROOT</code>, not the default. If it ever needs to show a user text, an image or a date, it becomes locale-sensitive, and that change belongs in its type."
     },
     {
       "type": "dev.javai18n.site.Feature",
       "title": "Each class keeps its own resources",
-      "text": "When every class reads from the same few bundle files, any class can use another's keys, so no one can safely rename or remove one, and developers working on different screens edit the same file. A <code dir=\"auto\">Localizable</code> class can have a bundle of its own, beside it in the same package, and it takes its text, images and other resources with it wherever it is reused."
+      "text": "When every class reads from the same few bundle files, any class can use another's keys, so no one can safely rename or remove one, and developers working on different screens edit the same file. A <code dir=\"auto\">Localizable</code> class can have a bundle of its own, beside it in the same package, and it takes its text, images and other resources with it wherever it is reused. On the module path, the JDK finds each class's bundles through a provider interface, so each such class also adds a one-line interface and two lines to <code dir=\"auto\">module-info.java</code>."
     },
     {
       "type": "dev.javai18n.site.Feature",
@@ -60,7 +60,6 @@
     }
   ],
   "libraries.heading": "Libraries",
-  "libraries.intro": "<code>i18n-core</code> puts this into two interfaces, <code>Localizable</code> and <code>Resourceful</code>, that any class can implement, and it has no UI dependency. <code>i18n-swing</code> and <code>i18n-fx</code> build Swing and JavaFX components on them, and <code>icui18n</code> brings the same model to C++.",
   "features.heading": "What the libraries do",
   "features.localizable": {
     "type": "dev.javai18n.site.Feature",
@@ -80,27 +79,32 @@
   "features.events": {
     "type": "dev.javai18n.site.Feature",
     "title": "Locale changes are events",
-    "text": "Calling <code dir=\"auto\">setBundleLocale()</code> on a window sends a <code dir=\"auto\">LocaleEvent</code> to every component attached to it, and each component reloads its own properties. Nothing has to be rebuilt."
+    "text": "Calling <code dir=\"auto\">setBundleLocale()</code> on a <code dir=\"auto\">Localizable</code> object sends a <code dir=\"auto\">LocaleEvent</code> to its listeners, and each <code dir=\"auto\">Resourceful</code> component attached to it reloads its own properties. Nothing has to be rebuilt. The libraries never call <code dir=\"auto\">Locale.setDefault()</code>, so changing one object's locale leaves every other object, and the JVM, as it was."
   },
   "features.logging": {
     "type": "dev.javai18n.site.Feature",
     "title": "Localized logging",
     "text": "<code dir=\"auto\">LocalizableLogger</code> is a <code dir=\"auto\">System.Logger</code> whose messages are bundle keys. Changing its locale changes the language of the log output. Subclass it in your own module to log your own messages."
   },
-  "features.typed": {
+  "features.formats": {
     "type": "dev.javai18n.site.Feature",
-    "title": "Typed entries in JSON and XML",
-    "text": "A bundle entry can be an object, such as a button’s text, mnemonic, icon and tooltip together. There is no generated code, and Java class and <code dir=\"auto\">.properties</code> bundles still work."
+    "title": "Four bundle formats",
+    "text": "A bundle can be a Java class, a JSON file, an XML file or a <code dir=\"auto\">.properties</code> file, tried in that order, so existing bundles keep working. JSON and XML entries can be typed objects, with no generated code; the type's package is registered once, before any bundle that uses it is loaded."
   },
-  "features.perWindow": {
+  "features.swingComponents": {
     "type": "dev.javai18n.site.Feature",
-    "title": "A locale for each window",
-    "text": "The locale belongs to each <code dir=\"auto\">Localizable</code> object, not to the JVM, so two windows can show two languages at once. The libraries never call <code dir=\"auto\">Locale.setDefault()</code>."
+    "title": "A Resourceful version of each Swing component",
+    "text": "<code dir=\"auto\">ResourcefulJButton</code>, <code dir=\"auto\">ResourcefulJLabel</code>, <code dir=\"auto\">ResourcefulJTable</code> and the rest extend the standard components, so they drop into existing layouts. Each takes its text, mnemonic, tooltip, font, icons and accessible name and description from its resource. <code dir=\"auto\">LocalizableJFrame</code>, <code dir=\"auto\">LocalizableJDialog</code> and <code dir=\"auto\">LocalizableJWindow</code> are the locale sources, and updates run on the Event Dispatch Thread, whichever thread changed the locale."
   },
-  "features.uiThread": {
+  "features.languageMenu": {
     "type": "dev.javai18n.site.Feature",
-    "title": "Updates run on the UI thread",
-    "text": "Swing components update on the Event Dispatch Thread and JavaFX controls on the Application Thread, whichever thread changed the locale."
+    "title": "A language menu",
+    "text": "<code dir=\"auto\">LocaleJMenuItem</code> shows a locale's name in the current language followed by its own name, such as “French [français]”, so a menu that switches languages reads correctly in every one of them."
+  },
+  "features.fxControls": {
+    "type": "dev.javai18n.site.Feature",
+    "title": "A Resourceful version of each JavaFX control",
+    "text": "<code dir=\"auto\">ResourcefulButton</code>, <code dir=\"auto\">ResourcefulTab</code>, <code dir=\"auto\">ResourcefulTableColumn</code> and the rest extend the standard controls, menu items, tabs, table columns and tooltips, and each takes its text, graphic, tooltip and accessible text from its resource. <code dir=\"auto\">LocalizableStage</code> and <code dir=\"auto\">LocalizablePopup</code> are the locale sources, and updates run on the JavaFX Application Thread, whichever thread changed the locale."
   },
   "features.fxml": {
     "type": "dev.javai18n.site.Feature",
@@ -122,7 +126,7 @@
   "demo.try": "Try the i18n-swing file explorer in your browser →",
   "demo.tryNote": " It starts in English, and you can switch languages from its Preferences menu while it runs.",
   "demo.text": "i18n-swing and i18n-fx each include a file explorer in their test sources. You can change its language from the Preferences menu while it runs, and every label, menu, column header and dialog comes from bundles. The Swing version can also change look and feel; the JavaFX version also opens an FXML form and a window that mixes Swing and JavaFX. To run either one, clone its repository and run:",
-  "install.text": "All three Java libraries are on Maven Central under <code dir=\"auto\">dev.javai18n</code>. The Swing and JavaFX libraries bring in i18n-core.",
+  "install.text": "All three Java libraries are on Maven Central under <code dir=\"auto\">dev.javai18n</code>. The Swing and JavaFX libraries bring in i18n-core, and i18n-core brings in Jackson 3 to read JSON bundles. To add it to an existing application one class at a time, see <a href=\"/libraries/core/#adopting-i18n-core-in-an-existing-application\">Adopting i18n-core in an existing application</a>.",
   "project.text": "All four libraries are open source under the <a href=\"https://www.apache.org/licenses/LICENSE-2.0\">Apache License 2.0</a>. Each repository keeps a changelog of every release and a security policy, and the Java libraries publish signed artifacts on Maven Central.",
   "project.columns": [
     "Library",

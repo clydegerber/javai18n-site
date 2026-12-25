@@ -2,7 +2,7 @@
   "title": "Javaのための動的な国際化",
   "description": "ロケールに依存する振る舞いを、後付けではなくJavaクラスの設計の一部に。Java・Swing・JavaFX・C++向けのライブラリで、バンドルはクラス階層に沿って継承されます。",
   "hero.title": "設計から考えるJavaの国際化",
-  "hero.tagline": "ほとんどのソフトウェアはまず1つの市場向けに書かれ、ほかの市場には後から対応させます。その対応作業は手戻りにほかなりません。\n\n何かをローカライズする前に、すでに動いているコードの中から、ロケールに依存するものをすべて見つけ出さなければなりません。テキストだけでなく、画像、アイコン、フォント、音声、書式もです。これは動いているコードを危険にさらし、作業が終わるまですべての市場を待たせます。しかも元の設計にはどのクラスがロケールに依存するかが書かれていないため、漏れなく行うのは困難です。ラベルは翻訳されても、そのニーモニックやアイコン、アクセシブル名は手つかずのまま残ります。クラスがロケールに依存する振る舞いを設計の中で宣言していれば、レビュー担当者やツールがそれを確認でき、リソースはクラスとともにあり、新しい言語に必要なのはコードの変更ではなく新しいリソースです。",
+  "hero.tagline": "ほとんどのソフトウェアはまず1つの市場向けに書かれ、ほかの市場には後から対応させます。その対応作業は手戻りにほかなりません。\n\n何かをローカライズする前に、すでに動いているコードの中から、ロケールに依存するものをすべて見つけ出さなければなりません。テキストだけでなく、画像、アイコン、フォント、音声、書式もです。これは動いているコードを危険にさらし、作業が終わるまですべての市場を待たせます。しかも元の設計にはどのクラスがロケールに依存するかが書かれていないため、漏れなく行うのは困難です。ラベルは翻訳されても、そのニーモニックやアイコン、アクセシブル名は手つかずのまま残ります。クラスがロケールに依存する振る舞いを設計の中で宣言していれば、レビュー担当者やツールがそれを確認でき、リソースはクラスとともにあり、新しい言語に必要なのはコードの変更ではなく新しいリソースです。\n\n<code>i18n-core</code>はこれを、どのクラスでも実装できる2つのインターフェース<code>Localizable</code>と<code>Resourceful</code>で実現し、UIには依存しません。<code>i18n-swing</code>と<code>i18n-fx</code>はその上にSwingとJavaFXのコンポーネントを構築し、<code>icui18n</code>は同じモデルをC++にもたらします。",
   "hero.start": "i18n-coreから始める",
   "hero.source": "GitHubのソースコード",
   "why.heading": "後付けではなく、設計に組み込む",
@@ -34,7 +34,6 @@
     }
   ],
   "libraries.heading": "ライブラリ",
-  "libraries.intro": "<code>i18n-core</code>はこれを、どのクラスでも実装できる2つのインターフェース<code>Localizable</code>と<code>Resourceful</code>で実現し、UIには依存しません。<code>i18n-swing</code>と<code>i18n-fx</code>はその上にSwingとJavaFXのコンポーネントを構築し、<code>icui18n</code>は同じモデルをC++にもたらします。",
   "features.heading": "ライブラリでできること",
   "features.localizable": {
     "type": "dev.javai18n.site.Feature",
@@ -60,21 +59,6 @@
     "type": "dev.javai18n.site.Feature",
     "title": "ローカライズされたログ",
     "text": "<code dir=\"auto\">LocalizableLogger</code>は、メッセージがバンドルのキーになっている<code dir=\"auto\">System.Logger</code>です。ロケールを変えるとログ出力の言語が変わります。自分のモジュールでサブクラスを作れば、独自のメッセージを記録できます。"
-  },
-  "features.typed": {
-    "type": "dev.javai18n.site.Feature",
-    "title": "JSONとXMLの型付きエントリ",
-    "text": "バンドルのエントリはオブジェクトにでき、たとえばボタンのテキスト、ニーモニック、アイコン、ツールチップをまとめて持てます。コード生成はなく、Javaクラスや<code dir=\"auto\">.properties</code>のバンドルもそのまま使えます。"
-  },
-  "features.perWindow": {
-    "type": "dev.javai18n.site.Feature",
-    "title": "ウィンドウごとのロケール",
-    "text": "ロケールはJVMではなく各<code dir=\"auto\">Localizable</code>オブジェクトが持つので、2つのウィンドウで同時に別の言語を表示できます。ライブラリが<code dir=\"auto\">Locale.setDefault()</code>を呼ぶことはありません。"
-  },
-  "features.uiThread": {
-    "type": "dev.javai18n.site.Feature",
-    "title": "更新はUIスレッドで実行される",
-    "text": "Swingコンポーネントはイベントディスパッチスレッドで、JavaFXコントロールはアプリケーションスレッドで更新されます。どのスレッドからロケールを変更しても同じです。"
   },
   "features.fxml": {
     "type": "dev.javai18n.site.Feature",

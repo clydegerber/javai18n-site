@@ -2,7 +2,7 @@
   "title": "Dynamische Internationalisierung für Java",
   "description": "Machen Sie locale-abhängiges Verhalten zum Teil des Entwurfs einer Java-Klasse, statt es nachzurüsten. Bibliotheken für Java, Swing, JavaFX und C++, mit Bundles, die der Klassenhierarchie folgen.",
   "hero.title": "Java-Internationalisierung by&nbsp;Design",
-  "hero.tagline": "Die meiste Software wird für einen Markt geschrieben und erst danach für andere angepasst, und diese Anpassung ist Nacharbeit.\n\nBevor sich irgendetwas lokalisieren lässt, muss alles, was von der Locale abhängt, in bereits funktionierendem Code gefunden werden: der Text, aber auch Bilder, Icons, Schriften, Klänge und Formate. Das gefährdet funktionierenden Code und hält jeden Markt zurück, bis die Arbeit erledigt ist. Und weil nichts im ursprünglichen Entwurf sagte, welche Klassen von der Locale abhängen, ist es schwer, gründlich zu sein: Ein Label wird übersetzt, sein Mnemonic, sein Icon oder sein barrierefreier Name aber nicht. Wenn eine Klasse in ihrem Entwurf erklärt, dass ihr Verhalten von der Locale abhängt, sehen Reviewer und Werkzeuge das, ihre Ressourcen bleiben bei der Klasse, und eine neue Sprache bedeutet neue Ressourcen statt Änderungen am Code.",
+  "hero.tagline": "Die meiste Software wird für einen Markt geschrieben und erst danach für andere angepasst, und diese Anpassung ist Nacharbeit.\n\nBevor sich irgendetwas lokalisieren lässt, muss alles, was von der Locale abhängt, in bereits funktionierendem Code gefunden werden: der Text, aber auch Bilder, Icons, Schriften, Klänge und Formate. Das gefährdet funktionierenden Code und hält jeden Markt zurück, bis die Arbeit erledigt ist. Und weil nichts im ursprünglichen Entwurf sagte, welche Klassen von der Locale abhängen, ist es schwer, gründlich zu sein: Ein Label wird übersetzt, sein Mnemonic, sein Icon oder sein barrierefreier Name aber nicht. Wenn eine Klasse in ihrem Entwurf erklärt, dass ihr Verhalten von der Locale abhängt, sehen Reviewer und Werkzeuge das, ihre Ressourcen bleiben bei der Klasse, und eine neue Sprache bedeutet neue Ressourcen statt Änderungen am Code.\n\n<code>i18n-core</code> setzt das mit zwei Interfaces um, <code>Localizable</code> und <code>Resourceful</code>, die jede Klasse implementieren kann, und hat keine UI-Abhängigkeit. <code>i18n-swing</code> und <code>i18n-fx</code> bauen darauf Swing- und JavaFX-Komponenten auf, und <code>icui18n</code> bringt dasselbe Modell nach C++.",
   "hero.start": "Mit i18n-core beginnen",
   "hero.source": "Quellcode auf GitHub",
   "why.heading": "Von Anfang an eingeplant, nicht nachgerüstet",
@@ -34,7 +34,6 @@
     }
   ],
   "libraries.heading": "Bibliotheken",
-  "libraries.intro": "<code>i18n-core</code> setzt das mit zwei Interfaces um, <code>Localizable</code> und <code>Resourceful</code>, die jede Klasse implementieren kann, und hat keine UI-Abhängigkeit. <code>i18n-swing</code> und <code>i18n-fx</code> bauen darauf Swing- und JavaFX-Komponenten auf, und <code>icui18n</code> bringt dasselbe Modell nach C++.",
   "features.heading": "Was die Bibliotheken tun",
   "features.localizable": {
     "type": "dev.javai18n.site.Feature",
@@ -60,21 +59,6 @@
     "type": "dev.javai18n.site.Feature",
     "title": "Lokalisiertes Logging",
     "text": "<code dir=\"auto\">LocalizableLogger</code> ist ein <code dir=\"auto\">System.Logger</code>, dessen Meldungen Bundle-Schlüssel sind. Ändert man sein Locale, ändert sich die Sprache der Log-Ausgabe. Leiten Sie in Ihrem eigenen Modul davon ab, um Ihre eigenen Meldungen zu loggen."
-  },
-  "features.typed": {
-    "type": "dev.javai18n.site.Feature",
-    "title": "Typisierte Einträge in JSON und XML",
-    "text": "Ein Bundle-Eintrag kann ein Objekt sein, etwa Text, Mnemonic, Icon und Tooltip eines Buttons zusammen. Es wird kein Code generiert, und Bundles als Java-Klassen und <code dir=\"auto\">.properties</code>-Dateien funktionieren weiterhin."
-  },
-  "features.perWindow": {
-    "type": "dev.javai18n.site.Feature",
-    "title": "Ein Locale pro Fenster",
-    "text": "Das Locale gehört zu jedem <code dir=\"auto\">Localizable</code>-Objekt, nicht zur JVM, deshalb können zwei Fenster gleichzeitig zwei Sprachen zeigen. Die Bibliotheken rufen nie <code dir=\"auto\">Locale.setDefault()</code> auf."
-  },
-  "features.uiThread": {
-    "type": "dev.javai18n.site.Feature",
-    "title": "Aktualisierungen laufen im UI-Thread",
-    "text": "Swing-Komponenten aktualisieren sich im Event Dispatch Thread, JavaFX-Controls im Application Thread, egal welcher Thread das Locale geändert hat."
   },
   "features.fxml": {
     "type": "dev.javai18n.site.Feature",

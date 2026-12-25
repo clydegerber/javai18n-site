@@ -2,7 +2,7 @@
   "title": "Java 的动态国际化",
   "description": "让依赖 locale 的行为成为 Java 类设计的一部分，而不是事后改造。适用于 Java、Swing、JavaFX 和 C++ 的库，资源包沿类层次结构继承。",
   "hero.title": "从设计出发的 Java 国际化",
-  "hero.tagline": "大多数软件先为一个市场编写，之后再适配其他市场，而这种适配就是返工。\n\n在本地化任何内容之前，必须先在已经能正常工作的代码中找出所有依赖 locale 的东西：不只是文本，还有图像、图标、字体、声音和格式。这会让正常工作的代码面临风险，并让每个市场都等到这项工作完成。而且由于原始设计中没有说明哪些类依赖 locale，很难做得彻底：标签翻译了，它的助记符、图标或无障碍名称却没有。当一个类在设计中声明其行为依赖 locale 时，评审者和工具都能看到这一点，它的资源随类而存，新增一种语言意味着新增资源，而不是修改代码。",
+  "hero.tagline": "大多数软件先为一个市场编写，之后再适配其他市场，而这种适配就是返工。\n\n在本地化任何内容之前，必须先在已经能正常工作的代码中找出所有依赖 locale 的东西：不只是文本，还有图像、图标、字体、声音和格式。这会让正常工作的代码面临风险，并让每个市场都等到这项工作完成。而且由于原始设计中没有说明哪些类依赖 locale，很难做得彻底：标签翻译了，它的助记符、图标或无障碍名称却没有。当一个类在设计中声明其行为依赖 locale 时，评审者和工具都能看到这一点，它的资源随类而存，新增一种语言意味着新增资源，而不是修改代码。\n\n<code>i18n-core</code> 通过两个任何类都可以实现的接口 <code>Localizable</code> 和 <code>Resourceful</code> 来实现这一点，并且不依赖任何 UI。<code>i18n-swing</code> 和 <code>i18n-fx</code> 在其上构建 Swing 和 JavaFX 组件，<code>icui18n</code> 则把同一模型带到 C++。",
   "hero.start": "从 i18n-core 开始",
   "hero.source": "GitHub 上的源代码",
   "why.heading": "从设计之初就内建，而非事后添加",
@@ -34,7 +34,6 @@
     }
   ],
   "libraries.heading": "库",
-  "libraries.intro": "<code>i18n-core</code> 通过两个任何类都可以实现的接口 <code>Localizable</code> 和 <code>Resourceful</code> 来实现这一点，并且不依赖任何 UI。<code>i18n-swing</code> 和 <code>i18n-fx</code> 在其上构建 Swing 和 JavaFX 组件，<code>icui18n</code> 则把同一模型带到 C++。",
   "features.heading": "这些库做什么",
   "features.localizable": {
     "type": "dev.javai18n.site.Feature",
@@ -60,21 +59,6 @@
     "type": "dev.javai18n.site.Feature",
     "title": "本地化日志",
     "text": "<code dir=\"auto\">LocalizableLogger</code> 是一个以资源包键作为消息的 <code dir=\"auto\">System.Logger</code>。修改它的 locale 就会改变日志输出的语言。在你自己的模块中继承它，即可记录你自己的消息。"
-  },
-  "features.typed": {
-    "type": "dev.javai18n.site.Feature",
-    "title": "JSON 和 XML 中的类型化条目",
-    "text": "资源包条目可以是一个对象，例如把按钮的文本、助记符、图标和工具提示放在一起。不生成任何代码，Java 类资源包和 <code dir=\"auto\">.properties</code> 资源包也照常可用。"
-  },
-  "features.perWindow": {
-    "type": "dev.javai18n.site.Feature",
-    "title": "每个窗口一个 locale",
-    "text": "locale 属于每个 <code dir=\"auto\">Localizable</code> 对象，而不属于 JVM，因此两个窗口可以同时显示两种语言。这些库从不调用 <code dir=\"auto\">Locale.setDefault()</code>。"
-  },
-  "features.uiThread": {
-    "type": "dev.javai18n.site.Feature",
-    "title": "更新在 UI 线程上执行",
-    "text": "Swing 组件在事件分派线程上更新，JavaFX 控件在应用程序线程上更新，无论 locale 是在哪个线程上修改的。"
   },
   "features.fxml": {
     "type": "dev.javai18n.site.Feature",

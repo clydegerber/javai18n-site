@@ -48,6 +48,7 @@
             <item>bundleFormats.1</item>
             <item>bundleFormats.2</item>
             <item>bundleFormats.3</item>
+            <item>bundleFormats.4</item>
             <item>typedEntries.heading</item>
             <item>typedEntries.1</item>
             <item>typedEntries.2</item>
@@ -56,6 +57,16 @@
             <item>typedEntries.5</item>
             <item>typedEntries.6</item>
             <item>typedEntries.7</item>
+            <item>adopting.heading</item>
+            <item>adopting.1</item>
+            <item>existingBundles.heading</item>
+            <item>existingBundles.1</item>
+            <item>startWithOneClass.heading</item>
+            <item>startWithOneClass.1</item>
+            <item>libraryDependence.heading</item>
+            <item>libraryDependence.1</item>
+            <item>threadsAndCaching.heading</item>
+            <item>threadsAndCaching.1</item>
             <item>quickStart.heading</item>
             <item>quickStart.1</item>
             <item>quickStart.2</item>
@@ -169,6 +180,7 @@ log.log(System.Logger.Level.INFO, "file.opened", path);
 | 3 | XML | `InvoiceBundle.xml` |
 | 4 | Properties | `InvoiceBundle.properties` |]]></entry>
     <entry key='bundleFormats.3'>The search is the same on the class path and on the module path.</entry>
+    <entry key='bundleFormats.4'>JSON bundles are read with Jackson 3 (`jackson-databind`), which `i18n-core` brings in as a dependency; XML bundles use the JDK's own `java.xml`. Jackson 3's packages start with `tools.jackson`, so it can sit beside Jackson 2 in the same application. The two versions share the `jackson-annotations` artifact, though, so if your build pins Jackson 2's version, make sure it doesn't hold `jackson-annotations` below the version Jackson 3 needs.</entry>
     <entry key='typedEntries.heading'>### Typed entries</entry>
     <entry key='typedEntries.1'>A JSON or XML entry can be a typed object rather than a string. Its `type` names a class that implements `AttributeCollection`: an ordinary class with a public no-argument constructor and a `setAttribute(String, Object)` method, which the deserializer calls once for each attribute. Nothing is generated at build time. For example, a report's paper size differs by locale:</entry>
     <entry key='typedEntries.2'><![CDATA[```java
@@ -220,6 +232,16 @@ PaperSize paper = (PaperSize) report.getResourceBundle().getObject("paper");
     }
 }
 ```]]></entry>
+    <entry key='adopting.heading'>## Adopting i18n-core in an existing application</entry>
+    <entry key='adopting.1'>You don't have to convert an application all at once. The library can be adopted one class at a time, and a class depends on it only through two small interfaces.</entry>
+    <entry key='existingBundles.heading'>### Existing bundles keep working</entry>
+    <entry key='existingBundles.1'>Adding the dependency doesn't break code that already calls `ResourceBundle.getBundle`. On the class path, i18n-core installs its own lookup for every bundle name. For `getBundle("messages")` it tries `messagesBundle`, then `messages`, so the application's Java class and `.properties` bundles load as before, and the same call can now also find JSON and XML bundles. The one thing to avoid is having both a `messages` and a `messagesBundle` bundle, because the second one would win.</entry>
+    <entry key='startWithOneClass.heading'>### Start with one class</entry>
+    <entry key='startWithOneClass.1'>Pick one locale-sensitive class, such as a window or a report, and make it `Localizable`. A class that implements the interface itself can return the bundle the application already uses, so no keys have to move yet. When you want a bundle for each class and bundle inheritance, have the class extend `LocalizableImpl` or embed a `LocalizationDelegate`, and move its keys into a bundle named after it. In Swing and JavaFX, components can then change one at a time, for example a `JButton` to a `ResourcefulJButton`, which is a subclass and fits in the same layout.</entry>
+    <entry key='libraryDependence.heading'>### How much of your code depends on the library</entry>
+    <entry key='libraryDependence.1'>`Localizable` has six methods and `Resourceful` has two. `LocalizableImpl` and `LocalizationDelegate` implement them for you, but they're conveniences, not requirements. Code that reads resources calls `getResourceBundle()` and gets an ordinary `java.util.ResourceBundle`, so lookups use the JDK's own API. Java class and `.properties` bundles remain standard bundles that work without the library; JSON and XML bundles, and typed entries, need it to load.</entry>
+    <entry key='threadsAndCaching.heading'>### Threads, caching and component lifetime</entry>
+    <entry key='threadsAndCaching.1'>`LocalizationDelegate` is thread-safe. Each object builds its bundle chain the first time it's asked for it and keeps it until its locale changes. Each level of the chain is loaded through `ResourceBundle.getBundle`, so the JDK's bundle cache shares loaded bundles among all objects, and each object adds only a short chain of small wrappers. `setBundleLocale()` notifies listeners on the calling thread, after releasing its lock; i18n-swing and i18n-fx move component updates to the UI thread. A listener stays registered until it's removed, so components discarded while their source lives on should be disposed: see "Discarding components" on the [i18n-swing](/libraries/swing/#discarding-components) and [i18n-fx](/libraries/fx/#discarding-components) pages.</entry>
     <entry key='quickStart.heading'>## Quick start</entry>
     <entry key='quickStart.1'><![CDATA[<Tabs>
 <TabItem label="Class path">

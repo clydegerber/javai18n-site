@@ -2,7 +2,7 @@
   "title": "Java를 위한 동적 국제화",
   "description": "로케일에 따라 달라지는 동작을 나중에 덧붙이지 말고 Java 클래스 설계의 일부로 만드세요. Java, Swing, JavaFX, C++용 라이브러리이며, 번들은 클래스 계층을 따릅니다.",
   "hero.title": "설계로 완성하는 Java 국제화",
-  "hero.tagline": "대부분의 소프트웨어는 한 시장을 위해 작성된 뒤 나중에 다른 시장에 맞게 고쳐지며, 그 작업은 재작업입니다.\n\n무엇이든 지역화하려면 먼저 이미 동작하는 코드에서 로케일에 따라 달라지는 모든 것을 찾아내야 합니다. 텍스트뿐 아니라 이미지, 아이콘, 글꼴, 소리, 형식도 마찬가지입니다. 이는 동작하는 코드를 위험에 빠뜨리고, 작업이 끝날 때까지 모든 시장을 기다리게 합니다. 게다가 원래 설계에는 어떤 클래스가 로케일에 의존하는지 나와 있지 않으므로 빠짐없이 하기가 어렵습니다. 레이블은 번역되어도 니모닉, 아이콘, 접근성 이름은 그대로 남곤 합니다. 클래스가 설계에서 자신의 동작이 로케일에 의존한다고 선언하면 리뷰어와 도구가 이를 볼 수 있고, 리소스는 클래스와 함께 있으며, 새 언어에는 코드 변경이 아니라 새 리소스가 필요할 뿐입니다.",
+  "hero.tagline": "대부분의 소프트웨어는 한 시장을 위해 작성된 뒤 나중에 다른 시장에 맞게 고쳐지며, 그 작업은 재작업입니다.\n\n무엇이든 지역화하려면 먼저 이미 동작하는 코드에서 로케일에 따라 달라지는 모든 것을 찾아내야 합니다. 텍스트뿐 아니라 이미지, 아이콘, 글꼴, 소리, 형식도 마찬가지입니다. 이는 동작하는 코드를 위험에 빠뜨리고, 작업이 끝날 때까지 모든 시장을 기다리게 합니다. 게다가 원래 설계에는 어떤 클래스가 로케일에 의존하는지 나와 있지 않으므로 빠짐없이 하기가 어렵습니다. 레이블은 번역되어도 니모닉, 아이콘, 접근성 이름은 그대로 남곤 합니다. 클래스가 설계에서 자신의 동작이 로케일에 의존한다고 선언하면 리뷰어와 도구가 이를 볼 수 있고, 리소스는 클래스와 함께 있으며, 새 언어에는 코드 변경이 아니라 새 리소스가 필요할 뿐입니다.\n\n<code>i18n-core</code>는 이를 어떤 클래스든 구현할 수 있는 두 인터페이스 <code>Localizable</code>과 <code>Resourceful</code>로 담아내며, UI에 의존하지 않습니다. <code>i18n-swing</code>과 <code>i18n-fx</code>는 그 위에 Swing과 JavaFX 컴포넌트를 만들고, <code>icui18n</code>은 같은 모델을 C++로 가져옵니다.",
   "hero.start": "i18n-core부터 시작하기",
   "hero.source": "GitHub 소스 코드",
   "why.heading": "나중에 덧붙이지 않고, 처음부터 설계에",
@@ -34,7 +34,6 @@
     }
   ],
   "libraries.heading": "라이브러리",
-  "libraries.intro": "<code>i18n-core</code>는 이를 어떤 클래스든 구현할 수 있는 두 인터페이스 <code>Localizable</code>과 <code>Resourceful</code>로 담아내며, UI에 의존하지 않습니다. <code>i18n-swing</code>과 <code>i18n-fx</code>는 그 위에 Swing과 JavaFX 컴포넌트를 만들고, <code>icui18n</code>은 같은 모델을 C++로 가져옵니다.",
   "features.heading": "라이브러리가 하는 일",
   "features.localizable": {
     "type": "dev.javai18n.site.Feature",
@@ -60,21 +59,6 @@
     "type": "dev.javai18n.site.Feature",
     "title": "지역화된 로깅",
     "text": "<code dir=\"auto\">LocalizableLogger</code>는 메시지가 번들 키인 <code dir=\"auto\">System.Logger</code>입니다. 로케일을 바꾸면 로그 출력의 언어가 바뀝니다. 자신의 모듈에서 하위 클래스를 만들면 자신만의 메시지를 기록할 수 있습니다."
-  },
-  "features.typed": {
-    "type": "dev.javai18n.site.Feature",
-    "title": "JSON과 XML의 타입이 있는 항목",
-    "text": "번들 항목은 객체일 수 있습니다. 예를 들어 버튼의 텍스트, 니모닉, 아이콘, 툴팁을 하나로 묶을 수 있습니다. 생성되는 코드는 없으며, Java 클래스 번들과 <code dir=\"auto\">.properties</code> 번들도 그대로 동작합니다."
-  },
-  "features.perWindow": {
-    "type": "dev.javai18n.site.Feature",
-    "title": "창마다 다른 로케일",
-    "text": "로케일은 JVM이 아니라 각 <code dir=\"auto\">Localizable</code> 객체에 속하므로, 두 창이 동시에 서로 다른 언어를 보여 줄 수 있습니다. 라이브러리는 <code dir=\"auto\">Locale.setDefault()</code>를 호출하지 않습니다."
-  },
-  "features.uiThread": {
-    "type": "dev.javai18n.site.Feature",
-    "title": "업데이트는 UI 스레드에서 실행됩니다",
-    "text": "Swing 컴포넌트는 이벤트 디스패치 스레드에서, JavaFX 컨트롤은 애플리케이션 스레드에서 업데이트됩니다. 어느 스레드에서 로케일을 바꾸든 마찬가지입니다."
   },
   "features.fxml": {
     "type": "dev.javai18n.site.Feature",

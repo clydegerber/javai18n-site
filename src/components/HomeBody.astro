@@ -25,9 +25,9 @@ const LIBRARIES = [
 	{ id: 'icui18n', name: 'icui18n', requires: facts.icui18n.summary ?? facts.icui18n.requires },
 ];
 const FEATURES = [
-	{ library: 'core', cards: ['localizable', 'inheritance', 'modules', 'events', 'logging', 'typed'] },
-	{ library: 'swing', cards: ['perWindow', 'uiThread'] },
-	{ library: 'fx', cards: ['fxml', 'mixed'] },
+	{ library: 'core', cards: ['localizable', 'inheritance', 'modules', 'events', 'logging', 'formats'] },
+	{ library: 'swing', cards: ['swingComponents', 'languageMenu'] },
+	{ library: 'fx', cards: ['fxControls', 'fxml', 'mixed'] },
 ];
 const demoCommands = `# i18n-swing
 mvn test-compile exec:java -Dexec.classpathScope=test \\
@@ -71,7 +71,6 @@ const projectHeading = heading(t['project.heading']);
 </div>
 
 <BundleHeading level={2} id={librariesHeading.id} html={librariesHeading.html} />
-<p set:html={t['libraries.intro']} />
 <ul class="library-list">
 	{LIBRARIES.map(({ id, name, requires }) => (
 		<li><a href={`${prefix}/libraries/${id}/`}>{name}</a><span set:html={t[`libraries.${id}`]} /><span class="req">{requires}</span></li>
