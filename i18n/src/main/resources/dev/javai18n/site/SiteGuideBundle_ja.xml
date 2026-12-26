@@ -97,8 +97,8 @@ for (Localizable part : parts.values()) {
     }
 }
 ```]]></entry>
-    <entry key='theGenerator.3'>最初の行が重要です。`ResourceBundle`は基底バンドルにフォールバックする前に、JVMのデフォルトロケールを試します。ある言語のバンドルが欠けていると、英語ではなく、ビルドを実行したマシンの言語になってしまいます。デフォルトを`Locale.ROOT`にすれば、どのマシンでも出力が同じになります。このフォールバックについては[i18n-coreのページ](/ja/libraries/core/)で詳しく説明しています。</entry>
-    <entry key='theGenerator.4'>2行目は型付きエントリのためです。安全のため、`i18n-core`は、それを使うバンドルが読み込まれる前に登録されたパッケージのクラスしか生成しません。</entry>
+    <entry key='theGenerator.3'>プログラムはまず、JVMのデフォルトロケールを`Locale.ROOT`に設定します。`ResourceBundle`は基底バンドルにフォールバックする前に、JVMのデフォルトロケールを試します。ある言語のバンドルが欠けていると、英語ではなく、ビルドを実行したマシンの言語になってしまいます。デフォルトを`Locale.ROOT`にすれば、どのマシンでも出力が同じになります。このフォールバックについては[i18n-coreのページ](/ja/libraries/core/)で詳しく説明しています。</entry>
+    <entry key='theGenerator.4'>`registerAttributeCollectionPackage`の呼び出しは型付きエントリのためです。安全のため、`i18n-core`は、それを使うバンドルが読み込まれる前に登録されたパッケージのクラスしか生成しません。</entry>
     <entry key='theGenerator.5'>プログラムはクラスパス上で動き、依存関係は`i18n-core`だけです。登録するものはありません。`i18n-core`は`META-INF/services`を通して、標準の`ResourceBundle`の検索にJSONとXMLのサポートを加えます。</entry>
     <entry key='howTheSiteReads.heading'>## サイトがテキストを読み込む方法</entry>
     <entry key='howTheSiteReads.1'>[JSONファイル](https://github.com/clydegerber/javai18n-site/blob/main/src/generated/site-text.json)には言語ごとに1つのエントリーがあり、その中にサイトの部分ごとのエントリーがあります。</entry>

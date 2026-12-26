@@ -97,8 +97,8 @@ for (Localizable part : parts.values()) {
     }
 }
 ```]]></entry>
-    <entry key='theGenerator.3'>Die erste Zeile ist wichtig. Bevor `ResourceBundle` auf das Basis-Bundle zurückfällt, versucht es die Standard-Locale der JVM. Fehlte einer Sprache ein Bundle, bekäme sie sonst die Sprache des Rechners, auf dem der Build lief, statt Englisch. Mit `Locale.ROOT` als Standard ist die Ausgabe auf jedem Rechner gleich. Die [i18n-core-Seite](/de/libraries/core/) beschreibt diesen Fallback ausführlicher.</entry>
-    <entry key='theGenerator.4'>Die zweite Zeile gilt den typisierten Einträgen. Zur Sicherheit erzeugt `i18n-core` nur Klassen aus Paketen, die registriert wurden, bevor ein Bundle geladen wird, das sie verwendet.</entry>
+    <entry key='theGenerator.3'>Das Programm setzt zuerst die Standard-Locale der JVM auf `Locale.ROOT`. Bevor `ResourceBundle` auf das Basis-Bundle zurückfällt, versucht es die Standard-Locale der JVM. Fehlte einer Sprache ein Bundle, bekäme sie sonst die Sprache des Rechners, auf dem der Build lief, statt Englisch. Mit `Locale.ROOT` als Standard ist die Ausgabe auf jedem Rechner gleich. Die [i18n-core-Seite](/de/libraries/core/) beschreibt diesen Fallback ausführlicher.</entry>
+    <entry key='theGenerator.4'>Der Aufruf von `registerAttributeCollectionPackage` gilt den typisierten Einträgen. Zur Sicherheit erzeugt `i18n-core` nur Klassen aus Paketen, die registriert wurden, bevor ein Bundle geladen wird, das sie verwendet.</entry>
     <entry key='theGenerator.5'>Das Programm läuft auf dem Classpath, mit `i18n-core` als einziger Abhängigkeit. Registriert werden muss nichts: `i18n-core` ergänzt die Standardsuche von `ResourceBundle` über `META-INF/services` um JSON und XML.</entry>
     <entry key='howTheSiteReads.heading'>## Wie die Website die Texte liest</entry>
     <entry key='howTheSiteReads.1'>Die [JSON-Datei](https://github.com/clydegerber/javai18n-site/blob/main/src/generated/site-text.json) hat einen Eintrag pro Sprache und darin einen Eintrag pro Teil der Website:</entry>

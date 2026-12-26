@@ -97,8 +97,8 @@ for (Localizable part : parts.values()) {
     }
 }
 ```]]></entry>
-    <entry key='theGenerator.3'>La prima riga è importante. Prima di ripiegare sul bundle di base, `ResourceBundle` prova il locale predefinito della JVM. Se a una lingua mancasse un bundle, otterrebbe la lingua della macchina su cui è girata la build invece dell'inglese. Impostare `Locale.ROOT` come predefinito rende l'output uguale su ogni macchina. La [pagina di i18n-core](/it/libraries/core/) descrive questo ripiego più in dettaglio.</entry>
-    <entry key='theGenerator.4'>La seconda riga serve alle voci tipizzate. Per sicurezza, `i18n-core` costruisce solo classi di package registrati prima che venga caricato un bundle che le usa.</entry>
+    <entry key='theGenerator.3'>Il programma inizia impostando il locale predefinito della JVM su `Locale.ROOT`. Prima di ripiegare sul bundle di base, `ResourceBundle` prova il locale predefinito della JVM. Se a una lingua mancasse un bundle, otterrebbe la lingua della macchina su cui è girata la build invece dell'inglese. Impostare `Locale.ROOT` come predefinito rende l'output uguale su ogni macchina. La [pagina di i18n-core](/it/libraries/core/) descrive questo ripiego più in dettaglio.</entry>
+    <entry key='theGenerator.4'>La chiamata a `registerAttributeCollectionPackage` serve alle voci tipizzate. Per sicurezza, `i18n-core` costruisce solo classi di package registrati prima che venga caricato un bundle che le usa.</entry>
     <entry key='theGenerator.5'>Il programma gira sul classpath, con `i18n-core` come unica dipendenza. Non c'è nulla da registrare: `i18n-core` aggiunge il supporto per JSON e XML alla ricerca standard di `ResourceBundle` tramite `META-INF/services`.</entry>
     <entry key='howTheSiteReads.heading'>## Come il sito legge i testi</entry>
     <entry key='howTheSiteReads.1'>Il [file JSON](https://github.com/clydegerber/javai18n-site/blob/main/src/generated/site-text.json) ha una voce per ogni lingua e, in ciascuna, una voce per ogni parte del sito:</entry>

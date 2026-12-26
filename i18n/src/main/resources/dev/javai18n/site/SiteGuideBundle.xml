@@ -190,8 +190,8 @@ for (Localizable part : parts.values()) {
     }
 }
 ```]]></entry>
-    <entry key='theGenerator.3'>The first line matters. Before `ResourceBundle` falls back to the base bundle, it tries the JVM's default locale. If a language were missing a bundle, it would otherwise get the language of whatever machine ran the build, rather than English. Setting the default to `Locale.ROOT` makes the output the same on every machine. The [i18n-core page](/libraries/core/) describes this fallback in more detail.</entry>
-    <entry key='theGenerator.4'>The second line is for the typed entries. As a safeguard, `i18n-core` only constructs classes from packages that were registered before a bundle using them is loaded.</entry>
+    <entry key='theGenerator.3'>The program starts by setting the JVM's default locale to `Locale.ROOT`. Before `ResourceBundle` falls back to the base bundle, it tries the default locale, so a language that was missing a bundle would otherwise get the language of whatever machine ran the build, rather than English. With the default set to `Locale.ROOT`, the output is the same on every machine. The [i18n-core page](/libraries/core/) describes this fallback in more detail.</entry>
+    <entry key='theGenerator.4'>The call to `registerAttributeCollectionPackage` is for the typed entries. As a safeguard, `i18n-core` only constructs classes from packages that were registered before a bundle using them is loaded.</entry>
     <entry key='theGenerator.5'>The program runs on the class path, with `i18n-core` as its only dependency. Nothing has to be registered: `i18n-core` adds JSON and XML support to the standard `ResourceBundle` lookup through `META-INF/services`.</entry>
     <entry key='howTheSiteReads.heading'>## How the site reads the text</entry>
     <entry key='howTheSiteReads.1'>The [JSON file](https://github.com/clydegerber/javai18n-site/blob/main/src/generated/site-text.json) has one entry for each language, and in each one an entry for each part of the site:</entry>

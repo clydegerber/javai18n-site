@@ -97,8 +97,8 @@ for (Localizable part : parts.values()) {
     }
 }
 ```]]></entry>
-    <entry key='theGenerator.3'>La primera línea importa. Antes de recurrir al bundle base, `ResourceBundle` prueba la configuración regional predeterminada de la JVM. Si a un idioma le faltara un bundle, obtendría el idioma de la máquina que ejecutó la compilación en lugar del inglés. Establecer `Locale.ROOT` como predeterminada hace que el resultado sea el mismo en todas las máquinas. La [página de i18n-core](/es/libraries/core/) describe este respaldo con más detalle.</entry>
-    <entry key='theGenerator.4'>La segunda línea es para las entradas tipadas. Como precaución, `i18n-core` solo construye clases de paquetes registrados antes de cargar un bundle que las use.</entry>
+    <entry key='theGenerator.3'>El programa empieza estableciendo `Locale.ROOT` como configuración regional predeterminada de la JVM. Antes de recurrir al bundle base, `ResourceBundle` prueba la configuración regional predeterminada de la JVM. Si a un idioma le faltara un bundle, obtendría el idioma de la máquina que ejecutó la compilación en lugar del inglés. Establecer `Locale.ROOT` como predeterminada hace que el resultado sea el mismo en todas las máquinas. La [página de i18n-core](/es/libraries/core/) describe este respaldo con más detalle.</entry>
+    <entry key='theGenerator.4'>La llamada a `registerAttributeCollectionPackage` es para las entradas tipadas. Como precaución, `i18n-core` solo construye clases de paquetes registrados antes de cargar un bundle que las use.</entry>
     <entry key='theGenerator.5'>El programa se ejecuta en el classpath, con `i18n-core` como única dependencia. No hay que registrar nada: `i18n-core` añade compatibilidad con JSON y XML a la búsqueda estándar de `ResourceBundle` mediante `META-INF/services`.</entry>
     <entry key='howTheSiteReads.heading'>## Cómo lee el sitio los textos</entry>
     <entry key='howTheSiteReads.1'>El [archivo JSON](https://github.com/clydegerber/javai18n-site/blob/main/src/generated/site-text.json) tiene una entrada por idioma y, en cada una, una entrada por parte del sitio:</entry>

@@ -92,8 +92,8 @@ for (Localizable part : parts.values()) {
     }
 }
 ```]]></entry>
-    <entry key='theGenerator.3'>La première ligne compte. Avant de se replier sur le bundle de base, `ResourceBundle` essaie la locale par défaut de la JVM. S'il manquait un bundle à une langue, celle-ci obtiendrait sinon la langue de la machine qui a lancé la construction, au lieu de l'anglais. Régler la locale par défaut sur `Locale.ROOT` rend le résultat identique sur toutes les machines. La [page i18n-core](/fr/libraries/core/) décrit ce repli plus en détail.</entry>
-    <entry key='theGenerator.4'>La deuxième ligne concerne les entrées typées. Par précaution, `i18n-core` ne construit que des classes de paquetages enregistrés avant le chargement d'un bundle qui les utilise.</entry>
+    <entry key='theGenerator.3'>Le programme commence par régler la locale par défaut de la JVM sur `Locale.ROOT`. Avant de se replier sur le bundle de base, `ResourceBundle` essaie la locale par défaut de la JVM. S'il manquait un bundle à une langue, celle-ci obtiendrait sinon la langue de la machine qui a lancé la construction, au lieu de l'anglais. Régler la locale par défaut sur `Locale.ROOT` rend le résultat identique sur toutes les machines. La [page i18n-core](/fr/libraries/core/) décrit ce repli plus en détail.</entry>
+    <entry key='theGenerator.4'>L'appel à `registerAttributeCollectionPackage` concerne les entrées typées. Par précaution, `i18n-core` ne construit que des classes de paquetages enregistrés avant le chargement d'un bundle qui les utilise.</entry>
     <entry key='theGenerator.5'>Le programme tourne sur le classpath, avec `i18n-core` pour seule dépendance. Rien n'est à enregistrer : `i18n-core` ajoute la prise en charge de JSON et de XML à la recherche standard de `ResourceBundle` au moyen de `META-INF/services`.</entry>
     <entry key='howTheSiteReads.heading'>## Comment le site lit les textes</entry>
     <entry key='howTheSiteReads.1'>Le [fichier JSON](https://github.com/clydegerber/javai18n-site/blob/main/src/generated/site-text.json) contient une entrée par langue, et dans chacune une entrée par partie du site :</entry>

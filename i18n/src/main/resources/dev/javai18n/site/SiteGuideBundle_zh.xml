@@ -97,8 +97,8 @@ for (Localizable part : parts.values()) {
     }
 }
 ```]]></entry>
-    <entry key='theGenerator.3'>第一行很重要。`ResourceBundle` 在回退到基础资源包之前，会先尝试 JVM 的默认区域设置。如果某种语言缺少资源包，它得到的将是运行构建的机器的语言，而不是英文。将默认值设为 `Locale.ROOT`，可以让输出在每台机器上都相同。[i18n-core 页面](/zh/libraries/core/)更详细地介绍了这种回退。</entry>
-    <entry key='theGenerator.4'>第二行是为类型化条目准备的。出于安全考虑，`i18n-core` 只会构造在使用它们的资源包加载之前已注册的包中的类。</entry>
+    <entry key='theGenerator.3'>程序首先将 JVM 的默认区域设置设为 `Locale.ROOT`。`ResourceBundle` 在回退到基础资源包之前，会先尝试 JVM 的默认区域设置。如果某种语言缺少资源包，它得到的将是运行构建的机器的语言，而不是英文。将默认值设为 `Locale.ROOT`，可以让输出在每台机器上都相同。[i18n-core 页面](/zh/libraries/core/)更详细地介绍了这种回退。</entry>
+    <entry key='theGenerator.4'>调用 `registerAttributeCollectionPackage` 是为类型化条目准备的。出于安全考虑，`i18n-core` 只会构造在使用它们的资源包加载之前已注册的包中的类。</entry>
     <entry key='theGenerator.5'>该程序在类路径上运行，唯一的依赖是 `i18n-core`。无需注册任何东西：`i18n-core` 通过 `META-INF/services` 为标准的 `ResourceBundle` 查找加入了 JSON 和 XML 支持。</entry>
     <entry key='howTheSiteReads.heading'>## 网站如何读取文本</entry>
     <entry key='howTheSiteReads.1'>[JSON 文件](https://github.com/clydegerber/javai18n-site/blob/main/src/generated/site-text.json)中每种语言有一个条目，每个条目中网站的每个部分又各有一个条目：</entry>
