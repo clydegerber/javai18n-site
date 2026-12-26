@@ -11,7 +11,7 @@
   },
   "fx": {
     "type": "dev.javai18n.site.Library",
-    "version": "1.2.3",
+    "version": "1.2.4",
     "requires": "Java 25+"
   },
   "icui18n": {
