@@ -6,7 +6,7 @@
   },
   "swing": {
     "type": "dev.javai18n.site.Library",
-    "version": "1.2.10",
+    "version": "1.2.11",
     "requires": "Java 17+"
   },
   "fx": {

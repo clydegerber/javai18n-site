@@ -139,7 +139,7 @@
       "languageName" : "English",
       "siteName" : "javai18n",
       "swing" : {
-        "version" : "1.2.10",
+        "version" : "1.2.11",
         "requires" : "Java 17+"
       }
     },
@@ -851,7 +851,7 @@
       "languageName" : "Français",
       "siteName" : "javai18n",
       "swing" : {
-        "version" : "1.2.10",
+        "version" : "1.2.11",
         "requires" : "Java 17+"
       }
     },
@@ -1563,7 +1563,7 @@
       "languageName" : "Deutsch",
       "siteName" : "javai18n",
       "swing" : {
-        "version" : "1.2.10",
+        "version" : "1.2.11",
         "requires" : "Java 17+"
       }
     },
@@ -2275,7 +2275,7 @@
       "languageName" : "Español",
       "siteName" : "javai18n",
       "swing" : {
-        "version" : "1.2.10",
+        "version" : "1.2.11",
         "requires" : "Java 17+"
       }
     },
@@ -2987,7 +2987,7 @@
       "languageName" : "Italiano",
       "siteName" : "javai18n",
       "swing" : {
-        "version" : "1.2.10",
+        "version" : "1.2.11",
         "requires" : "Java 17+"
       }
     },
@@ -3699,7 +3699,7 @@
       "languageName" : "日本語",
       "siteName" : "javai18n",
       "swing" : {
-        "version" : "1.2.10",
+        "version" : "1.2.11",
         "requires" : "Java 17+"
       }
     },
@@ -4411,7 +4411,7 @@
       "languageName" : "한국어",
       "siteName" : "javai18n",
       "swing" : {
-        "version" : "1.2.10",
+        "version" : "1.2.11",
         "requires" : "Java 17+"
       }
     },
@@ -5123,7 +5123,7 @@
       "languageName" : "中文",
       "siteName" : "javai18n",
       "swing" : {
-        "version" : "1.2.10",
+        "version" : "1.2.11",
         "requires" : "Java 17+"
       }
     },

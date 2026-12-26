@@ -1,17 +1,18 @@
 <h1>i18n-swing</h1>
 <p>Swing bindings for the <a href="https://github.com/clydegerber/i18n-core">i18n-core</a> internationalization framework.</p>
 <p>This library provides locale-aware Swing components that automatically update their text, icons, fonts, mnemonics, tooltips, and accessibility attributes when the application locale changes.</p>
+<p>Documentation, guides and the API reference are at <a href="https://javai18n.dev/libraries/swing/">javai18n.dev</a>.</p>
 <h2>Requirements</h2>
 <ul>
 <li>Java 17 or later</li>
-<li><a href="https://github.com/clydegerber/i18n-core">i18n-core</a> 1.5.0 or later (pulled in transitively)</li>
+<li><a href="https://github.com/clydegerber/i18n-core">i18n-core</a> 1.5.1 or later (pulled in transitively)</li>
 </ul>
 <h2>Installation</h2>
 <h3>Maven</h3>
 <pre><code class="language-xml">&lt;dependency&gt;
     &lt;groupId&gt;dev.javai18n&lt;/groupId&gt;
     &lt;artifactId&gt;i18n-swing&lt;/artifactId&gt;
-    &lt;version&gt;1.2.10&lt;/version&gt;
+    &lt;version&gt;1.2.11&lt;/version&gt;
 &lt;/dependency&gt;
 </code></pre>
 <h3>Module Declaration</h3>
@@ -219,17 +220,18 @@ ResourcefulJButton okButton = ResourcefulJButton.create(okResource);
 </code></pre>
 <p>The button displays the correct text, mnemonic, and other properties for the current locale. When <code>myFrame.setBundleLocale(locale)</code> is called, every attached Resourceful component updates itself on the Event Dispatch Thread.</p>
 <h2>Sample Application</h2>
-<p>A complete file explorer example is provided in the test sources to demonstrate the library end to end.</p>
+<p>A complete file explorer example is provided in the test sources to demonstrate the library end to end. You can <a href="https://javai18n.dev/demo/">try it in your browser</a> without installing anything.</p>
 <p><strong>Main class:</strong> <code>dev.javai18n.swing.test.TestSwingApp</code> <strong>Frame class:</strong> <code>dev.javai18n.swing.test.AppFrame</code></p>
 <p>Launch it from an IDE or via Maven:</p>
 <pre><code class="language-bash">mvn test-compile exec:java -Dexec.classpathScope=test \
     -Dexec.mainClass=dev.javai18n.swing.test.TestSwingApp
 </code></pre>
+<p>To package it as a macOS app, run <code>mvn -Pjpackage package</code>. The app, File Explorer Swing, is written to <code>target/dist/</code>.</p>
 <p>The application starts with the system Look and Feel and opens at the user's home directory.</p>
 <h3>What it demonstrates</h3>
 <ul>
 <li><strong>Locale switching</strong> — Preferences &gt; Locale menu lists the locales supported by the application logger by default, or all JVM locales when &quot;All JVM Locales&quot; is selected. Choosing a locale updates every label, tooltip, column header, button text, and dialog message simultaneously on the EDT.</li>
-<li><strong>Look and Feel switching</strong> — Preferences &gt; Look and Feel menu lists all installed Look and Feels; selecting one applies it immediately without restarting.</li>
+<li><strong>Look and Feel switching</strong> — Preferences &gt; Look and Feel menu lists the installed Look and Feels that work on the current platform; selecting one applies it immediately without restarting.</li>
 <li><strong>File system navigation</strong> — a directory tree (<code>ResourcefulJTree</code>) on the left and a file table (<code>ResourcefulJTable</code>) on the right, connected by Back, Forward, Up, and Home toolbar buttons (<code>ResourcefulJButton</code>) and a path text field (<code>ResourcefulJTextField</code>).</li>
 <li><strong>Sortable file table</strong> — sort by name, size, or date via View &gt; Sort By radio menu items (<code>ResourcefulJRadioButtonMenuItem</code>); show or hide hidden files and file extensions via View check box menu items (<code>ResourcefulJCheckBoxMenuItem</code>).</li>
 <li><strong>List and detail views</strong> — toggle buttons (<code>ResourcefulJToggleButton</code>) switch between a table view and a list view (<code>ResourcefulJList</code>).</li>
