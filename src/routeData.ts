@@ -39,6 +39,12 @@ const LIBRARIES: Record<string, Record<string, unknown>> = {
 	},
 };
 
+/** The guides and the design principles page, which get TechArticle structured data. */
+const ARTICLES = /^(guides\/.+|about\/design-principles)$/;
+
+/** The maintainer, as the Contact page names him. */
+const AUTHOR = { '@type': 'Person', name: 'Clyde Gerber', url: `${SITE}/about/contact/` };
+
 let docIds: Promise<Set<string>> | undefined;
 
 /** The ids of every page in the docs collection, translations included. */
@@ -98,6 +104,17 @@ export const onRequest = defineRouteMiddleware(async (context) => {
 			url: pageUrl,
 			description: route.entry.data.description,
 			license: LICENSE,
+		};
+	} else if (ARTICLES.test(base)) {
+		data = {
+			'@context': 'https://schema.org',
+			'@type': 'TechArticle',
+			headline: route.entry.data.title,
+			description: route.entry.data.description,
+			url: pageUrl,
+			inLanguage: route.lang,
+			author: AUTHOR,
+			isPartOf: { '@type': 'WebSite', name: 'javai18n', url: `${SITE}/` },
 		};
 	}
 	if (undefined !== data) {

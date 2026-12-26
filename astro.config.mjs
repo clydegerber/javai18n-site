@@ -32,6 +32,14 @@ export default defineConfig({
 		// Starlight adds this sitemap itself unless the site configures one. It is configured
 		// here, with Starlight's languages, so that the sitemap is set up in one place.
 		sitemap({
+			// The hosted Javadoc is static files in public/, which the sitemap doesn't see. List
+			// each library's entry points; crawlers reach the class pages from them. Cloudflare
+			// serves these without the .html ending.
+			customPages: ['core', 'swing', 'fx'].flatMap((lib) => [
+				`https://javai18n.dev/docs/${lib}/`,
+				`https://javai18n.dev/docs/${lib}/allclasses-index`,
+				`https://javai18n.dev/docs/${lib}/dev.javai18n.${lib}/dev/javai18n/${lib}/package-summary`,
+			]),
 			i18n: {
 				defaultLocale: 'root',
 				locales: Object.fromEntries(Object.entries(locales).map(([key, { lang }]) => [key, lang])),
