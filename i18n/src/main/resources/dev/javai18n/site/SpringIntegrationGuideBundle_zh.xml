@@ -22,6 +22,7 @@
     <entry key='editor.heading'>## 把资源包注入 bean</entry>
     <entry key='editor.1'>`AssociativeResourceBundleEditor` 让 Spring 在任何把字符串转换为 `ResourceBundle` 的地方（例如 `@Value` 参数）把基本名称转换为 `i18n-core` 资源包。为 `ResourceBundle` 类型注册它：</entry>
     <entry key='editor.4'>资源包按 JVM 的默认 locale 加载，与 Spring 自带的 `ResourceBundleEditor` 相同；在值中加上 locale 后缀（如 `com.example.labels_fr`）可以选择其他 locale。带类型的条目以 `i18n-core` 构建的对象形式传入，因此 JSON 数组会成为 `String[]`。</entry>
+    <entry key='editor.5'>Spring 自带的 `ResourceBundleEditor` 调用 `ResourceBundle.getBundle` 时不传入 Control，因此只有当 `i18n-core` 位于应用类路径上时（例如 Spring Boot 的解压布局，`java -Djarmode=tools -jar app.jar extract`），它才能找到 `i18n-core` 的 JSON 和 XML 资源包。在 Spring Boot 可执行 jar 中，它只能找到 Java 类资源包和 `.properties` 资源包。`AssociativeResourceBundleEditor` 在两种情况下都可用。</entry>
     <entry key='localizables.heading'>## 请求中的 Localizable 对象</entry>
     <entry key='localizables.1'>`Localizable` 通常以 JVM 的默认 locale 开始。`i18n-core` 的 `LocalizationSettings` 允许应用自行提供这个初始 locale，以及某个 locale 没有资源包时其资源包使用的回退 locale。适配器的 `SpringLocalizationSettings` 会同时设置两者：</entry>
     <entry key='localizables.2'>- **初始 locale** 来自 `LocaleContextHolder`，因此在处理请求期间创建的对象以该请求的 locale 开始。

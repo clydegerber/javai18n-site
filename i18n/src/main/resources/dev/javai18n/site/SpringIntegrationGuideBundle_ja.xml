@@ -22,6 +22,7 @@
     <entry key='editor.heading'>## バンドルをBeanに注入する</entry>
     <entry key='editor.1'>`AssociativeResourceBundleEditor`を使うと、Springが文字列を`ResourceBundle`に変換する場所、たとえば`@Value`パラメーターで、ベース名を`i18n-core`のバンドルに変換できます。`ResourceBundle`型に登録します。</entry>
     <entry key='editor.4'>バンドルはSpringの`ResourceBundleEditor`と同じく、JVMのデフォルトロケールで読み込まれます。`com.example.labels_fr`のように値にロケールの接尾辞を付けると、別のロケールを選べます。型付きエントリは`i18n-core`が作るオブジェクトとして渡されるので、JSONの配列は`String[]`になります。</entry>
+    <entry key='editor.5'>Spring自身の`ResourceBundleEditor`はControlを渡さずに`ResourceBundle.getBundle`を呼び出します。そのため`i18n-core`のJSONとXMLのバンドルを見つけられるのは、Spring Bootの展開済みレイアウト（`java -Djarmode=tools -jar app.jar extract`）のように、`i18n-core`がアプリケーションのクラスパスにある場合だけです。Spring Bootの実行可能jarでは、Javaクラスと`.properties`のバンドルしか見つかりません。`AssociativeResourceBundleEditor`はどちらでも動きます。</entry>
     <entry key='localizables.heading'>## リクエスト内のLocalizableオブジェクト</entry>
     <entry key='localizables.1'>`Localizable`は通常、JVMのデフォルトロケールで開始します。`i18n-core`の`LocalizationSettings`を使うと、アプリケーションがこの初期ロケールを指定できます。あるロケールのバンドルがないときにバンドルが使うフォールバックロケールも指定できます。アダプターの`SpringLocalizationSettings`は両方を設定します。</entry>
     <entry key='localizables.2'>- **初期ロケール** は`LocaleContextHolder`から取るので、リクエストの処理中に作成したオブジェクトはそのリクエストのロケールで開始します。

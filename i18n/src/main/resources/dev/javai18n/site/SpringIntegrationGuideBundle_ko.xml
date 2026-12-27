@@ -22,6 +22,7 @@
     <entry key='editor.heading'>## 빈에 번들 주입하기</entry>
     <entry key='editor.1'>`AssociativeResourceBundleEditor`를 쓰면 Spring이 문자열을 `ResourceBundle`로 변환하는 곳, 예를 들어 `@Value` 매개변수에서 기본 이름을 `i18n-core` 번들로 변환합니다. `ResourceBundle` 타입에 등록합니다.</entry>
     <entry key='editor.4'>번들은 Spring의 `ResourceBundleEditor`와 마찬가지로 JVM의 기본 로케일로 로드됩니다. `com.example.labels_fr`처럼 값에 로케일 접미사를 붙이면 다른 로케일을 고릅니다. 타입이 있는 항목은 `i18n-core`가 만든 객체로 전달되므로, JSON 배열은 `String[]`으로 들어옵니다.</entry>
+    <entry key='editor.5'>Spring 자체의 `ResourceBundleEditor`는 Control 없이 `ResourceBundle.getBundle`을 호출합니다. 그래서 `i18n-core`의 JSON과 XML 번들은 Spring Boot의 추출된 레이아웃(`java -Djarmode=tools -jar app.jar extract`)처럼 `i18n-core`가 애플리케이션 클래스패스에 있을 때만 찾습니다. Spring Boot 실행 가능 jar에서는 Java 클래스와 `.properties` 번들만 찾습니다. `AssociativeResourceBundleEditor`는 두 경우 모두 동작합니다.</entry>
     <entry key='localizables.heading'>## 요청 안의 Localizable 객체</entry>
     <entry key='localizables.1'>`Localizable`은 보통 JVM의 기본 로케일로 시작합니다. `i18n-core`의 `LocalizationSettings`를 쓰면 애플리케이션이 이 초기 로케일을 직접 제공할 수 있고, 어떤 로케일의 번들이 없을 때 번들이 쓰는 대체 로케일도 제공할 수 있습니다. 어댑터의 `SpringLocalizationSettings`는 둘 다 설정합니다.</entry>
     <entry key='localizables.2'>- **초기 로케일** 은 `LocaleContextHolder`에서 가져오므로, 요청을 처리하는 동안 만든 객체는 그 요청의 로케일로 시작합니다.
