@@ -27,9 +27,9 @@ JPMS module names: `dev.javai18n.core`, `dev.javai18n.swing`, `dev.javai18n.fx`.
 
 ## Guides
 
+- [Using i18n-core with Spring](https://javai18n.dev/guides/spring-integration/): reading i18n-core bundles through Spring's `MessageSource`, injecting bundles into beans, and starting `Localizable` objects in each request's locale, on the class path and the module path
 - [Component-aware ResourceBundle routing in multi-module Java applications](https://javai18n.dev/guides/modular-resource-bundle-routing/)
 - [The Surefire locale trap: why -Duser.language doesn't work](https://javai18n.dev/guides/surefire-locale-trap/)
-- [Using i18n-core with Spring](https://javai18n.dev/guides/spring-integration/): reading i18n-core bundles through Spring's `MessageSource`, injecting bundles into beans, and starting `Localizable` objects in each request's locale, on the class path and the module path
 - [How this site uses i18n-core](https://javai18n.dev/guides/how-this-site-uses-i18n-core/): the site's interface text comes from i18n-core bundles, a worked example of bundle inheritance and locale fallback.
 - [Design principles](https://javai18n.dev/about/design-principles/): why the API is shaped the way it is
 - [Contact](https://javai18n.dev/about/contact/): who maintains the libraries, and where to send questions, bug reports, site corrections and security reports

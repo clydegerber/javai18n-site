@@ -3,6 +3,8 @@
 <properties>
     <entry key='path'>guides/spring-integration</entry>
     <entry key='title'>Using i18n-core with Spring</entry>
+    <entry key='frontmatter'>sidebar:
+  order: 1</entry>
     <entry key='description'>How to read i18n-core bundles through Spring's MessageSource, inject typed bundles into beans, and have Localizable objects follow each request's locale, on the class path and the module path.</entry>
     <entry key='outline'>
         <array>
