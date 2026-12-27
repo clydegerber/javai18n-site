@@ -26,6 +26,7 @@
             <item>editor.2</item>
             <item>editor.3</item>
             <item>editor.4</item>
+            <item>editor.5</item>
             <item>localizables.heading</item>
             <item>localizables.1</item>
             <item>localizables.2</item>
@@ -86,6 +87,7 @@ public static CustomEditorConfigurer customEditorConfigurer()
 public LabelsController(@Value("com.example.labels") ResourceBundle labels)
 ```</entry>
     <entry key='editor.4'>The bundle is loaded in the JVM's default locale, as with Spring's own `ResourceBundleEditor`; a locale suffix in the value, as in `com.example.labels_fr`, selects another one. Typed entries come through as the objects `i18n-core` builds, so a JSON array arrives as a `String[]`.</entry>
+    <entry key='editor.5'>Spring's own `ResourceBundleEditor` calls `ResourceBundle.getBundle` without a control, so it finds `i18n-core`'s JSON and XML bundles only when `i18n-core` is on the application class path, as in Spring Boot's extracted layout (`java -Djarmode=tools -jar app.jar extract`). In a Spring Boot executable jar it finds only Java class and `.properties` bundles. `AssociativeResourceBundleEditor` works in both.</entry>
     <entry key='localizables.heading'>## Localizable objects in a request</entry>
     <entry key='localizables.1'>A `Localizable` normally starts in the JVM's default locale. `i18n-core`'s `LocalizationSettings` lets an application supply that initial locale instead, and the fallback locale its bundles use when a locale has none. The adapter's `SpringLocalizationSettings` sets both:</entry>
     <entry key='localizables.2'>- **The initial locale** comes from `LocaleContextHolder`, so an object created while a request is handled starts in that request's locale.
