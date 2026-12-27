@@ -40,6 +40,7 @@ ahead of time and committed, as described below.
 | `demo/` | The script that builds the in-browser demo. |
 | `public/demo/lib/` | The demo's jars, written by `demo/build.sh`. |
 | `public/docs/` | The Javadoc for each library, copied from `target/reports/apidocs/` after the library's release build. |
+| `javadoc-pages.mjs` | Adds canonical links to the Javadoc pages after the build, and points each README copy's license link at the repository. |
 | `public/llms.txt` | A summary of the site for language models. |
 | `src/pages/llms-full.txt.ts` | Writes `/llms-full.txt`: that summary followed by the full English text of every documentation page. |
 | `src/routeData.ts` | Structured data for each page, and the canonical and hreflang fixes for pages that fall back to English. |

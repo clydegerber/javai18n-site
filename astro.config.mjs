@@ -4,6 +4,7 @@ import starlight from '@astrojs/starlight';
 import sitemap from '@astrojs/sitemap';
 import { readFileSync } from 'node:fs';
 import { docPages } from './doc-pages.mjs';
+import { javadocPages } from './javadoc-pages.mjs';
 
 // The site's text, generated from i18n-core resource bundles by i18n/build.sh.
 const siteText = JSON.parse(readFileSync(new URL('./src/generated/site-text.json', import.meta.url), 'utf8'));
@@ -29,14 +30,17 @@ export default defineConfig({
 	integrations: [
 		// Writes the documentation pages from the bundles, before Starlight reads them.
 		docPages(),
+		// Adds canonical links to the hosted Javadoc after the build.
+		javadocPages(),
 		// Starlight adds this sitemap itself unless the site configures one. It is configured
 		// here, with Starlight's languages, so that the sitemap is set up in one place.
 		sitemap({
 			// The hosted Javadoc is static files in public/, which the sitemap doesn't see. List
 			// each library's entry points; crawlers reach the class pages from them. Cloudflare
-			// serves these without the .html ending.
+			// serves these without the .html ending. The module summary stands for the library's
+			// /docs/ folder, whose page redirects to it and names it as canonical.
 			customPages: ['core', 'swing', 'fx'].flatMap((lib) => [
-				`https://javai18n.dev/docs/${lib}/`,
+				`https://javai18n.dev/docs/${lib}/dev.javai18n.${lib}/module-summary`,
 				`https://javai18n.dev/docs/${lib}/allclasses-index`,
 				`https://javai18n.dev/docs/${lib}/dev.javai18n.${lib}/dev/javai18n/${lib}/package-summary`,
 			]),

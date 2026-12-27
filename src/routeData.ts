@@ -63,6 +63,16 @@ export const onRequest = defineRouteMiddleware(async (context) => {
 	const route = context.locals.starlightRoute;
 	const prefix = route.locale ?? '';
 	const base = '' === prefix ? route.id : route.id.slice(prefix.length).replace(/^\//, '');
+	// The error page is also served at /404 with status 200. Keep it out of search results, and
+	// don't name it as canonical or link its translations.
+	if ('404' === route.id) {
+		route.head = route.head.filter(
+			(tag) => !('link' === tag.tag && ('canonical' === tag.attrs?.rel || 'alternate' === tag.attrs?.rel)),
+		);
+		route.head.push({ tag: 'meta', attrs: { name: 'robots', content: 'noindex' } });
+		return;
+	}
+
 	const ids = await getDocIds();
 
 	// Only advertise translations that exist. Starlight links every locale, including
