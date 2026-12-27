@@ -89,6 +89,8 @@ public class PaperSize implements AttributeCollection {
     <entry key='libraryDependence.1'>`Localizable` 有六个方法，`Resourceful` 有两个。`LocalizableImpl` 和 `LocalizationDelegate` 会替你实现它们，但它们只是便利，而非必需。读取资源的代码调用 `getResourceBundle()`，得到的是普通的 `java.util.ResourceBundle`，因此查找使用的是 JDK 自己的 API。Java 类资源包和 `.properties` 资源包仍是不依赖该库也能工作的标准资源包；JSON 和 XML 资源包以及类型化条目则需要它才能加载。</entry>
     <entry key='threadsAndCaching.heading'>### 线程、缓存与组件生命周期</entry>
     <entry key='threadsAndCaching.1'>`LocalizationDelegate` 是线程安全的。每个对象在第一次被请求时构建自己的资源包链，并一直保留到它的 locale 改变。链中的每一层都通过 `ResourceBundle.getBundle` 加载，因此 JDK 的资源包缓存会让所有对象共享已加载的资源包，每个对象只增加一条由小型包装器组成的短链。`setBundleLocale()` 在释放锁之后，于调用线程上通知监听器；i18n-swing 和 i18n-fx 会把组件更新转到 UI 线程上。监听器在被移除之前一直保持注册，因此在其来源仍然存活时被丢弃的组件应调用 `dispose()` 释放：参见 [i18n-swing](/zh/libraries/swing/#丢弃组件) 页面的“丢弃组件”和 [i18n-fx](/zh/libraries/fx/#丢弃控件) 页面的“丢弃控件”。</entry>
+    <entry key='spring.heading'>### Spring 应用</entry>
+    <entry key='spring.1'>在 Spring 应用中，i18n-core 与 Spring 自身的 locale 处理并行工作。一个小型适配器让 Spring 的 `MessageSource` 能够读取 i18n-core 资源包，把资源包注入 bean，并让每个新的 `Localizable` 以当前请求的 locale 开始。[在 Spring 中使用 i18n-core](/zh/guides/spring-integration/) 对此作了介绍，涵盖类路径和模块路径。</entry>
     <entry key='quickStart.heading'>## 快速入门</entry>
     <entry key='quickStart.1'><![CDATA[<Tabs>
 <TabItem label="类路径">

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
+<properties>
+    <entry key='title'>i18n-core mit Spring verwenden</entry>
+    <entry key='description'>Wie man i18n-core-Bundles über Springs MessageSource liest, typisierte Bundles in Beans injiziert und Localizable-Objekte dem Locale jeder Anfrage folgen lässt, auf dem Classpath und dem Modulpfad.</entry>
+    <entry key='intro.1'>Spring hat ein eigenes Internationalisierungsmodell: Ein `LocaleResolver` bestimmt das Locale jeder Anfrage, und eine `MessageSource` sucht darin Meldungen. `i18n-core` arbeitet neben diesem Modell, statt es zu ersetzen. Ein kleiner Adapter, auf GitHub als [i18n-spring-Prototyp](https://github.com/clydegerber/i18n-spring-prototype) veröffentlicht, verbindet beide auf drei Arten:</entry>
+    <entry key='intro.2'>- Eine `MessageSource`, die `i18n-core`-Bundles liest, sodass Springs Meldungen in JSON, XML, Properties oder Java-Klassen vorliegen können.
+- Ein Property-Editor, der `i18n-core`-Bundles samt typisierten Einträgen in Beans injiziert.
+- Einstellungen, die jedes neue `Localizable`-Objekt im Locale der aktuellen Anfrage starten lassen und seine Bundles so zurückfallen lassen wie die Meldungen der Anwendung.</entry>
+    <entry key='intro.3'>Der Adapter ist ein Prototyp: Er ist nicht auf Maven Central, und sein Code ist dazu gedacht, in eine Anwendung kopiert oder angepasst zu werden. Er braucht eine Version von `i18n-core`, die `LocalizationSettings` enthält.</entry>
+    <entry key='springLocales.heading'>## Wie Spring das Locale verfolgt</entry>
+    <entry key='springLocales.1'>In einer Spring-MVC-Anwendung bestimmt der `LocaleResolver` das Locale jeder Anfrage, etwa aus dem Header `Accept-Language`, einem Session-Attribut oder einem Cookie. Während die Anfrage bearbeitet wird, hält Spring dieses Locale in `LocaleContextHolder`, der an den Thread der Anfrage gebunden ist. Springs eigene Komponenten speichern kein Locale: Sie erhalten es bei jedem Aufruf, wie in `messageSource.getMessage(code, args, locale)`, oder lesen es aus `LocaleContextHolder`.</entry>
+    <entry key='springLocales.2'>Aus Sicht eines `Localizable`-Objekts ähnelt Springs aktuelles Locale stark dem Standard-Locale der JVM: ein Ausgangswert, wenn das Objekt erzeugt wird. Spring kündigt keine Locale-Änderungen an, daher folgt ein `Localizable` der Anfrage nach seiner Erzeugung nicht. Die meisten Objekte einer Webanwendung leben nur für eine Anfrage, deshalb spielt das selten eine Rolle.</entry>
+    <entry key='messageSource.heading'>## Springs Meldungen aus i18n-core-Bundles lesen</entry>
+    <entry key='messageSource.1'>`AssociativeMessageSource` erweitert Springs `ResourceBundleMessageSource` und liest seine Basisnamen mit `i18n-core`. Deklarieren Sie sie als Meldungsquelle der Anwendung:</entry>
+    <entry key='messageSource.3'>Für den Basisnamen `com.example.messages` sucht sie in jedem Format nach `com/example/messagesBundle`, dann nach `com/example/messages`, sodass vorhandene Properties-Dateien weiter funktionieren. Eine Übersetzung kann ein anderes Format haben als ihr Basis-Bundle: `messagesBundle.json` kann neben `messagesBundle_fr.xml` und `messages_de.properties` liegen.</entry>
+    <entry key='messageSource.4'>Springs Einstellungen funktionieren wie bei `ResourceBundleMessageSource`:</entry>
+    <entry key='messageSource.5'>- **`fallbackToSystemLocale` und `defaultLocale`** entscheiden, welches Bundle für ein Locale ohne eigenes Bundle antwortet. Ist `fallbackToSystemLocale` auf false gesetzt, erhält eine Anfrage in einer Sprache ohne Bundle das Basis-Bundle, nicht die Sprache des Servers.
+- **`cacheSeconds`** lädt geänderte Bundle-Dateien auf dem Classpath neu.
+- **Meldungsformate, Argumente und Standardmeldungen** funktionieren unverändert.</entry>
+    <entry key='messageSource.6'>In einem Fall verhält sich der Adapter anders als Spring. Ist `cacheSeconds` gesetzt, lässt `ResourceBundleMessageSource` einen fehlenden Basisnamen jede Suche scheitern, auch nach Codes, die in einem anderen Basisnamen stehen; seit Spring Framework 7 gilt das auch für eine Anfrage in einem Locale, das die JVM nicht führt. Der Adapter überspringt einen fehlenden Basisnamen in jedem Fall und protokolliert dieselbe Warnung wie Spring.</entry>
+    <entry key='editor.heading'>## Bundles in Beans injizieren</entry>
+    <entry key='editor.1'>Mit `AssociativeResourceBundleEditor` wandelt Spring einen Basisnamen überall dort in ein `i18n-core`-Bundle um, wo es einen String in ein `ResourceBundle` umwandelt, etwa bei einem `@Value`-Parameter. Registrieren Sie ihn für den Typ `ResourceBundle`:</entry>
+    <entry key='editor.4'>Das Bundle wird im Standard-Locale der JVM geladen, wie bei Springs eigenem `ResourceBundleEditor`; ein Locale-Suffix im Wert, wie in `com.example.labels_fr`, wählt ein anderes. Typisierte Einträge kommen als die Objekte an, die `i18n-core` erzeugt, ein JSON-Array also als `String[]`.</entry>
+    <entry key='localizables.heading'>## Localizable-Objekte in einer Anfrage</entry>
+    <entry key='localizables.1'>Ein `Localizable` startet normalerweise im Standard-Locale der JVM. Mit `LocalizationSettings` aus `i18n-core` kann eine Anwendung dieses Anfangs-Locale selbst liefern, ebenso das Fallback-Locale, das seine Bundles verwenden, wenn es für ein Locale keines gibt. `SpringLocalizationSettings` aus dem Adapter setzt beide:</entry>
+    <entry key='localizables.2'>- **Das Anfangs-Locale** kommt aus `LocaleContextHolder`, sodass ein Objekt, das während einer Anfrage erzeugt wird, im Locale dieser Anfrage startet.
+- **Das Fallback-Locale** kommt aus der Meldungsquelle, sodass ein `Localizable` so zurückfällt wie die Meldungen der Anwendung.</entry>
+    <entry key='localizables.3'>In einer Spring-Boot-Anwendung registriert die Autokonfiguration des Adapters sie, und es ist nichts zu schreiben. Ein Controller kann ein Objekt erzeugen und verwenden:</entry>
+    <entry key='localizables.4'><![CDATA[```java
+@GetMapping("/product")
+public Map<String, String> product()
+{
+    Product product = new Product();   // startet im Locale der Anfrage
+    ResourceBundle bundle = product.getResourceBundle();
+    return Map.of("name", bundle.getString("name"));
+}
+```]]></entry>
+    <entry key='localizables.5'>`LocaleContextHolder` ist an den Thread der Anfrage gebunden, daher gilt das Anfangs-Locale nur für Objekte, die auf diesem Thread erzeugt werden. Für Arbeit, die an einen anderen Thread übergeben wird, lesen Sie das Locale auf dem Thread der Anfrage und übergeben es dem Konstruktor des Objekts; `LocalizableImpl` hat einen Konstruktor, der das Anfangs-Locale entgegennimmt:</entry>
+    <entry key='localizables.7'>Dasselbe gilt für WebFlux. Eine reaktive Anfrage kann zwischen Threads wechseln, deshalb hält WebFlux das Locale am Exchange statt in `LocaleContextHolder`. Die Meldungsquelle funktioniert unverändert, weil das Locale jedem Aufruf übergeben wird, ein `Localizable` sollte aber das Locale aus `exchange.getLocaleContext().getLocale()` erhalten.</entry>
+    <entry key='modulePath.heading'>## Auf dem Modulpfad</entry>
+    <entry key='modulePath.1'>Der Adapter funktioniert auch auf dem Modulpfad, in einer einfachen Spring-Anwendung ebenso wie in einer Spring-Boot-Webanwendung. Dort lässt das JDK nicht zu, dass `ResourceBundle.getBundle` ein `Control` erhält, also findet es Bundles über einen `ResourceBundleProvider`-Dienst im Modul, das sie enthält, den Weg, den Springs Dokumentation empfiehlt. `AssociativeResourceBundleProvider` aus `i18n-core` dient als dieser Provider und findet dieselben Bundle-Namen wie auf dem Classpath. Das Modul der Anwendung:</entry>
+    <entry key='modulePath.2'><![CDATA[- Deklariert für jeden Basisnamen ein Provider-Interface namens `<package>.spi.<SimpleName>Provider`, etwa `com.example.spi.messagesProvider`, und exportiert dessen Paket.
+- Stellt diese Interfaces mit einer einzigen Unterklasse von `AssociativeResourceBundleProvider` bereit.
+- Öffnet die Pakete, die Bundle-Dateien enthalten.
+- Folgt für `Localizable`-Klassen der üblichen Einrichtung von `i18n-core` und deklariert `uses` für deren Provider-Interfaces.]]></entry>
+    <entry key='modulePath.3'>Der Adapter selbst bleibt ein automatisches Modul, das jeden Dienst nutzen kann, daher braucht die Meldungsquelle keine `uses`-Deklarationen. Zwei Einstellungen gelten auf dem Modulpfad nicht: `cacheSeconds`, weil das JDK Bundles von Providern ohne Ablauf zwischenspeichert, und der Bundle-Klassenlader.</entry>
+    <entry key='modulePath.4'>Ein mit `jlink` erstelltes Laufzeit-Image braucht `java.desktop`: Spring verwendet dessen Paket `java.beans`, und das Modul von Tomcat setzt es voraus. `jdeps --print-module-deps` auf den JARs der Anwendung führt es zusammen mit den anderen Modulen auf, die das Image braucht.</entry>
+    <entry key='logging.heading'>## Lokalisiertes Logging</entry>
+    <entry key='logging.1'>`LocalizableLogger` protokolliert über den `System.Logger` des JDK. Spring Boot leitet das Logging des JDK in sein eigenes um, sodass lokalisierte Meldungen im Log der Anwendung erscheinen, mit dessen Format und Leveln. Wie bei jedem lokalisierten Logging enthält das Log den übersetzten Text statt des Meldungsschlüssels.</entry>
+    <entry key='versions.heading'>## Getestete Versionen</entry>
+    <entry key='versions.1'>Die Tests des Adapters bestehen auf dem Classpath und dem Modulpfad mit Spring Boot 3.5, 4.0, 4.1 und 4.2 auf Java 25 sowie mit Spring Boot 3.5 und 4.2 auf Java 17 und 21. Das [README des Prototyps](https://github.com/clydegerber/i18n-spring-prototype#readme) beschreibt die Tests, die Einrichtung des Modulpfads im Detail und ein WebFlux-Beispiel.</entry>
+</properties>

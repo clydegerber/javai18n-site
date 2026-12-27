@@ -89,6 +89,8 @@ public class PaperSize implements AttributeCollection {
     <entry key='libraryDependence.1'>`Localizable`에는 메서드가 6개, `Resourceful`에는 2개 있습니다. `LocalizableImpl`과 `LocalizationDelegate`가 이를 구현해 주지만, 편의를 위한 것이지 필수는 아닙니다. 리소스를 읽는 코드는 `getResourceBundle()`을 호출해 평범한 `java.util.ResourceBundle`을 받으므로, 조회에는 JDK 자체의 API를 사용합니다. Java 클래스와 `.properties` 번들은 라이브러리 없이도 동작하는 표준 번들로 남습니다. JSON과 XML 번들, 그리고 타입이 있는 항목을 로드하려면 라이브러리가 필요합니다.</entry>
     <entry key='threadsAndCaching.heading'>### 스레드, 캐싱, 컴포넌트 수명</entry>
     <entry key='threadsAndCaching.1'>`LocalizationDelegate`는 스레드 안전합니다. 각 객체는 번들 체인을 처음 요청받을 때 만들고, 로케일이 바뀔 때까지 유지합니다. 체인의 각 단계는 `ResourceBundle.getBundle`로 로드되므로, JDK의 번들 캐시가 로드된 번들을 모든 객체가 공유하게 하고, 각 객체는 작은 래퍼로 된 짧은 체인만 더합니다. `setBundleLocale()`은 잠금을 해제한 뒤 호출한 스레드에서 리스너에게 알립니다. i18n-swing과 i18n-fx는 컴포넌트 업데이트를 UI 스레드로 옮깁니다. 리스너는 제거될 때까지 등록된 채로 남으므로, 소스가 살아 있는 동안 버리는 컴포넌트는 `dispose()`로 해제해야 합니다. [i18n-swing](/ko/libraries/swing/#컴포넌트-폐기)의 “컴포넌트 폐기”와 [i18n-fx](/ko/libraries/fx/#컨트롤-폐기)의 “컨트롤 폐기”를 참고하세요.</entry>
+    <entry key='spring.heading'>### Spring 애플리케이션</entry>
+    <entry key='spring.1'>Spring 애플리케이션에서 i18n-core는 Spring 자체의 로케일 처리와 함께 동작합니다. 작은 어댑터를 쓰면 Spring의 `MessageSource`가 i18n-core 번들을 읽고, 번들을 빈에 주입할 수 있으며, 새 `Localizable`이 현재 요청의 로케일로 시작합니다. [Spring에서 i18n-core 사용하기](/ko/guides/spring-integration/)에서 클래스패스와 모듈 패스 모두에 대해 설명합니다.</entry>
     <entry key='quickStart.heading'>## 빠른 시작</entry>
     <entry key='quickStart.1'><![CDATA[<Tabs>
 <TabItem label="클래스패스">
