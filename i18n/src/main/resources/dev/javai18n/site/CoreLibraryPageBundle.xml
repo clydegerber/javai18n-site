@@ -69,6 +69,10 @@
             <item>threadsAndCaching.1</item>
             <item>spring.heading</item>
             <item>spring.1</item>
+            <item>vaadin.heading</item>
+            <item>vaadin.1</item>
+            <item>validation.heading</item>
+            <item>validation.1</item>
             <item>quickStart.heading</item>
             <item>quickStart.1</item>
             <item>quickStart.2</item>
@@ -246,6 +250,10 @@ PaperSize paper = (PaperSize) report.getResourceBundle().getObject("paper");
     <entry key='threadsAndCaching.1'>`LocalizationDelegate` is thread-safe. Each object builds its bundle chain the first time it's asked for it and keeps it until its locale changes. Each level of the chain is loaded through `ResourceBundle.getBundle`, so the JDK's bundle cache shares loaded bundles among all objects, and each object adds only a short chain of small wrappers. `setBundleLocale()` notifies listeners on the calling thread, after releasing its lock; i18n-swing and i18n-fx move component updates to the UI thread. A listener stays registered until it's removed, so components discarded while their source lives on should be disposed: see "Discarding components" on the [i18n-swing](/libraries/swing/#discarding-components) and [i18n-fx](/libraries/fx/#discarding-components) pages.</entry>
     <entry key='spring.heading'>### Spring applications</entry>
     <entry key='spring.1'>In a Spring application, i18n-core works alongside Spring's own locale handling. A small adapter lets Spring's `MessageSource` read i18n-core bundles, injects bundles into beans, and starts each new `Localizable` in the current request's locale. [Using i18n-core with Spring](/guides/spring-integration/) describes it, on the class path and the module path.</entry>
+    <entry key='vaadin.heading'>### Vaadin applications</entry>
+    <entry key='vaadin.1'>In a Vaadin application, a small adapter lets Vaadin read its translations from i18n-core bundles, starts each new `Localizable` in the current UI's locale, and provides a base class for components that have their own bundles and follow the UI's locale. [Using i18n-core with Vaadin](/guides/vaadin-integration/) describes it, on the class path and the module path.</entry>
+    <entry key='validation.heading'>### Jakarta Validation messages</entry>
+    <entry key='validation.1'>A small adapter for Hibernate Validator reads an application's `ValidationMessages` from i18n-core bundles, so constraint messages can be JSON, XML, properties or Java classes. [Using i18n-core with Jakarta Validation](/guides/validation-integration/) describes it, on the class path and the module path.</entry>
     <entry key='quickStart.heading'>## Quick start</entry>
     <entry key='quickStart.1'><![CDATA[<Tabs>
 <TabItem label="Class path">
