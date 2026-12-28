@@ -91,6 +91,10 @@ public class PaperSize implements AttributeCollection {
     <entry key='threadsAndCaching.1'>`LocalizationDelegate` 是线程安全的。每个对象在第一次被请求时构建自己的资源包链，并一直保留到它的 locale 改变。链中的每一层都通过 `ResourceBundle.getBundle` 加载，因此 JDK 的资源包缓存会让所有对象共享已加载的资源包，每个对象只增加一条由小型包装器组成的短链。`setBundleLocale()` 在释放锁之后，于调用线程上通知监听器；i18n-swing 和 i18n-fx 会把组件更新转到 UI 线程上。监听器在被移除之前一直保持注册，因此在其来源仍然存活时被丢弃的组件应调用 `dispose()` 释放：参见 [i18n-swing](/zh/libraries/swing/#丢弃组件) 页面的“丢弃组件”和 [i18n-fx](/zh/libraries/fx/#丢弃控件) 页面的“丢弃控件”。</entry>
     <entry key='spring.heading'>### Spring 应用</entry>
     <entry key='spring.1'>在 Spring 应用中，i18n-core 与 Spring 自身的 locale 处理并行工作。一个小型适配器让 Spring 的 `MessageSource` 能够读取 i18n-core 资源包，把资源包注入 bean，并让每个新的 `Localizable` 以当前请求的 locale 开始。[在 Spring 中使用 i18n-core](/zh/guides/spring-integration/) 对此作了介绍，涵盖类路径和模块路径。</entry>
+    <entry key='vaadin.heading'>### Vaadin 应用</entry>
+    <entry key='vaadin.1'>在 Vaadin 应用中，一个小型适配器让 Vaadin 能从 i18n-core 资源包读取翻译，让每个新的 `Localizable` 以当前 UI 的 locale 开始，并为拥有自己的资源包、跟随 UI locale 的组件提供一个基类。[在 Vaadin 中使用 i18n-core](/zh/guides/vaadin-integration/) 介绍了它在类路径和模块路径上的用法。</entry>
+    <entry key='validation.heading'>### Jakarta Validation 消息</entry>
+    <entry key='validation.1'>一个用于 Hibernate Validator 的小型适配器从 i18n-core 资源包读取应用的 `ValidationMessages`，因此约束消息可以是 JSON、XML、properties 或 Java 类。[在 Jakarta Validation 中使用 i18n-core](/zh/guides/validation-integration/) 介绍了它在类路径和模块路径上的用法。</entry>
     <entry key='quickStart.heading'>## 快速入门</entry>
     <entry key='quickStart.1'><![CDATA[<Tabs>
 <TabItem label="类路径">

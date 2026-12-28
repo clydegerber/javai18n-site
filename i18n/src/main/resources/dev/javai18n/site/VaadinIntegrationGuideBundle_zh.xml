@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
+<properties>
+    <entry key='title'>在 Vaadin 中使用 i18n-core</entry>
+    <entry key='description'>如何从 i18n-core 资源包读取 Vaadin 的翻译，以及如何构建拥有自己的资源包并跟随 UI locale 的 Vaadin 组件，涵盖类路径和模块路径。</entry>
+    <entry key='intro.1'>Vaadin Flow 为每个 UI 保存一个 locale，并在它变化时通知组件。这正是 `i18n-core` 所基于的模型：拥有 locale 并在其变化时作出响应的对象。一个小型适配器以 [i18n-vaadin 原型](https://github.com/clydegerber/i18n-vaadin-prototype)的形式发布在 GitHub 上，从三个方面把两者连接起来：</entry>
+    <entry key='intro.2'>- 一个用 `i18n-core` 读取 Vaadin 翻译的翻译提供者，因此翻译可以是 JSON、XML、properties 或 Java 类。
+- 一组设置，让每个新的 `Localizable` 对象以当前 UI 的 locale 开始，并让它的资源包像 Vaadin 的翻译一样回退。
+- 一个组件基类，这类组件拥有自己的 `i18n-core` 资源包并跟随其 UI 的 locale。</entry>
+    <entry key='intro.3'>这个适配器是一个原型：它不在 Maven Central 上，其代码旨在被复制到应用中或加以修改。它需要 Vaadin 所要求的 Java 21，以及包含 `LocalizationSettings` 和可序列化 `LocalizationDelegate` 的 `i18n-core` 版本。</entry>
+    <entry key='vaadinLocales.heading'>## Vaadin 如何跟踪 locale</entry>
+    <entry key='vaadinLocales.1'>浏览器打开 Vaadin 应用时，Vaadin 会根据浏览器请求的语言和翻译提供者提供的 locale 选择会话的 locale。每个 UI 都有自己的 locale，由 `UI.setLocale` 更改，随后 Vaadin 会通知每个实现了 `LocaleChangeObserver` 的已附加组件。组件用 `getTranslation(key)` 读取文本，它会以 UI 的 locale 向翻译提供者查询。</entry>
+    <entry key='provider.heading'>## 从 i18n-core 资源包读取 Vaadin 的翻译</entry>
+    <entry key='provider.1'>Vaadin 自带的 `DefaultI18NProvider` 用它自己的 `Control` 读取 `vaadin-i18n/translations`，只能找到 `.properties` 文件。`AssociativeI18NProvider` 用 `i18n-core` 读取同一个基本名称，因此 `translations.json` 可以与 `translations_fr.xml` 和 `translations_de.properties` 并存。除此之外，它的行为与 Vaadin 的提供者相同：</entry>
+    <entry key='provider.2'>- 没有资源包的 locale 得到基础资源包，而不是服务器的语言。
+- 缺少的键返回 `!fr: key`，缺少的资源包返回键本身。
+- 参数用 `MessageFormat` 格式化。</entry>
+    <entry key='provider.3'>在子类中给出应用提供的 locale：</entry>
+    <entry key='provider.5'>在 Spring 应用中，把它注册为 bean。在其他情况下，在 Vaadin 的 `i18n.provider` 属性中指定它。在 Spring Boot 应用中，只要存在 `vaadin-i18n/*.properties` 文件，单靠这个属性不起作用，因为此时 Vaadin 会把自己的提供者注册为 bean，而 bean 优先。`getTranslation` 返回字符串；对于数组之类的类型化条目，提供者的 `getResourceBundle(locale)` 会返回资源包本身。</entry>
+    <entry key='components.heading'>## Localizable 组件</entry>
+    <entry key='components.1'>`LocalizableComposite` 是一个同时也是 `Localizable` 的 Vaadin `Composite`。每个组件类都有自己的资源包，照常以类名命名，支持资源包继承和类型化条目。组件跟随它所附加的 UI 的 locale，被移除后便不再跟随。它在 locale 变化时更新内容：</entry>
+    <entry key='components.3'>适配器的 `VaadinLocalizationSettings` 为每个新的 `Localizable` 提供当前 UI 的 locale 作为初始 locale，并以基础资源包作为回退，与 Vaadin 的翻译一致。Vaadin 通过适配器的服务注册安装它，因此无需编写任何代码。</entry>
+    <entry key='components.4'>只有在 UI 自己的线程上才知道当前 UI。对于在其他线程上完成的工作，请先用 `ui.getLocale()` 读取 locale，再把它传给对象的构造函数。</entry>
+    <entry key='serialization.heading'>## 序列化的会话</entry>
+    <entry key='serialization.1'>Vaadin 会序列化会话、UI 及其组件，例如服务器在关闭时保存会话或复制会话时。`i18n-core` 的 `LocalizationDelegate` 是可序列化的：它写出组件的 locale 和监听器，并在会话恢复后第一次需要时重新加载资源包。</entry>
+    <entry key='serialization.2'>每个监听器也必须是可序列化的。`LocalizableComposite` 有一个接收 `SerializableLocaleEventListener` 的 `addLocaleEventListener` 重载，Java 会为 lambda 选择它，因此 `addLocaleEventListener(event -&gt; refresh())` 无需强制转换即可序列化。在适配器的演示中，会话保存到磁盘后，一个视图及其组件在服务器重启后依然存在，并在之后切换了语言。</entry>
+    <entry key='modulePath.heading'>## 在模块路径上</entry>
+    <entry key='modulePath.1'>在模块路径上，应用的模块像对待任何 `Localizable` 类一样，通过 `i18n-core` 的 `AssociativeResourceBundleProvider` 提供其翻译和每个组件的资源包，并注册一个 `GetResourceBundleCallback`。此时翻译的基本名称需要一个包名，例如 `com.example.translations`，由提供者的构造函数接收。Vaadin 的 jar 和适配器都是自动模块。</entry>
+    <entry key='modulePath.2'>某个 locale 缺少的翻译会回退到基础翻译，与类路径上相同，而不是回退到 JVM 的默认 locale。</entry>
+    <entry key='versions.heading'>## 已测试的版本</entry>
+    <entry key='versions.1'>适配器的测试在 Vaadin 25.4 下于类路径和模块路径上均通过，其演示——一个 Spring Boot 与 Vaadin 应用——已在浏览器中验证。[原型的 README](https://github.com/clydegerber/i18n-vaadin-prototype#readme) 详细介绍了这些测试、演示和模块路径的设置。</entry>
+</properties>
