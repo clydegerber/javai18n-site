@@ -9,7 +9,7 @@
 - 一个 Qute 命名空间，从 `i18n-core` 资源包读取模板文本，包括数组这样的类型化条目，可以替代 Qute 自带的消息包。</entry>
     <entry key='intro.3'>`Localizable` 对象的资源包不需要其中任何一项：在 Quarkus 应用中，它们和在其他应用中一样，能使用 `i18n-core` 的全部功能。这个适配器是一个原型：它不在 Maven Central 上，其代码旨在被复制到应用中或加以修改。它需要 Quarkus 4 所要求的 Java 21，以及包含 `NamespaceBundleLoader` 的 `i18n-core` 版本。</entry>
     <entry key='why.heading'>## 在 @QuarkusTest 中可用、在打包后的应用中却不可用的情况</entry>
-    <entry key='why.1'>`i18n-core` 会传入自己的 `ResourceBundle.Control`，因此 `Localizable` 对象的资源包在任何地方都能加载。而不传 `Control` 的普通 `ResourceBundle.getBundle(baseName, locale)` 调用，只有在 JDK 找到 `i18n-core` 的查找逻辑时才能找到 JSON 和 XML 资源包，而 JDK 只在应用类路径上寻找它。这是 JDK 的限制，在 servlet 容器或 Spring Boot 可执行 jar 中同样存在，而不是 Quarkus 的限制；[按基本名称加载资源包](/zh/libraries/core/#按基本名称加载资源包)对此有说明。</entry>
+    <entry key='why.1'>`i18n-core` 会传入自己的 `ResourceBundle.Control`，因此 `Localizable` 对象的资源包在任何地方都能加载。而不传 `Control` 的普通 `ResourceBundle.getBundle(baseName, locale)` 调用，从 `i18n-core` 的 `ResourceBundleControlProvider` 获得 JSON 和 XML 资源包，而 JDK 只从应用类路径加载它。这是 JDK 的限制，在 servlet 容器或 Spring Boot 可执行 jar 中同样存在，而不是 Quarkus 的限制；[按基本名称加载资源包](/zh/libraries/core/#按基本名称加载资源包)对此有说明。</entry>
     <entry key='why.2'>在 `@QuarkusTest` 测试中，Surefire 会把所有库都放到应用类路径上，因此普通调用确实能读取 JSON 和 XML 资源包。打包后的应用 `quarkus-app/quarkus-run.jar` 用自己的类加载器加载库，因此在那里，同一个调用只能找到 Java 类资源包和 `.properties` 资源包。测试通过了，打包后的应用却失败。原型的测试展示了这两种情况。</entry>
     <entry key='why.3'>适配器替换了 Quarkus 为验证消息和 Qute 模板所做的普通查找。你自己代码中的普通调用应改用 `i18n-core` 的 `NamespaceBundleLoader`，它适用于任何类加载器，并按 `LocalizationSettings` 的设定回退。其他库内部的调用仍然只能找到 Java 类资源包和 `.properties` 资源包。</entry>
     <entry key='localizables.heading'>## 请求中的 Localizable 对象</entry>
