@@ -6,12 +6,12 @@
     <entry key='intro.1'>Micronaut 通过 `MessageSource` bean 读取应用的消息，并根据请求头、Cookie 或会话确定每个请求的 locale。一个小型适配器以 [i18n-micronaut 原型](https://github.com/clydegerber/i18n-micronaut-prototype)的名义发布在 GitHub 上，把 `i18n-core` 与这两者连接起来：</entry>
     <entry key='intro.2'>- 一个用 `i18n-core` 读取消息的消息源，因此消息可以是 JSON、XML、properties 或 Java 类，并且适用于任何类加载器。
 - 一组设置，让每个新的 `Localizable` 对象以当前请求的 locale 开始，并让它的资源包像消息源一样回退。</entry>
-    <entry key='intro.3'>这个适配器是一个原型：它不在 Maven Central 上，其代码旨在被复制到应用中或加以修改。它需要 Micronaut 5 所要求的 Java 25，以及包含 `LocalizationSettings` 的 `i18n-core` 版本。</entry>
+    <entry key='intro.3'>这个适配器是一个原型：它不在 Maven Central 上，其代码旨在被复制到应用中或加以修改。它需要 Micronaut 5 所要求的 Java 25，以及包含 `LocalizationSettings` 和 `NamespaceBundleLoader` 的 `i18n-core` 版本。</entry>
     <entry key='why.heading'>## 为什么 Micronaut 自带的消息源不够用</entry>
     <entry key='why.1'>Micronaut 的 `ResourceBundleMessageSource` 调用 `ResourceBundle.getBundle` 时不传 `Control`。在 fat jar（Micronaut 通常的打包方式）中，`i18n-core` 位于应用的类路径上，JDK 会在那里找到它的控制提供者，因此这个调用确实能读取 JSON 和 XML 资源包。而在独立的类加载器中，例如部署到 servlet 容器的 Web 应用，它只能找到 Java 类和 properties 资源包。</entry>
     <entry key='why.2'>无论哪种情况，没有资源包的 locale 都会回退到 JVM 的默认 locale：在设置为德语的服务器上，日语请求得到的是德语。Micronaut 没有任何设置可以改变这一点。</entry>
     <entry key='messages.heading'>## 从 i18n-core 资源包读取消息</entry>
-    <entry key='messages.1'>`AssociativeMessageSource` 会自己传入 `i18n-core` 的控制。像声明 Micronaut 自带的消息源一样，把它声明为 bean：</entry>
+    <entry key='messages.1'>`AssociativeMessageSource` 用 `i18n-core` 的 [`NamespaceBundleLoader`](/zh/libraries/core/#按基本名称加载资源包) 加载资源包，它在任何类加载器中和模块路径上都可用。像声明 Micronaut 自带的消息源一样，把它声明为 bean：</entry>
     <entry key='messages.3'>参数依次是基本名称、回退 locale 和顺序。对于基本名称 `i18n.messages`，它会在每种格式中查找 `i18n/messagesBundle`，然后查找 `i18n/messages`，因此现有的 properties 文件仍然有效，而且翻译可以采用与基础资源包不同的格式：`messages.json` 可以与 `messagesBundle_fr.xml` 和 `messages_de.properties` 并存。没有资源包的 locale 得到的是基础资源包，或者你指定的回退 locale，而不是服务器的语言。</entry>
     <entry key='messages.4'>Micronaut 按顺序询问每个消息源 bean，顺序值最小的最先。Micronaut Validation 的默认消息顺序为 0，而 Micronaut 并未规定两个顺序相同的消息源谁先谁后，因此顺序设为 -1 可以让应用的资源包排在它们前面。</entry>
     <entry key='messages.5'>Micronaut 照常插入 `{name}` 这样的变量，它的请求作用域 `LocalizedMessageSource` 会以请求的 locale 读取消息。不是字符串的条目（例如 JSON 数组）不是消息；对于类型化条目，消息源的 `getBundle(locale)` 会返回资源包本身。</entry>
@@ -23,7 +23,7 @@
     <entry key='validation.heading'>## 验证消息</entry>
     <entry key='validation.1'>Micronaut Validation 通过应用的消息源、以请求的 locale 插入消息，因此 `AssociativeMessageSource` 无需额外配置就能覆盖它们。约束自己的消息，例如 `@NotBlank(message = "{account.name.notBlank}")`，来自应用的资源包；只要采用上文所述的 -1 顺序，默认消息（例如 `jakarta.validation.constraints.Size.message`）的翻译也可以来自那里。</entry>
     <entry key='modulePath.heading'>## 在模块路径上</entry>
-    <entry key='modulePath.1'>在模块路径上，应用的模块像对待任何 `Localizable` 类一样，通过 `i18n-core` 的 `AssociativeResourceBundleProvider` 提供其消息；如果它有 `Localizable` 类，还要注册一个 `GetResourceBundleCallback`。此时基本名称需要一个包名，例如 `com.example.messages`。Micronaut 的 jar 和适配器都是自动模块，Micronaut 在模块路径上也能像在类路径上一样找到它生成的 bean 定义。</entry>
+    <entry key='modulePath.1'>在模块路径上，应用的模块像对待任何 `Localizable` 类一样，通过 `i18n-core` 的 `AssociativeResourceBundleProvider` 提供其消息；如果它有 `Localizable` 类，还要注册一个 `GetResourceBundleCallback`。此时基本名称需要一个包名，例如 `com.example.messages`。它的提供者接口不需要 `uses` 声明，但其包必须导出。Micronaut 的 jar 和适配器都是自动模块，Micronaut 在模块路径上也能像在类路径上一样找到它生成的 bean 定义。</entry>
     <entry key='modulePath.2'>Micronaut Serde 无法作为模块，因为它的三个 jar 包含同一个包。HTTP 服务器只在错误响应的正文中需要 JSON 库，因此原型的模块路径测试只替换了那一个 bean，并去掉了 Serde。</entry>
     <entry key='versions.heading'>## 已测试的版本</entry>
     <entry key='versions.1'>适配器的测试在 Micronaut 5.2 及其 Netty HTTP 服务器下，于类路径、独立的类加载器和模块路径上均通过，测试时以多种语言向默认 locale 为德语的服务器发送请求。GraalVM 原生镜像和部署到 servlet 容器尚未测试。[原型的 README](https://github.com/clydegerber/i18n-micronaut-prototype#readme) 详细介绍了这些测试和模块路径的设置。</entry>

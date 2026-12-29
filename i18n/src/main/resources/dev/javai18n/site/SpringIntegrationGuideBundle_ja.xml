@@ -7,12 +7,12 @@
     <entry key='intro.2'>- `i18n-core`のバンドルを読む`MessageSource`。Springのメッセージを、JSON、XML、properties、Javaクラスのどれでも書けます。
 - `i18n-core`のバンドルを、型付きエントリも含めてBeanに注入するプロパティエディター。
 - 新しい`Localizable`オブジェクトを現在のリクエストのロケールで開始させ、そのバンドルをアプリケーションのメッセージと同じようにフォールバックさせる設定。</entry>
-    <entry key='intro.3'>このアダプターはプロトタイプです。Maven Centralにはなく、コードはアプリケーションにコピーしたり手を加えたりして使うことを想定しています。`LocalizationSettings`を含むバージョンの`i18n-core`が必要です。</entry>
+    <entry key='intro.3'>このアダプターはプロトタイプです。Maven Centralにはなく、コードはアプリケーションにコピーしたり手を加えたりして使うことを想定しています。`LocalizationSettings`と`NamespaceBundleLoader`を含むバージョンの`i18n-core`が必要です。</entry>
     <entry key='springLocales.heading'>## Springはロケールをどう管理するか</entry>
     <entry key='springLocales.1'>Spring MVCアプリケーションでは、`LocaleResolver`が各リクエストのロケールを、たとえば`Accept-Language`ヘッダー、セッション属性、クッキーから決めます。リクエストの処理中、Springはそのロケールを、リクエストのスレッドに固有の`LocaleContextHolder`に保持します。Springのコンポーネント自体はロケールを保持しません。`messageSource.getMessage(code, args, locale)`のように呼び出しごとに受け取るか、`LocaleContextHolder`から読みます。</entry>
     <entry key='springLocales.2'>`Localizable`オブジェクトから見ると、Springの現在のロケールはJVMのデフォルトロケールによく似ています。オブジェクトを作成するときの初期値です。Springはロケールの変更を通知しないので、`Localizable`は作成後にリクエストを追いかけません。Webアプリケーションのオブジェクトの多くは1つのリクエストの間だけ存在するので、これが問題になることはまれです。</entry>
     <entry key='messageSource.heading'>## Springのメッセージをi18n-coreのバンドルから読む</entry>
-    <entry key='messageSource.1'>`AssociativeMessageSource`はSpringの`ResourceBundleMessageSource`を拡張し、ベース名を`i18n-core`で読みます。アプリケーションのメッセージソースとして宣言します。</entry>
+    <entry key='messageSource.1'>`AssociativeMessageSource`はSpringの`ResourceBundleMessageSource`を拡張し、各ベース名を`i18n-core`の[`NamespaceBundleLoader`](/ja/libraries/core/#基本名によるバンドルの読み込み)で読みます。これはどのクラスローダーでも、モジュールパスでも動きます。アプリケーションのメッセージソースとして宣言します。</entry>
     <entry key='messageSource.3'>ベース名が`com.example.messages`なら、各フォーマットで`com/example/messagesBundle`を探し、次に`com/example/messages`を探します。そのため既存のpropertiesファイルはそのまま使えます。翻訳はベースバンドルと別のフォーマットでもかまいません。`messagesBundle.json`の隣に`messagesBundle_fr.xml`と`messages_de.properties`を置けます。</entry>
     <entry key='messageSource.4'>Springの設定は`ResourceBundleMessageSource`と同じように働きます。</entry>
     <entry key='messageSource.5'>- **`fallbackToSystemLocale`と`defaultLocale`** は、バンドルのないロケールにどのバンドルが応えるかを決めます。`fallbackToSystemLocale`をfalseにすると、バンドルのない言語のリクエストにはサーバーの言語ではなくベースバンドルが返ります。
@@ -22,7 +22,7 @@
     <entry key='editor.heading'>## バンドルをBeanに注入する</entry>
     <entry key='editor.1'>`AssociativeResourceBundleEditor`を使うと、Springが文字列を`ResourceBundle`に変換する場所、たとえば`@Value`パラメーターで、ベース名を`i18n-core`のバンドルに変換できます。`ResourceBundle`型に登録します。</entry>
     <entry key='editor.4'>バンドルはSpringの`ResourceBundleEditor`と同じく、JVMのデフォルトロケールで読み込まれます。`com.example.labels_fr`のように値にロケールの接尾辞を付けると、別のロケールを選べます。型付きエントリは`i18n-core`が作るオブジェクトとして渡されるので、JSONの配列は`String[]`になります。</entry>
-    <entry key='editor.5'>Spring自身の`ResourceBundleEditor`はControlを渡さずに`ResourceBundle.getBundle`を呼び出します。そのため`i18n-core`のJSONとXMLのバンドルを見つけられるのは、Spring Bootの展開済みレイアウト（`java -Djarmode=tools -jar app.jar extract`）のように、`i18n-core`がアプリケーションのクラスパスにある場合だけです。Spring Bootの実行可能jarでは、Javaクラスと`.properties`のバンドルしか見つかりません。`AssociativeResourceBundleEditor`はどちらでも動きます。</entry>
+    <entry key='editor.5'>Spring自身の`ResourceBundleEditor`はControlを渡さずに`ResourceBundle.getBundle`を呼び出します。そのため`i18n-core`のJSONとXMLのバンドルを見つけられるのは、Spring Bootの展開済みレイアウト（`java -Djarmode=tools -jar app.jar extract`）のように、`i18n-core`がアプリケーションのクラスパスにある場合だけです。Spring Bootの実行可能jarでは、Javaクラスと`.properties`のバンドルしか見つかりません。`AssociativeResourceBundleEditor`は`NamespaceBundleLoader`で読み込むので、どちらでも動きます。</entry>
     <entry key='localizables.heading'>## リクエスト内のLocalizableオブジェクト</entry>
     <entry key='localizables.1'>`Localizable`は通常、JVMのデフォルトロケールで開始します。`i18n-core`の`LocalizationSettings`を使うと、アプリケーションがこの初期ロケールを指定できます。あるロケールのバンドルがないときにバンドルが使うフォールバックロケールも指定できます。アダプターの`SpringLocalizationSettings`は両方を設定します。</entry>
     <entry key='localizables.2'>- **初期ロケール** は`LocaleContextHolder`から取るので、リクエストの処理中に作成したオブジェクトはそのリクエストのロケールで開始します。
@@ -40,12 +40,12 @@ public Map<String, String> product()
     <entry key='localizables.5'>`LocaleContextHolder`はリクエストのスレッドに固有なので、初期ロケールはそのスレッドで作成したオブジェクトにしか適用されません。別のスレッドに渡す処理では、リクエストのスレッドでロケールを読み、オブジェクトのコンストラクターに渡します。`LocalizableImpl`には初期ロケールを受け取るコンストラクターがあります。</entry>
     <entry key='localizables.7'>WebFluxでも同じです。リアクティブなリクエストはスレッド間を移動することがあるので、WebFluxはロケールを`LocaleContextHolder`ではなくエクスチェンジに保持します。ロケールは呼び出しごとに渡されるので、メッセージソースはそのまま使えます。一方、`Localizable`には`exchange.getLocaleContext().getLocale()`のロケールを渡してください。</entry>
     <entry key='modulePath.heading'>## モジュールパスでの利用</entry>
-    <entry key='modulePath.1'>アダプターはモジュールパスでも、単純なSpringアプリケーションとSpring BootのWebアプリケーションの両方で動きます。モジュールパスでは、JDKは`ResourceBundle.getBundle`に`Control`を渡すことを許さないため、バンドルを含むモジュールの`ResourceBundleProvider`サービスからバンドルを探します。これはSpringのドキュメントが推奨する方法です。`i18n-core`の`AssociativeResourceBundleProvider`がそのプロバイダーとなり、クラスパスと同じバンドル名を見つけます。アプリケーションのモジュールでは次のようにします。</entry>
+    <entry key='modulePath.1'>アダプターはモジュールパスでも、単純なSpringアプリケーションとSpring BootのWebアプリケーションの両方で動きます。モジュールパスでは、JDKは`ResourceBundle.getBundle`に`Control`を渡すことを許さないため、`NamespaceBundleLoader`はバンドルを含むモジュールの`ResourceBundleProvider`サービスからバンドルを探します。これはSpringのドキュメントが推奨する方法です。`i18n-core`の`AssociativeResourceBundleProvider`がそのプロバイダーとなり、クラスパスと同じバンドル名を見つけます。アプリケーションのモジュールでは次のようにします。</entry>
     <entry key='modulePath.2'><![CDATA[- ベース名ごとに`<package>.spi.<SimpleName>Provider`という名前のプロバイダーインターフェース（たとえば`com.example.spi.messagesProvider`）を宣言し、そのパッケージをエクスポートする。
 - それらのインターフェースを、`AssociativeResourceBundleProvider`の1つのサブクラスで提供する。
 - バンドルファイルを含むパッケージを開く。
 - `Localizable`クラスについては`i18n-core`の通常の設定に従い、そのプロバイダーインターフェースに対して`uses`を宣言する。]]></entry>
-    <entry key='modulePath.3'>アダプター自体は自動モジュールのままで、自動モジュールはどのサービスでも使えるので、メッセージソースに`uses`宣言は必要ありません。モジュールパスでは2つの設定が効きません。`cacheSeconds`（JDKがプロバイダーのバンドルを期限なしでキャッシュするため）と、バンドルのクラスローダーです。</entry>
+    <entry key='modulePath.3'>メッセージソースに`uses`宣言は必要ありません。`NamespaceBundleLoader`が自分で利用を宣言します。モジュールパスでは`cacheSeconds`の設定が効きません。JDKがプロバイダーのバンドルを期限なしでキャッシュするためです。</entry>
     <entry key='modulePath.4'>`jlink`で作るランタイムイメージには`java.desktop`が必要です。Springはその`java.beans`パッケージを使い、Tomcatのモジュールはそれを必須としています。アプリケーションのjarに`jdeps --print-module-deps`を実行すると、イメージに必要な他のモジュールとともにこれが表示されます。</entry>
     <entry key='logging.heading'>## ローカライズされたログ</entry>
     <entry key='logging.1'>`LocalizableLogger`はJDKの`System.Logger`を通してログを出します。Spring BootはJDKのログを自身のログに転送するので、ローカライズされたメッセージはアプリケーションのログに、その書式とレベルで出力されます。ローカライズされたログはどれもそうですが、ログに残るのはメッセージキーではなく翻訳後のテキストです。</entry>

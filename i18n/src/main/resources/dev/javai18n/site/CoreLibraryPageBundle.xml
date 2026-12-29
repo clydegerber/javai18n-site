@@ -67,6 +67,9 @@
             <item>baseName.3</item>
             <item>baseName.4</item>
             <item>baseName.5</item>
+            <item>baseName.own.1</item>
+            <item>baseName.own.2</item>
+            <item>baseName.own.3</item>
             <item>baseName.6</item>
             <item>startWithOneClass.heading</item>
             <item>startWithOneClass.1</item>
@@ -254,9 +257,9 @@ PaperSize paper = (PaperSize) report.getResourceBundle().getObject("paper");
     <entry key='existingBundles.heading'>### Existing bundles keep working</entry>
     <entry key='existingBundles.1'>Adding the dependency doesn't break code that already calls `ResourceBundle.getBundle`. On the class path, i18n-core installs its own lookup for every bundle name. For `getBundle("messages")` it tries `messagesBundle`, then `messages`, so the application's Java class and `.properties` bundles load as before, and the same call can now also find JSON and XML bundles, in the deployments described in the next section. The one thing to avoid is having both a `messages` and a `messagesBundle` bundle, because the second one would win.</entry>
     <entry key='baseName.heading'>### Loading bundles by base name</entry>
-    <entry key='baseName.1'>A `Localizable` finds its bundles in every deployment. A plain `ResourceBundle.getBundle(baseName, locale)` call for a base name such as `com.example.messages`, whether in your code or in a library, has limits that depend on how the application runs:</entry>
-    <entry key='baseName.2'>- **On the class path**, it finds JSON and XML bundles only when `i18n-core` is on the application class path, as with a plain `java -cp` launch, a flat jar or Spring Boot's extracted layout. The JDK looks for `i18n-core`'s lookup only there. In a Spring Boot executable jar, a web application, an application server, or a framework with class loaders of its own, such as a packaged Quarkus application, it finds only Java class and `.properties` bundles.
-- **On the module path**, the JDK never uses that lookup, and a named module can't pass a `Control` to `getBundle`. The call finds JSON and XML bundles only through a `ResourceBundleProvider` for its base name, such as `com.example.spi.messagesProvider`, implemented with `AssociativeResourceBundleProvider`. That needs a base name with a package, and a caller that may use the provider: a module that declares `uses` for it, or an automatic module, which may use any service.
+    <entry key='baseName.1'>A `Localizable` finds its bundles on the class path and the module path, whichever class loader loads `i18n-core`, as in a Spring Boot executable jar, a web application or an application server. A `ResourceBundle.getBundle(baseName, locale)` call that passes no `Control`, for a base name such as `com.example.messages`, whether in your code or in a library, has limits that depend on the mode and, on the class path, on that class loader:</entry>
+    <entry key='baseName.2'>- **On the class path**, a `ResourceBundle.getBundle(baseName, locale)` call gets JSON and XML bundles from `i18n-core`'s `ResourceBundleControlProvider`, which the JDK loads only from the application class path: a plain `java -cp` launch, a flat jar or Spring Boot's extracted layout. In a Spring Boot executable jar, a web application, an application server, or a framework with class loaders of its own, such as a packaged Quarkus application, it finds only Java class and `.properties` bundles.
+- **On the module path**, the JDK never uses a `ResourceBundleControlProvider`, and a named module can't pass a `Control` to `getBundle`. The call finds JSON and XML bundles only through a `ResourceBundleProvider` for its base name, such as `com.example.spi.messagesProvider`, implemented with `AssociativeResourceBundleProvider`. That needs a base name with a package, and a caller that may use the provider: a module that declares `uses` for it, or an automatic module, which may use any service.
 - **In both**, a locale without a bundle falls back to the JVM's default locale, not to the base bundle.</entry>
     <entry key='baseName.3'>`NamespaceBundleLoader` loads a base name's bundles the way a `Localizable` loads its own, in either mode and in any class loader, and falls back as `LocalizationSettings` says:</entry>
     <entry key='baseName.4'>```java
@@ -265,6 +268,12 @@ private static final NamespaceBundleLoader MESSAGES = new NamespaceBundleLoader(
 ResourceBundle bundle = MESSAGES.getBundle(locale);
 ```</entry>
     <entry key='baseName.5'>On the class path, it reads from the thread's context class loader, or from a class loader you pass, and keeps its bundles apart from those of plain calls in the same class loader. On the module path, the module that contains the bundles provides the base name's provider interface with a subclass of `AssociativeResourceBundleProvider`, as for a `Localizable` class, and exports the interface's package. It doesn't need a `uses` declaration or a callback.</entry>
+    <entry key='baseName.own.1'>An adapter with settings of its own, such as a framework's message source, can give a loader its own control and fallback locale:</entry>
+    <entry key='baseName.own.2'>```java
+NamespaceBundleLoader messages = new NamespaceBundleLoader("com.example.messages",
+        new AssociativeResourceBundleControl("Messages"), () -> Locale.ROOT);
+```</entry>
+    <entry key='baseName.own.3'>On the class path, the control loads the bundles, so a subclass can give them another suffix or a time to live. On the module path no control can be passed, so the module's provider decides how they're read. The fallback locale source is read at each lookup, and works in both modes. Passing null for either keeps the default.</entry>
     <entry key='baseName.6'>A library's own calls can't be changed. They find JSON and XML bundles on the class path if `i18n-core` is put on the application class path, and on the module path if the library is an automatic module and the base name's provider is declared as above. The framework guides below show how each framework's lookups can be routed through `i18n-core` instead.</entry>
     <entry key='startWithOneClass.heading'>### Start with one class</entry>
     <entry key='startWithOneClass.1'>Pick one locale-sensitive class, such as a window or a report, and make it `Localizable`. A class that implements the interface itself can return the bundle the application already uses, so no keys have to move yet. When you want a bundle for each class and bundle inheritance, have the class extend `LocalizableImpl` or embed a `LocalizationDelegate`, and move its keys into a bundle named after it. In Swing and JavaFX, components can then change one at a time, for example a `JButton` to a `ResourcefulJButton`, which is a subclass and fits in the same layout.</entry>

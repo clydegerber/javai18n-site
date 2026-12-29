@@ -4,9 +4,9 @@
     <entry key='title'>Jakarta Validationでi18n-coreを使う</entry>
     <entry key='description'>Hibernate ValidatorでJakarta Validationのメッセージをi18n-coreのバンドルから読み、ValidationMessagesをJSON、XML、properties、Javaクラスのどれでも書けるようにする方法を、クラスパスとモジュールパスの両方について説明します。</entry>
     <entry key='intro.1'>Jakarta Validationは、`{account.name.notBlank}`のような制約のメッセージを、アプリケーションの`ValidationMessages`バンドルから読みます。GitHubで[i18n-validationプロトタイプ](https://github.com/clydegerber/i18n-validation-prototype)として公開しているHibernate Validator用の小さなアダプターは、このバンドルを`i18n-core`で読むので、JSON、XML、properties、Javaクラスを自由に組み合わせられます。たとえば`ValidationMessages.json`を`ValidationMessages_fr.xml`や`ValidationMessages_de.properties`と並べて置けます。`@Email`のメッセージのようなHibernate Validator組み込みのメッセージは、引き続きそれ自身のバンドルから読まれます。</entry>
-    <entry key='intro.2'>このアダプターはプロトタイプです。Maven Centralにはなく、コードはアプリケーションにコピーしたり手を加えたりして使うことを想定しています。Java 17、Hibernate Validator 9、そしてExpresslyのようなJakarta Expression Languageの実装が必要です。</entry>
+    <entry key='intro.2'>このアダプターはプロトタイプです。Maven Centralにはなく、コードはアプリケーションにコピーしたり手を加えたりして使うことを想定しています。Java 17、Hibernate Validator 9、ExpresslyのようなJakarta Expression Languageの実装、そして`NamespaceBundleLoader`を含むバージョンの`i18n-core`が必要です。</entry>
     <entry key='why.heading'>## なぜ必要か</entry>
-    <entry key='why.1'>Hibernate Validatorは`ValidationMessages`を、`Control`を渡さずに`ResourceBundle.getBundle`で読み込みます。この呼び出しが`i18n-core`のJSONやXMLのバンドルを見つけられるのは、`i18n-core`がアプリケーションのクラスパスにあるとき、つまり単純な`java -cp`での起動、フラットなJAR、Spring Bootの展開済みレイアウトの場合だけです。Spring Bootの実行可能JARやWebアプリケーションの`WEB-INF/lib`では、Javaクラスと`.properties`のバンドルしか見つけられません。アダプターは`i18n-core`のcontrolを自分で渡すので、どちらでも動きます。</entry>
+    <entry key='why.1'>Hibernate Validatorは`ValidationMessages`を、`Control`を渡さずに`ResourceBundle.getBundle`で読み込みます。この呼び出しが`i18n-core`のJSONやXMLのバンドルを見つけられるのは、`i18n-core`がアプリケーションのクラスパスにあるとき、つまり単純な`java -cp`での起動、フラットなJAR、Spring Bootの展開済みレイアウトの場合だけです。Spring Bootの実行可能JARやWebアプリケーションの`WEB-INF/lib`では、Javaクラスと`.properties`のバンドルしか見つけられません。アダプターは`i18n-core`の[`NamespaceBundleLoader`](/ja/libraries/core/#基本名によるバンドルの読み込み)でバンドルを読み込むので、どちらでも、またモジュールパスでも動きます。</entry>
     <entry key='using.heading'>## 使い方</entry>
     <entry key='using.1'>アダプターには2つのクラスがあります。`AssociativeValidationResourceBundleLocator`は、メッセージを`i18n-core`で読み込むHibernate Validatorの`ResourceBundleLocator`です。`AssociativeMessageInterpolator`は、このロケーターを使うHibernate Validatorのインターポレーターです。Jakarta EEアプリケーションでは、`META-INF/validation.xml`でインターポレーターを指定します。</entry>
     <entry key='using.3'>あるいはコードで設定します。</entry>
@@ -14,7 +14,7 @@
     <entry key='using.6'>Spring Bootアプリケーションでは、通常このアダプターは必要ありません。Spring Bootは検証メッセージを`MessageSource`を通じて補間し、これは[Springでi18n-coreを使う](/ja/guides/spring-integration/)で説明しているように`i18n-core`のバンドルを読めます。</entry>
     <entry key='modulePath.heading'>## モジュールパスでは</entry>
     <entry key='modulePath.1'>モジュールパスでは、メッセージはそれを含むモジュールの`ResourceBundleProvider`を通じて見つけられるので、ベース名には`com.example.ValidationMessages`のようなパッケージが必要です。</entry>
-    <entry key='modulePath.3'>アプリケーションのモジュールは、`Localizable`クラスの場合と同じように、そのベース名のプロバイダーインターフェースを宣言し、`i18n-core`の`AssociativeResourceBundleProvider`のサブクラスで提供します。また、Hibernate Validatorがフィールドを読めるように、検証対象のクラスのパッケージを開きます。これには、プロバイダーのサブクラスが自身のモジュールからバンドルを読むバージョンの`i18n-core`が必要です。</entry>
+    <entry key='modulePath.3'>アプリケーションのモジュールは、`Localizable`クラスの場合と同じように、そのベース名のプロバイダーインターフェースを宣言し、`i18n-core`の`AssociativeResourceBundleProvider`のサブクラスで提供して、インターフェースのパッケージをエクスポートします。それに対する`uses`を宣言する必要はありません。また、Hibernate Validatorがフィールドを読めるように、検証対象のクラスのパッケージを開きます。</entry>
     <entry key='versions.heading'>## テスト済みのバージョン</entry>
     <entry key='versions.1'>アダプターのテストは、Hibernate Validator 9.2でクラスパスとモジュールパスの両方で成功しています。あるテストでは、各ライブラリーをそれぞれ専用のクラスローダーに置いて検証を実行します。そこではHibernate Validator自身のインターポレーターはメッセージキーを解決できず、アダプターは翻訳を返します。[プロトタイプのREADME](https://github.com/clydegerber/i18n-validation-prototype#readme)では、テストとモジュールパスの設定を詳しく説明しています。</entry>
 </properties>
