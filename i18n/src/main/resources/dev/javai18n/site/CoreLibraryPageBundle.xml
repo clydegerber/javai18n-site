@@ -61,6 +61,13 @@
             <item>adopting.1</item>
             <item>existingBundles.heading</item>
             <item>existingBundles.1</item>
+            <item>baseName.heading</item>
+            <item>baseName.1</item>
+            <item>baseName.2</item>
+            <item>baseName.3</item>
+            <item>baseName.4</item>
+            <item>baseName.5</item>
+            <item>baseName.6</item>
             <item>startWithOneClass.heading</item>
             <item>startWithOneClass.1</item>
             <item>libraryDependence.heading</item>
@@ -75,6 +82,8 @@
             <item>validation.1</item>
             <item>micronaut.heading</item>
             <item>micronaut.1</item>
+            <item>quarkus.heading</item>
+            <item>quarkus.1</item>
             <item>quickStart.heading</item>
             <item>quickStart.1</item>
             <item>quickStart.2</item>
@@ -114,7 +123,7 @@ bundle.getString("footer");   // from ReportBundle
     <entry key='bundleInheritance.5'>Like `ResourceBundle.getBundle`, the lookup also tries the JVM's default locale, `Locale.getDefault()`. At each level, if no bundle exists for the requested locale or its parents other than the base bundle, it tries the default locale's bundles before the base bundle. With a default of `en_US`, an `Invoice` set to `Locale.GERMANY` uses `InvoiceBundle_en_US` if it exists and there is no `InvoiceBundle_de`. Because the default locale comes from the machine the JVM runs on, the same application can give different results on different machines. To make the base bundles the final fallback everywhere, call `Locale.setDefault(Locale.ROOT)` at startup, or provide a bundle for every locale you support.</entry>
     <entry key='classPathAndModule.heading'>## Class path and module path</entry>
     <entry key='classPathAndModule.1'>The same `Localizable` classes and the same bundle files work whether your application runs on the class path or as JPMS modules. Only the deployment declarations differ.</entry>
-    <entry key='classPathAndModule.2'>**On the class path** there is nothing extra to declare. The `i18n-core` library registers a `ResourceBundleControlProvider` through `META-INF/services`, so the standard `ResourceBundle` lookup already understands JSON and XML bundles.</entry>
+    <entry key='classPathAndModule.2'>**On the class path** there is nothing extra to declare. A `Localizable` passes `i18n-core`'s own `ResourceBundle.Control`, so its bundles load in whichever class loader loads the library.</entry>
     <entry key='classPathAndModule.3'>**On the module path**, the JDK only finds a module's bundles through `ResourceBundleProvider` services. For each `Localizable` class, declare a provider interface and list it in `module-info.java`. One class can implement all of the module's provider interfaces:</entry>
     <entry key='classPathAndModule.4'><![CDATA[```java
 module my.module {
@@ -135,7 +144,7 @@ public interface InvoiceProvider extends ResourceBundleProvider {}
 public class ModuleProviderImpl extends AssociativeResourceBundleProvider
         implements ReportProvider, InvoiceProvider {}
 ```]]></entry>
-    <entry key='classPathAndModule.6'>On the module path, each module also registers a single `GetResourceBundleCallback` before its first bundle is loaded. On the class path every class shares one unnamed module, and the `i18n-core` library's own callback serves it. Because bundles follow the class hierarchy, a class in your module can extend one from i18n-swing or i18n-fx, and each level's bundle is loaded from the module that owns it.</entry>
+    <entry key='classPathAndModule.6'>On the module path, each module also registers a single `GetResourceBundleCallback` before its first bundle is loaded. Because bundles follow the class hierarchy, a class in your module can extend one from i18n-swing or i18n-fx, and each level's bundle is loaded from the module that owns it.</entry>
     <entry key='classPathAndModule.7'>The i18n-core, i18n-swing and i18n-fx libraries run their full test suites in both modes before each release.</entry>
     <entry key='localeChangeEvents.heading'>## Locale-change events</entry>
     <entry key='localeChangeEvents.1'>Calling `setBundleLocale()` on any `Localizable` sends a `LocaleEvent` to each of its listeners:</entry>
@@ -243,7 +252,20 @@ PaperSize paper = (PaperSize) report.getResourceBundle().getObject("paper");
     <entry key='adopting.heading'>## Adopting i18n-core in an existing application</entry>
     <entry key='adopting.1'>You don't have to convert an application all at once. The library can be adopted one class at a time, and a class depends on it only through two small interfaces.</entry>
     <entry key='existingBundles.heading'>### Existing bundles keep working</entry>
-    <entry key='existingBundles.1'>Adding the dependency doesn't break code that already calls `ResourceBundle.getBundle`. On the class path, i18n-core installs its own lookup for every bundle name. For `getBundle("messages")` it tries `messagesBundle`, then `messages`, so the application's Java class and `.properties` bundles load as before, and the same call can now also find JSON and XML bundles. The JDK installs that lookup only when i18n-core is on the application class path, as with a plain `java -cp` launch, a flat jar or Spring Boot's extracted layout. In a Spring Boot executable jar or a web application's `WEB-INF/lib`, existing calls keep working but find only Java class and `.properties` bundles; a `Localizable` still finds all four formats there. The one thing to avoid is having both a `messages` and a `messagesBundle` bundle, because the second one would win.</entry>
+    <entry key='existingBundles.1'>Adding the dependency doesn't break code that already calls `ResourceBundle.getBundle`. On the class path, i18n-core installs its own lookup for every bundle name. For `getBundle("messages")` it tries `messagesBundle`, then `messages`, so the application's Java class and `.properties` bundles load as before, and the same call can now also find JSON and XML bundles, in the deployments described in the next section. The one thing to avoid is having both a `messages` and a `messagesBundle` bundle, because the second one would win.</entry>
+    <entry key='baseName.heading'>### Loading bundles by base name</entry>
+    <entry key='baseName.1'>A `Localizable` finds its bundles in every deployment. A plain `ResourceBundle.getBundle(baseName, locale)` call for a base name such as `com.example.messages`, whether in your code or in a library, has limits that depend on how the application runs:</entry>
+    <entry key='baseName.2'>- **On the class path**, it finds JSON and XML bundles only when `i18n-core` is on the application class path, as with a plain `java -cp` launch, a flat jar or Spring Boot's extracted layout. The JDK looks for `i18n-core`'s lookup only there. In a Spring Boot executable jar, a web application, an application server, or a framework with class loaders of its own, such as a packaged Quarkus application, it finds only Java class and `.properties` bundles.
+- **On the module path**, the JDK never uses that lookup, and a named module can't pass a `Control` to `getBundle`. The call finds JSON and XML bundles only through a `ResourceBundleProvider` for its base name, such as `com.example.spi.messagesProvider`, implemented with `AssociativeResourceBundleProvider`. That needs a base name with a package, and a caller that may use the provider: a module that declares `uses` for it, or an automatic module, which may use any service.
+- **In both**, a locale without a bundle falls back to the JVM's default locale, not to the base bundle.</entry>
+    <entry key='baseName.3'>`NamespaceBundleLoader` loads a base name's bundles the way a `Localizable` loads its own, in either mode and in any class loader, and falls back as `LocalizationSettings` says:</entry>
+    <entry key='baseName.4'>```java
+private static final NamespaceBundleLoader MESSAGES = new NamespaceBundleLoader("com.example.messages");
+
+ResourceBundle bundle = MESSAGES.getBundle(locale);
+```</entry>
+    <entry key='baseName.5'>On the class path, it reads from the thread's context class loader, or from a class loader you pass, and keeps its bundles apart from those of plain calls in the same class loader. On the module path, the module that contains the bundles provides the base name's provider interface with a subclass of `AssociativeResourceBundleProvider`, as for a `Localizable` class, and exports the interface's package. It doesn't need a `uses` declaration or a callback.</entry>
+    <entry key='baseName.6'>A library's own calls can't be changed. They find JSON and XML bundles on the class path if `i18n-core` is put on the application class path, and on the module path if the library is an automatic module and the base name's provider is declared as above. The framework guides below show how each framework's lookups can be routed through `i18n-core` instead.</entry>
     <entry key='startWithOneClass.heading'>### Start with one class</entry>
     <entry key='startWithOneClass.1'>Pick one locale-sensitive class, such as a window or a report, and make it `Localizable`. A class that implements the interface itself can return the bundle the application already uses, so no keys have to move yet. When you want a bundle for each class and bundle inheritance, have the class extend `LocalizableImpl` or embed a `LocalizationDelegate`, and move its keys into a bundle named after it. In Swing and JavaFX, components can then change one at a time, for example a `JButton` to a `ResourcefulJButton`, which is a subclass and fits in the same layout.</entry>
     <entry key='libraryDependence.heading'>### How much of your code depends on the library</entry>
@@ -258,6 +280,8 @@ PaperSize paper = (PaperSize) report.getResourceBundle().getObject("paper");
     <entry key='validation.1'>A small adapter for Hibernate Validator reads an application's `ValidationMessages` from i18n-core bundles, so constraint messages can be JSON, XML, properties or Java classes. [Using i18n-core with Jakarta Validation](/guides/validation-integration/) describes it, on the class path and the module path.</entry>
     <entry key='micronaut.heading'>### Micronaut applications</entry>
     <entry key='micronaut.1'>In a Micronaut application, a small adapter provides a `MessageSource` that reads i18n-core bundles, which also covers Micronaut Validation's messages, and starts each new `Localizable` in the current request's locale. [Using i18n-core with Micronaut](/guides/micronaut-integration/) describes it, on the class path and the module path.</entry>
+    <entry key='quarkus.heading'>### Quarkus applications</entry>
+    <entry key='quarkus.1'>In a Quarkus application, a small adapter starts each new `Localizable` in the current request's locale, reads validation messages from i18n-core bundles, and gives Qute templates a namespace for them. [Using i18n-core with Quarkus](/guides/quarkus-integration/) describes it, in the packaged application and in a native image.</entry>
     <entry key='quickStart.heading'>## Quick start</entry>
     <entry key='quickStart.1'><![CDATA[<Tabs>
 <TabItem label="Class path">

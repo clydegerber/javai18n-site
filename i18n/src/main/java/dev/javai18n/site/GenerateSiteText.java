@@ -112,6 +112,7 @@ public final class GenerateSiteText
         parts.put("vaadinGuide", new VaadinIntegrationGuide());
         parts.put("validationGuide", new ValidationIntegrationGuide());
         parts.put("micronautGuide", new MicronautIntegrationGuide());
+        parts.put("quarkusGuide", new QuarkusIntegrationGuide());
         parts.put("designPrinciples", new DesignPrinciplesPage());
         parts.put("contact", new ContactPage());
 
