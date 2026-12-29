@@ -82,7 +82,7 @@ public class PaperSize implements AttributeCollection {
     <entry key='adopting.heading'>## 在现有应用中采用 i18n-core</entry>
     <entry key='adopting.1'>你不必一次性改造整个应用。这个库可以逐个类地采用，而类只通过两个小接口依赖它。</entry>
     <entry key='existingBundles.heading'>### 现有资源包照常可用</entry>
-    <entry key='existingBundles.1'>添加依赖不会破坏已经调用 `ResourceBundle.getBundle` 的代码。在类路径上，i18n-core 会为所有资源包名称安装自己的查找逻辑。对于 `getBundle("messages")`，它先尝试 `messagesBundle`，再尝试 `messages`，因此应用的 Java 类资源包和 `.properties` 资源包照旧加载，而同一个调用现在还能找到 JSON 和 XML 资源包。唯一要避免的是同时存在 `messages` 和 `messagesBundle` 两个资源包，因为后者会优先。</entry>
+    <entry key='existingBundles.1'>添加依赖不会破坏已经调用 `ResourceBundle.getBundle` 的代码。在类路径上，i18n-core 会为所有资源包名称安装自己的查找逻辑。对于 `getBundle("messages")`，它先尝试 `messagesBundle`，再尝试 `messages`，因此应用的 Java 类资源包和 `.properties` 资源包照旧加载，而同一个调用现在还能找到 JSON 和 XML 资源包。不过，只有当 i18n-core 位于应用类路径上时，JDK 才会安装这个查找逻辑，例如用 `java -cp` 直接启动、使用扁平 jar，或使用 Spring Boot 的解压布局。在 Spring Boot 可执行 jar 或 Web 应用的 `WEB-INF/lib` 中，现有调用仍然可用，但只能找到 Java 类资源包和 `.properties` 资源包；`Localizable` 在那里仍能找到全部四种格式。唯一要避免的是同时存在 `messages` 和 `messagesBundle` 两个资源包，因为后者会优先。</entry>
     <entry key='startWithOneClass.heading'>### 从一个类开始</entry>
     <entry key='startWithOneClass.1'>选一个依赖 locale 的类，例如一个窗口或一份报表，让它成为 `Localizable`。自己实现该接口的类可以返回应用已经在用的资源包，因此暂时不必移动任何键。当你需要每个类一个资源包以及资源包继承时，让这个类继承 `LocalizableImpl` 或嵌入一个 `LocalizationDelegate`，并把它的键移到以它命名的资源包中。在 Swing 和 JavaFX 中，组件之后可以逐个替换，例如把 `JButton` 换成 `ResourcefulJButton`——它是子类，可以直接放进同一个布局。</entry>
     <entry key='libraryDependence.heading'>### 你的代码在多大程度上依赖这个库</entry>
