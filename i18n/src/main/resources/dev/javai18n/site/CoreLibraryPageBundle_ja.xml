@@ -95,6 +95,8 @@ public class PaperSize implements AttributeCollection {
     <entry key='vaadin.1'>Vaadinアプリケーションでは、小さなアダプターを使うと、Vaadinが翻訳をi18n-coreのバンドルから読めるようになり、新しい`Localizable`は現在のUIのロケールで開始し、独自のバンドルを持ちUIのロケールに従うコンポーネントの基底クラスも使えます。[Vaadinでi18n-coreを使う](/ja/guides/vaadin-integration/)で、クラスパスとモジュールパスの両方について説明しています。</entry>
     <entry key='validation.heading'>### Jakarta Validationのメッセージ</entry>
     <entry key='validation.1'>Hibernate Validator用の小さなアダプターは、アプリケーションの`ValidationMessages`をi18n-coreのバンドルから読むので、制約のメッセージをJSON、XML、properties、Javaクラスのどれでも書けます。[Jakarta Validationでi18n-coreを使う](/ja/guides/validation-integration/)で、クラスパスとモジュールパスの両方について説明しています。</entry>
+    <entry key='micronaut.heading'>### Micronautアプリケーション</entry>
+    <entry key='micronaut.1'>Micronautアプリケーションでは、小さなアダプターがi18n-coreのバンドルを読む`MessageSource`を提供し、それがMicronaut Validationのメッセージもカバーします。また、新しい`Localizable`を現在のリクエストのロケールで開始させます。[Micronautでi18n-coreを使う](/ja/guides/micronaut-integration/)で、クラスパスとモジュールパスの両方について説明しています。</entry>
     <entry key='quickStart.heading'>## クイックスタート</entry>
     <entry key='quickStart.1'><![CDATA[<Tabs>
 <TabItem label="クラスパス">

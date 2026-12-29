@@ -95,6 +95,8 @@ public class PaperSize implements AttributeCollection {
     <entry key='vaadin.1'>En una aplicación Vaadin, un pequeño adaptador permite que Vaadin lea sus traducciones desde bundles de i18n-core, hace que cada nuevo `Localizable` empiece en el locale de la UI actual y ofrece una clase base para componentes que tienen sus propios bundles y siguen el locale de la UI. [Usar i18n-core con Vaadin](/es/guides/vaadin-integration/) lo describe, en el classpath y en el module path.</entry>
     <entry key='validation.heading'>### Mensajes de Jakarta Validation</entry>
     <entry key='validation.1'>Un pequeño adaptador para Hibernate Validator lee los `ValidationMessages` de una aplicación desde bundles de i18n-core, de modo que los mensajes de las restricciones pueden ser JSON, XML, properties o clases Java. [Usar i18n-core con Jakarta Validation](/es/guides/validation-integration/) lo describe, en el classpath y en el module path.</entry>
+    <entry key='micronaut.heading'>### Aplicaciones Micronaut</entry>
+    <entry key='micronaut.1'>En una aplicación Micronaut, un pequeño adaptador proporciona un `MessageSource` que lee bundles de i18n-core, lo que cubre también los mensajes de Micronaut Validation, y hace que cada nuevo `Localizable` empiece en el locale de la petición actual. [Usar i18n-core con Micronaut](/es/guides/micronaut-integration/) lo describe, en el classpath y en el module path.</entry>
     <entry key='quickStart.heading'>## Inicio rápido</entry>
     <entry key='quickStart.1'><![CDATA[<Tabs>
 <TabItem label="Classpath">

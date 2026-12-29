@@ -95,6 +95,8 @@ public class PaperSize implements AttributeCollection {
     <entry key='vaadin.1'>在 Vaadin 应用中，一个小型适配器让 Vaadin 能从 i18n-core 资源包读取翻译，让每个新的 `Localizable` 以当前 UI 的 locale 开始，并为拥有自己的资源包、跟随 UI locale 的组件提供一个基类。[在 Vaadin 中使用 i18n-core](/zh/guides/vaadin-integration/) 介绍了它在类路径和模块路径上的用法。</entry>
     <entry key='validation.heading'>### Jakarta Validation 消息</entry>
     <entry key='validation.1'>一个用于 Hibernate Validator 的小型适配器从 i18n-core 资源包读取应用的 `ValidationMessages`，因此约束消息可以是 JSON、XML、properties 或 Java 类。[在 Jakarta Validation 中使用 i18n-core](/zh/guides/validation-integration/) 介绍了它在类路径和模块路径上的用法。</entry>
+    <entry key='micronaut.heading'>### Micronaut 应用</entry>
+    <entry key='micronaut.1'>在 Micronaut 应用中，一个小型适配器提供读取 i18n-core 资源包的 `MessageSource`，它同样覆盖 Micronaut Validation 的消息，并让每个新的 `Localizable` 以当前请求的 locale 开始。[在 Micronaut 中使用 i18n-core](/zh/guides/micronaut-integration/) 介绍了它在类路径和模块路径上的用法。</entry>
     <entry key='quickStart.heading'>## 快速入门</entry>
     <entry key='quickStart.1'><![CDATA[<Tabs>
 <TabItem label="类路径">

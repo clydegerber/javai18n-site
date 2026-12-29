@@ -95,6 +95,8 @@ public class PaperSize implements AttributeCollection {
     <entry key='vaadin.1'>Vaadin 애플리케이션에서는 작은 어댑터를 쓰면 Vaadin이 번역을 i18n-core 번들에서 읽을 수 있고, 새 `Localizable`은 현재 UI의 로케일로 시작하며, 자체 번들을 갖고 UI의 로케일을 따르는 컴포넌트의 기반 클래스도 쓸 수 있습니다. [Vaadin에서 i18n-core 사용하기](/ko/guides/vaadin-integration/)에서 클래스패스와 모듈 패스 모두에 대해 설명합니다.</entry>
     <entry key='validation.heading'>### Jakarta Validation 메시지</entry>
     <entry key='validation.1'>Hibernate Validator용 작은 어댑터는 애플리케이션의 `ValidationMessages`를 i18n-core 번들에서 읽으므로, 제약 조건 메시지를 JSON, XML, properties, Java 클래스 중 무엇으로든 쓸 수 있습니다. [Jakarta Validation에서 i18n-core 사용하기](/ko/guides/validation-integration/)에서 클래스패스와 모듈 패스 모두에 대해 설명합니다.</entry>
+    <entry key='micronaut.heading'>### Micronaut 애플리케이션</entry>
+    <entry key='micronaut.1'>Micronaut 애플리케이션에서는 작은 어댑터가 i18n-core 번들을 읽는 `MessageSource`를 제공하며, 이것이 Micronaut Validation의 메시지도 처리합니다. 또한 새 `Localizable`이 현재 요청의 로케일로 시작하게 합니다. [Micronaut에서 i18n-core 사용하기](/ko/guides/micronaut-integration/)에서 클래스패스와 모듈 패스 모두에 대해 설명합니다.</entry>
     <entry key='quickStart.heading'>## 빠른 시작</entry>
     <entry key='quickStart.1'><![CDATA[<Tabs>
 <TabItem label="클래스패스">
