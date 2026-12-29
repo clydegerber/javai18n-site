@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
+<properties>
+    <entry key='path'>guides/micronaut-integration</entry>
+    <entry key='title'>Using i18n-core with Micronaut</entry>
+    <entry key='frontmatter'>sidebar:
+  order: 4</entry>
+    <entry key='description'>How to read Micronaut messages and validation messages from i18n-core bundles, and start Localizable objects in each request's locale, on the class path and the module path.</entry>
+    <entry key='outline'>
+        <array>
+            <item>intro.1</item>
+            <item>intro.2</item>
+            <item>intro.3</item>
+            <item>why.heading</item>
+            <item>why.1</item>
+            <item>why.2</item>
+            <item>messages.heading</item>
+            <item>messages.1</item>
+            <item>messages.2</item>
+            <item>messages.3</item>
+            <item>messages.4</item>
+            <item>messages.5</item>
+            <item>localizables.heading</item>
+            <item>localizables.1</item>
+            <item>localizables.2</item>
+            <item>localizables.3</item>
+            <item>validation.heading</item>
+            <item>validation.1</item>
+            <item>modulePath.heading</item>
+            <item>modulePath.1</item>
+            <item>modulePath.2</item>
+            <item>versions.heading</item>
+            <item>versions.1</item>
+        </array>
+    </entry>
+    <entry key='intro.1'>Micronaut reads an application's messages through `MessageSource` beans, and works out each request's locale from its headers, a cookie or the session. A small adapter, published as the [i18n-micronaut prototype](https://github.com/clydegerber/i18n-micronaut-prototype) on GitHub, connects `i18n-core` to both:</entry>
+    <entry key='intro.2'>- A message source that reads its messages with `i18n-core`, so they can be JSON, XML, properties or Java classes, in any class loader.
+- Settings that start each new `Localizable` object in the current request's locale, and make its bundles fall back the way the message source does.</entry>
+    <entry key='intro.3'>The adapter is a prototype: it isn't on Maven Central, and its code is meant to be copied into an application or adapted. It needs Java 25, which Micronaut 5 requires, and a version of `i18n-core` that includes `LocalizationSettings`.</entry>
+    <entry key='why.heading'>## Why Micronaut's own message source isn't enough</entry>
+    <entry key='why.1'>Micronaut's `ResourceBundleMessageSource` calls `ResourceBundle.getBundle` without a `Control`. In a fat jar, Micronaut's usual packaging, `i18n-core` is on the application class path, where the JDK finds its control provider, so that call does read JSON and XML bundles. In a class loader of its own, as in a web application deployed to a servlet container, it finds only Java class and properties bundles.</entry>
+    <entry key='why.2'>Either way, a locale without a bundle falls back to the JVM's default locale: on a server set to German, a request in Japanese gets German. Micronaut has no setting to change that.</entry>
+    <entry key='messages.heading'>## Reading messages from i18n-core bundles</entry>
+    <entry key='messages.1'>`AssociativeMessageSource` passes `i18n-core`'s control itself. Declare it as a bean, as you would Micronaut's own:</entry>
+    <entry key='messages.2'>```java
+@Factory
+public class MessagesFactory
+{
+    @Singleton
+    public AssociativeMessageSource messages()
+    {
+        return new AssociativeMessageSource("i18n.messages", null, -1);
+    }
+}
+```</entry>
+    <entry key='messages.3'>The arguments are the base name, the fallback locale, and the order. For the base name `i18n.messages`, it looks for `i18n/messagesBundle` in each format, then for `i18n/messages`, so existing properties files keep working, and a translation can be in a different format from its base bundle: `messages.json` can sit beside `messagesBundle_fr.xml` and `messages_de.properties`. A locale without a bundle gets the base bundle, or the fallback locale if you give one, not the server's language.</entry>
+    <entry key='messages.4'>Micronaut asks every message source bean in order, lowest first. Micronaut Validation's default messages have order 0, and Micronaut doesn't define which of two sources with the same order comes first, so an order of -1 puts the application's bundles ahead of them.</entry>
+    <entry key='messages.5'>Micronaut interpolates variables such as `{name}` as usual, and its request-scoped `LocalizedMessageSource` reads the messages in the request's locale. An entry that isn't a string, such as a JSON array, isn't a message; for typed entries, the message source's `getBundle(locale)` returns the bundle itself.</entry>
+    <entry key='localizables.heading'>## Localizable objects in a request</entry>
+    <entry key='localizables.1'>The adapter's `MicronautLocalizationSettings` is a bean that Micronaut creates when the application starts, so there is nothing to write. It sets `i18n-core`'s `LocalizationSettings`:</entry>
+    <entry key='localizables.2'>- **The initial locale** of each new `Localizable` is the current request's, as Micronaut's `HttpLocaleResolver` determines it. Outside a request, it's the JVM's default locale.
+- **The fallback locale** is that of the first `AssociativeMessageSource` bean, or the base bundle if there is none.</entry>
+    <entry key='localizables.3'>Micronaut makes the current request available on the thread that runs a controller method, whether on the event loop or on an executor chosen with `@ExecuteOn`, so an object created there starts in the request's locale. The property `i18n.localization-settings.enabled=false` turns the settings off, and when the application stops they return to their defaults.</entry>
+    <entry key='validation.heading'>## Validation messages</entry>
+    <entry key='validation.1'>Micronaut Validation interpolates its messages through the application's message sources, in the request's locale, so `AssociativeMessageSource` covers them with no extra setup. A constraint's own message, such as `@NotBlank(message = "{account.name.notBlank}")`, comes from the application's bundles, and so can a translation of a default message, such as `jakarta.validation.constraints.Size.message`, given the order of -1 described above.</entry>
+    <entry key='modulePath.heading'>## On the module path</entry>
+    <entry key='modulePath.1'>On the module path, the application module provides its messages through `i18n-core`'s `AssociativeResourceBundleProvider`, as for any `Localizable` class, and registers a `GetResourceBundleCallback` if it has `Localizable` classes. The base name then needs a package, such as `com.example.messages`. Micronaut's jars and the adapter are automatic modules, and Micronaut finds its generated bean definitions on the module path as on the class path.</entry>
+    <entry key='modulePath.2'>Micronaut Serde can't be a module, because three of its jars contain the same package. The HTTP server needs a JSON library only for the bodies of error responses, so the prototype's module-path test replaces that one bean and leaves Serde out.</entry>
+    <entry key='versions.heading'>## Tested versions</entry>
+    <entry key='versions.1'>The adapter's tests pass with Micronaut 5.2 and its Netty HTTP server, on the class path, in a separate class loader, and on the module path, with requests in several languages to a server whose default locale is German. GraalVM native images and deployment to a servlet container haven't been tested. The [prototype's README](https://github.com/clydegerber/i18n-micronaut-prototype#readme) describes the tests and the module-path setup in detail.</entry>
+</properties>

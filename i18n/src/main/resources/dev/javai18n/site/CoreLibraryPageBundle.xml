@@ -73,6 +73,8 @@
             <item>vaadin.1</item>
             <item>validation.heading</item>
             <item>validation.1</item>
+            <item>micronaut.heading</item>
+            <item>micronaut.1</item>
             <item>quickStart.heading</item>
             <item>quickStart.1</item>
             <item>quickStart.2</item>
@@ -254,6 +256,8 @@ PaperSize paper = (PaperSize) report.getResourceBundle().getObject("paper");
     <entry key='vaadin.1'>In a Vaadin application, a small adapter lets Vaadin read its translations from i18n-core bundles, starts each new `Localizable` in the current UI's locale, and provides a base class for components that have their own bundles and follow the UI's locale. [Using i18n-core with Vaadin](/guides/vaadin-integration/) describes it, on the class path and the module path.</entry>
     <entry key='validation.heading'>### Jakarta Validation messages</entry>
     <entry key='validation.1'>A small adapter for Hibernate Validator reads an application's `ValidationMessages` from i18n-core bundles, so constraint messages can be JSON, XML, properties or Java classes. [Using i18n-core with Jakarta Validation](/guides/validation-integration/) describes it, on the class path and the module path.</entry>
+    <entry key='micronaut.heading'>### Micronaut applications</entry>
+    <entry key='micronaut.1'>In a Micronaut application, a small adapter provides a `MessageSource` that reads i18n-core bundles, which also covers Micronaut Validation's messages, and starts each new `Localizable` in the current request's locale. [Using i18n-core with Micronaut](/guides/micronaut-integration/) describes it, on the class path and the module path.</entry>
     <entry key='quickStart.heading'>## Quick start</entry>
     <entry key='quickStart.1'><![CDATA[<Tabs>
 <TabItem label="Class path">
