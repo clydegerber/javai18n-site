@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
+<properties>
+    <entry key='title'>Quarkus에서 i18n-core 사용하기</entry>
+    <entry key='description'>Quarkus의 검증 메시지와 Qute 템플릿의 텍스트를 i18n-core 번들에서 읽고, Localizable 객체를 각 요청의 로케일로 시작하게 하는 방법. 패키징된 애플리케이션과 네이티브 이미지 모두에 대해 설명합니다.</entry>
+    <entry key='intro.1'>Quarkus는 각 요청의 로케일을 `Accept-Language` 헤더에서 판단하고, Hibernate Validator로 검증하며, Qute로 템플릿을 렌더링합니다. GitHub에 [i18n-quarkus 프로토타입](https://github.com/clydegerber/i18n-quarkus-prototype)으로 공개된 작은 어댑터가 `i18n-core`를 이 세 가지 모두에 연결합니다.</entry>
+    <entry key='intro.2'>- 새 `Localizable` 객체가 현재 요청의 로케일로 시작하게 하고, 그 번들이 서버의 언어가 아니라 기본 번들로 폴백하게 하는 설정.
+- 검증 메시지를 `i18n-core`의 어떤 형식으로든 작성할 수 있게 하는 메시지 인터폴레이터.
+- 템플릿 텍스트를 `i18n-core` 번들에서 읽는 Qute 네임스페이스. 배열 같은 타입이 있는 항목도 지원하며, Qute 자체의 메시지 번들 대신 사용할 수 있습니다.</entry>
+    <entry key='intro.3'>`Localizable` 객체의 번들에는 이 중 어느 것도 필요하지 않습니다. Quarkus 애플리케이션에서도 다른 애플리케이션과 마찬가지로 `i18n-core`의 모든 기능을 사용할 수 있습니다. 어댑터는 프로토타입입니다. Maven Central에 없으며, 코드는 애플리케이션에 복사하거나 수정해서 쓰도록 만들어졌습니다. Quarkus 4가 요구하는 Java 21과 `NamespaceBundleLoader`가 포함된 버전의 `i18n-core`가 필요합니다.</entry>
+    <entry key='why.heading'>## @QuarkusTest에서는 동작하지만 패키징된 애플리케이션에서는 동작하지 않는 것</entry>
+    <entry key='why.1'>`i18n-core`는 자체 `ResourceBundle.Control`을 전달하므로 `Localizable` 객체의 번들은 어디서나 로드됩니다. 반면 `Control` 없이 호출하는 단순한 `ResourceBundle.getBundle(baseName, locale)`이 JSON과 XML 번들을 찾는 것은 JDK가 `i18n-core`의 검색을 찾았을 때뿐이며, JDK는 이를 애플리케이션 클래스패스에서만 찾습니다. 이는 Quarkus가 아니라 JDK의 제한으로, 서블릿 컨테이너나 Spring Boot 실행 가능 jar에서도 마찬가지입니다. [기본 이름으로 번들 로드하기](/ko/libraries/core/#기본-이름으로-번들-로드하기)에서 설명합니다.</entry>
+    <entry key='why.2'>`@QuarkusTest` 테스트에서는 Surefire가 모든 라이브러리를 애플리케이션 클래스패스에 두므로 단순한 호출로도 JSON과 XML 번들을 읽습니다. 패키징된 애플리케이션인 `quarkus-app/quarkus-run.jar`는 라이브러리를 자체 클래스 로더로 로드하므로, 그곳에서는 같은 호출이 Java 클래스와 `.properties` 번들만 찾습니다. 테스트는 통과하지만 패키징된 애플리케이션은 실패합니다. 프로토타입의 테스트가 두 경우를 모두 보여 줍니다.</entry>
+    <entry key='why.3'>어댑터는 Quarkus가 검증 메시지와 Qute 템플릿을 위해 하는 단순한 검색을 대체합니다. 여러분 코드의 단순한 호출에는 대신 `i18n-core`의 `NamespaceBundleLoader`를 사용하세요. 어떤 클래스 로더에서든 동작하고 `LocalizationSettings`가 지정하는 대로 폴백합니다. 다른 라이브러리 내부의 호출은 여전히 Java 클래스와 `.properties` 번들만 찾습니다.</entry>
+    <entry key='localizables.heading'>## 요청 안의 Localizable 객체</entry>
+    <entry key='localizables.1'>어댑터의 `QuarkusLocalizationSettings`는 Quarkus가 어댑터의 jar에서 찾는 빈이므로 따로 작성할 코드가 없습니다. 애플리케이션이 시작될 때 `i18n-core`의 `LocalizationSettings`를 설정합니다.</entry>
+    <entry key='localizables.2'>- 새 `Localizable`의 **초기 로케일**은 현재 요청의 `Accept-Language` 헤더에 있는 첫 번째 언어입니다. `i18n-core`가 번들이 없는 로케일에서 폴백하므로 `quarkus.locales`와 대조하지 않습니다. 요청 밖에서는 JVM의 기본 로케일입니다.
+- **폴백 로케일**은 `i18n.fallback-locale` 속성이며, 설정되지 않았으면 기본 번들입니다.</entry>
+    <entry key='localizables.3'>Quarkus는 이벤트 루프와 블로킹 엔드포인트를 실행하는 워커 스레드 모두에서 요청을 사용할 수 있게 하므로, 어느 쪽에서 만든 객체든 요청의 로케일로 시작합니다. 빌드 속성 `i18n.localization-settings.enabled=false`로 설정을 제외할 수 있고, 애플리케이션이 멈추면 설정은 기본값으로 돌아갑니다. 다른 코드에서는 `RequestLocaleResolver.current()`가 요청의 로케일을 반환합니다.</entry>
+    <entry key='validation.heading'>## 검증 메시지</entry>
+    <entry key='validation.1'>Quarkus는 애플리케이션의 `MessageInterpolator` 빈을 자체 인터폴레이터 대신 사용합니다. 어댑터의 인터폴레이터를 선언하세요.</entry>
+    <entry key='validation.3'>그러면 `ValidationMessages`를 테스트에서와 마찬가지로 패키징된 애플리케이션에서도 어떤 형식으로든 작성할 수 있습니다. `ValidationMessages.json`을 `ValidationMessagesBundle_fr.xml`, `ValidationMessages_de.properties`와 나란히 둘 수 있습니다. 메시지는 요청의 로케일로 보간되고, 번들이 없는 로케일에는 기본 번들이나 `i18n.fallback-locale`로 설정한 로케일이 사용됩니다. `@NotBlank(message = "{account.name.notBlank}")` 같은 제약 조건 고유의 메시지는 이 번들에서 오며, `jakarta.validation.constraints.Size.message` 같은 Hibernate Validator 내장 메시지의 번역도 여기에 둘 수 있습니다.</entry>
+    <entry key='qute.heading'>## Qute로 만드는 템플릿 텍스트</entry>
+    <entry key='qute.1'>기본 이름마다 네임스페이스를 등록합니다. 어댑터의 `AssociativeNamespaceResolver`를 상속하고 `@EngineConfiguration`을 붙인 하위 클래스에서 등록하세요.</entry>
+    <entry key='qute.3'>그러면 템플릿에서 다음과 같이 사용할 수 있습니다.</entry>
+    <entry key='qute.4'>- 항목은 `{i18n:title}`로 참조합니다. `{#each i18n:colors}` 안의 JSON이나 XML 배열 같은 타입이 있는 항목도 사용할 수 있습니다.
+- `{i18n:message('greeting', name)}`은 `MessageFormat`으로 서식을 지정하는 항목과 점이 들어간 키에 사용합니다.</entry>
+    <entry key='qute.5'>로케일은 `setLocale`로 지정했다면 템플릿 인스턴스의 로케일이고, 그렇지 않으면 현재 요청의 로케일입니다. 항목이 없으면 Qute가 해석할 수 없는 표현식을 보고하는 것과 같은 방식으로 보고됩니다. Qute 자체의 메시지 번들과 달리, Qute는 빌드 시 템플릿을 검증할 때 `i18n:` 표현식을 확인하지 않습니다.</entry>
+    <entry key='qute.6'>Qute 자체의 메시지 번들은 타입 안전한 별도의 메커니즘입니다. 애플리케이션이 `@MessageBundle` 인터페이스를 선언하고, 템플릿이 `{msg:hello(name)}`을 호출하며, Quarkus는 애플리케이션을 빌드할 때 `messages/*.properties` 파일에서 번역을 읽고 모든 호출을 확인합니다. 이 파일들은 `i18n-core`에서 가져올 수 없습니다. 네임스페이스는 빌드 시 확인과 Java 인터페이스를 포기하는 대신 `i18n-core`의 형식과 타입이 있는 항목을 쓸 수 있게 하며, 둘은 나란히, 같은 템플릿 안에서도 함께 쓸 수 있습니다.</entry>
+    <entry key='native.heading'>## 네이티브 이미지</entry>
+    <entry key='native.1'>프로토타입의 테스트는 GraalVM 배포판인 Mandrel로 컨테이너에서 빌드한 네이티브 실행 파일에서도 통과합니다. 네이티브 이미지에는 지정한 리소스만 들어가므로, 애플리케이션의 번들을 `quarkus.native.resources.includes`에 나열해야 합니다.</entry>
+    <entry key='native.3'>`i18n-core`의 XML 파서는 자체 DTD도 리소스로 읽습니다. DTD가 없으면 모든 XML 번들의 파싱이 실패하고, 검색은 아무 알림 없이 다음 로케일로 넘어갑니다. `i18n-core`의 jar에는 DTD를 이미지에 추가하는 GraalVM 메타데이터가 들어 있으므로 DTD를 위해 할 일은 없습니다. `i18n-core`의 번들을 위해 `quarkus.locales`에 애플리케이션의 언어를 나열할 필요는 없습니다.</entry>
+    <entry key='versions.heading'>## 테스트한 버전</entry>
+    <entry key='versions.1'>어댑터의 테스트는 Quarkus 4.0과 Quarkus REST로, 테스트 모드, 기본 로케일이 독일어인 JVM에서의 패키징된 애플리케이션, 네이티브 이미지에서 여러 언어의 요청으로 통과합니다. Quarkus는 애플리케이션을 모듈 패스에서 실행하지 않으므로 모듈 패스 설정은 없습니다. dev 모드, `Uni`를 반환하는 리액티브 엔드포인트, RESTEasy Classic은 테스트하지 않았습니다. 테스트에 대한 자세한 내용은 [프로토타입의 README](https://github.com/clydegerber/i18n-quarkus-prototype#readme)에 있습니다.</entry>
+</properties>

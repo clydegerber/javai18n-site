@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
+<properties>
+    <entry key='title'>在 Quarkus 中使用 i18n-core</entry>
+    <entry key='description'>如何从 i18n-core 资源包读取 Quarkus 的验证消息和 Qute 模板文本，并让 Localizable 对象以每个请求的 locale 开始，适用于打包后的应用和原生镜像。</entry>
+    <entry key='intro.1'>Quarkus 根据每个请求的 `Accept-Language` 请求头确定其 locale，用 Hibernate Validator 进行验证，并用 Qute 渲染模板。一个小型适配器以 [i18n-quarkus 原型](https://github.com/clydegerber/i18n-quarkus-prototype)的名义发布在 GitHub 上，把 `i18n-core` 与这三者连接起来：</entry>
+    <entry key='intro.2'>- 一组设置，让每个新的 `Localizable` 对象以当前请求的 locale 开始，并让它的资源包回退到基础资源包，而不是服务器的语言。
+- 一个消息插值器，使验证消息可以采用 `i18n-core` 的任何格式。
+- 一个 Qute 命名空间，从 `i18n-core` 资源包读取模板文本，包括数组这样的类型化条目，可以替代 Qute 自带的消息包。</entry>
+    <entry key='intro.3'>`Localizable` 对象的资源包不需要其中任何一项：在 Quarkus 应用中，它们和在其他应用中一样，能使用 `i18n-core` 的全部功能。这个适配器是一个原型：它不在 Maven Central 上，其代码旨在被复制到应用中或加以修改。它需要 Quarkus 4 所要求的 Java 21，以及包含 `NamespaceBundleLoader` 的 `i18n-core` 版本。</entry>
+    <entry key='why.heading'>## 在 @QuarkusTest 中可用、在打包后的应用中却不可用的情况</entry>
+    <entry key='why.1'>`i18n-core` 会传入自己的 `ResourceBundle.Control`，因此 `Localizable` 对象的资源包在任何地方都能加载。而不传 `Control` 的普通 `ResourceBundle.getBundle(baseName, locale)` 调用，只有在 JDK 找到 `i18n-core` 的查找逻辑时才能找到 JSON 和 XML 资源包，而 JDK 只在应用类路径上寻找它。这是 JDK 的限制，在 servlet 容器或 Spring Boot 可执行 jar 中同样存在，而不是 Quarkus 的限制；[按基本名称加载资源包](/zh/libraries/core/#按基本名称加载资源包)对此有说明。</entry>
+    <entry key='why.2'>在 `@QuarkusTest` 测试中，Surefire 会把所有库都放到应用类路径上，因此普通调用确实能读取 JSON 和 XML 资源包。打包后的应用 `quarkus-app/quarkus-run.jar` 用自己的类加载器加载库，因此在那里，同一个调用只能找到 Java 类资源包和 `.properties` 资源包。测试通过了，打包后的应用却失败。原型的测试展示了这两种情况。</entry>
+    <entry key='why.3'>适配器替换了 Quarkus 为验证消息和 Qute 模板所做的普通查找。你自己代码中的普通调用应改用 `i18n-core` 的 `NamespaceBundleLoader`，它适用于任何类加载器，并按 `LocalizationSettings` 的设定回退。其他库内部的调用仍然只能找到 Java 类资源包和 `.properties` 资源包。</entry>
+    <entry key='localizables.heading'>## 请求中的 Localizable 对象</entry>
+    <entry key='localizables.1'>适配器的 `QuarkusLocalizationSettings` 是 Quarkus 在适配器 jar 中找到的 bean，因此无需编写任何代码。应用启动时，它会设置 `i18n-core` 的 `LocalizationSettings`：</entry>
+    <entry key='localizables.2'>- 每个新 `Localizable` 的**初始 locale** 是当前请求的 `Accept-Language` 请求头中的第一种语言。它不会与 `quarkus.locales` 比对，因为 `i18n-core` 会从没有资源包的 locale 回退。在请求之外，则是 JVM 的默认 locale。
+- **回退 locale** 是属性 `i18n.fallback-locale`；如果未设置，则为基础资源包。</entry>
+    <entry key='localizables.3'>Quarkus 在事件循环上和运行阻塞端点的工作线程上都提供请求，因此在其中任何一处创建的对象都会以请求的 locale 开始。构建属性 `i18n.localization-settings.enabled=false` 可以去掉这些设置；应用停止时，它们会恢复为默认值。对于其他代码，`RequestLocaleResolver.current()` 会返回请求的 locale。</entry>
+    <entry key='validation.heading'>## 验证消息</entry>
+    <entry key='validation.1'>Quarkus 会用应用的 `MessageInterpolator` bean 代替自己的插值器。声明适配器提供的插值器：</entry>
+    <entry key='validation.3'>这样，无论在测试中还是在打包后的应用中，`ValidationMessages` 都可以采用任何格式：`ValidationMessages.json` 可以与 `ValidationMessagesBundle_fr.xml` 和 `ValidationMessages_de.properties` 并存。消息以请求的 locale 插值，没有资源包的 locale 会得到基础资源包，或用 `i18n.fallback-locale` 设置的 locale。约束自己的消息，例如 `@NotBlank(message = "{account.name.notBlank}")`，来自这些资源包；Hibernate Validator 内置消息（例如 `jakarta.validation.constraints.Size.message`）的翻译也可以放在这里。</entry>
+    <entry key='qute.heading'>## 用 Qute 处理模板文本</entry>
+    <entry key='qute.1'>为每个基本名称注册一个命名空间，方法是编写适配器 `AssociativeNamespaceResolver` 的子类，并加上 `@EngineConfiguration` 注解：</entry>
+    <entry key='qute.3'>然后模板就可以使用：</entry>
+    <entry key='qute.4'>- `{i18n:title}` 引用一个条目。类型化条目同样可用，例如 `{#each i18n:colors}` 中的 JSON 或 XML 数组。
+- `{i18n:message('greeting', name)}` 用于以 `MessageFormat` 格式化的条目，以及包含点号的键。</entry>
+    <entry key='qute.5'>locale 为模板实例的 locale（如果 `setLocale` 为它指定过），否则为当前请求的 locale。缺失的条目会像 Qute 报告任何无法解析的表达式那样被报告。与 Qute 自带的消息包不同，Qute 在构建时验证模板时不会检查 `i18n:` 表达式。</entry>
+    <entry key='qute.6'>Qute 自带的消息包是另一种类型安全的机制：应用声明一个 `@MessageBundle` 接口，模板调用 `{msg:hello(name)}`，Quarkus 在构建应用时从 `messages/*.properties` 文件读取翻译，并检查每一次调用。这些文件无法来自 `i18n-core`。命名空间放弃了构建时检查和 Java 接口，换来 `i18n-core` 的格式和类型化条目；两者可以并用，甚至可以用在同一个模板中。</entry>
+    <entry key='native.heading'>## 原生镜像</entry>
+    <entry key='native.1'>原型的测试在用 GraalVM 发行版 Mandrel 于容器中构建的原生可执行文件上同样通过。原生镜像只包含明确告知它的资源，因此必须在 `quarkus.native.resources.includes` 中列出应用的资源包：</entry>
+    <entry key='native.3'>`i18n-core` 的 XML 解析器还会把自己的 DTD 作为资源读取。没有这些 DTD，每个 XML 资源包都会解析失败，查找会悄无声息地转到下一个 locale。`i18n-core` 的 jar 包含把 DTD 加入镜像的 GraalVM 元数据，因此无需为它们做任何配置。为了 `i18n-core` 的资源包，`quarkus.locales` 不需要列出应用的语言。</entry>
+    <entry key='versions.heading'>## 已测试的版本</entry>
+    <entry key='versions.1'>适配器的测试在 Quarkus 4.0 和 Quarkus REST 下，于测试模式、默认 locale 为德语的 JVM 上的打包应用以及原生镜像中，以多种语言的请求全部通过。Quarkus 不在模块路径上运行应用，因此没有模块路径的设置。dev 模式、返回 `Uni` 的响应式端点以及 RESTEasy Classic 尚未测试。[原型的 README](https://github.com/clydegerber/i18n-quarkus-prototype#readme) 详细介绍了这些测试。</entry>
+</properties>

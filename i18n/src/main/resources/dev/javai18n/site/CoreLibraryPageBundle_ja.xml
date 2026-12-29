@@ -23,9 +23,9 @@ bundle.getString("footer");   // 取得元: ReportBundle
     <entry key='bundleInheritance.5'>`ResourceBundle.getBundle`と同じく、検索はJVMのデフォルトロケール`Locale.getDefault()`も試します。各レベルで、要求されたロケールとその親ロケールのバンドルが基底バンドル以外に存在しない場合、基底バンドルの前にデフォルトロケールのバンドルを試します。デフォルトが`en_US`なら、`Locale.GERMANY`に設定された`Invoice`は、`InvoiceBundle_de`がなく`InvoiceBundle_en_US`があればそれを使います。デフォルトロケールはJVMが動くマシンによって決まるため、同じアプリケーションでもマシンによって結果が異なることがあります。どこでも基底バンドルを最後のフォールバックにするには、起動時に`Locale.setDefault(Locale.ROOT)`を呼び出すか、対応するすべてのロケールにバンドルを用意してください。</entry>
     <entry key='classPathAndModule.heading'>## クラスパスとモジュールパス</entry>
     <entry key='classPathAndModule.1'>アプリケーションをクラスパスで動かしてもJPMSモジュールとして動かしても、同じ`Localizable`クラスと同じバンドルファイルが使えます。違うのはデプロイ用の宣言だけです。</entry>
-    <entry key='classPathAndModule.2'>**クラスパスでは**、追加の宣言は不要です。`i18n-core`ライブラリが`META-INF/services`を通じて`ResourceBundleControlProvider`を登録するため、標準の`ResourceBundle`検索がそのままJSONとXMLのバンドルを扱えます。</entry>
+    <entry key='classPathAndModule.2'>**クラスパスでは**、追加の宣言は不要です。`Localizable`は`i18n-core`独自の`ResourceBundle.Control`を渡すため、そのバンドルはライブラリを読み込んだクラスローダーがどれであっても読み込まれます。</entry>
     <entry key='classPathAndModule.3'>**モジュールパスでは**、JDKはモジュールのバンドルを`ResourceBundleProvider`サービスを通じてしか見つけません。`Localizable`クラスごとにプロバイダインターフェースを宣言し、`module-info.java`に記載します。1つのクラスでモジュールのすべてのプロバイダインターフェースを実装できます。</entry>
-    <entry key='classPathAndModule.6'>モジュールパスでは、各モジュールが最初のバンドルを読み込む前に、`GetResourceBundleCallback`を1つ登録します。クラスパスではすべてのクラスが1つの無名モジュールを共有し、`i18n-core`ライブラリ自身のコールバックがそれを担当します。バンドルはクラス階層に沿うため、あなたのモジュールのクラスがi18n-swingやi18n-fxのクラスを継承でき、各レベルのバンドルはそれを所有するモジュールから読み込まれます。</entry>
+    <entry key='classPathAndModule.6'>モジュールパスでは、各モジュールが最初のバンドルを読み込む前に、`GetResourceBundleCallback`を1つ登録します。バンドルはクラス階層に沿うため、あなたのモジュールのクラスがi18n-swingやi18n-fxのクラスを継承でき、各レベルのバンドルはそれを所有するモジュールから読み込まれます。</entry>
     <entry key='classPathAndModule.7'>i18n-core、i18n-swing、i18n-fxの各ライブラリは、リリースのたびに両方のモードで全テストスイートを実行しています。</entry>
     <entry key='localeChangeEvents.heading'>## ロケール変更イベント</entry>
     <entry key='localeChangeEvents.1'>任意の`Localizable`で`setBundleLocale()`を呼び出すと、各リスナーに`LocaleEvent`が送られます。</entry>
@@ -82,7 +82,15 @@ public class PaperSize implements AttributeCollection {
     <entry key='adopting.heading'>## 既存のアプリケーションにi18n-coreを導入する</entry>
     <entry key='adopting.1'>アプリケーションを一度にすべて移行する必要はありません。ライブラリは1クラスずつ導入でき、クラスがライブラリに依存するのは2つの小さなインターフェースを通じてだけです。</entry>
     <entry key='existingBundles.heading'>### 既存のバンドルはそのまま使える</entry>
-    <entry key='existingBundles.1'>依存関係を追加しても、すでに`ResourceBundle.getBundle`を呼び出しているコードは壊れません。クラスパスでは、i18n-coreがあらゆるバンドル名に対して独自の検索を組み込みます。`getBundle("messages")`に対しては`messagesBundle`、次に`messages`を試すため、アプリケーションのJavaクラスと`.properties`のバンドルはこれまでどおり読み込まれ、同じ呼び出しでJSONとXMLのバンドルも見つけられるようになります。ただし、JDKがこの検索を組み込むのは、i18n-coreがアプリケーションのクラスパスにある場合、たとえば単純な`java -cp`での起動、フラットなjar、Spring Bootの展開済みレイアウトの場合だけです。Spring Bootの実行可能jarやWebアプリケーションの`WEB-INF/lib`では、既存の呼び出しは引き続き動きますが、見つかるのはJavaクラスと`.properties`のバンドルだけです。`Localizable`はそこでも4つのフォーマットすべてを見つけます。避けるべきなのは、`messages`と`messagesBundle`の両方のバンドルを置くことだけです。その場合は後者が優先されます。</entry>
+    <entry key='existingBundles.1'>依存関係を追加しても、すでに`ResourceBundle.getBundle`を呼び出しているコードは壊れません。クラスパスでは、i18n-coreがあらゆるバンドル名に対して独自の検索を組み込みます。`getBundle("messages")`に対しては`messagesBundle`、次に`messages`を試すため、アプリケーションのJavaクラスと`.properties`のバンドルはこれまでどおり読み込まれ、次のセクションで説明するデプロイ形態では、同じ呼び出しでJSONとXMLのバンドルも見つけられるようになります。避けるべきなのは、`messages`と`messagesBundle`の両方のバンドルを置くことだけです。その場合は後者が優先されます。</entry>
+    <entry key='baseName.heading'>### 基本名によるバンドルの読み込み</entry>
+    <entry key='baseName.1'>`Localizable`はどのデプロイ形態でも自分のバンドルを見つけます。一方、`com.example.messages`のような基本名に対する単純な`ResourceBundle.getBundle(baseName, locale)`の呼び出しには、自分のコードからでもライブラリからでも、アプリケーションの実行方法によって決まる制限があります。</entry>
+    <entry key='baseName.2'>- **クラスパスでは**、JSONとXMLのバンドルが見つかるのは、単純な`java -cp`での起動、フラットなjar、Spring Bootの展開済みレイアウトのように、`i18n-core`がアプリケーションのクラスパスにある場合だけです。JDKが`i18n-core`の検索を探すのはそこだけだからです。Spring Bootの実行可能jar、Webアプリケーション、アプリケーションサーバー、パッケージ化したQuarkusアプリケーションのように独自のクラスローダーを持つフレームワークでは、Javaクラスと`.properties`のバンドルしか見つかりません。
+- **モジュールパスでは**、JDKがこの検索を使うことはなく、名前付きモジュールは`getBundle`に`Control`を渡せません。呼び出しがJSONとXMLのバンドルを見つけられるのは、`AssociativeResourceBundleProvider`で実装した、その基本名の`ResourceBundleProvider`（たとえば`com.example.spi.messagesProvider`）を通じた場合だけです。そのためには、パッケージを含む基本名と、そのプロバイダーを使える呼び出し元、つまりそれに対する`uses`を宣言したモジュールか、どのサービスでも使える自動モジュールが必要です。
+- **どちらの場合も**、バンドルのないロケールは、ベースバンドルではなくJVMのデフォルトロケールにフォールバックします。</entry>
+    <entry key='baseName.3'>`NamespaceBundleLoader`は、`Localizable`が自分のバンドルを読み込むのと同じ方法で、基本名のバンドルをどちらのモードでも、どのクラスローダーからでも読み込み、`LocalizationSettings`の指定どおりにフォールバックします。</entry>
+    <entry key='baseName.5'>クラスパスでは、スレッドのコンテキストクラスローダー、または渡したクラスローダーから読み込み、同じクラスローダーでの単純な呼び出しのバンドルとは別に保持します。モジュールパスでは、バンドルを含むモジュールが、`Localizable`クラスの場合と同じく`AssociativeResourceBundleProvider`のサブクラスで基本名のプロバイダーインターフェースを提供し、そのインターフェースのパッケージをエクスポートします。`uses`の宣言もコールバックも不要です。</entry>
+    <entry key='baseName.6'>ライブラリ自身の呼び出しは変更できません。それらがJSONとXMLのバンドルを見つけられるのは、クラスパスでは`i18n-core`をアプリケーションのクラスパスに置いた場合、モジュールパスではライブラリが自動モジュールで、基本名のプロバイダーが上記のように宣言されている場合です。下のフレームワーク別ガイドで、各フレームワークの検索を`i18n-core`経由にする方法を紹介しています。</entry>
     <entry key='startWithOneClass.heading'>### 1つのクラスから始める</entry>
     <entry key='startWithOneClass.1'>ウィンドウやレポートなど、ロケールに依存するクラスを1つ選び、`Localizable`にします。インターフェースを自分で実装するクラスは、アプリケーションがすでに使っているバンドルを返せるので、当面はキーを移す必要はありません。クラスごとのバンドルとバンドルの継承が必要になったら、そのクラスに`LocalizableImpl`を継承させるか`LocalizationDelegate`を組み込み、キーをクラス名に対応するバンドルに移します。SwingやJavaFXでは、その後コンポーネントを1つずつ置き換えられます。たとえば`JButton`を`ResourcefulJButton`にします。これはサブクラスなので、同じレイアウトにそのまま収まります。</entry>
     <entry key='libraryDependence.heading'>### コードがライブラリにどの程度依存するか</entry>
@@ -97,6 +105,8 @@ public class PaperSize implements AttributeCollection {
     <entry key='validation.1'>Hibernate Validator用の小さなアダプターは、アプリケーションの`ValidationMessages`をi18n-coreのバンドルから読むので、制約のメッセージをJSON、XML、properties、Javaクラスのどれでも書けます。[Jakarta Validationでi18n-coreを使う](/ja/guides/validation-integration/)で、クラスパスとモジュールパスの両方について説明しています。</entry>
     <entry key='micronaut.heading'>### Micronautアプリケーション</entry>
     <entry key='micronaut.1'>Micronautアプリケーションでは、小さなアダプターがi18n-coreのバンドルを読む`MessageSource`を提供し、それがMicronaut Validationのメッセージもカバーします。また、新しい`Localizable`を現在のリクエストのロケールで開始させます。[Micronautでi18n-coreを使う](/ja/guides/micronaut-integration/)で、クラスパスとモジュールパスの両方について説明しています。</entry>
+    <entry key='quarkus.heading'>### Quarkusアプリケーション</entry>
+    <entry key='quarkus.1'>Quarkusアプリケーションでは、小さなアダプターが新しい`Localizable`を現在のリクエストのロケールで開始させ、検証メッセージをi18n-coreのバンドルから読み込み、Quteテンプレートにそのための名前空間を提供します。[Quarkusでi18n-coreを使う](/ja/guides/quarkus-integration/)で、パッケージ化したアプリケーションとネイティブイメージの両方について説明しています。</entry>
     <entry key='quickStart.heading'>## クイックスタート</entry>
     <entry key='quickStart.1'><![CDATA[<Tabs>
 <TabItem label="クラスパス">
