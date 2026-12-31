@@ -28,6 +28,7 @@
   "expressiveCode.copyButtonCopied": "コピーしました！",
   "fileTree.directory": "ディレクトリ",
   "builtWithStarlight.label": "Starlightで作成",
+  "heading.anchorLabel": "「{{title}}」のセクション",
   "pagefind.clear_search": "クリア",
   "pagefind.load_more": "次を読み込む",
   "pagefind.search_label": "このサイトを検索",

@@ -17,7 +17,7 @@
 | `LocalizableFor<Self, Parent>` | Self extiende una clase padre localizable |]]></entry>
     <entry key='localeSubscription.1'>Handle RAII que solo se puede mover, devuelto por `addLocaleListener()`. El listener se da de baja automáticamente cuando la suscripción se destruye o se sobrescribe con una asignación por movimiento.</entry>
     <entry key='resource.1'><![CDATA[Handle `(Localizable&, key)` que no es propietario. Sus accesores perezosos, `getString()`, `getInteger()`, `getDouble()` y `getTable()`, reflejan siempre el locale actual de la fuente, sin caché.]]></entry>
-    <entry key='resourceful.1'>Mixin para objetos que muestran contenido de un `Localizable` externo. Gestiona un vínculo con una `Resource` y un callback opcional que se invoca cuando la fuente cambia de locale. Solo se puede mover; la copia está eliminada para evitar errores de captura en las lambdas.</entry>
+    <entry key='resourceful.1'>Mixin para objetos que muestran contenido de un `Localizable` externo. Gestiona un vínculo con un `Resource` y un callback opcional que se invoca cuando la fuente cambia de locale. Solo se puede mover; la copia está eliminada para evitar errores de captura en las lambdas.</entry>
     <entry key='polymorphicInheritance.heading'>## Herencia polimórfica</entry>
     <entry key='polymorphicInheritance.1'>Los bundles siguen la jerarquía de clases. Una subclase solo necesita las entradas que redefine; todo lo demás viene del bundle padre.</entry>
     <entry key='polymorphicInheritance.2'><![CDATA[```cpp
@@ -38,7 +38,7 @@ public:
     static constexpr std::string_view bundle_name = "com/example/UserServiceBundle";
 };
 ```]]></entry>
-    <entry key='polymorphicInheritance.3'>Una subclase de otra biblioteca que debe guardar sus bundles bajo su propia ruta de instalación vuelve a declarar `bundle_root` por su cuenta:</entry>
+    <entry key='polymorphicInheritance.3'>Una subclase que está en una biblioteca distinta de la de su clase padre y debe guardar sus bundles bajo su propia ruta de instalación vuelve a declarar `bundle_root` por su cuenta:</entry>
     <entry key='bundleFileFormat.heading'>## Formato de los archivos de bundle</entry>
     <entry key='bundleFileFormat.1'>Los bundles de recursos de ICU son archivos de texto `.txt` que `genrb` compila en archivos binarios `.res`. El bundle raíz proporciona el respaldo para todos los locales:</entry>
     <entry key='bundleFileFormat.4'>Compile con:</entry>

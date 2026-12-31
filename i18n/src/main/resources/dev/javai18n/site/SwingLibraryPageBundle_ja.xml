@@ -144,7 +144,7 @@ status.dispose();
     <entry key='demoApplication.3'>自分のマシンで実行するには、リポジトリのクローンから次を実行します。</entry>
     <entry key='testingNotes.heading'>## テストに関する注意事項</entry>
     <entry key='testingNotes.1'>`LocalizationDelegate`は、生成時に`Locale.getDefault()`からロケールを初期化します。Maven Surefireの`-Duser.language`は、フォークされたJVMの`Locale.getDefault()`を変更**しません**。SurefireはJVMのデフォルトロケールが決まった後で、`System.setProperty()`によってこの値を渡すからです。</entry>
-    <entry key='testingNotes.2'>**ルール:** バンドルから特定の文字列値を検証するテストでは、`Localizable`オブジェクトを構築する前に常にロケールを明示的にピン設定してください：</entry>
+    <entry key='testingNotes.2'>**ルール:** バンドルから特定の文字列値を検証するテストでは、`Localizable`オブジェクトを構築する前に常にロケールを明示的に固定してください：</entry>
     <entry key='testingNotes.3'><![CDATA[```java
 TestComponentSource source = TestComponentSource.create();
 // create()は構築直後にsetBundleLocale(Locale.ROOT)を呼び出す
@@ -152,5 +152,5 @@ TestComponentSource source = TestComponentSource.create();
 ResourceBundle rb = ResourceBundle.getBundle(
     "com.example.MyFrameBundle", Locale.ROOT); // 常に明示的なロケールを渡す
 ```]]></entry>
-    <entry key='testingNotes.4'>詳細な説明は[完全ガイド](/guides/surefire-locale-trap/)を参照してください。</entry>
+    <entry key='testingNotes.4'>詳細な説明は[完全ガイド](/ja/guides/surefire-locale-trap/)を参照してください。</entry>
 </properties>

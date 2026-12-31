@@ -9,24 +9,24 @@
 - 独自の`i18n-core`バンドルを持ち、UIのロケールに従うコンポーネントの基底クラス。</entry>
     <entry key='intro.3'>このアダプターはプロトタイプです。Maven Centralにはなく、コードはアプリケーションにコピーしたり手を加えたりして使うことを想定しています。Vaadinが必要とするJava 21と、`LocalizationSettings`、`NamespaceBundleLoader`およびシリアライズ可能な`LocalizationDelegate`を含むバージョンの`i18n-core`が必要です。</entry>
     <entry key='vaadinLocales.heading'>## Vaadinがロケールを管理する仕組み</entry>
-    <entry key='vaadinLocales.1'>ブラウザーがVaadinアプリケーションを開くと、Vaadinはブラウザーが求める言語と翻訳プロバイダーが提供するロケールから、セッションのロケールを選びます。各UIは独自のロケールを持ち、`UI.setLocale`で変わります。そのときVaadinは、`LocaleChangeObserver`を実装したアタッチ済みのコンポーネントすべてに通知します。コンポーネントは`getTranslation(key)`でテキストを読み、これはUIのロケールで翻訳プロバイダーに問い合わせます。</entry>
+    <entry key='vaadinLocales.1'>ブラウザがVaadinアプリケーションを開くと、Vaadinはブラウザが求める言語と翻訳プロバイダーが提供するロケールから、セッションのロケールを選びます。各UIは独自のロケールを持ち、`UI.setLocale`で変わります。そのときVaadinは、`LocaleChangeObserver`を実装したアタッチ済みのコンポーネントすべてに通知します。コンポーネントは`getTranslation(key)`でテキストを読み、これはUIのロケールで翻訳プロバイダーに問い合わせます。</entry>
     <entry key='provider.heading'>## Vaadinの翻訳をi18n-coreのバンドルから読む</entry>
-    <entry key='provider.1'>Vaadin自身の`DefaultI18NProvider`は、独自の`Control`で`vaadin-i18n/translations`を読むため、`.properties`ファイルしか見つけられません。`AssociativeI18NProvider`は同じベース名を`i18n-core`の[`NamespaceBundleLoader`](/ja/libraries/core/#基本名によるバンドルの読み込み)で読みます。これはどのクラスローダーでも、モジュールパスでも動くので、`translations.json`を`translations_fr.xml`や`translations_de.properties`と並べて置けます。それ以外はVaadinのプロバイダーと同じように動きます。</entry>
-    <entry key='provider.2'>- バンドルのないロケールには、サーバーの言語ではなくベースバンドルが使われます。
+    <entry key='provider.1'>Vaadin自身の`DefaultI18NProvider`は、独自の`Control`で`vaadin-i18n/translations`を読むため、`.properties`ファイルしか見つけられません。`AssociativeI18NProvider`は同じ基本名を`i18n-core`の[`NamespaceBundleLoader`](/ja/libraries/core/#基本名によるバンドルの読み込み)で読みます。これはどのクラスローダーでも、モジュールパスでも動くので、`translations.json`を`translations_fr.xml`や`translations_de.properties`と並べて置けます。それ以外はVaadinのプロバイダーと同じように動きます。</entry>
+    <entry key='provider.2'>- バンドルのないロケールには、サーバーの言語ではなく基底バンドルが使われます。
 - キーがない場合は`!fr: key`が、バンドルがない場合はキーが返ります。
 - 引数は`MessageFormat`で整形されます。</entry>
     <entry key='provider.3'>アプリケーションが提供するロケールを、サブクラスで指定します。</entry>
-    <entry key='provider.5'>Springアプリケーションでは、これをBeanとして登録します。それ以外では、Vaadinの`i18n.provider`プロパティで指定します。Spring Bootアプリケーションでは、`vaadin-i18n/*.properties`ファイルがある間、プロパティだけでは効果がありません。その場合Vaadinが自身のプロバイダーをBeanとして登録し、Beanが優先されるためです。`getTranslation`は文字列を返します。配列のような型付きエントリーには、プロバイダーの`getResourceBundle(locale)`がバンドルそのものを返します。</entry>
+    <entry key='provider.5'>Springアプリケーションでは、これをBeanとして登録します。それ以外では、Vaadinの`i18n.provider`プロパティで指定します。Spring Bootアプリケーションでは、`vaadin-i18n/*.properties`ファイルがある間、プロパティだけでは効果がありません。その場合Vaadinが自身のプロバイダーをBeanとして登録し、Beanが優先されるためです。`getTranslation`は文字列を返します。配列のような型付きエントリには、プロバイダーの`getResourceBundle(locale)`がバンドルそのものを返します。</entry>
     <entry key='components.heading'>## Localizableなコンポーネント</entry>
-    <entry key='components.1'>`LocalizableComposite`は、`Localizable`でもあるVaadinの`Composite`です。コンポーネントのクラスごとに、いつもどおりクラス名にちなんだ独自のバンドルがあり、バンドルの継承と型付きエントリーが使えます。コンポーネントはアタッチされたUIのロケールに従い、取り外されると従うのをやめます。ロケールが変わると内容を更新します。</entry>
-    <entry key='components.3'>アダプターの`VaadinLocalizationSettings`は、新しい`Localizable`それぞれに、現在のUIのロケールを初期ロケールとして、ベースバンドルをフォールバックとして与えます。Vaadinの翻訳と同じです。Vaadinはアダプターのサービス登録からこれをインストールするので、書くべきコードはありません。</entry>
+    <entry key='components.1'>`LocalizableComposite`は、`Localizable`でもあるVaadinの`Composite`です。コンポーネントのクラスごとに、いつもどおりクラス名にちなんだ独自のバンドルがあり、バンドルの継承と型付きエントリが使えます。コンポーネントはアタッチされたUIのロケールに従い、取り外されると従うのをやめます。ロケールが変わると内容を更新します。</entry>
+    <entry key='components.3'>アダプターの`VaadinLocalizationSettings`は、新しい`Localizable`それぞれに、現在のUIのロケールを初期ロケールとして、基底バンドルをフォールバックとして与えます。Vaadinの翻訳と同じです。Vaadinはアダプターのサービス登録からこれをインストールするので、書くべきコードはありません。</entry>
     <entry key='components.4'>現在のUIがわかるのはUI自身のスレッドだけです。別のスレッドで行う処理では、先に`ui.getLocale()`でロケールを読み、オブジェクトのコンストラクターに渡します。</entry>
     <entry key='serialization.heading'>## シリアライズされるセッション</entry>
     <entry key='serialization.1'>Vaadinは、サーバーが停止時にセッションを保存するときや、セッションを複製するときなどに、セッション、UI、そのコンポーネントをシリアライズします。`i18n-core`の`LocalizationDelegate`はシリアライズ可能です。コンポーネントのロケールとリスナーを書き出し、セッションの復元後に初めて必要になったときにバンドルを読み込み直します。</entry>
     <entry key='serialization.2'>リスナーもそれぞれシリアライズ可能でなければなりません。`LocalizableComposite`には`SerializableLocaleEventListener`を受け取る`addLocaleEventListener`のオーバーロードがあり、Javaはラムダに対してこれを選ぶので、`addLocaleEventListener(event -&gt; refresh())`はキャストなしでシリアライズ可能です。アダプターのデモでは、セッションをディスクに保存した状態で、ビューとそのコンポーネントがサーバーの再起動を乗り越え、その後に言語を切り替えました。</entry>
     <entry key='modulePath.heading'>## モジュールパスでは</entry>
     <entry key='modulePath.1'>モジュールパスでは、アプリケーションモジュールが、[`i18n-core`がすべての`Localizable`クラスについて説明しているとおり](/ja/libraries/core/#クラスパスとモジュールパス)、`i18n-core`の`AssociativeResourceBundleProvider`を通じて翻訳と各コンポーネントのバンドルを提供します。翻訳の基本名に対するプロバイダーインターフェース（`com.example.translations`なら`com.example.spi.translationsProvider`）と、コンポーネントクラスごとのインターフェースを宣言します。それぞれに`uses`と`provides`を宣言し、それらのパッケージを`dev.javai18n.core`にエクスポートし、バンドルファイルを含むパッケージを開きます。そのため、翻訳の基本名にはパッケージが必要で、それをプロバイダーのコンストラクターが受け取ります。Vaadinのjarとアダプターは自動モジュールです。</entry>
-    <entry key='modulePath.2'>あるロケールの翻訳がない場合は、クラスパスと同じくベースの翻訳にフォールバックし、JVMのデフォルトロケールにはフォールバックしません。</entry>
+    <entry key='modulePath.2'>あるロケールの翻訳がない場合は、クラスパスと同じく基底の翻訳にフォールバックし、JVMのデフォルトロケールにはフォールバックしません。</entry>
     <entry key='versions.heading'>## テスト済みのバージョン</entry>
-    <entry key='versions.1'>アダプターのテストは、Vaadin 25.4でクラスパスとモジュールパスの両方で成功しており、Spring BootとVaadinによるデモアプリケーションはブラウザーで確認済みです。[プロトタイプのREADME](https://github.com/clydegerber/i18n-vaadin-prototype#readme)では、テスト、デモ、モジュールパスの設定を詳しく説明しています。</entry>
+    <entry key='versions.1'>アダプターのテストは、Vaadin 25.4でクラスパスとモジュールパスの両方で成功しており、Spring BootとVaadinによるデモアプリケーションはブラウザで確認済みです。[プロトタイプのREADME](https://github.com/clydegerber/i18n-vaadin-prototype#readme)では、テスト、デモ、モジュールパスの設定を詳しく説明しています。</entry>
 </properties>

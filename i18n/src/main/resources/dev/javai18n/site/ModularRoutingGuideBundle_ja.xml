@@ -9,7 +9,7 @@
     <entry key='background.2'>Gunnarの記事では、マルチモジュールのゴルフアプリケーションを通じてこの問題を解説しています。`core` モジュール内の中央の `ErrorHandler` クラスが、別の `greenkeeping` モジュールと `tournament` モジュールに存在するローカライズ済みメッセージを取得する必要があります。このソリューションでは、アプリケーションのロード方法に応じて2種類のメカニズムを使用します。</entry>
     <entry key='background.3'><![CDATA[- **クラスパスモード**: `ResourceBundle.Control`（`ResourceBundleControlProvider` SPI経由）がルックアップをインターセプトし、適切なモジュールの内部パッケージにリダイレクトします。
 - **モジュールパスモード**: 各モジュールの `ResourceBundleProvider` 実装がサービスルックアップに応答し、適切なバンドルを返します。]]></entry>
-    <entry key='background.4'>両方のメカニズムは、単一の `ErrorHandler.getErrorMessage(String key, UserContext context)` エントリーポイントを通じて連携します。</entry>
+    <entry key='background.4'>両方のメカニズムは、単一の `ErrorHandler.getErrorMessage(String key, UserContext context)` エントリポイントを通じて連携します。</entry>
     <entry key='twoLimitationsOfThe.heading'>## 元の手法における2つの制限</entry>
     <entry key='twoLimitationsOfThe.1'>**1. リソースキーにモジュール識別子が混在している。**</entry>
     <entry key='twoLimitationsOfThe.2'>元の実装では、呼び出し元は `"greenkeeping.greenclosed"` のようなキーを渡すことが期待されており、`"greenkeeping."` というプレフィックスがどのモジュールがそのメッセージを所有しているかを示します。`ErrorHandler` はルックアップを実行する前にそのプレフィックスを抽出します。</entry>
@@ -19,20 +19,20 @@
     <entry key='twoLimitationsOfThe.6'>これは動きますが、本来の目的に必要かもしれないフィールドを占有してしまいます。文字体系の選択にもロケールバリアントを必要とするアプリケーションでは、衝突が起こります。</entry>
     <entry key='whatChanged.heading'>## 変更内容</entry>
     <entry key='whatChanged.1'>変更は `improved-component-routing` ブランチの2つのコミットに分かれています。</entry>
-    <entry key='whatChanged.2'>**コミット1 — `component` パラメータの導入**</entry>
+    <entry key='whatChanged.2'>**コミット1 — `component` パラメーターの導入**</entry>
     <entry key='whatChanged.3'>`ErrorHandler.getErrorMessage()` は明示的な `component` 引数を受け取るようになりました：</entry>
-    <entry key='whatChanged.5'>バンドルのベース名はコンポーネントから構成されます：</entry>
+    <entry key='whatChanged.5'>バンドルの基本名はコンポーネントから構成されます：</entry>
     <entry key='whatChanged.7'>ロケールは言語選択のみに使用され、バリアントは設定されなくなりました。</entry>
-    <entry key='whatChanged.8'>**コミット2 — プロバイダとコントロールの簡略化**</entry>
+    <entry key='whatChanged.8'>**コミット2 — プロバイダーとコントロールの簡略化**</entry>
     <entry key='whatChanged.9'>バンドル名がコンポーネントを識別するようになったので、プロバイダーとコントロールはロケールバリアントからコンポーネントを取り出す必要がなくなりました。公開バンドル名からモジュール内部のパッケージへ検索をリダイレクトします。</entry>
-    <entry key='whatChanged.10'><![CDATA[- `GreenKeepingMessagesProvider.getBundle()` と `TournamentMessagesProvider.getBundle()` は、ベース名の `.LinksMessages` を `.internal.LinksMessages` に置き換えます。
+    <entry key='whatChanged.10'><![CDATA[- `GreenKeepingMessagesProvider.getBundle()` と `TournamentMessagesProvider.getBundle()` は、基本名の `.LinksMessages` を `.internal.LinksMessages` に置き換えます。
 - `LinksMessagesControl.toBundleName()` はクラスパスの場合も同様の置き換えを行います。]]></entry>
     <entry key='whatChanged.11'>メッセージキーのルックアップでは `component + "." + key` を使用して、既存のプロパティファイル形式（例：`greenkeeping.greenclosed`）に合わせます。</entry>
-    <entry key='whyExplicitServiceLoaderInvocation.heading'>## モジュールモードで明示的なServiceLoader呼び出しが必要な理由</entry>
+    <entry key='whyExplicitServiceLoaderInvocation.heading'>## モジュールモードで明示的な`ServiceLoader`呼び出しが必要な理由</entry>
     <entry key='whyExplicitServiceLoaderInvocation.1'>この変更の結果のうち、これが最も重要で、最もわかりにくいものです。</entry>
     <entry key='whyExplicitServiceLoaderInvocation.2'>元の実装では、`ErrorHandler` は `ResourceBundle.getBundle("dev.morling.links.core.LinksMessages")` を呼び出します。この呼び出しが名前付きモジュールから行われる場合、JDKはバンドル名からサービスインターフェースを導出する命名規則を適用します：バンドル名の最後の要素の前に `.spi.` を挿入し、末尾に `Provider` を付加して `dev.morling.links.core.spi.LinksMessagesProvider` を生成します。そして、そのインターフェースの実装に対して自動的に `ServiceLoader` を参照します — `ErrorHandler` に明示的な `ServiceLoader` 呼び出しは不要です。</entry>
-    <entry key='whyExplicitServiceLoaderInvocation.3'>変更後、バンドル名は `dev.morling.links.greenkeeping.LinksMessages` になります。同じ命名規則を適用すると `dev.morling.links.greenkeeping.spi.LinksMessagesProvider` が導出されます。このインターフェースを実装するプロバイダは存在しないため、暗黙的なルックアップは何も見つけられません。</entry>
-    <entry key='whyExplicitServiceLoaderInvocation.4'>`dev.morling.links.core.spi.LinksMessagesProvider` を実装するプロバイダは引き続き利用可能ですが、JDKの自動メカニズムはそれらを新しいバンドル名に結びつけなくなっています。解決策は、モジュールパス版の `ErrorHandler` で `ServiceLoader` を明示的に呼び出すことです：</entry>
+    <entry key='whyExplicitServiceLoaderInvocation.3'>変更後、バンドル名は `dev.morling.links.greenkeeping.LinksMessages` になります。同じ命名規則を適用すると `dev.morling.links.greenkeeping.spi.LinksMessagesProvider` が導出されます。このインターフェースを実装するプロバイダーは存在しないため、暗黙的なルックアップは何も見つけられません。</entry>
+    <entry key='whyExplicitServiceLoaderInvocation.4'>`dev.morling.links.core.spi.LinksMessagesProvider` を実装するプロバイダーは引き続き利用可能ですが、JDKの自動メカニズムはそれらを新しいバンドル名に結びつけなくなっています。解決策は、モジュールパス版の `ErrorHandler` で `ServiceLoader` を明示的に呼び出すことです：</entry>
     <entry key='whyExplicitServiceLoaderInvocation.6'><![CDATA[<Aside type="note">
 各モジュールが独自の`LinksMessagesProvider`インターフェース（たとえば`dev.morling.links.greenkeeping.spi.LinksMessagesProvider`）を公開し、JDKの暗黙の検索を復活させてはどうでしょうか。そうすると、`core`モジュールが`uses dev.morling.links.greenkeeping.spi.LinksMessagesProvider`を宣言しなければならず、`greenkeeping`モジュールを`requires`する必要も生じます。しかし`greenkeeping`はすでに`core`を`requires`しており、循環依存になります。`core`で定義した単一の共有プロバイダーインターフェースが正しい方法です。
 </Aside>]]></entry>

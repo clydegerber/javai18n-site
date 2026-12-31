@@ -25,14 +25,14 @@
   "fileTree.directory": "Répertoire",
   "builtWithStarlight.label": "Créé avec Starlight",
   "heading.anchorLabel": "Section intitulée « {{title}} »",
-  "pagefind.clear_search": "Nettoyer",
+  "pagefind.clear_search": "Effacer",
   "pagefind.load_more": "Charger plus de résultats",
   "pagefind.search_label": "Recherche sur ce site",
   "pagefind.filters_label": "Filtres",
   "pagefind.zero_results": "Pas de résultat pour [SEARCH_TERM]",
   "pagefind.many_results": "[COUNT] résultats pour [SEARCH_TERM]",
   "pagefind.one_result": "[COUNT] résultat pour [SEARCH_TERM]",
-  "pagefind.alt_search": "Pas de résultat pour [SEARCH_TERM]. Montre les résultats pour [DIFFERENT_TERM] à la place",
-  "pagefind.search_suggestion": "Pas de résultat pour [SEARCH_TERM]. Essayer une des recherches suivantes:",
+  "pagefind.alt_search": "Pas de résultat pour [SEARCH_TERM]. Résultats affichés pour [DIFFERENT_TERM] à la place",
+  "pagefind.search_suggestion": "Pas de résultat pour [SEARCH_TERM]. Essayez l’une des recherches suivantes :",
   "pagefind.searching": "Recherche [SEARCH_TERM]..."
 }

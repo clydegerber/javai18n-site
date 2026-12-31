@@ -43,7 +43,7 @@
   "features.inheritance": {
     "type": "dev.javai18n.site.Feature",
     "title": "资源包可以沿类层次结构继承",
-    "text": "这是可选的。委托给 <code dir=\"auto\">LocalizationDelegate</code> 或继承 <code dir=\"auto\">LocalizableImpl</code> 的类会得到可继承的资源包：子类的资源包只包含它更改的键，查找会先尝试子类的资源包（包括区域设置回退），再转到父类的资源包，与方法调用的解析方式相同。自行实现 <code dir=\"auto\">Localizable</code> 的类可以返回任何资源包。"
+    "text": "这是可选的。委托给 <code dir=\"auto\">LocalizationDelegate</code> 或继承 <code dir=\"auto\">LocalizableImpl</code> 的类会得到可继承的资源包：子类的资源包只包含它更改的键，查找会先尝试子类的资源包（包括 locale 回退），再转到父类的资源包，与方法调用的解析方式相同。自行实现 <code dir=\"auto\">Localizable</code> 的类可以返回任何资源包。"
   },
   "features.modules": {
     "type": "dev.javai18n.site.Feature",
@@ -93,7 +93,7 @@
   "demo.heading": "运行示例",
   "install.heading": "安装",
   "project.heading": "项目",
-  "libraries.core": "<code>Localizable</code> 和 <code>Resourceful</code> 接口，由 <code>Resource</code> 连接。可以沿类层次结构继承的资源包、在类路径和模块路径上相同的代码、区域设置变更事件、本地化的 <code>System.Logger</code>，以及带类型化条目的 JSON 和 XML 资源包。不依赖 UI。",
+  "libraries.core": "<code>Localizable</code> 和 <code>Resourceful</code> 接口，由 <code>Resource</code> 连接。可以沿类层次结构继承的资源包、在类路径和模块路径上相同的代码、locale 变更事件、本地化的 <code>System.Logger</code>，以及带类型化条目的 JSON 和 XML 资源包。不依赖 UI。",
   "libraries.swing": "<code>Localizable</code> 的框架、对话框和窗口，以及每个标准 Swing 组件对应的 <code>Resourceful</code> 子类。",
   "libraries.fx": "<code>Localizable</code> 的 Stage 和 Popup，以及 JavaFX 控件、菜单项、选项卡、表格列和工具提示的 <code>Resourceful</code> 版本。",
   "libraries.icui18n": "同一模型的 C++ 实现，基于 ICU 资源包。",

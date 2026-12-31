@@ -25,7 +25,7 @@
     {
       "type": "dev.javai18n.site.Feature",
       "title": "Die Sprache wechselt, während die Anwendung läuft",
-      "text": "Viele Anwendungen lesen die Locale einmal, beim Start. Hier hat jedes <code dir=\"auto\">Localizable</code>-Objekt seine eigene Locale, und ein Wechsel ist ein Ereignis, auf das jede davon abhängige Komponente mit Neuladen antwortet. Ein Benutzer kann mitten in der Sitzung die Sprache wechseln, und zwei Fenster können zugleich zwei Sprachen zeigen."
+      "text": "Viele Anwendungen lesen das Locale einmal, beim Start. Hier hat jedes <code dir=\"auto\">Localizable</code>-Objekt sein eigenes Locale, und ein Wechsel ist ein Ereignis, auf das jede davon abhängige Komponente mit Neuladen antwortet. Ein Benutzer kann mitten in der Sitzung die Sprache wechseln, und zwei Fenster können zugleich zwei Sprachen zeigen."
     },
     {
       "type": "dev.javai18n.site.Feature",

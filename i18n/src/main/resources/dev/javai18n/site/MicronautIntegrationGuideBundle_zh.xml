@@ -8,7 +8,7 @@
 - 一组设置，让每个新的 `Localizable` 对象以当前请求的 locale 开始，并让它的资源包像消息源一样回退。</entry>
     <entry key='intro.3'>这个适配器是一个原型：它不在 Maven Central 上，其代码旨在被复制到应用中或加以修改。它需要 Micronaut 5 所要求的 Java 25，以及包含 `LocalizationSettings` 和 `NamespaceBundleLoader` 的 `i18n-core` 版本。</entry>
     <entry key='why.heading'>## 为什么 Micronaut 自带的消息源不够用</entry>
-    <entry key='why.1'>Micronaut 的 `ResourceBundleMessageSource` 调用 `ResourceBundle.getBundle` 时不传 `Control`。在 fat jar（Micronaut 通常的打包方式）中，`i18n-core` 位于应用的类路径上，JDK 会在那里找到它的控制提供者，因此这个调用确实能读取 JSON 和 XML 资源包。而在独立的类加载器中，例如部署到 servlet 容器的 Web 应用，它只能找到 Java 类和 properties 资源包。</entry>
+    <entry key='why.1'>Micronaut 的 `ResourceBundleMessageSource` 调用 `ResourceBundle.getBundle` 时不传 `Control`。在 fat jar（Micronaut 通常的打包方式）中，`i18n-core` 位于应用的类路径上，JDK 会在那里找到它的control 提供者，因此这个调用确实能读取 JSON 和 XML 资源包。而在独立的类加载器中，例如部署到 servlet 容器的 Web 应用，它只能找到 Java 类和 properties 资源包。</entry>
     <entry key='why.2'>无论哪种情况，没有资源包的 locale 都会回退到 JVM 的默认 locale：在设置为德语的服务器上，日语请求得到的是德语。Micronaut 没有任何设置可以改变这一点。</entry>
     <entry key='messages.heading'>## 从 i18n-core 资源包读取消息</entry>
     <entry key='messages.1'>`AssociativeMessageSource` 用 `i18n-core` 的 [`NamespaceBundleLoader`](/zh/libraries/core/#按基本名称加载资源包) 加载资源包，它在任何类加载器中和模块路径上都可用。像声明 Micronaut 自带的消息源一样，把它声明为 bean：</entry>

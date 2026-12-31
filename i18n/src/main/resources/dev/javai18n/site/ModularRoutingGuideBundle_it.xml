@@ -2,7 +2,7 @@
 <!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
 <properties>
     <entry key='title'>Routing di ResourceBundle consapevole dei componenti nelle applicazioni Java multi-modulo</entry>
-    <entry key='description'>Come affrontare due limitazioni della tecnica della variante locale per la ricerca di ResourceBundle oltre i confini dei moduli JPMS, e perché è necessaria l'invocazione esplicita di ServiceLoader dopo la correzione.</entry>
+    <entry key='description'>Come affrontare due limitazioni della tecnica della variante del locale per la ricerca di ResourceBundle oltre i confini dei moduli JPMS, e perché è necessaria l'invocazione esplicita di ServiceLoader dopo la correzione.</entry>
     <entry key='intro.1'>L'articolo di Gunnar Morling [Resource Bundle Lookups in Modular Java Applications](https://www.morling.dev/blog/resource-bundle-lookups-in-modular-java-applications/) descrive una tecnica per instradare le ricerche di `ResourceBundle` attraverso i confini dei moduli JPMS. Progettando la struttura dei moduli JPMS di `i18n-core`, ho trovato due aspetti della tecnica che valeva la pena riconsiderare, e ho documentato qui quelle modifiche. Il codice modificato è disponibile su [https://github.com/clydegerber/modular-resource-bundles/tree/improved-component-routing](https://github.com/clydegerber/modular-resource-bundles/tree/improved-component-routing), se volete seguirlo.</entry>
     <entry key='background.heading'>## Contesto</entry>
     <entry key='background.1'>L'API `ResourceBundle` di Java è precedente al sistema dei moduli, e caricare bundle da moduli diversi da quello del chiamante non è semplice. Se il modulo A chiama `ResourceBundle.getBundle("com.example.Messages")` e il bundle vero e proprio si trova nel modulo B, il modulo B deve aprire esplicitamente le sue risorse ad A, o fornirle tramite un'interfaccia di servizio.</entry>
@@ -15,17 +15,17 @@
     <entry key='twoLimitationsOfThe.2'>Nell'implementazione originale, il chiamante deve passare una chiave come `"greenkeeping.greenclosed"`, dove il prefisso `"greenkeeping."` identifica quale modulo possiede il messaggio. L'`ErrorHandler` estrae quel prefisso prima di eseguire la ricerca.</entry>
     <entry key='twoLimitationsOfThe.3'>Funziona, ma significa che il chiamante deve conoscere la struttura dei moduli per costruire correttamente la chiave. Rendere l'identificatore del componente un parametro a sé, come in `getErrorMessage(String component, String key, UserContext context)`, rende esplicita l'intenzione ed elimina quell'accoppiamento.</entry>
     <entry key='twoLimitationsOfThe.4'>**2. La variante di `Locale` viene riutilizzata per trasportare l'identificatore di componente.**</entry>
-    <entry key='twoLimitationsOfThe.5'>Il `Locale` di Java ha tre parti: lingua, paese e *variante*. La variante è destinata a distinzioni come lo script (cirillico vs. latino) o il dialetto regionale. Nella tecnica originale, l'identificatore di componente viene codificato nella variante — ad esempio, `new Locale("en", "US", "greenkeeping")` — in modo che le implementazioni di `ResourceBundle.Control` possano estrarlo durante la ricerca.</entry>
-    <entry key='twoLimitationsOfThe.6'>Funziona, ma occupa un campo che potrebbe servire al suo scopo originale. Un'applicazione che avesse bisogno anche di varianti di locale per la scelta della scrittura si troverebbe in conflitto.</entry>
+    <entry key='twoLimitationsOfThe.5'>Il `Locale` di Java ha tre parti: lingua, paese e *variante*. La variante è destinata a distinzioni come il sistema di scrittura (cirillico vs. latino) o il dialetto regionale. Nella tecnica originale, l'identificatore di componente viene codificato nella variante — ad esempio, `new Locale("en", "US", "greenkeeping")` — in modo che le implementazioni di `ResourceBundle.Control` possano estrarlo durante la ricerca.</entry>
+    <entry key='twoLimitationsOfThe.6'>Funziona, ma occupa un campo che potrebbe servire al suo scopo originale. Un'applicazione che avesse bisogno anche di varianti di locale per la scelta del sistema di scrittura si troverebbe in conflitto.</entry>
     <entry key='whatChanged.heading'>## Cosa è cambiato</entry>
     <entry key='whatChanged.1'>Le modifiche si trovano in due commit sul branch `improved-component-routing`.</entry>
     <entry key='whatChanged.2'>**Commit 1 — Introduzione del parametro `component`**</entry>
     <entry key='whatChanged.3'>`ErrorHandler.getErrorMessage()` accetta ora un argomento esplicito `component`:</entry>
-    <entry key='whatChanged.5'>Il nome base del bundle è composto dal componente:</entry>
+    <entry key='whatChanged.5'>Il nome di base del bundle è composto dal componente:</entry>
     <entry key='whatChanged.7'>Il locale viene utilizzato solo per selezionare la lingua — la variante non viene più impostata.</entry>
     <entry key='whatChanged.8'>**Commit 2 — Semplificazione dei provider e del control**</entry>
     <entry key='whatChanged.9'>Poiché ora il nome del bundle identifica il componente, i provider e i control non devono più estrarre un componente dalla variante del locale. Reindirizzano la ricerca dal nome pubblico del bundle al package interno del modulo:</entry>
-    <entry key='whatChanged.10'><![CDATA[- `GreenKeepingMessagesProvider.getBundle()` e `TournamentMessagesProvider.getBundle()` sostituiscono `.LinksMessages` con `.internal.LinksMessages` nel nome base.
+    <entry key='whatChanged.10'><![CDATA[- `GreenKeepingMessagesProvider.getBundle()` e `TournamentMessagesProvider.getBundle()` sostituiscono `.LinksMessages` con `.internal.LinksMessages` nel nome di base.
 - `LinksMessagesControl.toBundleName()` fa lo stesso per il caso del classpath.]]></entry>
     <entry key='whatChanged.11'>La ricerca della chiave di messaggio utilizza `component + "." + key` per corrispondere al formato esistente dei file di proprietà (ad es., `greenkeeping.greenclosed`).</entry>
     <entry key='whyExplicitServiceLoaderInvocation.heading'>## Perché è necessaria l'invocazione esplicita di `ServiceLoader` in modalità modulo</entry>

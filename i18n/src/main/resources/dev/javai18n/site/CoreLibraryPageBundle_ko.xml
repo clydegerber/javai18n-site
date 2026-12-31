@@ -23,8 +23,24 @@ bundle.getString("footer");   // 출처: ReportBundle
     <entry key='bundleInheritance.5'>`ResourceBundle.getBundle`과 마찬가지로, 검색은 JVM의 기본 로케일 `Locale.getDefault()`도 시도합니다. 각 단계에서 요청한 로케일과 그 상위 로케일의 번들이 기본 번들 말고는 없으면, 기본 번들보다 먼저 기본 로케일의 번들을 시도합니다. 기본값이 `en_US`일 때 `Locale.GERMANY`로 설정한 `Invoice`는 `InvoiceBundle_de`가 없고 `InvoiceBundle_en_US`가 있으면 그것을 사용합니다. 기본 로케일은 JVM이 실행되는 컴퓨터에 따라 정해지므로, 같은 애플리케이션이라도 컴퓨터마다 결과가 다를 수 있습니다. 어디서나 기본 번들을 마지막 폴백으로 만들려면 시작할 때 `Locale.setDefault(Locale.ROOT)`를 호출하거나, 지원하는 모든 로케일에 번들을 제공하세요.</entry>
     <entry key='classPathAndModule.heading'>## 클래스패스와 모듈패스</entry>
     <entry key='classPathAndModule.1'>애플리케이션을 클래스패스에서 실행하든 JPMS 모듈로 실행하든, 같은 `Localizable` 클래스와 같은 번들 파일이 동작합니다. 배포 선언만 다릅니다.</entry>
-    <entry key='classPathAndModule.2'>**클래스패스에서는** 따로 선언할 것이 없습니다. `Localizable`은 `i18n-core` 자체의 `ResourceBundle.Control`을 전달하므로, 그 번들은 라이브러리를 로드한 클래스 로더가 무엇이든 로드됩니다.</entry>
+    <entry key='classPathAndModule.2'>**클래스패스에서는** 따로 선언할 것이 없습니다. `Localizable`은 `i18n-core` 자체의 `ResourceBundle.Control`을 전달하므로, 그 번들은 라이브러리를 로드한 바로 그 클래스 로더에서 로드됩니다.</entry>
     <entry key='classPathAndModule.3'>**모듈패스에서는** `i18n-core`가 모듈 안의 번들에 대해 JDK 자체의 규칙을 따릅니다. `Localizable` 클래스마다 그 클래스를 포함한 모듈이 프로바이더 인터페이스를 정의하며, 그 이름은 JDK가 클래스 이름에서 도출합니다. `com.example.Invoice`라면 인터페이스는 `com.example.spi.InvoiceProvider`입니다. `AssociativeResourceBundleProvider`의 하위 클래스 하나로 모듈의 모든 인터페이스를 구현할 수 있습니다.</entry>
+    <entry key='classPathAndModule.5'><![CDATA[모듈은 각 인터페이스를 `uses`와 `provides`로 선언하고, `spi` 패키지를 `i18n-core`에 내보내며, 번들 파일이 들어 있는 패키지를 `i18n-core`에 엽니다.
+
+```java
+module com.example {
+    requires dev.javai18n.core;
+
+    exports com.example.spi to dev.javai18n.core;
+    opens com.example to dev.javai18n.core;
+    uses com.example.spi.ReportProvider;
+    uses com.example.spi.InvoiceProvider;
+    provides com.example.spi.ReportProvider
+        with com.example.internal.Bundles;
+    provides com.example.spi.InvoiceProvider
+        with com.example.internal.Bundles;
+}
+```]]></entry>
     <entry key='classPathAndModule.6'>`i18n-core`는 각 클래스의 번들을 그 클래스를 포함한 모듈을 대신해 JDK에 요청하므로, JDK는 그 모듈의 프로바이더를 사용합니다. 이는 모듈이 인터페이스의 패키지를 `i18n-core`에 내보내고 각 인터페이스에 대한 `uses`를 직접 선언한 경우에만 이루어지며, 둘 중 어느 선언이든 빠지면 `i18n-core`가 경고를 기록합니다. `opens`는 프로바이더가 번들 파일을 읽을 수 있게 합니다. 같은 선언은 모듈 자신에서 하는 `ResourceBundle.getBundle` 호출에도 쓰입니다. 각 단계의 번들은 그 클래스를 소유한 모듈에서 오므로, 여러분의 모듈에 있는 클래스가 i18n-swing이나 i18n-fx의 클래스를 확장할 수 있습니다.</entry>
     <entry key='classPathAndModule.caching'>JDK는 이 번들들을 캐시합니다. 모듈의 클래스 로더를 넘긴 `ResourceBundle.clearCache(ClassLoader)`로 지울 수 있습니다. 여러분의 코드에서 호출한 `ResourceBundle.clearCache()`로는 지워지지 않는데, JDK가 검색을 수행한 `i18n-core`의 모듈 아래에 번들을 보관하기 때문입니다.</entry>
     <entry key='classPathAndModule.packs.1'>여러 모듈이 하나의 인터페이스를 제공할 수 있으므로, 번역을 별도의 모듈(언어 팩)로 배포할 수 있습니다. 번역 대상 모듈은 언어 팩이 그 인터페이스를 구현할 수 있도록 `spi` 패키지를 모든 모듈에 내보냅니다. 두 모듈이 같은 패키지를 포함할 수 없고 번들 파일 폴더도 패키지로 간주되므로, 언어 팩은 번역을 자체 패키지에 두고 그 패키지를 프로바이더의 생성자에 전달합니다.</entry>
@@ -125,19 +141,36 @@ public class PaperSize implements AttributeCollection {
     <entry key='libraryDependence.heading'>### 코드가 라이브러리에 얼마나 의존하는가</entry>
     <entry key='libraryDependence.1'>`Localizable`에는 메서드가 6개, `Resourceful`에는 2개 있습니다. `LocalizableImpl`과 `LocalizationDelegate`가 이를 구현해 주지만, 편의를 위한 것이지 필수는 아닙니다. 리소스를 읽는 코드는 `getResourceBundle()`을 호출해 평범한 `java.util.ResourceBundle`을 받으므로, 조회에는 JDK 자체의 API를 사용합니다. Java 클래스와 `.properties` 번들은 라이브러리 없이도 동작하는 표준 번들로 남습니다. JSON과 XML 번들, 그리고 타입이 있는 항목을 로드하려면 라이브러리가 필요합니다.</entry>
     <entry key='threadsAndCaching.heading'>### 스레드, 캐싱, 컴포넌트 수명</entry>
-    <entry key='threadsAndCaching.1'>`LocalizationDelegate`는 스레드 안전합니다. 각 객체는 번들 체인을 처음 요청받을 때 만들고, 로케일이 바뀔 때까지 유지합니다. 체인의 각 단계는 `ResourceBundle.getBundle`로 로드되므로, JDK의 번들 캐시가 로드된 번들을 모든 객체가 공유하게 하고, 각 객체는 작은 래퍼로 된 짧은 체인만 더합니다. `setBundleLocale()`은 잠금을 해제한 뒤 호출한 스레드에서 리스너에게 알립니다. i18n-swing과 i18n-fx는 컴포넌트 업데이트를 UI 스레드로 옮깁니다. 리스너는 제거될 때까지 등록된 채로 남으므로, 소스가 살아 있는 동안 버리는 컴포넌트는 `dispose()`로 해제해야 합니다. [i18n-swing](/ko/libraries/swing/#컴포넌트-폐기)의 “컴포넌트 폐기”와 [i18n-fx](/ko/libraries/fx/#컨트롤-폐기)의 “컨트롤 폐기”를 참고하세요.</entry>
+    <entry key='threadsAndCaching.1'>`LocalizationDelegate`는 스레드 안전합니다. 각 객체는 번들 체인을 처음 요청받을 때 만들고, 로케일이 바뀔 때까지 유지합니다. 체인의 각 단계는 `ResourceBundle.getBundle`로 로드되므로, JDK의 번들 캐시가 로드된 번들을 모든 객체가 공유하게 하고, 각 객체는 작은 래퍼로 된 짧은 체인만 더합니다. `setBundleLocale()`은 잠금을 해제한 뒤 호출한 스레드에서 리스너에게 알립니다. i18n-swing과 i18n-fx는 컴포넌트 업데이트를 UI 스레드로 옮깁니다. 리스너는 제거될 때까지 등록된 채로 남으므로, 소스가 살아 있는 동안 버리는 컴포넌트는 폐기해야 합니다. [i18n-swing](/ko/libraries/swing/#컴포넌트-폐기)의 “컴포넌트 폐기”와 [i18n-fx](/ko/libraries/fx/#컨트롤-폐기)의 “컨트롤 폐기”를 참고하세요.</entry>
     <entry key='spring.heading'>### Spring 애플리케이션</entry>
-    <entry key='spring.1'>Spring 애플리케이션에서 i18n-core는 Spring 자체의 로케일 처리와 함께 동작합니다. 작은 어댑터를 쓰면 Spring의 `MessageSource`가 i18n-core 번들을 읽고, 번들을 빈에 주입할 수 있으며, 새 `Localizable`이 현재 요청의 로케일로 시작합니다. [Spring에서 i18n-core 사용하기](/ko/guides/spring-integration/)에서 클래스패스와 모듈 패스 모두에 대해 설명합니다.</entry>
+    <entry key='spring.1'>Spring 애플리케이션에서 i18n-core는 Spring 자체의 로케일 처리와 함께 동작합니다. 작은 어댑터를 쓰면 Spring의 `MessageSource`가 i18n-core 번들을 읽고, 번들을 빈에 주입할 수 있으며, 새 `Localizable`이 현재 요청의 로케일로 시작합니다. [Spring에서 i18n-core 사용하기](/ko/guides/spring-integration/)에서 클래스패스와 모듈패스 모두에 대해 설명합니다.</entry>
     <entry key='vaadin.heading'>### Vaadin 애플리케이션</entry>
-    <entry key='vaadin.1'>Vaadin 애플리케이션에서는 작은 어댑터를 쓰면 Vaadin이 번역을 i18n-core 번들에서 읽을 수 있고, 새 `Localizable`은 현재 UI의 로케일로 시작하며, 자체 번들을 갖고 UI의 로케일을 따르는 컴포넌트의 기반 클래스도 쓸 수 있습니다. [Vaadin에서 i18n-core 사용하기](/ko/guides/vaadin-integration/)에서 클래스패스와 모듈 패스 모두에 대해 설명합니다.</entry>
+    <entry key='vaadin.1'>Vaadin 애플리케이션에서는 작은 어댑터를 쓰면 Vaadin이 번역을 i18n-core 번들에서 읽을 수 있고, 새 `Localizable`은 현재 UI의 로케일로 시작하며, 자체 번들을 갖고 UI의 로케일을 따르는 컴포넌트의 기반 클래스도 쓸 수 있습니다. [Vaadin에서 i18n-core 사용하기](/ko/guides/vaadin-integration/)에서 클래스패스와 모듈패스 모두에 대해 설명합니다.</entry>
     <entry key='validation.heading'>### Jakarta Validation 메시지</entry>
-    <entry key='validation.1'>Hibernate Validator용 작은 어댑터는 애플리케이션의 `ValidationMessages`를 i18n-core 번들에서 읽으므로, 제약 조건 메시지를 JSON, XML, properties, Java 클래스 중 무엇으로든 쓸 수 있습니다. [Jakarta Validation에서 i18n-core 사용하기](/ko/guides/validation-integration/)에서 클래스패스와 모듈 패스 모두에 대해 설명합니다.</entry>
+    <entry key='validation.1'>Hibernate Validator용 작은 어댑터는 애플리케이션의 `ValidationMessages`를 i18n-core 번들에서 읽으므로, 제약 조건 메시지를 JSON, XML, properties, Java 클래스 중 무엇으로든 쓸 수 있습니다. [Jakarta Validation에서 i18n-core 사용하기](/ko/guides/validation-integration/)에서 클래스패스와 모듈패스 모두에 대해 설명합니다.</entry>
     <entry key='micronaut.heading'>### Micronaut 애플리케이션</entry>
-    <entry key='micronaut.1'>Micronaut 애플리케이션에서는 작은 어댑터가 i18n-core 번들을 읽는 `MessageSource`를 제공하며, 이것이 Micronaut Validation의 메시지도 처리합니다. 또한 새 `Localizable`이 현재 요청의 로케일로 시작하게 합니다. [Micronaut에서 i18n-core 사용하기](/ko/guides/micronaut-integration/)에서 클래스패스와 모듈 패스 모두에 대해 설명합니다.</entry>
+    <entry key='micronaut.1'>Micronaut 애플리케이션에서는 작은 어댑터가 i18n-core 번들을 읽는 `MessageSource`를 제공하며, 이것이 Micronaut Validation의 메시지도 처리합니다. 또한 새 `Localizable`이 현재 요청의 로케일로 시작하게 합니다. [Micronaut에서 i18n-core 사용하기](/ko/guides/micronaut-integration/)에서 클래스패스와 모듈패스 모두에 대해 설명합니다.</entry>
     <entry key='quarkus.heading'>### Quarkus 애플리케이션</entry>
     <entry key='quarkus.1'>Quarkus 애플리케이션에서는 작은 어댑터가 새 `Localizable`을 현재 요청의 로케일로 시작하게 하고, 검증 메시지를 i18n-core 번들에서 읽으며, Qute 템플릿에 이를 위한 네임스페이스를 제공합니다. [Quarkus에서 i18n-core 사용하기](/ko/guides/quarkus-integration/)에서 패키징된 애플리케이션과 네이티브 이미지 모두에 대해 설명합니다.</entry>
     <entry key='quickStart.heading'>## 빠른 시작</entry>
     <entry key='quickStart.1'>`LocalizableImpl`을 확장하고, 클래스의 번들을 클래스 옆에 클래스 이름을 따서 둡니다.</entry>
+    <entry key='quickStart.bundles'><![CDATA[`com/example/ReportBundle.json` (기본 번들):
+
+```json
+{
+    "title": "Quarterly report",
+    "footer": "Confidential"
+}
+```
+
+`com/example/ReportBundle_fr.json` (프랑스어 번들):
+
+```json
+{
+    "title": "Rapport trimestriel",
+    "footer": "Confidentiel"
+}
+```]]></entry>
     <entry key='quickStart.use'><![CDATA[로케일을 설정한 다음 번들에서 읽습니다.
 
 ```java

@@ -10,7 +10,7 @@
     <entry key='resourceful.1'>L'interface `Resourceful` est implémentée par les objets qui tirent leur contenu d'une `Resource`. Elle a deux méthodes, `getResource()` et `setResource()`. Une implémentation écoute en général les événements de locale de la source de sa ressource et recharge son contenu quand l'un d'eux arrive. Les classes `Resourceful` d'i18n-swing et d'i18n-fx le font sur le thread d'interface du toolkit.</entry>
     <entry key='bundleInheritance.heading'>## Héritage des bundles</entry>
     <entry key='bundleInheritance.1'>L'héritage des bundles est facultatif. Une classe qui implémente elle-même `Localizable` peut renvoyer n'importe quel `ResourceBundle`. Une classe qui intègre un `LocalizationDelegate` et lui transmet les méthodes de l'interface, ou qui étend `LocalizableImpl`, qui le fait pour vous, obtient des bundles qui suivent la hiérarchie des classes.</entry>
-    <entry key='bundleInheritance.2'>Le nom du bundle d'une classe s'obtient en ajoutant un suffixe défini à son nom de classe pleinement qualifié. Le suffixe est fixé sur `AssociativeResourceBundleLocator`, et le control et le provider fournis avec la bibliothèque utilisent la valeur par défaut, `Bundle` : le bundle de `com.example.Invoice` est donc `com/example/InvoiceBundle`. Pour résoudre une clé, le délégué remonte de la classe concrète à travers chaque superclasse `Localizable` et construit une chaîne de `NestedResourceBundle`. Le bundle d'une sous-classe ne contient que les entrées qu'il redéfinit. Toute autre clé est cherchée dans le bundle de la classe parente :</entry>
+    <entry key='bundleInheritance.2'>Le nom du bundle d'une classe s'obtient en ajoutant un suffixe défini à son nom de classe pleinement qualifié. Le suffixe est fixé sur `AssociativeResourceBundleLocator`, et le control et le fournisseur livrés avec la bibliothèque utilisent la valeur par défaut, `Bundle` : le bundle de `com.example.Invoice` est donc `com/example/InvoiceBundle`. Pour résoudre une clé, le délégué remonte de la classe concrète à travers chaque superclasse `Localizable` et construit une chaîne de `NestedResourceBundle`. Le bundle d'une sous-classe ne contient que les entrées qu'il redéfinit. Toute autre clé est cherchée dans le bundle de la classe parente :</entry>
     <entry key='bundleInheritance.3'><![CDATA[```java
 class Report extends LocalizableImpl {}   // ReportBundle.json:  title, footer
 class Invoice extends Report {}           // InvoiceBundle.json: title
@@ -23,8 +23,24 @@ bundle.getString("footer");   // depuis ReportBundle
     <entry key='bundleInheritance.5'>Comme `ResourceBundle.getBundle`, la recherche essaie aussi la locale par défaut de la JVM, `Locale.getDefault()`. À chaque niveau, s'il n'existe aucun bundle pour la locale demandée ni pour ses locales parentes, hormis le bundle de base, elle essaie les bundles de la locale par défaut avant le bundle de base. Avec une locale par défaut `en_US`, une `Invoice` réglée sur `Locale.GERMANY` utilise `InvoiceBundle_en_US` s'il existe et qu'il n'y a pas d'`InvoiceBundle_de`. Comme la locale par défaut dépend de la machine sur laquelle tourne la JVM, une même application peut donner des résultats différents d'une machine à l'autre. Pour que les bundles de base soient partout le dernier recours, appelez `Locale.setDefault(Locale.ROOT)` au démarrage, ou fournissez un bundle pour chaque locale prise en charge.</entry>
     <entry key='classPathAndModule.heading'>## Classpath et module path</entry>
     <entry key='classPathAndModule.1'>Les mêmes classes `Localizable` et les mêmes fichiers de bundle fonctionnent, que votre application tourne sur le classpath ou sous forme de modules JPMS. Seules les déclarations de déploiement diffèrent.</entry>
-    <entry key='classPathAndModule.2'>**Sur le classpath**, il n'y a rien de plus à déclarer. Un `Localizable` passe le `ResourceBundle.Control` propre à `i18n-core`, si bien que ses bundles se chargent quel que soit le class loader qui charge la bibliothèque.</entry>
+    <entry key='classPathAndModule.2'>**Sur le classpath**, il n'y a rien de plus à déclarer. Un `Localizable` passe le `ResourceBundle.Control` propre à `i18n-core`, si bien que ses bundles se chargent dans le class loader même qui a chargé la bibliothèque.</entry>
     <entry key='classPathAndModule.3'>**Sur le module path**, `i18n-core` suit la convention du JDK lui-même pour les bundles des modules. Pour chaque classe `Localizable`, le module qui la contient définit une interface de fournisseur dont le JDK déduit le nom de celui de la classe : pour `com.example.Invoice`, l’interface `com.example.spi.InvoiceProvider`. Une seule sous-classe d’`AssociativeResourceBundleProvider` peut implémenter toutes les interfaces d’un module :</entry>
+    <entry key='classPathAndModule.5'><![CDATA[Le module déclare chaque interface avec `uses` et `provides`, exporte le package `spi` vers `i18n-core` et lui ouvre les packages qui contiennent des fichiers de bundles :
+
+```java
+module com.example {
+    requires dev.javai18n.core;
+
+    exports com.example.spi to dev.javai18n.core;
+    opens com.example to dev.javai18n.core;
+    uses com.example.spi.ReportProvider;
+    uses com.example.spi.InvoiceProvider;
+    provides com.example.spi.ReportProvider
+        with com.example.internal.Bundles;
+    provides com.example.spi.InvoiceProvider
+        with com.example.internal.Bundles;
+}
+```]]></entry>
     <entry key='classPathAndModule.6'>`i18n-core` demande au JDK les bundles de chaque classe au nom du module qui contient la classe, si bien que le JDK utilise les fournisseurs de ce module. Il ne le fait que si le module exporte le package des interfaces vers `i18n-core` et déclare lui-même `uses` pour chaque interface, et `i18n-core` journalise un avertissement quand l’une de ces déclarations manque. Le `opens` permet au fournisseur de lire les fichiers de bundles. Les mêmes déclarations servent aux appels `ResourceBundle.getBundle` faits depuis le module lui-même. Comme le bundle de chaque niveau vient du module qui possède sa classe, une classe de votre module peut étendre une classe d’i18n-swing ou d’i18n-fx.</entry>
     <entry key='classPathAndModule.caching'>Le JDK met ces bundles en cache. `ResourceBundle.clearCache(ClassLoader)`, avec le class loader du module, les efface. `ResourceBundle.clearCache()` appelé depuis votre propre code ne les efface pas, car le JDK les range sous le module d’`i18n-core`, qui a fait la recherche.</entry>
     <entry key='classPathAndModule.packs.1'>Plusieurs modules peuvent fournir une même interface, si bien que des traductions peuvent être livrées dans un module à part (un pack de langue). Le module traduit exporte son package `spi` vers tous les modules, pour que le pack puisse implémenter ses interfaces. Deux modules ne peuvent pas contenir le même package, et un dossier de fichiers de bundles compte comme un package : le pack garde donc ses traductions dans un package à lui et le passe au constructeur du fournisseur :</entry>
@@ -103,7 +119,7 @@ public class PaperSize implements AttributeCollection {
 ```]]></entry>
     <entry key='typedEntries.4'>Enregistrez le package de la classe avant de charger tout bundle qui l'utilise, puis lisez l'entrée avec `getObject()` :</entry>
     <entry key='typedEntries.6'>Une variante de locale n'a besoin d'entrées que pour les clés qui diffèrent. Les clés absentes de la variante se rabattent sur le bundle par défaut. Mais toute entrée présente doit fournir tous ses attributs : un attribut manquant vaut `null`, et non la valeur de cet attribut dans la locale par défaut. `ReportBundle_en_US.json` répète donc chaque attribut de `paper` :</entry>
-    <entry key='bundleFormats.4'>Les bundles JSON sont lus avec Jackson 3 (`jackson-databind`), que `i18n-core` apporte comme dépendance ; les bundles XML utilisent le `java.xml` du JDK. Les paquetages de Jackson 3 commencent par `tools.jackson`, il peut donc cohabiter avec Jackson 2 dans la même application. Les deux versions partagent toutefois l’artefact `jackson-annotations` : si votre build fixe la version de Jackson 2, vérifiez qu’il ne maintient pas `jackson-annotations` en dessous de la version dont Jackson 3 a besoin.</entry>
+    <entry key='bundleFormats.4'>Les bundles JSON sont lus avec Jackson 3 (`jackson-databind`), que `i18n-core` apporte comme dépendance ; les bundles XML utilisent le `java.xml` du JDK. Les packages de Jackson 3 commencent par `tools.jackson`, il peut donc cohabiter avec Jackson 2 dans la même application. Les deux versions partagent toutefois l’artefact `jackson-annotations` : si votre build fixe la version de Jackson 2, vérifiez qu’il ne maintient pas `jackson-annotations` en dessous de la version dont Jackson 3 a besoin.</entry>
     <entry key='adopting.heading'>## Adopter i18n-core dans une application existante</entry>
     <entry key='adopting.1'>Inutile de convertir une application d’un seul coup. La bibliothèque peut être adoptée une classe à la fois, et une classe n’en dépend qu’à travers deux petites interfaces.</entry>
     <entry key='existingBundles.heading'>### Les bundles existants continuent de fonctionner</entry>
@@ -138,6 +154,23 @@ public class PaperSize implements AttributeCollection {
     <entry key='quarkus.1'>Dans une application Quarkus, un petit adaptateur fait démarrer chaque nouveau `Localizable` dans la locale de la requête en cours, lit les messages de validation dans des bundles i18n-core et donne aux templates Qute un namespace pour eux. [Utiliser i18n-core avec Quarkus](/fr/guides/quarkus-integration/) le décrit, dans l’application packagée comme dans une image native.</entry>
     <entry key='quickStart.heading'>## Démarrage rapide</entry>
     <entry key='quickStart.1'>Étendez `LocalizableImpl`, et placez les bundles de la classe à côté d’elle, nommés d’après elle :</entry>
+    <entry key='quickStart.bundles'><![CDATA[`com/example/ReportBundle.json`, le bundle de base :
+
+```json
+{
+    "title": "Quarterly report",
+    "footer": "Confidential"
+}
+```
+
+`com/example/ReportBundle_fr.json`, le bundle français :
+
+```json
+{
+    "title": "Rapport trimestriel",
+    "footer": "Confidentiel"
+}
+```]]></entry>
     <entry key='quickStart.use'><![CDATA[Définissez la locale, puis lisez le bundle :
 
 ```java

@@ -17,12 +17,12 @@ ResourcefulJButton okButton = ResourcefulJButton.create(okResource);
 frame.setBundleLocale(Locale.FRANCE);
 ```]]></entry>
     <entry key='localizableContainers.heading'>## Contenitori localizzabili</entry>
-    <entry key='localizableContainers.1'>Queste classi fungono da sorgente di eventi locale per tutti i componenti Resourceful che contengono.</entry>
+    <entry key='localizableContainers.1'>Queste classi fungono da sorgente di eventi di locale per tutti i componenti Resourceful che contengono.</entry>
     <entry key='localizableContainers.2'><![CDATA[| Classe | Estende | Note |
 |---|---|---|
-| `LocalizableJFrame` | `JFrame` | Finestra applicativa standard; chiave `"windowProperties"` usa `FramePropertyBundle` |
-| `LocalizableJDialog` | `JDialog` | Dialogo modale o non modale; chiave `"windowProperties"` usa `FramePropertyBundle` |
-| `LocalizableJWindow` | `JWindow` | Finestra senza decorazioni; chiave `"windowProperties"` usa `WindowPropertyBundle` |]]></entry>
+| `LocalizableJFrame` | `JFrame` | Finestra applicativa standard; la chiave di bundle `"windowProperties"` usa `FramePropertyBundle` |
+| `LocalizableJDialog` | `JDialog` | Dialogo modale o non modale; la chiave di bundle `"windowProperties"` usa `FramePropertyBundle` |
+| `LocalizableJWindow` | `JWindow` | Finestra senza decorazioni; la chiave di bundle `"windowProperties"` usa `WindowPropertyBundle` |]]></entry>
     <entry key='aLocaleForEach.heading'>## Un locale per ogni finestra</entry>
     <entry key='aLocaleForEach.1'>Ogni finestra `Localizable` mantiene il proprio locale, e i componenti seguono la sorgente con cui sono stati creati. Due frame possono mostrare due lingue contemporaneamente:</entry>
     <entry key='aLocaleForEach.2'><![CDATA[```java
@@ -107,7 +107,7 @@ french.setBundleLocale(Locale.FRENCH);   // english non cambia
     <entry key='resourcefulComponents.16'>**Voci di menu utilitarie**</entry>
     <entry key='resourcefulComponents.17'><![CDATA[| Classe | Estende | Descrizione |
 |---|---|---|
-| `LocaleJMenuItem` | `ResourcefulJRadioButtonMenuItem` | Mostra il nome di una locale; imposta la locale dell'applicazione quando selezionata; mostra un segno di spunta radio per la locale attiva |
+| `LocaleJMenuItem` | `ResourcefulJRadioButtonMenuItem` | Mostra il nome di un locale; imposta il locale dell'applicazione quando è selezionato; mostra un segno di spunta radio per il locale attivo |
 | `LookAndFeelJMenuItem` | `ResourcefulJMenuItem` | Mostra il nome di un Look and Feel; lo applica quando selezionato |]]></entry>
     <entry key='propertyBundles.heading'>## Bundle di proprietà</entry>
     <entry key='propertyBundles.1'><![CDATA[| Bundle | Estende | Campi |
@@ -143,14 +143,14 @@ status.dispose();
     <entry key='demoApplication.2'>[Provate l'esploratore di file nel vostro browser →](/demo/?lang=it) Funziona su un runtime Java compilato in WebAssembly, quindi non c'è nulla da installare.</entry>
     <entry key='demoApplication.3'>Per avviarlo sulla vostra macchina, da un clone del repository:</entry>
     <entry key='testingNotes.heading'>## Note sui test</entry>
-    <entry key='testingNotes.1'>`LocalizationDelegate` inizializza il proprio locale da `Locale.getDefault()` al momento della costruzione. Il parametro `-Duser.language` di Maven Surefire **non** cambia `Locale.getDefault()` nella JVM forkata. Surefire lo passa con `System.setProperty()` quando il locale predefinito della JVM è già stato impostato.</entry>
-    <entry key='testingNotes.2'>**Regola:** In qualsiasi test che verifica valori di stringa specifici da un bundle, fissate sempre la locale esplicitamente prima di costruire l'oggetto `Localizable`:</entry>
+    <entry key='testingNotes.1'>`LocalizationDelegate` inizializza il proprio locale da `Locale.getDefault()` al momento della costruzione. Il parametro `-Duser.language` di Maven Surefire **non** cambia `Locale.getDefault()` nella JVM biforcata. Surefire lo passa con `System.setProperty()` quando il locale predefinito della JVM è già stato impostato.</entry>
+    <entry key='testingNotes.2'>**Regola:** In qualsiasi test che verifica valori di stringa specifici da un bundle, fissate sempre il locale esplicitamente prima di costruire l'oggetto `Localizable`:</entry>
     <entry key='testingNotes.3'><![CDATA[```java
 TestComponentSource source = TestComponentSource.create();
 // create() chiama setBundleLocale(Locale.ROOT) immediatamente dopo la costruzione
 
 ResourceBundle rb = ResourceBundle.getBundle(
-    "com.example.MyFrameBundle", Locale.ROOT); // passare sempre la locale esplicitamente
+    "com.example.MyFrameBundle", Locale.ROOT); // passare sempre il locale esplicitamente
 ```]]></entry>
-    <entry key='testingNotes.4'>Consultate la [guida completa](/guides/surefire-locale-trap/) per la spiegazione dettagliata.</entry>
+    <entry key='testingNotes.4'>Consultate la [guida completa](/it/guides/surefire-locale-trap/) per la spiegazione dettagliata.</entry>
 </properties>

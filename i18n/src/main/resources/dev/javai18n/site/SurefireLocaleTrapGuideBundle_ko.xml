@@ -5,7 +5,7 @@
     <entry key='description'>Maven에 -Duser.language=fr을 전달해도 테스트 JVM의 Locale.getDefault()가 바뀌지 않는 이유와, 머신의 로케일에 의존하지 않는 테스트를 작성하는 방법.</entry>
     <entry key='intro.1'>영어 개발 머신에서는 통과하는 테스트가 운영체제가 다른 로케일을 쓰는 CI 서버에서는 실패하거나 그 반대가 될 수 있고, Maven 명령에 `-Duser.language`를 추가해도 해결되지 않습니다. 이 가이드는 그 이유와, 어느 머신에서나 같은 결과를 내는 테스트를 작성하는 방법을 설명합니다.</entry>
     <entry key='theSymptom.heading'>## 증상</entry>
-    <entry key='theSymptom.1'>로컬라이저블 객체를 구성하고 리소스 번들에서 영어 문자열 값을 확인하는 테스트가 있습니다.</entry>
+    <entry key='theSymptom.1'>`Localizable` 객체를 구성하고 리소스 번들에서 영어 문자열 값을 확인하는 테스트가 있습니다.</entry>
     <entry key='theSymptom.3'>자신의 컴퓨터에서는 통과합니다. `LANG=fr_FR.UTF-8`로 구성된 CI 러너에서는 다음과 같이 실패합니다.</entry>
     <entry key='theSymptom.5'>Maven Surefire 구성에 `-Duser.language=en`을 추가해도 테스트는 여전히 실패합니다.</entry>
     <entry key='whyDuserLanguageDoesn.heading'>## `-Duser.language`가 도움이 안 되는 이유</entry>
@@ -43,7 +43,7 @@ ResourceBundle rb = ResourceBundle.getBundle("com.example.MyFrameBundle", Locale
     <entry key='whatAboutTestingLocale.heading'>## `Locale.getDefault()` 동작 테스트에 대하여</entry>
     <entry key='whatAboutTestingLocale.1'>새로 구성한 `Localizable`이 `Locale.getDefault()`로 시작하는지 확인하는 테스트도 있습니다. 그런 테스트는 일부러 로케일에 의존하며, 로케일을 고정하면 의미가 없어집니다.</entry>
     <entry key='whatAboutTestingLocale.2'>이 규칙은 특정 문자열 값을 확인하는 테스트에만 적용됩니다. *반환된 문자열*이 아닌 *사용된 로케일*을 확인하는 테스트는 고정 없이도 괜찮습니다.</entry>
-    <entry key='verifyingTheFixAcross.heading'>## 로케일 강건성 확인</entry>
+    <entry key='verifyingTheFixAcross.heading'>## 여러 로케일에서 해결책 확인하기</entry>
     <entry key='verifyingTheFixAcross.1'>테스트가 로케일에 의존하지 않는지 확인하려면, 영어가 아닌 로케일을 JVM 시작 인수로 전달해 실행하세요.</entry>
     <entry key='verifyingTheFixAcross.2'><![CDATA[```xml
 <!-- pom.xml Surefire 구성 -->

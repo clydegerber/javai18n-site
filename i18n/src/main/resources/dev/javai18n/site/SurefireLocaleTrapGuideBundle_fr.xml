@@ -28,7 +28,7 @@ public static TestComponentSource create() {
     return source;
 }
 ```]]></entry>
-    <entry key='theFix.3'>Appeler `setBundleLocale()` surcharge ce que `Locale.getDefault()` a retourné au moment de la construction. Comme c'est appelé avant `updateLocaleSpecificValues()`, toute opération ultérieure dépendant de la locale voit `Locale.ROOT`.</entry>
+    <entry key='theFix.3'>Appeler `setBundleLocale()` remplace la locale que `Locale.getDefault()` a renvoyée au moment de la construction. Comme c'est appelé avant `updateLocaleSpecificValues()`, toute opération ultérieure dépendant de la locale voit `Locale.ROOT`.</entry>
     <entry key='theFix.4'>**Lors de l'appel direct à `ResourceBundle.getBundle()` dans les tests, passez toujours une locale explicite :**</entry>
     <entry key='theFix.5'><![CDATA[```java
 // ✗ utilise Locale.getDefault() — dépendant de la locale, peut échouer sur des systèmes non anglais

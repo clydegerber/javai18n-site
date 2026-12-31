@@ -2,7 +2,7 @@
 <!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
 <properties>
     <entry key='title'>多模块 Java 应用中感知组件的 ResourceBundle 路由</entry>
-    <entry key='description'>如何解决跨 JPMS 模块边界进行 ResourceBundle 查找时区域变体技术的两个局限性，以及为什么在修复后需要显式调用 ServiceLoader。</entry>
+    <entry key='description'>如何解决跨 JPMS 模块边界进行 ResourceBundle 查找时 locale 变体技术的两个局限性，以及为什么在修复后需要显式调用 ServiceLoader。</entry>
     <entry key='intro.1'>Gunnar Morling 的文章 [Resource Bundle Lookups in Modular Java Applications](https://www.morling.dev/blog/resource-bundle-lookups-in-modular-java-applications/) 介绍了一种跨 JPMS 模块边界路由 `ResourceBundle` 查找的技术。在为 `i18n-core` 设计 JPMS 模块结构时，我发现这一技术有两个方面值得重新考虑，并在这里记录了这些改动。修改后的代码位于 [https://github.com/clydegerber/modular-resource-bundles/tree/improved-component-routing](https://github.com/clydegerber/modular-resource-bundles/tree/improved-component-routing)，你可以对照阅读。</entry>
     <entry key='background.heading'>## 背景</entry>
     <entry key='background.1'>Java 的 `ResourceBundle` API 早于模块系统，从调用方以外的模块加载资源包并不简单。如果模块 A 调用 `ResourceBundle.getBundle("com.example.Messages")`，而实际的资源包位于模块 B，那么模块 B 必须显式地向 A 开放其资源，或者通过服务接口提供它们。</entry>
@@ -21,14 +21,14 @@
     <entry key='whatChanged.1'>改动分为 `improved-component-routing` 分支上的两次提交。</entry>
     <entry key='whatChanged.2'>**提交 1 — 引入 `component` 参数**</entry>
     <entry key='whatChanged.3'>`ErrorHandler.getErrorMessage()` 现在接受一个显式的 `component` 参数：</entry>
-    <entry key='whatChanged.5'>资源包的基础名称由组件名称组合而成：</entry>
+    <entry key='whatChanged.5'>资源包的基本名称由组件名称组合而成：</entry>
     <entry key='whatChanged.7'>`Locale` 仅用于选择语言——变体字段不再被设置。</entry>
-    <entry key='whatChanged.8'>**提交 2 — 简化提供者与控制类**</entry>
-    <entry key='whatChanged.9'>由于资源包名称现在标识了组件，提供者和控制器不再需要从 locale 变体中提取组件。它们把查找从公开的资源包名称重定向到模块的内部包：</entry>
-    <entry key='whatChanged.10'><![CDATA[- `GreenKeepingMessagesProvider.getBundle()` 和 `TournamentMessagesProvider.getBundle()` 将基础名称中的 `.LinksMessages` 替换为 `.internal.LinksMessages`。
+    <entry key='whatChanged.8'>**提交 2 — 简化提供者与 control 类**</entry>
+    <entry key='whatChanged.9'>由于资源包名称现在标识了组件，提供者和 control 类不再需要从 locale 变体中提取组件。它们把查找从公开的资源包名称重定向到模块的内部包：</entry>
+    <entry key='whatChanged.10'><![CDATA[- `GreenKeepingMessagesProvider.getBundle()` 和 `TournamentMessagesProvider.getBundle()` 将基本名称中的 `.LinksMessages` 替换为 `.internal.LinksMessages`。
 - `LinksMessagesControl.toBundleName()` 对类路径情况进行相同的处理。]]></entry>
     <entry key='whatChanged.11'>消息键的查找使用 `component + "." + key` 以匹配现有的属性文件格式（例如 `greenkeeping.greenclosed`）。</entry>
-    <entry key='whyExplicitServiceLoaderInvocation.heading'>## 为什么模块模式下需要显式调用 ServiceLoader</entry>
+    <entry key='whyExplicitServiceLoaderInvocation.heading'>## 为什么模块模式下需要显式调用 `ServiceLoader`</entry>
     <entry key='whyExplicitServiceLoaderInvocation.1'>这是这次改动最重要、也最不明显的后果。</entry>
     <entry key='whyExplicitServiceLoaderInvocation.2'>在原始实现中，`ErrorHandler` 调用 `ResourceBundle.getBundle("dev.morling.links.core.LinksMessages")`。当这个调用来自具名模块时，JDK 会应用命名约定来推导服务接口：在资源包名称最后一个元素之前插入 `.spi.`，并追加 `Provider`，得到 `dev.morling.links.core.spi.LinksMessagesProvider`。随后它会自动通过 `ServiceLoader` 查询该接口的实现——`ErrorHandler` 中无需显式调用 `ServiceLoader`。</entry>
     <entry key='whyExplicitServiceLoaderInvocation.3'>改动之后，资源包名称变为 `dev.morling.links.greenkeeping.LinksMessages`。应用相同的命名约定得到 `dev.morling.links.greenkeeping.spi.LinksMessagesProvider`。由于没有提供者实现该接口，隐式查找将一无所获。</entry>

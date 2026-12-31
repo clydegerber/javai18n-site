@@ -12,9 +12,9 @@
     <entry key='why.2'>どちらの場合も、バンドルのないロケールはJVMのデフォルトロケールにフォールバックします。ドイツ語に設定されたサーバーでは、日本語のリクエストにドイツ語が返ります。Micronautにはこれを変える設定がありません。</entry>
     <entry key='messages.heading'>## i18n-coreのバンドルからメッセージを読む</entry>
     <entry key='messages.1'>`AssociativeMessageSource`は`i18n-core`の[`NamespaceBundleLoader`](/ja/libraries/core/#基本名によるバンドルの読み込み)でバンドルを読み込みます。これはどのクラスローダーでも、モジュールパスでも動きます。Micronaut自身のものと同じように、Beanとして宣言します。</entry>
-    <entry key='messages.3'>引数は基底名、フォールバックロケール、順序です。基底名が`i18n.messages`なら、各形式で`i18n/messagesBundle`を探し、次に`i18n/messages`を探すので、既存のpropertiesファイルはそのまま使えます。また、翻訳は基底バンドルと異なる形式でもかまいません。`messages.json`の隣に`messagesBundle_fr.xml`や`messages_de.properties`を置けます。バンドルのないロケールには、サーバーの言語ではなく、基底バンドル、または指定した場合はフォールバックロケールが返ります。</entry>
+    <entry key='messages.3'>引数は基本名、フォールバックロケール、順序です。基本名が`i18n.messages`なら、各形式で`i18n/messagesBundle`を探し、次に`i18n/messages`を探すので、既存のpropertiesファイルはそのまま使えます。また、翻訳は基底バンドルと異なる形式でもかまいません。`messages.json`の隣に`messagesBundle_fr.xml`や`messages_de.properties`を置けます。バンドルのないロケールには、サーバーの言語ではなく、基底バンドル、または指定した場合はフォールバックロケールが返ります。</entry>
     <entry key='messages.4'>Micronautはメッセージソースの各Beanに、順序の小さいものから順に問い合わせます。Micronaut Validationのデフォルトメッセージの順序は0で、同じ順序の2つのソースのどちらが先になるかをMicronautは定めていません。そのため、順序を-1にすると、アプリケーションのバンドルがそれより前になります。</entry>
-    <entry key='messages.5'>`{name}`のような変数はMicronautが通常どおり埋め込み、リクエストスコープの`LocalizedMessageSource`はリクエストのロケールでメッセージを読みます。JSON配列のような文字列でないエントリーはメッセージではありません。型付きのエントリーには、メッセージソースの`getBundle(locale)`がバンドルそのものを返します。</entry>
+    <entry key='messages.5'>`{name}`のような変数はMicronautが通常どおり埋め込み、リクエストスコープの`LocalizedMessageSource`はリクエストのロケールでメッセージを読みます。JSON配列のような文字列でないエントリはメッセージではありません。型付きのエントリには、メッセージソースの`getBundle(locale)`がバンドルそのものを返します。</entry>
     <entry key='localizables.heading'>## リクエスト内のLocalizableオブジェクト</entry>
     <entry key='localizables.1'>アダプターの`MicronautLocalizationSettings`は、アプリケーションの起動時にMicronautが作成するBeanなので、書くものは何もありません。これが`i18n-core`の`LocalizationSettings`を設定します。</entry>
     <entry key='localizables.2'>- 新しい`Localizable`の**初期ロケール**は、Micronautの`HttpLocaleResolver`が判断する現在のリクエストのロケールです。リクエストの外では、JVMのデフォルトロケールです。

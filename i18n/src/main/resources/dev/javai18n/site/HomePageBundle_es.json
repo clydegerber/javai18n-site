@@ -43,7 +43,7 @@
   "features.inheritance": {
     "type": "dev.javai18n.site.Feature",
     "title": "Los bundles pueden heredar a lo largo de la jerarquía de clases",
-    "text": "Es opcional. Una clase que delega en <code dir=\"auto\">LocalizationDelegate</code>, o que extiende <code dir=\"auto\">LocalizableImpl</code>, obtiene bundles que heredan: el bundle de una subclase solo contiene las claves que cambia, y la búsqueda prueba el bundle de la subclase, con respaldo de configuración regional, antes de pasar al de su clase padre, igual que se resuelve una llamada a un método. Una clase que implementa <code dir=\"auto\">Localizable</code> por sí misma puede devolver el bundle que quiera."
+    "text": "Es opcional. Una clase que delega en <code dir=\"auto\">LocalizationDelegate</code>, o que extiende <code dir=\"auto\">LocalizableImpl</code>, obtiene bundles que heredan: el bundle de una subclase solo contiene las claves que cambia, y la búsqueda prueba el bundle de la subclase, con respaldo de locale, antes de pasar al de su clase padre, igual que se resuelve una llamada a un método. Una clase que implementa <code dir=\"auto\">Localizable</code> por sí misma puede devolver el bundle que quiera."
   },
   "features.modules": {
     "type": "dev.javai18n.site.Feature",
@@ -93,7 +93,7 @@
   "demo.heading": "Verlo en marcha",
   "install.heading": "Instalación",
   "project.heading": "Proyecto",
-  "libraries.core": "Las interfaces <code>Localizable</code> y <code>Resourceful</code>, unidas por <code>Resource</code>. Bundles que pueden seguir la jerarquía de clases, el mismo código en el classpath o en el module path, eventos de cambio de configuración regional, un <code>System.Logger</code> localizado y bundles JSON y XML con entradas tipadas. Sin dependencias de interfaz gráfica.",
+  "libraries.core": "Las interfaces <code>Localizable</code> y <code>Resourceful</code>, unidas por <code>Resource</code>. Bundles que pueden seguir la jerarquía de clases, el mismo código en el classpath o en el module path, eventos de cambio de locale, un <code>System.Logger</code> localizado y bundles JSON y XML con entradas tipadas. Sin dependencias de interfaz gráfica.",
   "libraries.swing": "Marcos, diálogos y ventanas <code>Localizable</code>, y una subclase <code>Resourceful</code> de cada componente Swing estándar.",
   "libraries.fx": "Stages y popups <code>Localizable</code>, y versiones <code>Resourceful</code> de los controles JavaFX, elementos de menú, pestañas, columnas de tabla y tooltips.",
   "libraries.icui18n": "El mismo modelo en C++, construido sobre los resource bundles de ICU.",

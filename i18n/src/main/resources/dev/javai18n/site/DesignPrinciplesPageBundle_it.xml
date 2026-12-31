@@ -4,8 +4,8 @@
     <entry key='title'>Principi di progettazione</entry>
     <entry key='description'>Le decisioni dietro le librerie javai18n, perché l'API ha questa forma e quali problemi cerca di non creare.</entry>
     <entry key='intro.1'>Questa pagina spiega le principali decisioni alla base delle librerie javai18n, e perché sono state prese.</entry>
-    <entry key='principle1.heading'>## 1. La sorgente di eventi locale è separata dai componenti</entry>
-    <entry key='principle1.1'>Nelle API standard di Swing e JavaFX non esiste un concetto integrato di "cambiare la locale e far aggiornare i componenti da soli". Il pattern abituale è ricostruire l'interfaccia dopo un cambio di locale, oppure distribuire chiamate `setTitle(bundle.getString("title"))` in tutta l'applicazione.</entry>
+    <entry key='principle1.heading'>## 1. La sorgente degli eventi di locale è separata dai componenti</entry>
+    <entry key='principle1.1'>Nelle API standard di Swing e JavaFX non esiste un concetto integrato di "cambiare il locale e far aggiornare i componenti da soli". Il pattern abituale è ricostruire l'interfaccia dopo un cambio di locale, oppure distribuire chiamate `setTitle(bundle.getString("title"))` in tutta l'applicazione.</entry>
     <entry key='principle1.2'>javai18n usa un modello diverso: un oggetto **Localizable** (tipicamente il frame o lo stage di primo livello) contiene il locale corrente e invia un `LocaleEvent` a ogni `LocaleEventListener` registrato quando viene chiamato `setBundleLocale()`. Ogni componente **Resourceful** è un listener, quindi una sola chiamata li aggiorna tutti.</entry>
     <entry key='principle1.3'><![CDATA[Di conseguenza:
 - L'applicazione può cambiare locale senza ricostruire l'interfaccia
@@ -14,7 +14,7 @@
     <entry key='principle2.heading'>## 2. I bundle seguono la gerarchia delle classi</entry>
     <entry key='principle2.1'>La ricerca standard di `ResourceBundle` è piatta: ogni classe carica il proprio bundle, e niente collega automaticamente il bundle di una sottoclasse a quello del genitore. Per questo un `MyButton` che estende `JButton` deve duplicare le voci di base oppure fare a meno dell'ereditarietà.</entry>
     <entry key='principle2.2'>Il `LocalizationDelegate` di javai18n risale la gerarchia delle classi dalla classe concreta attraverso tutte le superclassi `Localizable`, caricando un bundle per ogni classe trovata. Questi bundle vengono collegati in una catena `NestedResourceBundle`. La ricerca delle chiavi cerca prima nel bundle della classe concreta, poi risale la catena. Un bundle di sottoclasse necessita solo delle voci che sovrascrive.</entry>
-    <entry key='principle2.3'>Questo rispecchia il funzionamento del dispatch dei metodi Java, e significa che una gerarchia profonda di componenti riutilizzabili può condividere un bundle base senza duplicazioni.</entry>
+    <entry key='principle2.3'>Questo rispecchia il funzionamento del dispatch dei metodi Java, e significa che una gerarchia profonda di componenti riutilizzabili può condividere un bundle di base senza duplicazioni.</entry>
     <entry key='principle3.heading'>## 3. `getBundleLocale` / `setBundleLocale`, non `getLocale` / `setLocale`</entry>
     <entry key='principle3.1'>`java.awt.Component` ha una coppia `getLocale()` / `setLocale()`. Se `Localizable` usasse gli stessi nomi, qualsiasi classe che estende un componente Swing e implementa `Localizable` avrebbe un conflitto di nomi.</entry>
     <entry key='principle3.2'>I nomi `getBundleLocale` / `setBundleLocale` evitano il conflitto. Dicono anche a cosa serve il locale: governa la scelta dei resource bundle, non il locale di rendering del componente (di solito controllato separatamente dal toolkit grafico).</entry>
@@ -22,10 +22,10 @@
     <entry key='principle4.1'>Molti framework di internazionalizzazione richiedono un processore di annotazioni, un passaggio di generazione di codice o un plugin di build per produrre accessor tipizzati per le voci del bundle. Questo crea una dipendenza a tempo di compilazione dalla toolchain e significa che aggiungere una nuova proprietà localizzata richiede la modifica del codice sorgente generato.</entry>
     <entry key='principle4.2'>javai18n usa invece `AttributeCollection`. Una `AttributeCollection` è una normale classe Java con un costruttore pubblico senza argomenti e un metodo `setAttribute(String, Object)`. Il deserializzatore JSON o XML chiama `setAttribute()` per ogni voce del file di bundle. Aggiungere una proprietà significa aggiungere un campo e un caso in `setAttribute()`. Non ci sono plugin di build né sorgenti generati da tenere allineati.</entry>
     <entry key='principle4.3'>Il compromesso è che `setAttribute()` è tipizzato a stringhe nello strato di deserializzazione. In pratica il rischio è piccolo: ogni sottoclasse di `AttributeCollection` definisce un insieme fisso di chiavi note, e le chiavi sconosciute vengono ignorate anziché sollevare un'eccezione.</entry>
-    <entry key='principle5.heading'>## 5. Tutto il dispatch degli eventi locale avviene sul thread UI corretto</entry>
+    <entry key='principle5.heading'>## 5. Tutto il dispatch degli eventi di locale avviene sul thread UI corretto</entry>
     <entry key='principle5.1'>Il metodo `updateLocaleSpecificValues()` di ogni componente `Resourceful` imposta proprietà del componente come `setText()`, `setIcon()` e `setToolTipText()`. Queste chiamate devono avvenire sull'Event Dispatch Thread (Swing) o sull'Application Thread di JavaFX.</entry>
     <entry key='principle5.2'><![CDATA[javai18n lo impone nel livello del delegate:
-- `SwingResourcefulDelegate` avvolge la distribuzione degli eventi locale in `SwingUtilities.invokeLater()`
+- `SwingResourcefulDelegate` avvolge la distribuzione degli eventi di locale in `SwingUtilities.invokeLater()`
 - `FXResourcefulDelegate` la avvolge in `Platform.runLater()`]]></entry>
     <entry key='principle5.3'>Il codice applicativo non deve spostare da sé il lavoro sul thread dell'interfaccia. Chiamare `setBundleLocale()` da qualsiasi thread è sicuro.</entry>
     <entry key='principle6.heading'>## 6. La libreria non chiama mai `Locale.setDefault()`</entry>
@@ -41,6 +41,6 @@
     <entry key='principle8.1'>Ogni componente Resourceful viene costruito con una sola `Resource`, cioè una coppia `(Localizable source, String key)`. La chiave corrisponde a una `AttributeCollection` del bundle, che porta tutte le proprietà localizzabili del componente (testo, icona, mnemonico, tooltip, ecc.).</entry>
     <entry key='principle8.2'>Così il file di bundle elenca ogni stringa localizzabile dell'applicazione. Aggiungere un componente richiede di aggiungere una voce al bundle. I traduttori vedono una voce per componente, non frammenti sparsi.</entry>
     <entry key='principle8.3'><![CDATA[<Aside type="tip">
-Le applicazioni demo in `i18n-swing` e `i18n-fx` mostrano questo in pratica: ogni label, pulsante, intestazione di colonna, voce di menu e messaggio di dialogo nell'interfaccia del file explorer corrisponde esattamente a una chiave di bundle.
+Le applicazioni demo in `i18n-swing` e `i18n-fx` mostrano questo in pratica: ogni etichetta, pulsante, intestazione di colonna, voce di menu e messaggio di dialogo nell'interfaccia dell'esploratore di file corrisponde esattamente a una chiave di bundle.
 </Aside>]]></entry>
 </properties>

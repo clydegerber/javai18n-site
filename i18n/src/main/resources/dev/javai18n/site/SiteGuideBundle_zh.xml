@@ -2,7 +2,7 @@
 <!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
 <properties>
     <entry key='title'>用 i18n-core 本地化 Astro 网站</entry>
-    <entry key='description'>本站的所有文本，从文档页面到侧边栏和搜索框，都来自 i18n-core 资源包。这是资源包继承、区域设置回退和类型化条目的一个实际示例。</entry>
+    <entry key='description'>本站的所有文本，从文档页面到侧边栏和搜索框，都来自 i18n-core 资源包。这是资源包继承、locale 回退和类型化条目的一个实际示例。</entry>
     <entry key='intro.1'>本站用 Astro 构建，以八种语言发布。它的所有文本，包括本页在内，都保存在 `i18n-core` 资源包中。</entry>
     <entry key='intro.2'>静态网站在被阅读时不运行 Java，因此资源包在构建网站时读取。一个小型 Java 程序依次将网站的每个部分设置为每种语言，通过 `i18n-core` 读取其文本，并将它们全部写入一个 JSON 文件（`src/generated/site-text.json`）。Astro 构建根据这个文件写出文档页面，其余部分则直接导入它。该程序在作者的机器上运行，其输出会提交到仓库，因此构建网站的服务器不需要 Java。</entry>
     <entry key='intro.3'>本站的源代码在 [GitHub](https://github.com/clydegerber/javai18n-site) 上。本指南中的代码是从那里的文件简化而来的，下面的链接指向完整版本。</entry>
@@ -17,7 +17,7 @@
 ```]]></entry>
     <entry key='inheritanceSharedStringsIn.heading'>## 继承：共用文本集中在一处</entry>
     <entry key='inheritanceSharedStringsIn.1'>演示页面在浏览器标签页的标题中显示网站名称，但 `DemoPageBundle.json` 中并没有它。`DemoPage` 继承 `SiteText`，因此它的资源包也能找到 `SiteTextBundle.json` 中的每个键。子类的资源包只包含它自己的文本，其余的来自类层次结构的上层。</entry>
-    <entry key='localeFallbackWhatA.heading'>## 区域设置回退：一种语言省略的内容</entry>
+    <entry key='localeFallbackWhatA.heading'>## locale 回退：一种语言省略的内容</entry>
     <entry key='localeFallbackWhatA.1'>演示页面用“Built with CheerpJ”字样注明在浏览器中运行 Java 的 CheerpJ。这一署名在每种语言中都保留英文，因为这是 CheerpJ 要求的署名。因此 `"builtWith"` 只在基础资源包中：</entry>
     <entry key='localeFallbackWhatA.2'><![CDATA[```json title="DemoPageBundle.json（节选）"
 {
@@ -73,11 +73,11 @@
 <entry key='bundleInheritance.heading'>## Bundle inheritance</entry>
 <entry key='bundleInheritance.1'>Bundle inheritance is optional. …</entry>
 ```]]></entry>
-    <entry key='pages.3'>每种语言的资源包只包含它翻译的块。没有需要翻译的内容的代码示例，比如 i18n-core 页面顶部的模块声明 `intro.3`，不在任何译文中，而是通过区域设置回退从基础资源包获取。注释经过翻译的代码示例，比如 `bundleInheritance.3`，在每种语言的资源包中都有自己的副本。该页面的 94 个块中，每种译文包含 75 个。</entry>
+    <entry key='pages.3'>每种语言的资源包只包含它翻译的块。没有需要翻译的内容的代码示例，比如 i18n-core 页面顶部的模块声明 `intro.3`，不在任何译文中，而是通过 locale 回退从基础资源包获取。注释经过翻译的代码示例，比如 `bundleInheritance.3`，在每种语言的资源包中都有自己的副本。该页面的 94 个块中，每种译文包含 75 个。</entry>
     <entry key='pages.4'>只有当某种语言有该页面自己的资源包时，这种语言才会有这个页面。对于没有自己资源包的语言，生成器只找到基础资源包，网站显示英文页面，并附上 Starlight 的“尚未翻译”提示。生成器还会检查每个页面：大纲中的每个键都必须有条目，每种语言资源包中的每个键也必须存在于基础资源包中。因此，译文中键名拼写错误会让生成器停止，而不是让某个块留在英文。</entry>
     <entry key='pages.5'>资源包通过 JSON 文件到达页面。在 Starlight 读取页面之前，[`doc-pages.mjs`](https://github.com/clydegerber/javai18n-site/blob/main/doc-pages.mjs) 根据每个页面的标题、描述以及按大纲顺序排列的块写出它的 MDX 文件，并为块中用到的每个组件添加导入。MDX 文件和构建好的网站一样是构建输出，不会提交到仓库。</entry>
     <entry key='theGenerator.heading'>## 生成器</entry>
-    <entry key='theGenerator.1'>写入 JSON 文件的程序设置每个对象的区域设置，然后复制其资源包链提供的每个键。由于 `keySet()` 覆盖整个链，继承的键和通过回退得到的键都会包含在内。省略 [`GenerateSiteText`](https://github.com/clydegerber/javai18n-site/blob/main/i18n/src/main/java/dev/javai18n/site/GenerateSiteText.java) 中写入 JSON 的部分，大致如下：</entry>
+    <entry key='theGenerator.1'>写入 JSON 文件的程序设置每个对象的 locale，然后复制其资源包链提供的每个键。由于 `keySet()` 覆盖整个链，继承的键和通过回退得到的键都会包含在内。省略 [`GenerateSiteText`](https://github.com/clydegerber/javai18n-site/blob/main/i18n/src/main/java/dev/javai18n/site/GenerateSiteText.java) 中写入 JSON 的部分，大致如下：</entry>
     <entry key='theGenerator.2'><![CDATA[```java
 Locale.setDefault(Locale.ROOT);
 AttributeCollectionResourceBundle.registerAttributeCollectionPackage("dev.javai18n.site");
@@ -97,7 +97,7 @@ for (Localizable part : parts.values()) {
     }
 }
 ```]]></entry>
-    <entry key='theGenerator.3'>程序首先将 JVM 的默认区域设置设为 `Locale.ROOT`。`ResourceBundle` 在回退到基础资源包之前，会先尝试 JVM 的默认区域设置。如果某种语言缺少资源包，它得到的将是运行构建的机器的语言，而不是英文。将默认值设为 `Locale.ROOT`，可以让输出在每台机器上都相同。[i18n-core 页面](/zh/libraries/core/)更详细地介绍了这种回退。</entry>
+    <entry key='theGenerator.3'>程序首先将 JVM 的默认 locale 设为 `Locale.ROOT`。`ResourceBundle` 在回退到基础资源包之前，会先尝试 JVM 的默认 locale。如果某种语言缺少资源包，它得到的将是运行构建的机器的语言，而不是英文。将默认值设为 `Locale.ROOT`，可以让输出在每台机器上都相同。[i18n-core 页面](/zh/libraries/core/)更详细地介绍了这种回退。</entry>
     <entry key='theGenerator.4'>调用 `registerAttributeCollectionPackage` 是为类型化条目准备的。出于安全考虑，`i18n-core` 只会构造在使用它们的资源包加载之前已注册的包中的类。</entry>
     <entry key='theGenerator.5'>该程序在类路径上运行，唯一的依赖是 `i18n-core`。无需注册任何东西：`i18n-core` 通过 `META-INF/services` 为标准的 `ResourceBundle` 查找加入了 JSON 和 XML 支持。</entry>
     <entry key='howTheSiteReads.heading'>## 网站如何读取文本</entry>

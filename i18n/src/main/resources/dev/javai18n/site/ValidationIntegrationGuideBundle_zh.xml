@@ -14,7 +14,7 @@
     <entry key='using.6'>Spring Boot 应用通常不需要这个适配器：Spring Boot 通过它的 `MessageSource` 对验证消息进行插值，而 `MessageSource` 可以读取 `i18n-core` 资源包，详见[在 Spring 中使用 i18n-core](/zh/guides/spring-integration/)。</entry>
     <entry key='modulePath.heading'>## 在模块路径上</entry>
     <entry key='modulePath.1'>在模块路径上，`i18n-core` 代表包含消息的模块，通过该模块声明的 `ResourceBundleProvider` 加载消息，因此基本名称需要带有包名，例如 `com.example.ValidationMessages`：</entry>
-    <entry key='modulePath.3'>应用模块为该基本名称声明提供者接口 `com.example.spi.ValidationMessagesProvider`，[如 `i18n-core` 对 `Localizable` 类的说明](/zh/libraries/core/#类路径与模块路径)：为它声明 `uses`，用 `i18n-core` 的 `AssociativeResourceBundleProvider` 的子类提供它，并把接口所在的包导出给 `dev.javai18n.core`。它还要开放包含资源包文件的包，以及被校验类所在的包，让 Hibernate Validator 能够读取它们的字段。</entry>
+    <entry key='modulePath.3'>应用模块为该基本名称声明提供者接口 `com.example.spi.ValidationMessagesProvider`，[如 `i18n-core` 对 `Localizable` 类的说明](/zh/libraries/core/#类路径与模块路径)：为它声明 `uses`，用 `i18n-core` 的 `AssociativeResourceBundleProvider` 的子类提供它，并把接口所在的包导出给 `dev.javai18n.core`。它还要开放包含资源包文件的包，以及被验证的类所在的包，让 Hibernate Validator 能够读取它们的字段。</entry>
     <entry key='versions.heading'>## 已测试的版本</entry>
-    <entry key='versions.1'>适配器的测试在 Hibernate Validator 9.2 下于类路径和模块路径上均通过。其中一个测试让每个库各自位于独立的类加载器中运行验证：在那里，Hibernate Validator 自己的插值器无法解析消息键，而适配器返回了翻译。[原型的 README](https://github.com/clydegerber/i18n-validation-prototype#readme) 详细介绍了这些测试和模块路径的设置。</entry>
+    <entry key='versions.1'>适配器的测试在 Hibernate Validator 9.2 下于类路径和模块路径上均通过。其中一个测试把所有库一起加载到一个独立于应用类路径的类加载器中运行验证：在那里，Hibernate Validator 自己的插值器无法解析消息键，而适配器返回了翻译。[原型的 README](https://github.com/clydegerber/i18n-validation-prototype#readme) 详细介绍了这些测试和模块路径的设置。</entry>
 </properties>

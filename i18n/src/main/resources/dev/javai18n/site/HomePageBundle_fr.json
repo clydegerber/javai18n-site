@@ -15,7 +15,7 @@
     {
       "type": "dev.javai18n.site.Feature",
       "title": "Chaque classe garde ses propres ressources",
-      "text": "Quand toutes les classes lisent les mêmes quelques fichiers de bundle, n’importe quelle classe peut utiliser les clés d’une autre, si bien que personne ne peut en renommer ou en supprimer une sans risque, et des développeurs travaillant sur des écrans différents modifient le même fichier. Une classe <code dir=\"auto\">Localizable</code> peut avoir son propre bundle, à côté d’elle dans le même paquetage, et elle emporte son texte, ses images et ses autres ressources partout où elle est réutilisée. Sur le module path, le JDK trouve les bundles de chaque classe par une interface de fournisseur : chacune de ces classes ajoute donc une interface d’une ligne et deux lignes à <code dir=\"auto\">module-info.java</code>."
+      "text": "Quand toutes les classes lisent les mêmes quelques fichiers de bundle, n’importe quelle classe peut utiliser les clés d’une autre, si bien que personne ne peut en renommer ou en supprimer une sans risque, et des développeurs travaillant sur des écrans différents modifient le même fichier. Une classe <code dir=\"auto\">Localizable</code> peut avoir son propre bundle, à côté d’elle dans le même package, et elle emporte son texte, ses images et ses autres ressources partout où elle est réutilisée. Sur le module path, le JDK trouve les bundles de chaque classe par une interface de fournisseur : chacune de ces classes ajoute donc une interface d’une ligne et deux lignes à <code dir=\"auto\">module-info.java</code>."
     },
     {
       "type": "dev.javai18n.site.Feature",
@@ -63,7 +63,7 @@
   "features.formats": {
     "type": "dev.javai18n.site.Feature",
     "title": "Quatre formats de bundle",
-    "text": "Un bundle peut être une classe Java, un fichier JSON, un fichier XML ou un fichier <code dir=\"auto\">.properties</code>, essayés dans cet ordre, si bien que les bundles existants continuent de fonctionner. Les entrées JSON et XML peuvent être des objets typés, sans code généré ; le paquetage du type est enregistré une fois, avant le chargement de tout bundle qui l’utilise."
+    "text": "Un bundle peut être une classe Java, un fichier JSON, un fichier XML ou un fichier <code dir=\"auto\">.properties</code>, essayés dans cet ordre, si bien que les bundles existants continuent de fonctionner. Les entrées JSON et XML peuvent être des objets typés, sans code généré ; le package du type est enregistré une fois, avant le chargement de tout bundle qui l’utilise."
   },
   "features.swingComponents": {
     "type": "dev.javai18n.site.Feature",

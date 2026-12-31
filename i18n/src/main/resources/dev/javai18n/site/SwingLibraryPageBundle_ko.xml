@@ -152,5 +152,5 @@ TestComponentSource source = TestComponentSource.create();
 ResourceBundle rb = ResourceBundle.getBundle(
     "com.example.MyFrameBundle", Locale.ROOT); // 항상 명시적인 로케일 전달
 ```]]></entry>
-    <entry key='testingNotes.4'>자세한 설명은 [전체 가이드](/guides/surefire-locale-trap/)를 참조하세요.</entry>
+    <entry key='testingNotes.4'>자세한 설명은 [전체 가이드](/ko/guides/surefire-locale-trap/)를 참조하세요.</entry>
 </properties>

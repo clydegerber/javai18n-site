@@ -19,11 +19,11 @@ stage.setBundleLocale(Locale.FRANCE);
     <entry key='localizableContainers.heading'>## Contenitori localizzabili</entry>
     <entry key='localizableContainers.1'><![CDATA[| Classe | Estende | Note |
 |---|---|---|
-| `LocalizableStage` | `Stage` | Tutte le finestre di primo livello. Copre finestre standard, dialoghi modali (`initModality()`) e finestre senza decorazioni (`initStyle()`). Chiave `"stageProperties"` usa `StagePropertyBundle`. |
-| `LocalizablePopup` | `Popup` | Finestra flottante senza proprietario. `updateLocaleSpecificValues()` è un no-op nella classe base — estendete per aggiungere contenuto popup specifico della locale. |]]></entry>
+| `LocalizableStage` | `Stage` | Tutte le finestre di primo livello. Copre finestre standard, dialoghi modali (`initModality()`) e finestre senza decorazioni (`initStyle()`). La chiave di bundle `"stageProperties"` usa `StagePropertyBundle`. |
+| `LocalizablePopup` | `Popup` | Finestra flottante senza proprietario. `updateLocaleSpecificValues()` è un no-op nella classe base — estendete per aggiungere contenuto popup specifico del locale. |]]></entry>
     <entry key='resourcefulComponents.heading'>## Componenti Resourceful</entry>
     <entry key='resourcefulComponents.1'>L'insieme base di proprietà localizzate per ogni `Node` Resourceful è: **name, style (CSS), accessible text, accessible help, accessible role description** (da `NodePropertyBundle`).</entry>
-    <entry key='resourcefulComponents.2'>**Pulsanti e label**</entry>
+    <entry key='resourcefulComponents.2'>**Pulsanti ed etichette**</entry>
     <entry key='resourcefulComponents.3'><![CDATA[| Classe | Estende | Proprietà localizzate aggiuntive |
 |---|---|---|
 | `ResourcefulButton` | `Button` | text, graphic, tooltip |
@@ -123,14 +123,14 @@ status.dispose();
     <entry key='demoApplication.heading'>## Applicazione dimostrativa</entry>
     <entry key='demoApplication.1'>I sorgenti di test includono un esploratore di file costruito con questi componenti: un albero di directory, una tabella di file ordinabile, un menu contestuale, schede di anteprima e proprietà, un modulo di contatto FXML e una finestra che mescola Swing e JavaFX. Il menu Preferenze cambia il locale durante l'esecuzione. Da un clone del repository:</entry>
     <entry key='testingNotes.heading'>## Note sui test</entry>
-    <entry key='testingNotes.1'>`LocalizationDelegate` inizializza la sua locale da `Locale.getDefault()` al momento della costruzione. Il flag `-Duser.language` di Maven Surefire **non** cambia `Locale.getDefault()` nella JVM biforcata.</entry>
-    <entry key='testingNotes.2'>**Regola:** Fissate sempre la locale nei metodi factory di test prima di chiamare `updateLocaleSpecificValues()`:</entry>
+    <entry key='testingNotes.1'>`LocalizationDelegate` inizializza il suo locale da `Locale.getDefault()` al momento della costruzione. Il flag `-Duser.language` di Maven Surefire **non** cambia `Locale.getDefault()` nella JVM biforcata.</entry>
+    <entry key='testingNotes.2'>**Regola:** Fissate sempre il locale nei metodi factory di test prima di chiamare `updateLocaleSpecificValues()`:</entry>
     <entry key='testingNotes.3'><![CDATA[```java
 public static TestComponentSource create() {
     TestComponentSource source = new TestComponentSource();
-    source.setBundleLocale(Locale.ROOT); // prima di qualsiasi lavoro dipendente dalla locale
+    source.setBundleLocale(Locale.ROOT); // prima di qualsiasi lavoro dipendente dal locale
     return source;
 }
 ```]]></entry>
-    <entry key='testingNotes.4'>Consultate la [guida completa](/guides/surefire-locale-trap/) per la spiegazione dettagliata.</entry>
+    <entry key='testingNotes.4'>Consultate la [guida completa](/it/guides/surefire-locale-trap/) per la spiegazione dettagliata.</entry>
 </properties>

@@ -19,7 +19,7 @@
     <entry key='resource.1'><![CDATA[所有権を持たない`(Localizable&, key)`ハンドルです。遅延アクセサー`getString()`、`getInteger()`、`getDouble()`、`getTable()`は、キャッシュせず、常にソースの現在のロケールを反映します。]]></entry>
     <entry key='resourceful.1'>外部の`Localizable`の内容を表示するオブジェクトのためのミックスインです。`Resource`への結び付けと、ソースのロケールが変わったときに呼ばれる任意のコールバックを管理します。ムーブのみ可能で、ラムダのキャプチャーによるバグを防ぐため、コピーは削除されています。</entry>
     <entry key='polymorphicInheritance.heading'>## ポリモーフィックな継承</entry>
-    <entry key='polymorphicInheritance.1'>バンドルはクラス階層に従います。サブクラスに必要なのは上書きするエントリーだけで、それ以外は親のバンドルから得られます。</entry>
+    <entry key='polymorphicInheritance.1'>バンドルはクラス階層に従います。サブクラスに必要なのは上書きするエントリだけで、それ以外は親のバンドルから得られます。</entry>
     <entry key='polymorphicInheritance.2'><![CDATA[```cpp
 #include <icui18n/Localizable.hpp>
 

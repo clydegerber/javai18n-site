@@ -15,7 +15,7 @@
     <entry key='localizables.heading'>## Objetos Localizable en una petición</entry>
     <entry key='localizables.1'>El `QuarkusLocalizationSettings` del adaptador es un bean que Quarkus encuentra en el jar del adaptador, así que no hay nada que escribir. Al arrancar la aplicación, ajusta los `LocalizationSettings` de `i18n-core`:</entry>
     <entry key='localizables.2'>- **El locale inicial** de cada nuevo `Localizable` es el primer idioma de la cabecera `Accept-Language` de la petición actual. No se compara con `quarkus.locales`, porque `i18n-core` recurre a otro locale cuando no tiene bundle para uno. Fuera de una petición, es el locale por defecto de la JVM.
-- **El locale de reserva** es la propiedad `i18n.fallback-locale`, o el bundle base si no está definida.</entry>
+- **El locale de respaldo** es la propiedad `i18n.fallback-locale`, o el bundle base si no está definida.</entry>
     <entry key='localizables.3'>Quarkus pone la petición a disposición en el bucle de eventos y en el hilo de trabajo que ejecuta un endpoint bloqueante, así que un objeto creado en cualquiera de ellos empieza en el locale de la petición. La propiedad de build `i18n.localization-settings.enabled=false` deja fuera los ajustes, y cuando la aplicación se detiene vuelven a sus valores por defecto. Para el resto del código, `RequestLocaleResolver.current()` devuelve el locale de la petición.</entry>
     <entry key='validation.heading'>## Mensajes de validación</entry>
     <entry key='validation.1'>Quarkus usa el bean `MessageInterpolator` de una aplicación en lugar del suyo. Declare el del adaptador:</entry>

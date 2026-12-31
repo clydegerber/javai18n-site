@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
 <properties>
-    <entry key='description'>C++20-Bibliothek für polymorphe Vererbung von ICU-Ressourcen-Bundles und Ereignisse bei Locale-Wechseln.</entry>
-    <entry key='intro.1'>`icui18n` ergänzt die `ResourceBundle`-API von ICU um polymorphe Vererbung von Ressourcen-Bundles und Ereignisse bei Locale-Wechseln. Sie folgt demselben Design wie die Java-Bibliotheken, in C++20: Bundles folgen der Klassenhierarchie, ein Locale-Wechsel wird an jeden Listener gesendet, und jedes Objekt behält sein eigenes Locale.</entry>
+    <entry key='description'>C++20-Bibliothek für polymorphe Vererbung von ICU-Resource-Bundles und Locale-Wechsel-Ereignisse.</entry>
+    <entry key='intro.1'>`icui18n` ergänzt die `ResourceBundle`-API von ICU um polymorphe Vererbung von Resource Bundles und Locale-Wechsel-Ereignisse. Sie folgt demselben Design wie die Java-Bibliotheken, in C++20: Bundles folgen der Klassenhierarchie, ein Locale-Wechsel wird an jeden Listener gesendet, und jedes Objekt behält sein eigenes Locale.</entry>
     <entry key='integration.heading'>## Einbindung</entry>
     <entry key='integration.1'>Fügen Sie Folgendes in die `CMakeLists.txt` Ihres Projekts ein. ICU muss auf dem Build-Rechner installiert sein; setzen Sie `ICU_ROOT`, wenn es nicht im Standardsuchpfad liegt.</entry>
     <entry key='coreAbstractions.heading'>## Zentrale Abstraktionen</entry>
@@ -40,7 +40,7 @@ public:
 ```]]></entry>
     <entry key='polymorphicInheritance.3'>Eine Unterklasse aus einer anderen Bibliothek, die ihre Bundles unter ihrem eigenen Installationspfad ablegen muss, deklariert `bundle_root` selbst neu:</entry>
     <entry key='bundleFileFormat.heading'>## Format der Bundle-Dateien</entry>
-    <entry key='bundleFileFormat.1'>ICU-Ressourcen-Bundles sind `.txt`-Textdateien, die `genrb` in binäre `.res`-Dateien kompiliert. Das Wurzel-Bundle liefert den Rückfall für alle Locales:</entry>
+    <entry key='bundleFileFormat.1'>ICU-Resource-Bundles sind `.txt`-Textdateien, die `genrb` in binäre `.res`-Dateien kompiliert. Das Wurzel-Bundle liefert den Rückfall für alle Locales:</entry>
     <entry key='bundleFileFormat.4'>Kompilieren mit:</entry>
     <entry key='readingValues.heading'>## Werte lesen</entry>
     <entry key='readingValues.1'><![CDATA[```cpp
@@ -52,7 +52,7 @@ std::optional<std::int32_t>        retries  = svc.getInteger("max_retries");
 std::optional<double>              ratio    = svc.getDouble("threshold");  // als String gespeichert
 std::optional<icu::ResourceBundle> errors   = svc.getTable("errors");
 ```]]></entry>
-    <entry key='localeChangeEvents.heading'>## Ereignisse bei Locale-Wechseln</entry>
+    <entry key='localeChangeEvents.heading'>## Locale-Wechsel-Ereignisse</entry>
     <entry key='localeChangeEvents.1'><![CDATA[```cpp
 auto sub = svc.addLocaleListener(
     [](const icu::Locale& prev, const icu::Locale& next)

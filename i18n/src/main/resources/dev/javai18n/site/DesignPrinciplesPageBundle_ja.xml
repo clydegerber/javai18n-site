@@ -14,13 +14,13 @@
     <entry key='principle2.heading'>## 2. バンドルはクラス階層に従う</entry>
     <entry key='principle2.1'>標準の`ResourceBundle`検索はフラットです。各クラスは自分のバンドルを読み込むだけで、サブクラスのバンドルと親クラスのバンドルを自動的につなぐ仕組みはありません。そのため`JButton`を継承した`MyButton`は、基本のエントリを複製するか、継承をあきらめるしかありません。</entry>
     <entry key='principle2.2'>javai18nの`LocalizationDelegate`はクラス階層を具象クラスから全ての`Localizable`スーパークラスまで遡り、見つかった各クラスのバンドルを読み込みます。これらのバンドルは`NestedResourceBundle`チェーンにリンクされます。キー解決は具象クラスバンドルを最初に検索し、チェーンを遡ります。サブクラスバンドルは上書きするエントリのみが必要です。</entry>
-    <entry key='principle2.3'>これはJavaのメソッドディスパッチの仕組みを反映しており、再利用可能なコンポーネントの深い階層が重複なしで基本バンドルを共有できることを意味します。</entry>
+    <entry key='principle2.3'>これはJavaのメソッドディスパッチの仕組みを反映しており、再利用可能なコンポーネントの深い階層が重複なしで基底バンドルを共有できることを意味します。</entry>
     <entry key='principle3.heading'>## 3. `getBundleLocale` / `setBundleLocale`（`getLocale` / `setLocale`ではない）</entry>
     <entry key='principle3.1'>`java.awt.Component`には`getLocale()` / `setLocale()`ペアがあります。`Localizable`が同じ名前を使用すると、Swingコンポーネントを拡張し`Localizable`を実装するクラスで名前の衝突が発生します。</entry>
     <entry key='principle3.2'>`getBundleLocale` / `setBundleLocale`という名前なら衝突しません。ロケールの役割もはっきりします。このロケールはリソースバンドルの選択を決めるもので、コンポーネントの描画ロケール（通常はUIツールキットが別に管理します）ではありません。</entry>
     <entry key='principle4.heading'>## 4. コード生成なしの型付きバンドル</entry>
     <entry key='principle4.1'>多くの国際化フレームワークはバンドルエントリの型付きアクセサを生成するためにアノテーションプロセッサ、コード生成ステップ、またはビルドプラグインを必要とします。これはツールチェーンへのコンパイル時依存性を生み出し、新しいローカライズプロパティの追加には生成されたソースコードの変更が必要になります。</entry>
-    <entry key='principle4.2'>javai18nでは代わりに`AttributeCollection`を使います。`AttributeCollection`は、引数なしのpublicコンストラクタと`setAttribute(String, Object)`メソッドを持つ普通のJavaクラスです。JSONやXMLのデシリアライザが、バンドルファイルのエントリごとに`setAttribute()`を呼びます。プロパティを追加するには、フィールドと`setAttribute()`のcaseを1つずつ足すだけです。同期を保つべきビルドプラグインや生成コードはありません。</entry>
+    <entry key='principle4.2'>javai18nでは代わりに`AttributeCollection`を使います。`AttributeCollection`は、引数なしのpublicコンストラクターと`setAttribute(String, Object)`メソッドを持つ普通のJavaクラスです。JSONやXMLのデシリアライザが、バンドルファイルのエントリごとに`setAttribute()`を呼びます。プロパティを追加するには、フィールドと`setAttribute()`のcaseを1つずつ足すだけです。同期を保つべきビルドプラグインや生成コードはありません。</entry>
     <entry key='principle4.3'>トレードオフは、デシリアライズ層で`setAttribute()`が文字列ベースの型付けになることです。実際にはリスクは小さく、各`AttributeCollection`サブクラスは既知のキーの固定セットを定義し、未知のキーは例外を投げずに無視されます。</entry>
     <entry key='principle5.heading'>## 5. 全てのロケールイベントディスパッチは正しいUIスレッドで行われる</entry>
     <entry key='principle5.1'>各`Resourceful`コンポーネントの`updateLocaleSpecificValues()`メソッドは、`setText()`、`setIcon()`、`setToolTipText()`などでコンポーネントのプロパティを設定します。これらの呼び出しは、イベントディスパッチスレッド（Swing）またはJavaFXアプリケーションスレッドで行う必要があります。</entry>
@@ -34,7 +34,7 @@
     <entry key='principle6.3'>これが`ColorPicker`と`DatePicker`が[i18n-fxに存在しない](/ja/libraries/fx/#省略されたコンポーネント)理由でもあります：それらのJavaFXスキンは内部で`Locale.getDefault()`を呼び出しており、影響を与える唯一の方法は`Locale.setDefault()`になります。</entry>
     <entry key='principle7.heading'>## 7. クラスパスとモジュールパスで1つのコード</entry>
     <entry key='principle7.1'>アプリケーションをクラスパスからJPMSモジュールに移すときに、リソースの読み込み方を書き直す必要があるべきではありません。同じクラスと同じバンドルファイルがどちらの配置でも動き、モジュールで増えるのは宣言だけです。</entry>
-    <entry key='principle7.2'>違うのはバンドルの見つけ方です。クラスパスでは、`AssociativeResourceBundleControl`が`ResourceBundle.Control`を通じてバンドルを読み込みます。モジュールパスでは、JDKは`Control`を使わず、モジュールのバンドルを`ResourceBundleProvider`サービス経由でしか見つけません。そこで`i18n-core`はJDK自身の規約に従い、各モジュールは`Localizable`クラスごとにプロバイダーインターフェースを宣言し、`AssociativeResourceBundleProvider`のサブクラスで実装します。どちらも同じロケータを使うので、形式も検索順序も同じです。</entry>
+    <entry key='principle7.2'>違うのはバンドルの見つけ方です。クラスパスでは、`AssociativeResourceBundleControl`が`ResourceBundle.Control`を通じてバンドルを読み込みます。モジュールパスでは、JDKは`Control`を使わず、モジュールのバンドルを`ResourceBundleProvider`サービス経由でしか見つけません。そこで`i18n-core`はJDK自身の規約に従い、各モジュールは`Localizable`クラスごとにプロバイダーインターフェースを宣言し、`AssociativeResourceBundleProvider`のサブクラスで実装します。どちらも同じロケーターを使うので、形式も検索順序も同じです。</entry>
     <entry key='principle7.3'>各クラスのバンドルはそのクラスを含むモジュールから読み込まれるので、階層は複数のモジュールにまたがれます。アプリケーションモジュールのクラスがi18n-swingのクラスを継承でき、各階層のバンドルはそれぞれのモジュールから来ます。`i18n-core`は各階層のバンドルを、その階層のモジュールに代わってJDKに要求するので、JDKはそのモジュール自身の宣言を適用します。ライブラリ独自の仕組みではなくJDKの規約に従うことで、モジュールのバンドルはJDKが文書化しているとおりに宣言され、同じ宣言がモジュール自身の`ResourceBundle.getBundle`呼び出しにも役立ちます。</entry>
     <entry key='principle7.4'>3つのライブラリはすべて、リリースのたびに両方のモードで全テストスイートを実行しています。</entry>
     <entry key='principle8.heading'>## 8. 1コンポーネント、1リソースキー</entry>
