@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
+<properties>
+    <entry key='description'>ICUリソースバンドルのポリモーフィックな継承とロケール変更イベントのためのC++20ライブラリ。</entry>
+    <entry key='intro.1'>`icui18n`は、ICUの`ResourceBundle` APIに、リソースバンドルのポリモーフィックな継承とロケール変更イベントを加えます。Javaライブラリと同じ設計をC++20で実装したもので、バンドルはクラス階層に従い、ロケールの変更はすべてのリスナーに送られ、各オブジェクトは自分のロケールを持ちます。</entry>
+    <entry key='integration.heading'>## 組み込み</entry>
+    <entry key='integration.1'>プロジェクトの`CMakeLists.txt`に次の内容を追加します。ビルドマシンにICUがインストールされている必要があります。既定の検索パスにない場合は`ICU_ROOT`を設定してください。</entry>
+    <entry key='coreAbstractions.heading'>## 主要な抽象</entry>
+    <entry key='localizable.1'>バンドルチェーンの所有者で、ロケールイベントの発生源です。現在の`icu::Locale`、ICUの`ResourceBundle`ノードの順序付きチェーン（最も派生したクラスから階層のルートまで）、ロケール変更リスナーのマップを保持します。キーの検索はチェーンをたどり、各バンドルのロケールフォールバック（`en_US → en → root`）は、各ノードの中でICUが自動的に処理します。すべてのpublicメソッドは、構築後はスレッドセーフです。</entry>
+    <entry key='localizableForSelfParent.1'>具象クラスをバンドルチェーンに組み込むCRTPミックスインです。`public static constexpr std::string_view`のメンバーを2つ宣言します。</entry>
+    <entry key='localizableForSelfParent.2'><![CDATA[- `bundle_root`：コンパイル済みの`.res`ファイルを含むディレクトリのパス。
+- `bundle_name`：バンドルの相対パス（例：`com/example/ServiceBundle`）。]]></entry>
+    <entry key='localizableForSelfParent.3'>2つの特殊化が、2つの使い方に対応します。</entry>
+    <entry key='localizableForSelfParent.4'><![CDATA[| 特殊化 | 使う場面 |
+|---|---|
+| `LocalizableFor<Self>` | Selfがローカライズ可能な階層のルートである |
+| `LocalizableFor<Self, Parent>` | Selfがローカライズ可能な親クラスを継承する |]]></entry>
+    <entry key='localeSubscription.1'>`addLocaleListener()`が返す、ムーブのみ可能なRAIIハンドルです。購読が破棄されるか、ムーブ代入で上書きされると、リスナーは自動的に登録解除されます。</entry>
+    <entry key='resource.1'><![CDATA[所有権を持たない`(Localizable&, key)`ハンドルです。遅延アクセサー`getString()`、`getInteger()`、`getDouble()`、`getTable()`は、キャッシュせず、常にソースの現在のロケールを反映します。]]></entry>
+    <entry key='resourceful.1'>外部の`Localizable`の内容を表示するオブジェクトのためのミックスインです。`Resource`への結び付けと、ソースのロケールが変わったときに呼ばれる任意のコールバックを管理します。ムーブのみ可能で、ラムダのキャプチャーによるバグを防ぐため、コピーは削除されています。</entry>
+    <entry key='polymorphicInheritance.heading'>## ポリモーフィックな継承</entry>
+    <entry key='polymorphicInheritance.1'>バンドルはクラス階層に従います。サブクラスに必要なのは上書きするエントリーだけで、それ以外は親のバンドルから得られます。</entry>
+    <entry key='polymorphicInheritance.2'><![CDATA[```cpp
+#include <icui18n/Localizable.hpp>
+
+// 階層のルート
+class Service : public icui18n::LocalizableFor<Service>
+{
+public:
+    static constexpr std::string_view bundle_root = "/usr/share/myapp/i18n";
+    static constexpr std::string_view bundle_name = "com/example/ServiceBundle";
+};
+
+// Serviceを継承：bundle_rootを受け継ぎ、"greeting"を上書き
+class UserService : public icui18n::LocalizableFor<UserService, Service>
+{
+public:
+    static constexpr std::string_view bundle_name = "com/example/UserServiceBundle";
+};
+```]]></entry>
+    <entry key='polymorphicInheritance.3'>自分のインストールパスの下にバンドルを置く必要がある、別のライブラリのサブクラスは、`bundle_root`を独自に宣言し直します。</entry>
+    <entry key='bundleFileFormat.heading'>## バンドルファイルの形式</entry>
+    <entry key='bundleFileFormat.1'>ICUのリソースバンドルはプレーンテキストの`.txt`ファイルで、`genrb`がバイナリの`.res`ファイルにコンパイルします。ルートバンドルは、すべてのロケールのフォールバックになります。</entry>
+    <entry key='bundleFileFormat.4'>次のようにコンパイルします。</entry>
+    <entry key='readingValues.heading'>## 値の読み取り</entry>
+    <entry key='readingValues.1'><![CDATA[```cpp
+Service svc;
+svc.setBundleLocale(icu::Locale::getFrench());
+
+std::optional<icu::UnicodeString>  greeting = svc.getString("greeting");  // "Bonjour"
+std::optional<std::int32_t>        retries  = svc.getInteger("max_retries");
+std::optional<double>              ratio    = svc.getDouble("threshold");  // 文字列として格納
+std::optional<icu::ResourceBundle> errors   = svc.getTable("errors");
+```]]></entry>
+    <entry key='localeChangeEvents.heading'>## ロケール変更イベント</entry>
+    <entry key='localeChangeEvents.1'><![CDATA[```cpp
+auto sub = svc.addLocaleListener(
+    [](const icu::Locale& prev, const icu::Locale& next)
+    {
+        // 再描画、再フォーマットなど
+    });
+
+svc.setBundleLocale(icu::Locale::getGerman()); // ここでリスナーが呼ばれる
+
+// subがスコープを外れる → リスナーは自動的に登録解除される
+```]]></entry>
+    <entry key='resourceful2.1'>バンドルを持たずに、外部の`Localizable`の内容を表示するオブジェクト：</entry>
+    <entry key='threadSafety.heading'>## スレッドセーフティ</entry>
+    <entry key='threadSafety.1'><![CDATA[- `getString`、`getInteger`、`getDouble`、`getTable`、`getBundleLocale`、`addLocaleListener`：共有ロック。互いに同時に呼び出しても安全です。
+- `setBundleLocale`：バンドルの組み込み中は排他ロック。リスナーはロックの外で呼ばれます。それ自身と同時に呼び出すのは安全ではありません。]]></entry>
+</properties>

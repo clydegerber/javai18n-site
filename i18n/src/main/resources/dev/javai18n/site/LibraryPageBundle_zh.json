@@ -4,5 +4,8 @@
   "facts.javadoc": "查看 Javadoc →",
   "facts.source": "GitHub 上的源代码 →",
   "seeAlso": "另请参阅：{0}",
-  "seeAlso.designPrinciples": "设计原则"
+  "seeAlso.designPrinciples": "设计原则",
+  "facts.github": "在 GitHub 上查看 →",
+  "seeAlso.sameModel": "{0}，采用相同模型的 Java 库",
+  "seeAlso.github": "GitHub 上的 icui18n"
 }

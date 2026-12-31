@@ -4,5 +4,8 @@
   "facts.javadoc": "Javadoc 보기 →",
   "facts.source": "GitHub 소스 코드 →",
   "seeAlso": "함께 보기: {0}",
-  "seeAlso.designPrinciples": "설계 원칙"
+  "seeAlso.designPrinciples": "설계 원칙",
+  "facts.github": "GitHub에서 보기 →",
+  "seeAlso.sameModel": "{0}, 같은 모델의 Java 라이브러리",
+  "seeAlso.github": "GitHub의 icui18n"
 }

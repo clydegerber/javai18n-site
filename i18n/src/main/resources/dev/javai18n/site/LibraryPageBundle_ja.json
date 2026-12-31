@@ -4,5 +4,8 @@
   "facts.javadoc": "Javadocを見る →",
   "facts.source": "GitHubのソースコード →",
   "seeAlso": "関連項目：{0}",
-  "seeAlso.designPrinciples": "設計原則"
+  "seeAlso.designPrinciples": "設計原則",
+  "facts.github": "GitHubで見る →",
+  "seeAlso.sameModel": "{0}（同じモデルのJavaライブラリ）",
+  "seeAlso.github": "GitHubのicui18n"
 }

@@ -4,5 +4,8 @@
   "facts.javadoc": "Ver Javadoc →",
   "facts.source": "Código fuente en GitHub →",
   "seeAlso": "Véase también: {0}",
-  "seeAlso.designPrinciples": "Principios de diseño"
+  "seeAlso.designPrinciples": "Principios de diseño",
+  "facts.github": "Ver en GitHub →",
+  "seeAlso.sameModel": "{0}, la biblioteca Java con el mismo modelo",
+  "seeAlso.github": "icui18n en GitHub"
 }

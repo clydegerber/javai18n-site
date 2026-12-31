@@ -73,8 +73,8 @@
 <entry key='bundleInheritance.heading'>## Bundle inheritance</entry>
 <entry key='bundleInheritance.1'>Bundle inheritance is optional. …</entry>
 ```]]></entry>
-    <entry key='pages.3'>每种语言的资源包只包含它翻译的块。没有需要翻译的内容的代码示例，比如 i18n-core 页面顶部的模块声明 `intro.3`，不在任何译文中，而是通过区域设置回退从基础资源包获取。注释经过翻译的代码示例，比如 `bundleInheritance.3`，在每种语言的资源包中都有自己的副本。该页面的 53 个块中，每种译文包含 38 个。</entry>
-    <entry key='pages.4'>只有当某种语言有该页面自己的资源包时，这种语言才会有这个页面。icui18n 页面只有英文，因此对于其他每种语言，生成器只找到基础资源包，网站显示英文页面，并附上 Starlight 的“尚未翻译”提示。生成器还会检查每个页面：大纲中的每个键都必须有条目，每种语言资源包中的每个键也必须存在于基础资源包中。因此，译文中键名拼写错误会让生成器停止，而不是让某个块留在英文。</entry>
+    <entry key='pages.3'>每种语言的资源包只包含它翻译的块。没有需要翻译的内容的代码示例，比如 i18n-core 页面顶部的模块声明 `intro.3`，不在任何译文中，而是通过区域设置回退从基础资源包获取。注释经过翻译的代码示例，比如 `bundleInheritance.3`，在每种语言的资源包中都有自己的副本。该页面的 94 个块中，每种译文包含 75 个。</entry>
+    <entry key='pages.4'>只有当某种语言有该页面自己的资源包时，这种语言才会有这个页面。对于没有自己资源包的语言，生成器只找到基础资源包，网站显示英文页面，并附上 Starlight 的“尚未翻译”提示。生成器还会检查每个页面：大纲中的每个键都必须有条目，每种语言资源包中的每个键也必须存在于基础资源包中。因此，译文中键名拼写错误会让生成器停止，而不是让某个块留在英文。</entry>
     <entry key='pages.5'>资源包通过 JSON 文件到达页面。在 Starlight 读取页面之前，[`doc-pages.mjs`](https://github.com/clydegerber/javai18n-site/blob/main/doc-pages.mjs) 根据每个页面的标题、描述以及按大纲顺序排列的块写出它的 MDX 文件，并为块中用到的每个组件添加导入。MDX 文件和构建好的网站一样是构建输出，不会提交到仓库。</entry>
     <entry key='theGenerator.heading'>## 生成器</entry>
     <entry key='theGenerator.1'>写入 JSON 文件的程序设置每个对象的区域设置，然后复制其资源包链提供的每个键。由于 `keySet()` 覆盖整个链，继承的键和通过回退得到的键都会包含在内。省略 [`GenerateSiteText`](https://github.com/clydegerber/javai18n-site/blob/main/i18n/src/main/java/dev/javai18n/site/GenerateSiteText.java) 中写入 JSON 的部分，大致如下：</entry>

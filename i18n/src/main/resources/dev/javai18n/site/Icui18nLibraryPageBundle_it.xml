@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
+<properties>
+    <entry key='description'>Libreria C++20 per l'ereditarietà polimorfica dei bundle di risorse ICU e gli eventi di cambio di locale.</entry>
+    <entry key='intro.1'>`icui18n` aggiunge all'API `ResourceBundle` di ICU l'ereditarietà polimorfica dei bundle di risorse e gli eventi di cambio di locale. Segue lo stesso design delle librerie Java, in C++20: i bundle seguono la gerarchia delle classi, un cambio di locale viene inviato a ogni listener e ogni oggetto mantiene il proprio locale.</entry>
+    <entry key='integration.heading'>## Integrazione</entry>
+    <entry key='integration.1'>Aggiungete quanto segue al `CMakeLists.txt` del vostro progetto. ICU deve essere installato sulla macchina di build; impostate `ICU_ROOT` se non si trova nel percorso di ricerca predefinito.</entry>
+    <entry key='coreAbstractions.heading'>## Astrazioni principali</entry>
+    <entry key='localizable.1'>Il proprietario della catena di bundle e la sorgente degli eventi di locale. Contiene il `icu::Locale` corrente, una catena ordinata di nodi `ResourceBundle` di ICU (dalla classe più derivata alla radice della gerarchia) e una tabella dei listener di cambio di locale. La ricerca di una chiave percorre la catena; ICU gestisce automaticamente, in ogni nodo, il ripiego di locale di ciascun bundle (`en_US → en → root`). Tutti i metodi pubblici sono thread-safe dopo la costruzione.</entry>
+    <entry key='localizableForSelfParent.1'>Mixin CRTP che inserisce una classe concreta nella catena di bundle. Dichiarate due membri `public static constexpr std::string_view`:</entry>
+    <entry key='localizableForSelfParent.2'><![CDATA[- `bundle_root`: percorso della directory che contiene i file `.res` compilati.
+- `bundle_name`: percorso relativo del bundle (ad esempio `com/example/ServiceBundle`).]]></entry>
+    <entry key='localizableForSelfParent.3'>Due specializzazioni coprono i due casi d'uso:</entry>
+    <entry key='localizableForSelfParent.4'><![CDATA[| Specializzazione | Quando usarla |
+|---|---|
+| `LocalizableFor<Self>` | Self è la radice di una gerarchia localizzabile |
+| `LocalizableFor<Self, Parent>` | Self estende una classe padre localizzabile |]]></entry>
+    <entry key='localeSubscription.1'>Handle RAII solo spostabile, restituito da `addLocaleListener()`. Il listener viene deregistrato automaticamente quando la sottoscrizione viene distrutta o sovrascritta con un'assegnazione per spostamento.</entry>
+    <entry key='resource.1'><![CDATA[Handle `(Localizable&, key)` non proprietario. I suoi accessori lazy, `getString()`, `getInteger()`, `getDouble()` e `getTable()`, riflettono sempre il locale corrente della sorgente, senza cache.]]></entry>
+    <entry key='resourceful.1'>Mixin per oggetti che mostrano contenuti di un `Localizable` esterno. Gestisce un collegamento a una `Resource` e una callback facoltativa, chiamata quando la sorgente cambia locale. Solo spostabile; la copia è eliminata per evitare errori di cattura nelle lambda.</entry>
+    <entry key='polymorphicInheritance.heading'>## Ereditarietà polimorfica</entry>
+    <entry key='polymorphicInheritance.1'>I bundle seguono la gerarchia delle classi. Una sottoclasse ha bisogno solo delle voci che ridefinisce; tutto il resto viene dal bundle padre.</entry>
+    <entry key='polymorphicInheritance.2'><![CDATA[```cpp
+#include <icui18n/Localizable.hpp>
+
+// Radice della gerarchia
+class Service : public icui18n::LocalizableFor<Service>
+{
+public:
+    static constexpr std::string_view bundle_root = "/usr/share/myapp/i18n";
+    static constexpr std::string_view bundle_name = "com/example/ServiceBundle";
+};
+
+// Estende Service: eredita bundle_root, ridefinisce "greeting"
+class UserService : public icui18n::LocalizableFor<UserService, Service>
+{
+public:
+    static constexpr std::string_view bundle_name = "com/example/UserServiceBundle";
+};
+```]]></entry>
+    <entry key='polymorphicInheritance.3'>Una sottoclasse di un'altra libreria, che deve tenere i suoi bundle nel proprio percorso di installazione, ridichiara `bundle_root` per conto proprio:</entry>
+    <entry key='bundleFileFormat.heading'>## Formato dei file di bundle</entry>
+    <entry key='bundleFileFormat.1'>I bundle di risorse ICU sono file di testo `.txt` che `genrb` compila in file binari `.res`. Il bundle radice fornisce il ripiego per tutti i locale:</entry>
+    <entry key='bundleFileFormat.4'>Compilate con:</entry>
+    <entry key='readingValues.heading'>## Leggere i valori</entry>
+    <entry key='readingValues.1'><![CDATA[```cpp
+Service svc;
+svc.setBundleLocale(icu::Locale::getFrench());
+
+std::optional<icu::UnicodeString>  greeting = svc.getString("greeting");  // "Bonjour"
+std::optional<std::int32_t>        retries  = svc.getInteger("max_retries");
+std::optional<double>              ratio    = svc.getDouble("threshold");  // memorizzato come stringa
+std::optional<icu::ResourceBundle> errors   = svc.getTable("errors");
+```]]></entry>
+    <entry key='localeChangeEvents.heading'>## Eventi di cambio di locale</entry>
+    <entry key='localeChangeEvents.1'><![CDATA[```cpp
+auto sub = svc.addLocaleListener(
+    [](const icu::Locale& prev, const icu::Locale& next)
+    {
+        // ridisegnare, riformattare, ecc.
+    });
+
+svc.setBundleLocale(icu::Locale::getGerman()); // qui viene chiamato il listener
+
+// sub esce dallo scope → il listener viene deregistrato automaticamente
+```]]></entry>
+    <entry key='resourceful2.1'>Oggetti che mostrano contenuti di un `Localizable` esterno senza possedere un bundle:</entry>
+    <entry key='threadSafety.heading'>## Thread safety</entry>
+    <entry key='threadSafety.1'><![CDATA[- `getString`, `getInteger`, `getDouble`, `getTable`, `getBundleLocale`, `addLocaleListener`: lock condiviso; si possono chiamare contemporaneamente tra loro.
+- `setBundleLocale`: lock esclusivo durante l'installazione dei bundle; i listener vengono chiamati fuori dal lock. Non va chiamato contemporaneamente a se stesso.]]></entry>
+</properties>
