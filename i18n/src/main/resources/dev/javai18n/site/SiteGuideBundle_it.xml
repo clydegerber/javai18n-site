@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
 <properties>
-    <entry key='title'>Come questo sito usa i18n-core</entry>
+    <entry key='title'>Localizzare un sito Astro con i18n-core</entry>
     <entry key='description'>Tutti i testi di questo sito, dalle pagine di documentazione alla barra laterale e alla casella di ricerca, provengono da bundle di risorse i18n-core. Un esempio concreto di ereditarietà dei bundle, di ripiego del locale e di voci tipizzate.</entry>
-    <entry key='intro.1'>Questo sito è un sito statico realizzato con Astro, in otto lingue. Tutti i suoi testi provengono da bundle di risorse `i18n-core`: ogni pagina di documentazione, compresa questa, l'intera pagina iniziale, la barra laterale, il menu delle lingue, ogni testo della pagina della [demo nel browser](/demo/?lang=it) e l'interfaccia di Starlight, il framework su cui è costruito il sito, come la casella di ricerca e l'indice della pagina. Da lì vengono anche le versioni delle librerie negli esempi di dipendenza.</entry>
+    <entry key='intro.1'>Questo sito è costruito con Astro e pubblicato in otto lingue. Tutto il suo testo, compreso quello di questa pagina, è conservato in bundle di risorse di `i18n-core`.</entry>
     <entry key='intro.2'>Un sito statico non esegue Java quando lo si legge, quindi i bundle vengono letti durante la generazione del sito. Un piccolo programma Java imposta a turno ogni parte del sito su ogni lingua, ne legge i testi tramite `i18n-core` e li scrive tutti in un unico file JSON, `src/generated/site-text.json`. La build di Astro scrive le pagine di documentazione a partire da quel file e lo importa per il resto. Il programma gira sulla macchina dell'autore e il suo output viene salvato nel repository, così il server che genera il sito non ha bisogno di Java.</entry>
     <entry key='intro.3'>Il codice sorgente del sito è [su GitHub](https://github.com/clydegerber/javai18n-site). Il codice di questa guida è semplificato a partire dai file che si trovano lì, e i link qui sotto portano alle versioni complete.</entry>
     <entry key='oneClassForEach.heading'>## Una classe per ogni parte del sito</entry>

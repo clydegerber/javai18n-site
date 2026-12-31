@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
 <properties>
-    <entry key='title'>本站如何使用 i18n-core</entry>
+    <entry key='title'>用 i18n-core 本地化 Astro 网站</entry>
     <entry key='description'>本站的所有文本，从文档页面到侧边栏和搜索框，都来自 i18n-core 资源包。这是资源包继承、区域设置回退和类型化条目的一个实际示例。</entry>
-    <entry key='intro.1'>本站是用 Astro 构建的静态网站，共有八种语言。它的所有文本都来自 `i18n-core` 资源包：每个文档页面（包括本页），整个首页，侧边栏，语言菜单，[浏览器内演示](/demo/?lang=zh)页面上的每一段文本，以及本站所基于的框架 Starlight 的界面，比如搜索框和目录。依赖代码示例中的库版本也来自资源包。</entry>
+    <entry key='intro.1'>本站用 Astro 构建，以八种语言发布。它的所有文本，包括本页在内，都保存在 `i18n-core` 资源包中。</entry>
     <entry key='intro.2'>静态网站在被阅读时不运行 Java，因此资源包在构建网站时读取。一个小型 Java 程序依次将网站的每个部分设置为每种语言，通过 `i18n-core` 读取其文本，并将它们全部写入一个 JSON 文件（`src/generated/site-text.json`）。Astro 构建根据这个文件写出文档页面，其余部分则直接导入它。该程序在作者的机器上运行，其输出会提交到仓库，因此构建网站的服务器不需要 Java。</entry>
     <entry key='intro.3'>本站的源代码在 [GitHub](https://github.com/clydegerber/javai18n-site) 上。本指南中的代码是从那里的文件简化而来的，下面的链接指向完整版本。</entry>
     <entry key='oneClassForEach.heading'>## 网站的每个部分对应一个类</entry>

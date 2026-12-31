@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
 <properties>
-    <entry key='title'>Cómo usa este sitio i18n-core</entry>
+    <entry key='title'>Localizar un sitio Astro con i18n-core</entry>
     <entry key='description'>Todos los textos de este sitio, desde las páginas de documentación hasta la barra lateral y el cuadro de búsqueda, provienen de bundles de recursos de i18n-core. Un ejemplo práctico de herencia de bundles, de configuraciones regionales de respaldo y de entradas tipadas.</entry>
-    <entry key='intro.1'>Este sitio es un sitio estático creado con Astro, en ocho idiomas. Todos sus textos provienen de bundles de recursos de `i18n-core`: cada página de documentación, incluida esta, toda la página de inicio, la barra lateral, el menú de idiomas, cada texto de la página de la [demo en el navegador](/demo/?lang=es) y la interfaz de Starlight, el framework sobre el que está construido el sitio, como el cuadro de búsqueda y la tabla de contenidos. También las versiones de las bibliotecas en los fragmentos de dependencia.</entry>
+    <entry key='intro.1'>Este sitio está construido con Astro y publicado en ocho idiomas. Todo su texto, incluido el de esta página, se guarda en bundles de recursos de `i18n-core`.</entry>
     <entry key='intro.2'>Un sitio estático no ejecuta Java cuando alguien lo lee, así que los bundles se leen al generar el sitio. Un pequeño programa Java configura por turnos cada parte del sitio en cada idioma, lee sus textos mediante `i18n-core` y los escribe todos en un único archivo JSON, `src/generated/site-text.json`. La compilación de Astro escribe las páginas de documentación a partir de ese archivo y lo importa para lo demás. El programa se ejecuta en la máquina del autor y su resultado se guarda en el repositorio, de modo que el servidor que genera el sitio no necesita Java.</entry>
     <entry key='intro.3'>El código fuente del sitio está [en GitHub](https://github.com/clydegerber/javai18n-site). El código de esta guía está simplificado a partir de los archivos que hay allí, y los enlaces de abajo llevan a las versiones completas.</entry>
     <entry key='oneClassForEach.heading'>## Una clase para cada parte del sitio</entry>

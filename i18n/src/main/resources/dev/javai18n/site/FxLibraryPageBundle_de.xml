@@ -3,6 +3,7 @@
 <properties>
     <entry key='description'>JavaFX-Controls, die Texte, Grafiken, Styles, Tooltips und Barrierefreiheitstexte im Application Thread neu laden, wenn sich das Locale ihrer Stage ändert. Java 25+.</entry>
     <entry key='intro.1'>`i18n-fx` bietet eine `Resourceful`-Version jedes Standard-JavaFX-Controls, dazu Menüeinträge, Tabs, Tabellenspalten und Tooltips sowie eine `Localizable` Stage und ein Popup. Ändert sich das Locale einer Stage, lädt jede daran angebundene Komponente ihre lokalisierbaren Eigenschaften im JavaFX Application Thread neu.</entry>
+    <entry key='intro.4'>Auf dem Modulpfad deklariert ein Modul, das Unterklassen der Klassen dieser Bibliothek enthält, wie `MyStage` unten, für jede Unterklasse ein Provider-Interface und implementiert sie mit einer Unterklasse von `AssociativeResourceBundleProvider`, wie [i18n-core beschreibt](/de/libraries/core/#classpath-und-modulpfad). Auf dem Classpath muss nichts deklariert werden.</entry>
     <entry key='quickStart.heading'>## Schnellstart</entry>
     <entry key='quickStart.1'>**1. LocalizableStage erweitern**</entry>
     <entry key='quickStart.3'>**2. Ein Ressource-Bundle definieren**</entry>

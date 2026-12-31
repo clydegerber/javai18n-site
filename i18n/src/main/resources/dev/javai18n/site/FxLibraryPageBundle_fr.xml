@@ -3,6 +3,7 @@
 <properties>
     <entry key='description'>Contrôles JavaFX qui rechargent leurs textes, graphiques, styles, infobulles et chaînes d'accessibilité sur l'Application Thread quand la locale de leur stage change. Java 25+.</entry>
     <entry key='intro.1'>`i18n-fx` fournit une version `Resourceful` de chaque contrôle JavaFX standard, ainsi que des éléments de menu, onglets, colonnes de tableau et infobulles, et un stage et un popup `Localizable`. Quand la locale d'un stage change, chaque composant qui lui est rattaché recharge ses propriétés localisables sur l'Application Thread de JavaFX.</entry>
+    <entry key='intro.4'>Sur le module path, un module qui contient des sous-classes des classes de cette bibliothèque, comme `MyStage` ci-dessous, déclare une interface de fournisseur pour chaque sous-classe et les implémente avec une sous-classe d’`AssociativeResourceBundleProvider`, comme [le décrit i18n-core](/fr/libraries/core/#classpath-et-module-path). Sur le classpath, il n’y a rien à déclarer.</entry>
     <entry key='quickStart.heading'>## Démarrage rapide</entry>
     <entry key='quickStart.1'>**1. Étendre LocalizableStage**</entry>
     <entry key='quickStart.3'>**2. Définir un bundle de ressources**</entry>

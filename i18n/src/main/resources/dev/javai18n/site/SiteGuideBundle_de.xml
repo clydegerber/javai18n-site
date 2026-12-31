@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
 <properties>
-    <entry key='title'>Wie diese Website i18n-core verwendet</entry>
+    <entry key='title'>Eine Astro-Website mit i18n-core lokalisieren</entry>
     <entry key='description'>Alle Texte dieser Website, von den Dokumentationsseiten bis zur Seitenleiste und zum Suchfeld, stammen aus i18n-core-Resource-Bundles. Ein durchgearbeitetes Beispiel für Bundle-Vererbung, Locale-Fallback und typisierte Einträge.</entry>
-    <entry key='intro.1'>Diese Website ist eine statische Website, die mit Astro in acht Sprachen erstellt wird. Alle ihre Texte stammen aus `i18n-core`-Resource-Bundles: jede Dokumentationsseite, auch diese, die ganze Startseite, die Seitenleiste, das Sprachmenü, jeder Text auf der Seite der [Demo im Browser](/demo/?lang=de) und die Oberfläche von Starlight, dem Framework, auf dem die Website aufbaut, etwa das Suchfeld und das Inhaltsverzeichnis. Auch die Bibliotheksversionen in den Abhängigkeitsausschnitten stammen daraus.</entry>
+    <entry key='intro.1'>Diese Website ist mit Astro gebaut und in acht Sprachen veröffentlicht. Ihr gesamter Text, auch der dieser Seite, liegt in Ressourcen-Bundles von `i18n-core`.</entry>
     <entry key='intro.2'>Eine statische Website führt beim Lesen kein Java aus, deshalb werden die Bundles beim Erstellen der Website gelesen. Ein kleines Java-Programm stellt jeden Teil der Website nacheinander auf jede Sprache ein, liest seine Texte über `i18n-core` und schreibt sie alle in eine JSON-Datei, `src/generated/site-text.json`. Der Astro-Build schreibt daraus die Dokumentationsseiten und importiert sie für den Rest. Das Programm läuft auf dem Rechner des Autors, und seine Ausgabe wird eingecheckt, sodass der Server, der die Website erstellt, kein Java braucht.</entry>
     <entry key='intro.3'>Der Quellcode der Website liegt [auf GitHub](https://github.com/clydegerber/javai18n-site). Der Code in dieser Anleitung ist aus den dortigen Dateien vereinfacht, und die Links unten führen zu den vollständigen Fassungen.</entry>
     <entry key='oneClassForEach.heading'>## Eine Klasse für jeden Teil der Website</entry>

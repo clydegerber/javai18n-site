@@ -25,7 +25,7 @@
     <entry key='serialization.1'>Vaadin 会序列化会话、UI 及其组件，例如服务器在关闭时保存会话或复制会话时。`i18n-core` 的 `LocalizationDelegate` 是可序列化的：它写出组件的 locale 和监听器，并在会话恢复后第一次需要时重新加载资源包。</entry>
     <entry key='serialization.2'>每个监听器也必须是可序列化的。`LocalizableComposite` 有一个接收 `SerializableLocaleEventListener` 的 `addLocaleEventListener` 重载，Java 会为 lambda 选择它，因此 `addLocaleEventListener(event -&gt; refresh())` 无需强制转换即可序列化。在适配器的演示中，会话保存到磁盘后，一个视图及其组件在服务器重启后依然存在，并在之后切换了语言。</entry>
     <entry key='modulePath.heading'>## 在模块路径上</entry>
-    <entry key='modulePath.1'>在模块路径上，应用的模块像对待任何 `Localizable` 类一样，通过 `i18n-core` 的 `AssociativeResourceBundleProvider` 提供其翻译和每个组件的资源包，并注册一个 `GetResourceBundleCallback`。此时翻译的基本名称需要一个包名，例如 `com.example.translations`，由提供者的构造函数接收。它的提供者接口不需要 `uses` 声明，但其包必须导出。Vaadin 的 jar 和适配器都是自动模块。</entry>
+    <entry key='modulePath.1'>在模块路径上，应用模块通过 `i18n-core` 的 `AssociativeResourceBundleProvider` 提供它的翻译和每个组件的资源包，[如 `i18n-core` 对任何 `Localizable` 类的说明](/zh/libraries/core/#类路径与模块路径)。它为翻译的基本名称声明一个提供者接口，例如为 `com.example.translations` 声明 `com.example.spi.translationsProvider`，并为每个组件类各声明一个。它为每个接口声明 `uses` 和 `provides`，把它们所在的包导出给 `dev.javai18n.core`，并开放包含资源包文件的包。因此翻译的基本名称需要带有包名，由提供者的构造函数接收。Vaadin 的 jar 和适配器都是自动模块。</entry>
     <entry key='modulePath.2'>某个 locale 缺少的翻译会回退到基础翻译，与类路径上相同，而不是回退到 JVM 的默认 locale。</entry>
     <entry key='versions.heading'>## 已测试的版本</entry>
     <entry key='versions.1'>适配器的测试在 Vaadin 25.4 下于类路径和模块路径上均通过，其演示——一个 Spring Boot 与 Vaadin 应用——已在浏览器中验证。[原型的 README](https://github.com/clydegerber/i18n-vaadin-prototype#readme) 详细介绍了这些测试、演示和模块路径的设置。</entry>

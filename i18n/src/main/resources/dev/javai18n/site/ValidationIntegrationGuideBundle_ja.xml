@@ -13,8 +13,8 @@
     <entry key='using.5'>メッセージは`interpolate`に渡されたロケールで、渡されなければJVMのデフォルトロケールで読まれます。Hibernate Validator自身のロケーターと同じく、バンドルのないロケールは、ベースバンドルの前にJVMのデフォルトロケールにフォールバックします。</entry>
     <entry key='using.6'>Spring Bootアプリケーションでは、通常このアダプターは必要ありません。Spring Bootは検証メッセージを`MessageSource`を通じて補間し、これは[Springでi18n-coreを使う](/ja/guides/spring-integration/)で説明しているように`i18n-core`のバンドルを読めます。</entry>
     <entry key='modulePath.heading'>## モジュールパスでは</entry>
-    <entry key='modulePath.1'>モジュールパスでは、メッセージはそれを含むモジュールの`ResourceBundleProvider`を通じて見つけられるので、ベース名には`com.example.ValidationMessages`のようなパッケージが必要です。</entry>
-    <entry key='modulePath.3'>アプリケーションのモジュールは、`Localizable`クラスの場合と同じように、そのベース名のプロバイダーインターフェースを宣言し、`i18n-core`の`AssociativeResourceBundleProvider`のサブクラスで提供して、インターフェースのパッケージをエクスポートします。それに対する`uses`を宣言する必要はありません。また、Hibernate Validatorがフィールドを読めるように、検証対象のクラスのパッケージを開きます。</entry>
+    <entry key='modulePath.1'>モジュールパスでは、`i18n-core`がメッセージを含むモジュールに代わって、そのモジュールが宣言した`ResourceBundleProvider`を通じてメッセージを読み込みます。そのため、基本名には`com.example.ValidationMessages`のようにパッケージが必要です。</entry>
+    <entry key='modulePath.3'>アプリケーションモジュールは、[`i18n-core`が`Localizable`クラスについて説明しているとおり](/ja/libraries/core/#クラスパスとモジュールパス)、その基本名に対するプロバイダーインターフェース`com.example.spi.ValidationMessagesProvider`を宣言します。それに対する`uses`を宣言し、`i18n-core`の`AssociativeResourceBundleProvider`のサブクラスで提供し、インターフェースのパッケージを`dev.javai18n.core`にエクスポートします。また、Hibernate Validatorがフィールドを読めるよう、バンドルファイルを含むパッケージと、検証対象クラスのパッケージを開きます。</entry>
     <entry key='versions.heading'>## テスト済みのバージョン</entry>
     <entry key='versions.1'>アダプターのテストは、Hibernate Validator 9.2でクラスパスとモジュールパスの両方で成功しています。あるテストでは、各ライブラリーをそれぞれ専用のクラスローダーに置いて検証を実行します。そこではHibernate Validator自身のインターポレーターはメッセージキーを解決できず、アダプターは翻訳を返します。[プロトタイプのREADME](https://github.com/clydegerber/i18n-validation-prototype#readme)では、テストとモジュールパスの設定を詳しく説明しています。</entry>
 </properties>

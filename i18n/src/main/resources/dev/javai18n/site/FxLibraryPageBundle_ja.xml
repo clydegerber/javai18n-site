@@ -3,6 +3,7 @@
 <properties>
     <entry key='description'>ステージのロケールが変わると、テキスト、グラフィック、スタイル、ツールチップ、アクセシビリティ文字列をアプリケーションスレッドで読み込み直すJavaFXコントロール。Java 25+。</entry>
     <entry key='intro.1'>`i18n-fx`は、標準JavaFXコントロールそれぞれの`Resourceful`版に加え、メニュー項目、タブ、テーブル列、ツールチップ、そして`Localizable`なステージとポップアップを提供します。ステージのロケールが変わると、そのステージに結び付いたすべてのコンポーネントが、ローカライズ可能なプロパティをJavaFXアプリケーションスレッドで読み込み直します。</entry>
+    <entry key='intro.4'>モジュールパスでは、このライブラリのクラスのサブクラス（下の`MyStage`など）を含むモジュールが、サブクラスごとにプロバイダーインターフェースを宣言し、`AssociativeResourceBundleProvider`のサブクラスで実装します。詳しくは[i18n-coreの説明](/ja/libraries/core/#クラスパスとモジュールパス)を参照してください。クラスパスでは、何も宣言する必要はありません。</entry>
     <entry key='quickStart.heading'>## クイックスタート</entry>
     <entry key='quickStart.1'>**1. LocalizableStageを拡張する**</entry>
     <entry key='quickStart.3'>**2. リソースバンドルを定義する**</entry>

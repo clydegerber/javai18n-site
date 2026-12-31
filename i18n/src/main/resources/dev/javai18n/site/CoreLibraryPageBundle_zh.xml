@@ -24,8 +24,33 @@ bundle.getString("footer");   // 来自 ReportBundle
     <entry key='classPathAndModule.heading'>## 类路径与模块路径</entry>
     <entry key='classPathAndModule.1'>无论应用程序运行在类路径上还是作为 JPMS 模块运行，同样的 `Localizable` 类和同样的资源包文件都能工作。只有部署声明不同。</entry>
     <entry key='classPathAndModule.2'>**在类路径上**，无需额外声明。`Localizable` 会传入 `i18n-core` 自己的 `ResourceBundle.Control`，因此无论哪个类加载器加载了该库，它的资源包都能加载。</entry>
-    <entry key='classPathAndModule.3'>**在模块路径上**，JDK 只能通过 `ResourceBundleProvider` 服务找到模块的资源包。请为每个 `Localizable` 类声明一个 provider 接口，并在 `module-info.java` 中列出。一个类可以实现模块的所有 provider 接口：</entry>
-    <entry key='classPathAndModule.6'>在模块路径上，每个模块还要在加载第一个资源包之前注册一个 `GetResourceBundleCallback`。由于资源包沿类层次结构继承，你的模块中的类可以继承 i18n-swing 或 i18n-fx 中的类，每一层的资源包都从拥有它的模块加载。</entry>
+    <entry key='classPathAndModule.3'>**在模块路径上**，`i18n-core` 遵循 JDK 自身对模块中资源包的约定。对每个 `Localizable` 类，包含它的模块定义一个提供者接口，其名称由 JDK 根据类名推导：对 `com.example.Invoice` 来说，就是接口 `com.example.spi.InvoiceProvider`。`AssociativeResourceBundleProvider` 的一个子类就可以实现模块的所有接口：</entry>
+    <entry key='classPathAndModule.6'>`i18n-core` 代表包含某个类的模块向 JDK 请求该类的资源包，因此 JDK 会使用那个模块的提供者。只有当模块把接口所在的包导出给 `i18n-core`，并且自己为每个接口声明了 `uses` 时，它才会这样做；缺少其中任一声明时，`i18n-core` 会记录一条警告。`opens` 让提供者能够读取资源包文件。同样的声明也服务于模块自身发起的 `ResourceBundle.getBundle` 调用。由于每一层的资源包都来自拥有该类的模块，你模块中的类可以继承 i18n-swing 或 i18n-fx 中的类。</entry>
+    <entry key='classPathAndModule.caching'>JDK 会缓存这些资源包。用模块的类加载器调用 `ResourceBundle.clearCache(ClassLoader)` 可以清除它们。在你自己的代码中调用 `ResourceBundle.clearCache()` 则不行，因为 JDK 把它们记在发起查找的 `i18n-core` 模块名下。</entry>
+    <entry key='classPathAndModule.packs.1'>多个模块可以提供同一个接口，因此翻译可以放在单独的模块中发布（语言包）。被翻译的模块把它的 `spi` 包导出给所有模块，让语言包能够实现它的接口。两个模块不能包含同一个包，而资源包文件所在的文件夹也算一个包，所以语言包把翻译放在自己的包里，并把这个包传给提供者的构造函数：</entry>
+    <entry key='classPathAndModule.packs.2'><![CDATA[```java
+module com.example.fr {
+    requires dev.javai18n.core;
+    requires com.example;
+    opens com.example.fr to dev.javai18n.core;
+    provides com.example.spi.InvoiceProvider
+        with com.example.fr.FrenchBundles;
+}
+```
+
+```java
+package com.example.fr;
+
+public class FrenchBundles extends AssociativeResourceBundleProvider
+        implements InvoiceProvider {
+    public FrenchBundles() {
+        super("Bundle", "com.example.fr");
+    }
+}
+```
+
+这样，`com.example.Invoice` 的法语资源包就是语言包中的 `com/example/fr/InvoiceBundle_fr.json`，其他资源包仍然来自 `com.example`。用 `java -m` 启动时，由于 `com.example` 为该接口声明了 `uses`，语言包会被加入；`jlink` 则通过 `--add-modules` 或 `--bind-services` 加入它。]]></entry>
+    <entry key='classPathAndModule.mixed'>当 `i18n-core` 在模块路径上时，类路径上的代码无需任何声明：它的资源包从它自己的类加载器加载，和在类路径上一样。</entry>
     <entry key='classPathAndModule.7'>i18n-core、i18n-swing 和 i18n-fx 库在每次发布前都会在两种模式下运行完整的测试套件。</entry>
     <entry key='localeChangeEvents.heading'>## 区域设置变更事件</entry>
     <entry key='localeChangeEvents.1'>在任何 `Localizable` 上调用 `setBundleLocale()`，都会向它的每个监听器发送 `LocaleEvent`：</entry>
@@ -82,17 +107,19 @@ public class PaperSize implements AttributeCollection {
     <entry key='adopting.heading'>## 在现有应用中采用 i18n-core</entry>
     <entry key='adopting.1'>你不必一次性改造整个应用。这个库可以逐个类地采用，而类只通过两个小接口依赖它。</entry>
     <entry key='existingBundles.heading'>### 现有资源包照常可用</entry>
-    <entry key='existingBundles.1'>添加依赖不会破坏已经调用 `ResourceBundle.getBundle` 的代码。在类路径上，i18n-core 会为所有资源包名称安装自己的查找逻辑。对于 `getBundle("messages")`，它先尝试 `messagesBundle`，再尝试 `messages`，因此应用的 Java 类资源包和 `.properties` 资源包照旧加载，而在下一节所述的部署方式中，同一个调用还能找到 JSON 和 XML 资源包。唯一要避免的是同时存在 `messages` 和 `messagesBundle` 两个资源包，因为后者会优先。</entry>
+    <entry key='existingBundles.1'>添加这个依赖不会破坏已经调用 `ResourceBundle.getBundle` 的代码。在类路径上，i18n-core 会为每个资源包名称安装自己的查找。对于 `getBundle("messages")`，它先尝试 `messagesBundle`，再尝试 `messages`，因此应用的 Java 类资源包和 `.properties` 资源包照常加载，而在[按基本名称加载资源包](#按基本名称加载资源包)所述的部署方式中，同一个调用现在还能找到 JSON 和 XML 资源包。唯一需要避免的是同时存在 `messages` 和 `messagesBundle` 两个资源包，因为后者会胜出。</entry>
     <entry key='baseName.heading'>### 按基本名称加载资源包</entry>
-    <entry key='baseName.1'>无论在类路径上还是模块路径上，也无论由哪个类加载器加载 `i18n-core`（例如在 Spring Boot 可执行 jar、Web 应用或应用服务器中），`Localizable` 都能找到自己的资源包。而对 `com.example.messages` 这类基本名称、不传入 `Control` 的 `ResourceBundle.getBundle(baseName, locale)` 调用，无论来自你的代码还是某个库，都有取决于运行模式的限制，在类路径上还取决于那个类加载器：</entry>
-    <entry key='baseName.2'>- **在类路径上**，`ResourceBundle.getBundle(baseName, locale)` 调用从 `i18n-core` 的 `ResourceBundleControlProvider` 获得 JSON 和 XML 资源包，而 JDK 只从应用类路径加载它：用 `java -cp` 直接启动、使用扁平 jar，或使用 Spring Boot 的解压布局。在 Spring Boot 可执行 jar、Web 应用、应用服务器，或拥有自己类加载器的框架（例如打包后的 Quarkus 应用）中，它只能找到 Java 类资源包和 `.properties` 资源包。
-- **在模块路径上**，JDK 从不使用 `ResourceBundleControlProvider`，具名模块也无法向 `getBundle` 传入 `Control`。只有通过该基本名称的 `ResourceBundleProvider`（例如 `com.example.spi.messagesProvider`，用 `AssociativeResourceBundleProvider` 实现），调用才能找到 JSON 和 XML 资源包。这要求基本名称带有包名，并且调用方有权使用该提供者：要么是为它声明了 `uses` 的模块，要么是可以使用任何服务的自动模块。
+    <entry key='baseName.purpose'>`NamespaceBundleLoader` 是把 `i18n-core` 扩展到服务器框架的基础。框架通过自己的 API 查找文本，例如消息源、i18n 提供者或校验消息插值器，按基本名称和键而不是按类查找。实现该 API 的适配器可以用 `NamespaceBundleLoader` 加载资源包，它找到资源包的方式与 `Localizable` 找到自己资源包的方式相同：支持本库的所有格式，适用于任何类加载器，在类路径和模块路径上都可用，并按 `LocalizationSettings` 的规定回退。本库中没有其他部分使用它。</entry>
+    <entry key='baseName.combined'>一旦框架的 API 由适配器支撑，通过它进行的查找，例如页面上的消息和校验消息，就可以来自 JSON 和 XML 资源包，而无需修改发起查找的代码，现有的 properties 文件也会与新格式并存并继续工作。如果愿意，应用还可以把自己的类变成 `Localizable`，让它们拥有沿类层次结构继承的资源包：继承 `LocalizableImpl`，或者用 `LocalizationDelegate` 实现 `Localizable`。两者并行且互相独立地工作：`Localizable` 按类名查找资源包并沿类层次结构向上查找，适配器按基本名称查找，只使用 locale 回退，二者的缓存也是分开的。两者都按 `LocalizationSettings` 的规定回退，因此回退 locale 是一致的。</entry>
+    <entry key='baseName.1'>对于 `com.example.messages` 这样的基本名称，不传入 `Control` 也不经过适配器的 `ResourceBundle.getBundle(baseName, locale)` 调用，无论是在你的代码中还是在某个库中，都有取决于应用运行方式的限制：</entry>
+    <entry key='baseName.2'>- **在类路径上**，它从 `i18n-core` 的 `ResourceBundleControlProvider` 获得 JSON 和 XML 资源包，而 JDK 只从应用类路径加载它：用 `java -cp` 直接启动、使用扁平 jar，或使用 Spring Boot 的解压布局。在 Spring Boot 可执行 jar、Web 应用、应用服务器，或拥有自己类加载器的框架（例如打包后的 Quarkus 应用）中，它只能找到 Java 类资源包和 `.properties` 资源包。
+- **在模块路径上**，JDK 从不使用 `ResourceBundleControlProvider`，具名模块也无法向 `getBundle` 传入 `Control`。只有通过该基本名称的提供者接口（例如 `com.example.spi.messagesProvider`，像 `Localizable` 类那样声明），调用才能找到 JSON 和 XML 资源包。这要求基本名称带有包名，并且调用方有权使用该提供者：包含这些资源包的模块、为该接口声明了 `uses` 的其他模块，或可以使用任何服务的自动模块。
 - **两种情况下**，没有资源包的 locale 都会回退到 JVM 的默认 locale，而不是基础资源包。</entry>
-    <entry key='baseName.3'>`NamespaceBundleLoader` 以 `Localizable` 加载自身资源包的方式加载某个基本名称的资源包，适用于两种模式和任何类加载器，并按 `LocalizationSettings` 的设定回退：</entry>
-    <entry key='baseName.5'>在类路径上，它从线程的上下文类加载器或你传入的类加载器读取，并把自己的资源包与同一类加载器中普通调用的资源包分开保存。在模块路径上，包含资源包的模块像对待 `Localizable` 类一样，用 `AssociativeResourceBundleProvider` 的子类提供该基本名称的提供者接口，并导出该接口所在的包。它不需要 `uses` 声明，也不需要回调。</entry>
+    <entry key='baseName.3'>`NamespaceBundleLoader` 会持有它上次加载所用的类加载器，因此保存它的时间不要超过那个类加载器：把它放在由同一个类加载器加载的类的静态字段中，或放在应用创建的对象中，例如框架的 bean。如果把它放在由共享类加载器或父类加载器加载的类的静态字段中，Web 应用被卸载或重新加载后，它会使该应用的类加载器无法被回收。</entry>
+    <entry key='baseName.5'>不传类加载器时，`getBundle(locale)` 使用线程的上下文类加载器。在类路径上，它把自己的资源包与同一类加载器中普通调用的资源包分开。在模块路径上，它通过基本名称的提供者接口加载；即使基本名称的包里只有资源包文件，这个接口也要像 `Localizable` 类那样，用 `uses`、`provides` 以及导出给 `i18n-core` 来声明。如果没有具名模块定义该接口，例如资源包在类路径上时，它就从类加载器加载，和在类路径上一样。</entry>
     <entry key='baseName.own.1'>有自己设置的适配器（例如框架的消息源）可以给加载器指定自己的 control 和回退 locale：</entry>
-    <entry key='baseName.own.3'>在类路径上，由 control 加载资源包，因此子类可以给它们指定另一个后缀或存活时间。在模块路径上无法传入 control，因此由模块的提供者决定如何读取资源包。回退 locale 的来源在每次查找时读取，在两种模式下都有效。对其中任何一个传入 null，都会保留默认行为。</entry>
-    <entry key='baseName.6'>库自身的调用无法更改。在类路径上，只要把 `i18n-core` 放到应用类路径上，它们就能找到 JSON 和 XML 资源包；在模块路径上，前提是该库是自动模块，并且已按上述方式声明了基本名称的提供者。下面的各框架指南介绍了如何让各个框架的查找改为经由 `i18n-core`。</entry>
+    <entry key='baseName.own.3'>在类路径上，由 control 加载资源包，因此子类可以给它们指定另一个后缀或存活时间。在模块路径上无法传入 control，因此由模块的提供者决定如何读取资源包，并由 JDK 缓存它们。回退 locale 的来源在每次查找时读取，在两种模式下都有效。对其中任何一个传入 null，都会保留默认行为。</entry>
+    <entry key='baseName.6'>库自身的调用无法修改。在类路径上，只要把 `i18n-core` 放在应用类路径上，它们就能找到 JSON 和 XML 资源包；在模块路径上，前提是该库是自动模块，或为基本名称的提供者接口声明了 `uses`。而框架的查找可以改为经由 `i18n-core`，方法是使用基于 `NamespaceBundleLoader` 构建的适配器。下面各框架的适配器都是这样工作的，每个都有相应的指南。</entry>
     <entry key='startWithOneClass.heading'>### 从一个类开始</entry>
     <entry key='startWithOneClass.1'>选一个依赖 locale 的类，例如一个窗口或一份报表，让它成为 `Localizable`。自己实现该接口的类可以返回应用已经在用的资源包，因此暂时不必移动任何键。当你需要每个类一个资源包以及资源包继承时，让这个类继承 `LocalizableImpl` 或嵌入一个 `LocalizationDelegate`，并把它的键移到以它命名的资源包中。在 Swing 和 JavaFX 中，组件之后可以逐个替换，例如把 `JButton` 换成 `ResourcefulJButton`——它是子类，可以直接放进同一个布局。</entry>
     <entry key='libraryDependence.heading'>### 你的代码在多大程度上依赖这个库</entry>
@@ -110,29 +137,13 @@ public class PaperSize implements AttributeCollection {
     <entry key='quarkus.heading'>### Quarkus 应用</entry>
     <entry key='quarkus.1'>在 Quarkus 应用中，一个小型适配器让每个新的 `Localizable` 以当前请求的 locale 开始，从 i18n-core 资源包读取验证消息，并为 Qute 模板提供相应的命名空间。[在 Quarkus 中使用 i18n-core](/zh/guides/quarkus-integration/) 介绍了它在打包后的应用和原生镜像中的用法。</entry>
     <entry key='quickStart.heading'>## 快速入门</entry>
-    <entry key='quickStart.1'><![CDATA[<Tabs>
-<TabItem label="类路径">
+    <entry key='quickStart.1'>继承 `LocalizableImpl`，并把该类的资源包放在它旁边，以它的名字命名：</entry>
+    <entry key='quickStart.use'><![CDATA[设置 locale，然后从资源包读取：
 
 ```java
-public class Report extends LocalizableImpl {
-
-    @Override
-    public Locale[] getAvailableLocales() {
-        return new Locale[]{ Locale.ROOT, Locale.FRANCE };
-    }
-}
-
-// 创建并使用
 Report report = new Report();
 report.setBundleLocale(Locale.FRANCE);
-ResourceBundle rb = report.getResourceBundle();
-```
-
-</TabItem>
-<TabItem label="模块路径">
-
-在你的模块中注册一个 `GetResourceBundleCallback` 单例，然后在 `module-info.java` 中声明 `uses` / `provides`。完整示例请参阅上文的[类路径与模块路径](#类路径与模块路径)以及仓库中的测试模块。
-
-</TabItem>
-</Tabs>]]></entry>
+report.getResourceBundle().getString("title");   // "Rapport trimestriel"
+```]]></entry>
+    <entry key='quickStart.modules'>在类路径上，不需要别的操作。在模块路径上，模块还要声明它的资源包，详见[类路径与模块路径](#类路径与模块路径)。</entry>
 </properties>

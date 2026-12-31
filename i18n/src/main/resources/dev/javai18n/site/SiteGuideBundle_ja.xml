@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
 <properties>
-    <entry key='title'>このサイトでのi18n-coreの使い方</entry>
+    <entry key='title'>i18n-coreでAstroサイトをローカライズする</entry>
     <entry key='description'>このサイトのすべてのテキストは、ドキュメントページからサイドバー、検索ボックスまで、i18n-coreのリソースバンドルから来ています。バンドルの継承、ロケールのフォールバック、型付きエントリの実例です。</entry>
-    <entry key='intro.1'>このサイトは、Astroで構築した8言語の静的サイトです。すべてのテキストは`i18n-core`のリソースバンドルから来ています。このページを含むすべてのドキュメントページ、ホームページ全体、サイドバー、言語メニュー、[ブラウザで動くデモ](/demo/?lang=ja)のページのすべてのテキスト、そして検索ボックスや目次など、サイトの土台であるフレームワークStarlightのインターフェースです。依存関係のコード例に出てくるライブラリのバージョンもバンドルから来ています。</entry>
+    <entry key='intro.1'>このサイトはAstroで構築され、8つの言語で公開されています。このページを含め、サイトのすべてのテキストは`i18n-core`のリソースバンドルに収められています。</entry>
     <entry key='intro.2'>静的サイトは読まれるときにJavaを実行しないので、バンドルはサイトのビルド時に読み込みます。小さなJavaプログラムが、サイトの各部分を順に各言語に設定し、`i18n-core`を通してテキストを読み取り、すべてを1つのJSONファイル（`src/generated/site-text.json`）に書き出します。Astroのビルドは、このファイルからドキュメントページを書き出し、それ以外の部分ではこのファイルをインポートします。プログラムは作者のマシンで実行し、出力はコミットするので、サイトをビルドするサーバーにJavaは必要ありません。</entry>
     <entry key='intro.3'>サイトのソースは[GitHub](https://github.com/clydegerber/javai18n-site)にあります。このガイドのコードはそこにあるファイルを簡略化したもので、以下のリンクから完全なものを見られます。</entry>
     <entry key='oneClassForEach.heading'>## サイトの部分ごとに1つのクラス</entry>

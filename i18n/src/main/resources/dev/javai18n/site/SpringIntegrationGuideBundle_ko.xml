@@ -40,12 +40,12 @@ public Map<String, String> product()
     <entry key='localizables.5'>`LocaleContextHolder`는 요청 스레드에 한정되므로, 초기 로케일은 그 스레드에서 만든 객체에만 적용됩니다. 다른 스레드에 넘기는 작업에서는 요청 스레드에서 로케일을 읽어 객체의 생성자에 넘기십시오. `LocalizableImpl`에는 초기 로케일을 받는 생성자가 있습니다.</entry>
     <entry key='localizables.7'>WebFlux도 마찬가지입니다. 리액티브 요청은 스레드를 옮겨 다닐 수 있으므로, WebFlux는 로케일을 `LocaleContextHolder`가 아니라 교환 객체에 보관합니다. 로케일이 호출마다 전달되므로 메시지 소스는 그대로 동작하지만, `Localizable`에는 `exchange.getLocaleContext().getLocale()`의 로케일을 넘겨야 합니다.</entry>
     <entry key='modulePath.heading'>## 모듈 패스에서</entry>
-    <entry key='modulePath.1'>어댑터는 모듈 패스에서도, 단순한 Spring 애플리케이션과 Spring Boot 웹 애플리케이션 모두에서 동작합니다. 모듈 패스에서는 JDK가 `ResourceBundle.getBundle`에 `Control`을 넘기는 것을 허용하지 않으므로, `NamespaceBundleLoader`가 번들이 들어 있는 모듈의 `ResourceBundleProvider` 서비스로 번들을 찾습니다. Spring의 문서가 권장하는 방식입니다. `i18n-core`의 `AssociativeResourceBundleProvider`가 그 프로바이더 역할을 하며, 클래스패스에서와 같은 번들 이름을 찾습니다. 애플리케이션의 모듈은 다음을 합니다.</entry>
-    <entry key='modulePath.2'><![CDATA[- 기본 이름마다 `<package>.spi.<SimpleName>Provider`라는 이름의 프로바이더 인터페이스(예: `com.example.spi.messagesProvider`)를 선언하고, 그 패키지를 내보냅니다.
-- 그 인터페이스들을 `AssociativeResourceBundleProvider`의 하위 클래스 하나로 제공합니다.
-- 번들 파일이 들어 있는 패키지를 엽니다.
-- `Localizable` 클래스에 대해서는 `i18n-core`의 일반적인 설정을 따르고, 그 프로바이더 인터페이스에 대해 `uses`를 선언합니다.]]></entry>
-    <entry key='modulePath.3'>메시지 소스에는 `uses` 선언이 필요 없습니다. `NamespaceBundleLoader`가 사용을 직접 선언합니다. 모듈 패스에서는 `cacheSeconds` 설정이 적용되지 않습니다. JDK가 프로바이더의 번들을 만료 없이 캐시하기 때문입니다.</entry>
+    <entry key='modulePath.1'>어댑터는 모듈패스에서도 동작하며, 일반 Spring 애플리케이션과 Spring Boot 웹 애플리케이션 모두에서 그렇습니다. 모듈패스에서는 JDK가 `ResourceBundle.getBundle`에 `Control`을 전달하는 것을 허용하지 않습니다. 대신 `i18n-core`가 번들을 포함한 모듈을 대신해 JDK에 번들을 요청하고, JDK는 그 모듈이 선언한 `ResourceBundleProvider` 서비스를 통해 번들을 찾습니다. 이는 Spring 문서가 권장하는 방식입니다. `i18n-core`의 `AssociativeResourceBundleProvider`가 그 프로바이더 역할을 하며, 클래스패스와 같은 번들 이름을 찾습니다. 애플리케이션의 모듈은 [`i18n-core`가 `Localizable` 클래스에 대해 설명하는 대로](/ko/libraries/core/#클래스패스와-모듈패스) 다음을 합니다.</entry>
+    <entry key='modulePath.2'><![CDATA[- 기본 이름마다 `<package>.spi.<SimpleName>Provider`라는 이름의 프로바이더 인터페이스(예: `com.example.spi.messagesProvider`)를 선언하고, `Localizable` 클래스마다 하나씩도 선언합니다.
+- 각 인터페이스에 대해 `uses`를 선언하고, 모두를 `AssociativeResourceBundleProvider`의 하위 클래스 하나로 제공합니다.
+- 인터페이스의 패키지를 `dev.javai18n.core`에 내보냅니다. Spring 자체의 `ResourceBundleMessageSource`도 번들을 찾아야 한다면 모든 모듈에 내보냅니다.
+- 번들 파일이 들어 있는 패키지를 엽니다.]]></entry>
+    <entry key='modulePath.3'>어댑터 자체는 선언이 필요 없습니다. 자동 모듈이고, 검색은 `i18n-core`가 하기 때문입니다. 모듈패스에서는 설정 하나가 적용되지 않습니다. `cacheSeconds`인데, JDK가 프로바이더 번들을 만료 없이 캐시하기 때문입니다.</entry>
     <entry key='modulePath.4'>`jlink`로 만든 런타임 이미지에는 `java.desktop`이 필요합니다. Spring이 그 `java.beans` 패키지를 쓰고, Tomcat의 모듈이 이를 요구합니다. 애플리케이션의 jar에 `jdeps --print-module-deps`를 실행하면 이미지에 필요한 다른 모듈과 함께 이것이 나열됩니다.</entry>
     <entry key='logging.heading'>## 지역화된 로그</entry>
     <entry key='logging.1'>`LocalizableLogger`는 JDK의 `System.Logger`를 통해 로그를 남깁니다. Spring Boot는 JDK의 로그를 자체 로그로 보내므로, 지역화된 메시지가 애플리케이션의 로그에 그 형식과 레벨로 나타납니다. 지역화된 로그가 모두 그렇듯, 로그에는 메시지 키가 아니라 번역된 텍스트가 남습니다.</entry>

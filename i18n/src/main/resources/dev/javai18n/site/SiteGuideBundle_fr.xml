@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
 <properties>
-    <entry key='title'>Comment ce site utilise i18n-core</entry>
+    <entry key='title'>Localiser un site Astro avec i18n-core</entry>
     <entry key='description'>Tous les textes de ce site, des pages de documentation à la barre latérale et au champ de recherche, proviennent de bundles de ressources i18n-core. Un exemple concret d'héritage de bundles, de repli de locale et d'entrées typées.</entry>
-    <entry key='intro.1'>Ce site est un site statique construit avec Astro, en huit langues. Tous ses textes proviennent de bundles de ressources `i18n-core` : chaque page de documentation, y compris celle-ci, toute la page d'accueil, la barre latérale, le menu des langues, chaque texte de la page de la [démo dans le navigateur](/demo/?lang=fr), et l'interface de Starlight, le framework sur lequel le site est construit, comme le champ de recherche et la table des matières. Les versions des bibliothèques dans les extraits de dépendance en proviennent aussi.</entry>
+    <entry key='intro.1'>Ce site est construit avec Astro et publié en huit langues. Tous ses textes, y compris ceux de cette page, sont gardés dans des bundles de ressources `i18n-core`.</entry>
     <entry key='intro.2'>Un site statique n'exécute aucun Java quand on le lit : les bundles sont donc lus au moment de la construction du site. Un petit programme Java règle tour à tour chaque partie du site sur chaque langue, lit ses textes au moyen d'`i18n-core` et les écrit tous dans un seul fichier JSON, `src/generated/site-text.json`. La construction Astro écrit les pages de documentation à partir de ce fichier et l'importe pour le reste. Le programme tourne sur la machine de l'auteur et son résultat est versionné, si bien que le serveur qui construit le site n'a pas besoin de Java.</entry>
     <entry key='intro.3'>Le code source du site est [sur GitHub](https://github.com/clydegerber/javai18n-site). Le code de ce guide est simplifié à partir des fichiers qui s'y trouvent, et les liens ci-dessous mènent aux versions complètes.</entry>
     <entry key='oneClassForEach.heading'>## Une classe pour chaque partie du site</entry>

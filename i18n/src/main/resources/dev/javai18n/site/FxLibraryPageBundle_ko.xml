@@ -3,6 +3,7 @@
 <properties>
     <entry key='description'>스테이지의 로케일이 바뀌면 텍스트, 그래픽, 스타일, 툴팁, 접근성 문자열을 애플리케이션 스레드에서 다시 불러오는 JavaFX 컨트롤. Java 25+.</entry>
     <entry key='intro.1'>`i18n-fx`는 모든 표준 JavaFX 컨트롤의 `Resourceful` 버전과 함께 메뉴 항목, 탭, 테이블 열, 툴팁, 그리고 `Localizable` 스테이지와 팝업을 제공합니다. 스테이지의 로케일이 바뀌면 그 스테이지에 연결된 모든 컴포넌트가 지역화 가능한 속성을 JavaFX 애플리케이션 스레드에서 다시 불러옵니다.</entry>
+    <entry key='intro.4'>모듈패스에서는 이 라이브러리 클래스의 하위 클래스(아래의 `MyStage` 등)를 포함한 모듈이 하위 클래스마다 프로바이더 인터페이스를 선언하고 `AssociativeResourceBundleProvider`의 하위 클래스로 구현합니다. 자세한 내용은 [i18n-core의 설명](/ko/libraries/core/#클래스패스와-모듈패스)을 참고하세요. 클래스패스에서는 아무것도 선언할 필요가 없습니다.</entry>
     <entry key='quickStart.heading'>## 빠른 시작</entry>
     <entry key='quickStart.1'>**1. LocalizableStage 확장**</entry>
     <entry key='quickStart.3'>**2. 리소스 번들 정의**</entry>

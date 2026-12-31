@@ -2,7 +2,7 @@
 <!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
 <properties>
     <entry key='path'>guides/how-this-site-uses-i18n-core</entry>
-    <entry key='title'>How this site uses i18n-core</entry>
+    <entry key='title'>Localizing an Astro site with i18n-core</entry>
     <entry key='description'>All of this site's text, from the documentation pages to the sidebar and the search box, comes from i18n-core resource bundles. A worked example of bundle inheritance, locale fallback and typed entries.</entry>
     <entry key='outline'>
         <array>
@@ -53,7 +53,7 @@
             <item>howTheSiteReads.5</item>
         </array>
     </entry>
-    <entry key='intro.1'>This site is a static site built with Astro, in eight languages. All of its text comes from `i18n-core` resource bundles: every documentation page, including this one, the whole home page, the sidebar, the language menu, every string on the [in-browser demo](/demo/) page, and the interface of Starlight, the framework the site is built on, such as the search box and the table of contents. So do the library versions in the dependency snippets.</entry>
+    <entry key='intro.1'>This site is built with Astro and published in eight languages. All of its text, this page included, is kept in `i18n-core` resource bundles.</entry>
     <entry key='intro.2'>A static site runs no Java when someone reads it, so the bundles are read when the site is built. A small Java program sets each part of the site to each language in turn, reads its strings through `i18n-core`, and writes them all to one JSON file, `src/generated/site-text.json`. The Astro build writes the documentation pages from that file and imports it for the rest. The program runs on the author's machine and its output is committed, so the server that builds the site needs no Java.</entry>
     <entry key='intro.3'>The site's source is [on GitHub](https://github.com/clydegerber/javai18n-site). The code in this guide is simplified from the files there, and the links below lead to the full versions.</entry>
     <entry key='oneClassForEach.heading'>## One class for each part of the site</entry>

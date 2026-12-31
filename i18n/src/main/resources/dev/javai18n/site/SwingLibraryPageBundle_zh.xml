@@ -3,6 +3,7 @@
 <properties>
     <entry key='description'>窗口的 locale 改变时，在事件分派线程上重新加载文本、图标、助记符、工具提示和无障碍字符串的 Swing 组件。Java 17+。</entry>
     <entry key='intro.1'>`i18n-swing` 为每个标准 Swing 组件提供了 `Resourceful` 子类，并提供 `JFrame`、`JDialog` 和 `JWindow` 的 `Localizable` 版本。窗口的 locale 改变时，附加到该窗口的每个组件都会在事件分派线程上重新加载其可本地化属性。</entry>
+    <entry key='intro.4'>在模块路径上，包含本库类的子类（例如下文的 `MyFrame`）的模块，要为每个子类声明一个提供者接口，并用 `AssociativeResourceBundleProvider` 的子类实现它们，详见 [i18n-core 的说明](/zh/libraries/core/#类路径与模块路径)。在类路径上，无需任何声明。</entry>
     <entry key='quickStart.heading'>## 快速入门</entry>
     <entry key='quickStart.1'>**1. 扩展可本地化容器**</entry>
     <entry key='quickStart.3'>**2. 定义资源包**</entry>

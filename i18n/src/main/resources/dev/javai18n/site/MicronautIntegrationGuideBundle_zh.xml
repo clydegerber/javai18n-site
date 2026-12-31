@@ -23,7 +23,7 @@
     <entry key='validation.heading'>## 验证消息</entry>
     <entry key='validation.1'>Micronaut Validation 通过应用的消息源、以请求的 locale 插入消息，因此 `AssociativeMessageSource` 无需额外配置就能覆盖它们。约束自己的消息，例如 `@NotBlank(message = "{account.name.notBlank}")`，来自应用的资源包；只要采用上文所述的 -1 顺序，默认消息（例如 `jakarta.validation.constraints.Size.message`）的翻译也可以来自那里。</entry>
     <entry key='modulePath.heading'>## 在模块路径上</entry>
-    <entry key='modulePath.1'>在模块路径上，应用的模块像对待任何 `Localizable` 类一样，通过 `i18n-core` 的 `AssociativeResourceBundleProvider` 提供其消息；如果它有 `Localizable` 类，还要注册一个 `GetResourceBundleCallback`。此时基本名称需要一个包名，例如 `com.example.messages`。它的提供者接口不需要 `uses` 声明，但其包必须导出。Micronaut 的 jar 和适配器都是自动模块，Micronaut 在模块路径上也能像在类路径上一样找到它生成的 bean 定义。</entry>
+    <entry key='modulePath.1'>在模块路径上，应用模块通过 `i18n-core` 的 `AssociativeResourceBundleProvider` 提供它的消息，[如 `i18n-core` 对任何 `Localizable` 类的说明](/zh/libraries/core/#类路径与模块路径)。它为基本名称声明一个提供者接口，例如为 `com.example.messages` 声明 `com.example.spi.messagesProvider`，并为每个 `Localizable` 类各声明一个，为每个接口声明 `uses` 和 `provides`，把它们所在的包导出给 `dev.javai18n.core`，并开放包含资源包文件的包。因此基本名称需要带有包名。Micronaut 的 jar 和适配器都是自动模块，Micronaut 在模块路径上也能像在类路径上一样找到它生成的 bean 定义。</entry>
     <entry key='modulePath.2'>Micronaut Serde 无法作为模块，因为它的三个 jar 包含同一个包。HTTP 服务器只在错误响应的正文中需要 JSON 库，因此原型的模块路径测试只替换了那一个 bean，并去掉了 Serde。</entry>
     <entry key='versions.heading'>## 已测试的版本</entry>
     <entry key='versions.1'>适配器的测试在 Micronaut 5.2 及其 Netty HTTP 服务器下，于类路径、独立的类加载器和模块路径上均通过，测试时以多种语言向默认 locale 为德语的服务器发送请求。GraalVM 原生镜像和部署到 servlet 容器尚未测试。[原型的 README](https://github.com/clydegerber/i18n-micronaut-prototype#readme) 详细介绍了这些测试和模块路径的设置。</entry>

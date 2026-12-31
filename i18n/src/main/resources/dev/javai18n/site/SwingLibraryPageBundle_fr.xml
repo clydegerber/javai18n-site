@@ -3,6 +3,7 @@
 <properties>
     <entry key='description'>Composants Swing qui rechargent leurs textes, icônes, mnémoniques, infobulles et chaînes d'accessibilité sur l'Event Dispatch Thread quand la locale de leur fenêtre change. Java 17+.</entry>
     <entry key='intro.1'>`i18n-swing` fournit une sous-classe `Resourceful` de chaque composant Swing standard, et des versions `Localizable` de `JFrame`, `JDialog` et `JWindow`. Quand la locale d'une fenêtre change, chaque composant qui lui est rattaché recharge ses propriétés localisables sur l'Event Dispatch Thread.</entry>
+    <entry key='intro.4'>Sur le module path, un module qui contient des sous-classes des classes de cette bibliothèque, comme `MyFrame` ci-dessous, déclare une interface de fournisseur pour chaque sous-classe et les implémente avec une sous-classe d’`AssociativeResourceBundleProvider`, comme [le décrit i18n-core](/fr/libraries/core/#classpath-et-module-path). Sur le classpath, il n’y a rien à déclarer.</entry>
     <entry key='quickStart.heading'>## Démarrage rapide</entry>
     <entry key='quickStart.1'>**1. Étendre un conteneur localisable**</entry>
     <entry key='quickStart.3'>**2. Définir un bundle de ressources**</entry>

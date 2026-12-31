@@ -9,17 +9,22 @@ import { javadocPages } from './javadoc-pages.mjs';
 // The site's text, generated from i18n-core resource bundles by i18n/build.sh.
 const siteText = JSON.parse(readFileSync(new URL('./src/generated/site-text.json', import.meta.url), 'utf8'));
 
+/** Each language's tag where it differs from its key in the site text. Starlight keys label translations by tag. */
+const languageTags = { zh: 'zh-CN' };
+
 /** A sidebar label in English, with its translations for Starlight. */
 function sidebarLabel(key) {
 	const translations = Object.fromEntries(
-		Object.keys(siteText).filter((lang) => 'en' !== lang).map((lang) => [lang, siteText[lang].sidebar[key]]),
+		Object.keys(siteText)
+			.filter((lang) => 'en' !== lang)
+			.map((lang) => [languageTags[lang] ?? lang, siteText[lang].sidebar[key]]),
 	);
 	return { label: siteText.en.sidebar[key], translations };
 }
 
 /** Starlight's locales. Each one's label, its name in its own language, comes from its SiteText bundle. */
 const locales = Object.fromEntries(
-	Object.entries({ root: 'en', fr: 'fr', de: 'de', es: 'es', it: 'it', ja: 'ja', ko: 'ko', zh: 'zh-CN' }).map(
+	Object.entries({ root: 'en', fr: 'fr', de: 'de', es: 'es', it: 'it', ja: 'ja', ko: 'ko', zh: languageTags.zh }).map(
 		([key, lang]) => [key, { label: siteText['root' === key ? 'en' : key].site.languageName, lang }],
 	),
 );
@@ -89,16 +94,28 @@ export default defineConfig({
 					],
 				},
 				{
+					...sidebarLabel('designPrinciples'),
+					slug: 'about/design-principles',
+				},
+				{
 					...sidebarLabel('guides'),
-					items: [{ autogenerate: { directory: 'guides' } }],
+					items: [
+						'guides/spring-integration',
+						'guides/vaadin-integration',
+						'guides/validation-integration',
+						'guides/micronaut-integration',
+						'guides/quarkus-integration',
+						'guides/how-this-site-uses-i18n-core',
+					],
+				},
+				{
+					// These pages keep their /guides/ addresses, so links to them still work.
+					...sidebarLabel('tips'),
+					items: ['guides/modular-resource-bundle-routing', 'guides/surefire-locale-trap'],
 				},
 				{
 					...sidebarLabel('about'),
 					items: [
-						{
-							...sidebarLabel('designPrinciples'),
-							slug: 'about/design-principles',
-						},
 						{
 							...sidebarLabel('contact'),
 							slug: 'about/contact',

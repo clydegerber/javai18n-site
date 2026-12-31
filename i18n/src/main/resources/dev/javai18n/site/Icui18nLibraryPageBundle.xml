@@ -83,7 +83,7 @@ target_link_libraries(my_target PRIVATE icui18n::icui18n)
     <entry key='resourceful.heading'>### `Resourceful`</entry>
     <entry key='resourceful.1'>Mixin for objects that display content from an external `Localizable`. Manages a `Resource` binding and an optional callback that fires when the source changes locale. Move-only; copy is deleted to prevent lambda capture bugs.</entry>
     <entry key='polymorphicInheritance.heading'>## Polymorphic inheritance</entry>
-    <entry key='polymorphicInheritance.1'>Bundles follow the class hierarchy. A subclass only needs the entries it overrides — everything else falls through to the parent bundle.</entry>
+    <entry key='polymorphicInheritance.1'>Bundles follow the class hierarchy. A subclass only needs the entries it overrides; everything else comes from the parent bundle.</entry>
     <entry key='polymorphicInheritance.2'><![CDATA[```cpp
 #include <icui18n/Localizable.hpp>
 

@@ -40,12 +40,12 @@ public Map<String, String> product()
     <entry key='localizables.5'>`LocaleContextHolder` 只属于请求所在的线程，因此初始 locale 只作用于在该线程上创建的对象。对于交给其他线程的工作，请在请求线程上读取 locale，并把它传给对象的构造函数；`LocalizableImpl` 有一个接收初始 locale 的构造函数：</entry>
     <entry key='localizables.7'>WebFlux 也是如此。响应式请求可能在线程之间切换，因此 WebFlux 把 locale 保存在 exchange 上，而不是 `LocaleContextHolder` 中。由于 locale 会在每次调用时传入，消息源照常可用，但应把 `exchange.getLocaleContext().getLocale()` 的 locale 传给 `Localizable`。</entry>
     <entry key='modulePath.heading'>## 在模块路径上</entry>
-    <entry key='modulePath.1'>适配器在模块路径上同样可用，无论是简单的 Spring 应用还是 Spring Boot Web 应用。在模块路径上，JDK 不允许向 `ResourceBundle.getBundle` 传入 `Control`，因此 `NamespaceBundleLoader` 通过包含资源包的模块中的 `ResourceBundleProvider` 服务来查找资源包，这也是 Spring 文档推荐的做法。`i18n-core` 的 `AssociativeResourceBundleProvider` 充当这个提供者，并找到与类路径上相同的资源包名称。应用的模块需要：</entry>
-    <entry key='modulePath.2'><![CDATA[- 为每个基本名称声明一个名为 `<package>.spi.<SimpleName>Provider` 的提供者接口，例如 `com.example.spi.messagesProvider`，并导出其所在的包。
-- 用 `AssociativeResourceBundleProvider` 的一个子类提供这些接口。
-- 开放包含资源包文件的包。
-- 对于 `Localizable` 类，遵循 `i18n-core` 的常规设置，并为它们的提供者接口声明 `uses`。]]></entry>
-    <entry key='modulePath.3'>消息源不需要 `uses` 声明：`NamespaceBundleLoader` 会自己声明使用。有一项设置在模块路径上不起作用：`cacheSeconds`，因为 JDK 缓存提供者的资源包而不会过期。</entry>
+    <entry key='modulePath.1'>适配器在模块路径上同样可用，无论是普通 Spring 应用还是 Spring Boot Web 应用。在那里，JDK 不允许向 `ResourceBundle.getBundle` 传入 `Control`。`i18n-core` 改为代表包含资源包的模块向 JDK 请求资源包，JDK 则通过该模块声明的 `ResourceBundleProvider` 服务找到它们，这正是 Spring 文档推荐的做法。`i18n-core` 的 `AssociativeResourceBundleProvider` 充当这个提供者，并找到与类路径上相同的资源包名称。应用的模块，[如 `i18n-core` 对 `Localizable` 类的说明](/zh/libraries/core/#类路径与模块路径)：</entry>
+    <entry key='modulePath.2'><![CDATA[- 为每个基本名称声明一个名为 `<package>.spi.<SimpleName>Provider` 的提供者接口，例如 `com.example.spi.messagesProvider`，并为每个 `Localizable` 类各声明一个。
+- 为每个接口声明 `uses`，并用 `AssociativeResourceBundleProvider` 的一个子类提供所有接口。
+- 把接口所在的包导出给 `dev.javai18n.core`；如果 Spring 自己的 `ResourceBundleMessageSource` 也要找到这些资源包，则导出给所有模块。
+- 开放包含资源包文件的包。]]></entry>
+    <entry key='modulePath.3'>适配器本身不需要任何声明：它是自动模块，查找由 `i18n-core` 完成。有一个设置在模块路径上不适用：`cacheSeconds`，因为 JDK 缓存提供者资源包时不会让它们过期。</entry>
     <entry key='modulePath.4'>用 `jlink` 构建的运行时镜像需要 `java.desktop`：Spring 使用其中的 `java.beans` 包，Tomcat 的模块也依赖它。对应用的 jar 运行 `jdeps --print-module-deps`，会把它与镜像所需的其他模块一起列出。</entry>
     <entry key='logging.heading'>## 本地化日志</entry>
     <entry key='logging.1'>`LocalizableLogger` 通过 JDK 的 `System.Logger` 记录日志。Spring Boot 把 JDK 的日志转发到自己的日志系统，因此本地化消息会以应用日志的格式和级别出现在日志中。与所有本地化日志一样，日志中保存的是翻译后的文本，而不是消息键。</entry>

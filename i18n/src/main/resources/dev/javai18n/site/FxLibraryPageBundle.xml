@@ -9,6 +9,7 @@
             <item>intro.1</item>
             <item>intro.2</item>
             <item>intro.3</item>
+            <item>intro.4</item>
             <item>quickStart.heading</item>
             <item>quickStart.1</item>
             <item>quickStart.2</item>
@@ -73,14 +74,11 @@ module my.module {
     requires dev.javai18n.fx;
 }
 ```]]></entry>
+    <entry key='intro.4'>On the module path, a module that contains subclasses of this library's classes, such as `MyStage` below, declares a provider interface for each subclass and implements them with a subclass of `AssociativeResourceBundleProvider`, as [i18n-core describes](/libraries/core/#class-path-and-module-path). On the class path, nothing needs to be declared.</entry>
     <entry key='quickStart.heading'>## Quick start</entry>
     <entry key='quickStart.1'>**1. Extend LocalizableStage**</entry>
     <entry key='quickStart.2'><![CDATA[```java
 public class MyStage extends LocalizableStage {
-    static {
-        MyModuleRegistrar.ensureRegistered();
-    }
-
     @Override
     public Locale[] getAvailableLocales() {
         return new Locale[]{ Locale.ROOT, Locale.FRANCE };

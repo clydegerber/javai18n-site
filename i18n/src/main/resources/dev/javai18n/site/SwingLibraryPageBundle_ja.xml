@@ -3,6 +3,7 @@
 <properties>
     <entry key='description'>ウィンドウのロケールが変わると、テキスト、アイコン、ニーモニック、ツールチップ、アクセシビリティ文字列をイベントディスパッチスレッドで読み込み直すSwingコンポーネント。Java 17+。</entry>
     <entry key='intro.1'>`i18n-swing`は、標準Swingコンポーネントそれぞれの`Resourceful`サブクラスと、`JFrame`、`JDialog`、`JWindow`の`Localizable`版を提供します。ウィンドウのロケールが変わると、そのウィンドウに結び付いたすべてのコンポーネントが、ローカライズ可能なプロパティをイベントディスパッチスレッドで読み込み直します。</entry>
+    <entry key='intro.4'>モジュールパスでは、このライブラリのクラスのサブクラス（下の`MyFrame`など）を含むモジュールが、サブクラスごとにプロバイダーインターフェースを宣言し、`AssociativeResourceBundleProvider`のサブクラスで実装します。詳しくは[i18n-coreの説明](/ja/libraries/core/#クラスパスとモジュールパス)を参照してください。クラスパスでは、何も宣言する必要はありません。</entry>
     <entry key='quickStart.heading'>## クイックスタート</entry>
     <entry key='quickStart.1'>**1. ローカライズ可能なコンテナを拡張する**</entry>
     <entry key='quickStart.3'>**2. リソースバンドルを定義する**</entry>
