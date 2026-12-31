@@ -31,6 +31,9 @@ function servedUrl(path) {
  *   entry page, which redirects to the module summary and names it with a relative .html link, a URL that itself
  *   redirects. That link becomes the module summary's served URL.
  * - The README copy's relative link to LICENSE, a file that isn't hosted, goes to the repository's license.
+ * - Each library's search page is marked noindex, with no canonical link. It is a search tool that shows nothing
+ *   until a query runs, and its script shows a URL template, search?q=%s, for adding the search to a browser.
+ *   Search engines followed that template and reported the empty page as a soft 404.
  */
 export function javadocPages() {
 	return {
@@ -39,12 +42,16 @@ export function javadocPages() {
 			'astro:build:done': async ({ dir, logger }) => {
 				const root = fileURLToPath(dir);
 				const files = await htmlFiles(join(root, 'docs'));
+				let noindexed = 0;
 				for (const file of files) {
 					const path = '/' + relative(root, file).split(sep).join('/');
 					let html = await readFile(file, 'utf8');
 					const canonical = /<link rel="canonical" href="([^"]*)">/;
 					const match = html.match(canonical);
-					if (null !== match) {
+					if (/^\/docs\/[^/]+\/search\.html$/.test(path)) {
+						html = html.replace(canonical, '').replace('</head>', '<meta name="robots" content="noindex">\n</head>');
+						noindexed++;
+					} else if (null !== match) {
 						html = html.replace(canonical, `<link rel="canonical" href="${servedUrl(new URL(match[1], SITE + path).pathname)}">`);
 					} else if (html.includes('</head>')) {
 						html = html.replace('</head>', `<link rel="canonical" href="${servedUrl(path)}">\n</head>`);
@@ -59,7 +66,7 @@ export function javadocPages() {
 					}
 					await writeFile(file, html);
 				}
-				logger.info(`Added canonical links to ${files.length} Javadoc pages.`);
+				logger.info(`Added canonical links to ${files.length - noindexed} Javadoc pages and noindex to ${noindexed}.`);
 			},
 		},
 	};
