@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
+<properties>
+    <entry key='path'>guides/quarkus-integration</entry>
+    <entry key='title'>Using i18n-core with Quarkus</entry>
+    <entry key='frontmatter'>sidebar:
+  order: 5</entry>
+    <entry key='description'>How to read Quarkus validation messages and Qute template text from i18n-core bundles, and start Localizable objects in each request's locale, in the packaged application and in a native image.</entry>
+    <entry key='outline'>
+        <array>
+            <item>intro.1</item>
+            <item>intro.2</item>
+            <item>intro.3</item>
+            <item>why.heading</item>
+            <item>why.1</item>
+            <item>why.2</item>
+            <item>why.3</item>
+            <item>localizables.heading</item>
+            <item>localizables.1</item>
+            <item>localizables.2</item>
+            <item>localizables.3</item>
+            <item>validation.heading</item>
+            <item>validation.1</item>
+            <item>validation.2</item>
+            <item>validation.3</item>
+            <item>qute.heading</item>
+            <item>qute.1</item>
+            <item>qute.2</item>
+            <item>qute.3</item>
+            <item>qute.4</item>
+            <item>qute.5</item>
+            <item>qute.6</item>
+            <item>native.heading</item>
+            <item>native.1</item>
+            <item>native.2</item>
+            <item>native.3</item>
+            <item>versions.heading</item>
+            <item>versions.1</item>
+        </array>
+    </entry>
+    <entry key='intro.1'>Quarkus works out each request's locale from its `Accept-Language` header, validates with Hibernate Validator, and renders templates with Qute. A small adapter, published as the [i18n-quarkus prototype](https://github.com/clydegerber/i18n-quarkus-prototype) on GitHub, connects `i18n-core` to all three:</entry>
+    <entry key='intro.2'>- Settings that start each new `Localizable` object in the current request's locale, and make its bundles fall back to the base bundle rather than the server's language.
+- A message interpolator, so validation messages can be in any of `i18n-core`'s formats.
+- A Qute namespace that reads template text from `i18n-core` bundles, including typed entries such as arrays, as an alternative to Qute's own message bundles.</entry>
+    <entry key='intro.3'>A `Localizable` object's bundles need none of this: they get all of `i18n-core`'s features in a Quarkus application, as in any other. The adapter is a prototype: it isn't on Maven Central, and its code is meant to be copied into an application or adapted. It needs Java 21, which Quarkus 4 requires, and a version of `i18n-core` that includes `NamespaceBundleLoader`.</entry>
+    <entry key='why.heading'>## What works in @QuarkusTest but not in the packaged application</entry>
+    <entry key='why.1'>`i18n-core` passes its own `ResourceBundle.Control`, so a `Localizable` object's bundles load anywhere. A plain `ResourceBundle.getBundle(baseName, locale)` call, one that passes no `Control`, gets JSON and XML bundles from `i18n-core`'s `ResourceBundleControlProvider`, which the JDK loads only from the application class path. That's a limit of the JDK, the same in a servlet container or a Spring Boot executable jar, not of Quarkus; [Loading bundles by base name](/libraries/core/#loading-bundles-by-base-name) describes it.</entry>
+    <entry key='why.2'>In `@QuarkusTest` tests, Surefire puts every library on the application class path, so a plain call does read JSON and XML bundles. The packaged application, `quarkus-app/quarkus-run.jar`, loads its libraries in a class loader of its own, so there the same call finds only Java class and `.properties` bundles. Tests pass and the packaged application doesn't. The prototype's tests show both.</entry>
+    <entry key='why.3'>The adapter replaces the plain lookups that Quarkus makes for validation messages and Qute templates. Plain calls in your own code should use `i18n-core`'s `NamespaceBundleLoader` instead, which works in any class loader and falls back as `LocalizationSettings` says. Calls inside other libraries still find only Java class and `.properties` bundles.</entry>
+    <entry key='localizables.heading'>## Localizable objects in a request</entry>
+    <entry key='localizables.1'>The adapter's `QuarkusLocalizationSettings` is a bean that Quarkus finds in the adapter's jar, so there is nothing to write. When the application starts, it sets `i18n-core`'s `LocalizationSettings`:</entry>
+    <entry key='localizables.2'>- **The initial locale** of each new `Localizable` is the first language in the current request's `Accept-Language` header. It isn't matched against `quarkus.locales`, because `i18n-core` falls back from a locale it has no bundle for. Outside a request, it's the JVM's default locale.
+- **The fallback locale** is the property `i18n.fallback-locale`, or the base bundle if that isn't set.</entry>
+    <entry key='localizables.3'>Quarkus makes the request available on the event loop and on the worker thread that runs a blocking endpoint, so an object created in either starts in the request's locale. The build property `i18n.localization-settings.enabled=false` leaves the settings out, and when the application stops they return to their defaults. For other code, `RequestLocaleResolver.current()` returns the request's locale.</entry>
+    <entry key='validation.heading'>## Validation messages</entry>
+    <entry key='validation.1'>Quarkus uses an application's `MessageInterpolator` bean in place of its own. Declare the adapter's:</entry>
+    <entry key='validation.2'>```java
+public class ValidationConfig
+{
+    @Produces
+    @Singleton
+    MessageInterpolator messageInterpolator()
+    {
+        return new AssociativeMessageInterpolator();
+    }
+}
+```</entry>
+    <entry key='validation.3'>`ValidationMessages` can then be in any format, in the packaged application as in tests: `ValidationMessages.json` can sit beside `ValidationMessagesBundle_fr.xml` and `ValidationMessages_de.properties`. Messages are interpolated in the request's locale, and a locale without a bundle gets the base bundle, or the locale set with `i18n.fallback-locale`. A constraint's own message, such as `@NotBlank(message = "{account.name.notBlank}")`, comes from these bundles, and so can a translation of one of Hibernate Validator's built-in messages, such as `jakarta.validation.constraints.Size.message`.</entry>
+    <entry key='qute.heading'>## Template text with Qute</entry>
+    <entry key='qute.1'>Register a namespace for each base name, in a subclass of the adapter's `AssociativeNamespaceResolver` annotated with `@EngineConfiguration`:</entry>
+    <entry key='qute.2'>```java
+@EngineConfiguration
+public class Messages extends AssociativeNamespaceResolver
+{
+    public Messages()
+    {
+        super("i18n", "i18n.messages");
+    }
+}
+```</entry>
+    <entry key='qute.3'>Templates can then use:</entry>
+    <entry key='qute.4'>- `{i18n:title}` for an entry. Typed entries work too, such as a JSON or XML array in `{#each i18n:colors}`.
+- `{i18n:message('greeting', name)}` for an entry formatted with `MessageFormat`, and for keys that contain dots.</entry>
+    <entry key='qute.5'>The locale is the template instance's, if `setLocale` gave it one, otherwise the current request's. A missing entry is reported as Qute reports any unresolved expression. Unlike its own message bundles, Qute doesn't check `i18n:` expressions when it validates templates at build time.</entry>
+    <entry key='qute.6'>Qute's own message bundles are a separate, type-safe mechanism: an application declares a `@MessageBundle` interface, templates call `{msg:hello(name)}`, and Quarkus reads the translations from `messages/*.properties` files when it builds the application, checking every call. Those files can't come from `i18n-core`. The namespace gives up the build-time checks and the Java interface in exchange for `i18n-core`'s formats and typed entries, and the two can be used side by side, even in the same template.</entry>
+    <entry key='native.heading'>## Native images</entry>
+    <entry key='native.1'>The prototype's tests also pass against a native executable built with GraalVM's Mandrel distribution, in a container. A native image contains only the resources it's told about, so the application's bundles must be listed in `quarkus.native.resources.includes`:</entry>
+    <entry key='native.2'>```properties
+quarkus.native.resources.includes=i18n/**,ValidationMessages*,com/example/*Bundle*
+```</entry>
+    <entry key='native.3'>`i18n-core`'s XML parser also reads its own DTDs as resources. Without them, every XML bundle would fail to parse, and the lookup would silently move on to the next locale. `i18n-core`'s jar includes GraalVM metadata that adds them to the image, so nothing is needed for them. `quarkus.locales` doesn't need to list the application's languages for `i18n-core`'s bundles.</entry>
+    <entry key='versions.heading'>## Tested versions</entry>
+    <entry key='versions.1'>The adapter's tests pass with Quarkus 4.0 and Quarkus REST, in test mode, in the packaged application on a JVM whose default locale is German, and in a native image, with requests in several languages. Quarkus doesn't run applications on the module path, so there is no module-path setup. Dev mode, reactive endpoints that return `Uni`, and RESTEasy Classic haven't been tested. The [prototype's README](https://github.com/clydegerber/i18n-quarkus-prototype#readme) describes the tests in detail.</entry>
+</properties>

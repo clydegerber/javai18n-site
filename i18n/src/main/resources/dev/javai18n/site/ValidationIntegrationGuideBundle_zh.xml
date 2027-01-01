@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
+<properties>
+    <entry key='title'>在 Jakarta Validation 中使用 i18n-core</entry>
+    <entry key='description'>如何借助 Hibernate Validator 从 i18n-core 资源包读取 Jakarta Validation 的消息，使 ValidationMessages 可以是 JSON、XML、properties 或 Java 类，涵盖类路径和模块路径。</entry>
+    <entry key='intro.1'>Jakarta Validation 从应用的 `ValidationMessages` 资源包中读取约束消息，例如 `{account.name.notBlank}`。一个用于 Hibernate Validator 的小型适配器以 [i18n-validation 原型](https://github.com/clydegerber/i18n-validation-prototype)的形式发布在 GitHub 上，它用 `i18n-core` 读取这个资源包，因此它可以是 JSON、XML、properties 或 Java 类的任意组合：`ValidationMessages.json` 可以与 `ValidationMessages_fr.xml` 和 `ValidationMessages_de.properties` 并存。Hibernate Validator 的内置消息，例如 `@Email` 的消息，仍然来自它自己的资源包。</entry>
+    <entry key='intro.2'>这个适配器是一个原型：它不在 Maven Central 上，其代码旨在被复制到应用中或加以修改。它需要 Java 17、Hibernate Validator 9、一个 Jakarta Expression Language 实现（例如 Expressly），以及包含 `NamespaceBundleLoader` 的 `i18n-core` 版本。</entry>
+    <entry key='why.heading'>## 为什么需要它</entry>
+    <entry key='why.1'>Hibernate Validator 用 `ResourceBundle.getBundle` 加载 `ValidationMessages`，不传入 `Control`。只有当 `i18n-core` 位于应用类路径上时，这个调用才能找到 `i18n-core` 的 JSON 和 XML 资源包：简单的 `java -cp` 启动、扁平 jar，或 Spring Boot 的解压布局。在 Spring Boot 可执行 jar 或 Web 应用的 `WEB-INF/lib` 中，它只能找到 Java 类和 `.properties` 资源包。适配器用 `i18n-core` 的 [`NamespaceBundleLoader`](/zh/libraries/core/#按基本名称加载资源包) 加载它们，因此在两种情况下都能工作，在模块路径上也是如此。</entry>
+    <entry key='using.heading'>## 如何使用</entry>
+    <entry key='using.1'>适配器有两个类。`AssociativeValidationResourceBundleLocator` 是一个用 `i18n-core` 加载消息的 Hibernate Validator `ResourceBundleLocator`。`AssociativeMessageInterpolator` 是使用这个定位器的 Hibernate Validator 插值器。在 Jakarta EE 应用中，在 `META-INF/validation.xml` 中指定该插值器：</entry>
+    <entry key='using.3'>或者在代码中配置：</entry>
+    <entry key='using.5'>消息以传给 `interpolate` 的 locale 读取，否则以 JVM 的默认 locale 读取。与 Hibernate Validator 自己的定位器一样，没有资源包的 locale 会先回退到 JVM 的默认 locale，再回退到基础资源包。</entry>
+    <entry key='using.6'>Spring Boot 应用通常不需要这个适配器：Spring Boot 通过它的 `MessageSource` 对验证消息进行插值，而 `MessageSource` 可以读取 `i18n-core` 资源包，详见[在 Spring 中使用 i18n-core](/zh/guides/spring-integration/)。</entry>
+    <entry key='modulePath.heading'>## 在模块路径上</entry>
+    <entry key='modulePath.1'>在模块路径上，`i18n-core` 代表包含消息的模块，通过该模块声明的 `ResourceBundleProvider` 加载消息，因此基本名称需要带有包名，例如 `com.example.ValidationMessages`：</entry>
+    <entry key='modulePath.3'>应用模块为该基本名称声明提供者接口 `com.example.spi.ValidationMessagesProvider`，[如 `i18n-core` 对 `Localizable` 类的说明](/zh/libraries/core/#类路径与模块路径)：为它声明 `uses`，用 `i18n-core` 的 `AssociativeResourceBundleProvider` 的子类提供它，并把接口所在的包导出给 `dev.javai18n.core`。它还要开放包含资源包文件的包，以及被验证的类所在的包，让 Hibernate Validator 能够读取它们的字段。</entry>
+    <entry key='versions.heading'>## 已测试的版本</entry>
+    <entry key='versions.1'>适配器的测试在 Hibernate Validator 9.2 下于类路径和模块路径上均通过。其中一个测试把所有库一起加载到一个独立于应用类路径的类加载器中运行验证：在那里，Hibernate Validator 自己的插值器无法解析消息键，而适配器返回了翻译。[原型的 README](https://github.com/clydegerber/i18n-validation-prototype#readme) 详细介绍了这些测试和模块路径的设置。</entry>
+</properties>

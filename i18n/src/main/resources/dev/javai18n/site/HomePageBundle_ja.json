@@ -15,7 +15,7 @@
     {
       "type": "dev.javai18n.site.Feature",
       "title": "各クラスが自分のリソースを持つ",
-      "text": "すべてのクラスが同じ少数のバンドルファイルを読むと、どのクラスもほかのクラスのキーを使えるため、誰もキーを安全に名前変更・削除できず、別々の画面を担当する開発者が同じファイルを編集することになります。<code dir=\"auto\">Localizable</code>なクラスは、同じパッケージ内のすぐ隣に専用のバンドルを持てます。そしてどこで再利用されても、テキストや画像などのリソースを一緒に持っていきます。モジュールパスでは、JDKは各クラスのバンドルをプロバイダインターフェースを通じて見つけるため、そうしたクラスごとに1行のインターフェースと<code dir=\"auto\">module-info.java</code>の2行が加わります。"
+      "text": "すべてのクラスが同じ少数のバンドルファイルを読むと、どのクラスもほかのクラスのキーを使えるため、誰もキーを安全に名前変更・削除できず、別々の画面を担当する開発者が同じファイルを編集することになります。<code dir=\"auto\">Localizable</code>なクラスは、同じパッケージ内のすぐ隣に専用のバンドルを持てます。そしてどこで再利用されても、テキストや画像などのリソースを一緒に持っていきます。モジュールパスでは、JDKは各クラスのバンドルをプロバイダーインターフェースを通じて見つけるため、そうしたクラスごとに1行のインターフェースと<code dir=\"auto\">module-info.java</code>の2行が加わります。"
     },
     {
       "type": "dev.javai18n.site.Feature",
@@ -48,7 +48,7 @@
   "features.modules": {
     "type": "dev.javai18n.site.Feature",
     "title": "クラスパスでもモジュールパスでも同じコード",
-    "text": "同じクラスと同じバンドルファイルが、クラスパスからでもJPMSモジュールとしても読み込めます。モジュールへの移行で増えるのは<code dir=\"auto\">module-info.java</code>とプロバイダ宣言だけで、コードとバンドルはそのままです。どのテストスイートも両方のモードで実行しています。"
+    "text": "同じクラスと同じバンドルファイルが、クラスパスからでもJPMSモジュールとしても読み込めます。モジュールへの移行で増えるのは<code dir=\"auto\">module-info.java</code>とプロバイダー宣言だけで、コードとバンドルはそのままです。どのテストスイートも両方のモードで実行しています。"
   },
   "features.events": {
     "type": "dev.javai18n.site.Feature",
@@ -83,7 +83,7 @@
   "features.fxml": {
     "type": "dev.javai18n.site.Feature",
     "title": "FXML",
-    "text": "i18n-fxのすべてのコンポーネントには、<code dir=\"auto\">FXMLLoader</code>用の引数なしコンストラクタがあります。読み込み後、コントローラが<code dir=\"auto\">initialize(Resource)</code>を呼んで各コンポーネントにリソースを割り当てます。"
+    "text": "i18n-fxのすべてのコンポーネントには、<code dir=\"auto\">FXMLLoader</code>用の引数なしコンストラクターがあります。読み込み後、コントローラーが<code dir=\"auto\">initialize(Resource)</code>を呼んで各コンポーネントにリソースを割り当てます。"
   },
   "features.mixed": {
     "type": "dev.javai18n.site.Feature",

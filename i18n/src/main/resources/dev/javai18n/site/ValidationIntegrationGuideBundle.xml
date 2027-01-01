@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
+<properties>
+    <entry key='path'>guides/validation-integration</entry>
+    <entry key='title'>Using i18n-core with Jakarta Validation</entry>
+    <entry key='frontmatter'>sidebar:
+  order: 3</entry>
+    <entry key='description'>How to read Jakarta Validation messages from i18n-core bundles with Hibernate Validator, so ValidationMessages can be JSON, XML, properties or Java classes, on the class path and the module path.</entry>
+    <entry key='outline'>
+        <array>
+            <item>intro.1</item>
+            <item>intro.2</item>
+            <item>why.heading</item>
+            <item>why.1</item>
+            <item>using.heading</item>
+            <item>using.1</item>
+            <item>using.2</item>
+            <item>using.3</item>
+            <item>using.4</item>
+            <item>using.5</item>
+            <item>using.6</item>
+            <item>modulePath.heading</item>
+            <item>modulePath.1</item>
+            <item>modulePath.2</item>
+            <item>modulePath.3</item>
+            <item>versions.heading</item>
+            <item>versions.1</item>
+        </array>
+    </entry>
+    <entry key='intro.1'>Jakarta Validation reads constraint messages, such as `{account.name.notBlank}`, from the application's `ValidationMessages` bundle. A small adapter for Hibernate Validator, published as the [i18n-validation prototype](https://github.com/clydegerber/i18n-validation-prototype) on GitHub, reads that bundle with `i18n-core`, so it can be JSON, XML, properties or Java classes in any mix: `ValidationMessages.json` beside `ValidationMessages_fr.xml` and `ValidationMessages_de.properties`. Hibernate Validator's built-in messages, such as the one for `@Email`, still come from its own bundles.</entry>
+    <entry key='intro.2'>The adapter is a prototype: it isn't on Maven Central, and its code is meant to be copied into an application or adapted. It needs Java 17, Hibernate Validator 9, an implementation of Jakarta Expression Language, such as Expressly, and a version of `i18n-core` that includes `NamespaceBundleLoader`.</entry>
+    <entry key='why.heading'>## Why it's needed</entry>
+    <entry key='why.1'>Hibernate Validator loads `ValidationMessages` with `ResourceBundle.getBundle`, without a `Control`. That call finds `i18n-core`'s JSON and XML bundles only when `i18n-core` is on the application class path: a plain `java -cp` launch, a flat jar, or Spring Boot's extracted layout. In a Spring Boot executable jar or a web application's `WEB-INF/lib`, it finds only Java class and `.properties` bundles. The adapter loads them with `i18n-core`'s [`NamespaceBundleLoader`](/libraries/core/#loading-bundles-by-base-name), so it works in both, and on the module path.</entry>
+    <entry key='using.heading'>## Using it</entry>
+    <entry key='using.1'>The adapter has two classes. `AssociativeValidationResourceBundleLocator` is a Hibernate Validator `ResourceBundleLocator` that loads the messages with `i18n-core`. `AssociativeMessageInterpolator` is Hibernate Validator's interpolator with that locator. In a Jakarta EE application, name the interpolator in `META-INF/validation.xml`:</entry>
+    <entry key='using.2'>```xml
+&lt;validation-config xmlns="https://jakarta.ee/xml/ns/validation/configuration"
+                   version="3.0"&gt;
+    &lt;message-interpolator&gt;dev.javai18n.validation.AssociativeMessageInterpolator&lt;/message-interpolator&gt;
+&lt;/validation-config&gt;
+```</entry>
+    <entry key='using.3'>Or configure it in code:</entry>
+    <entry key='using.4'>```java
+ValidatorFactory factory = Validation.byProvider(HibernateValidator.class)
+        .configure()
+        .messageInterpolator(new AssociativeMessageInterpolator())
+        .buildValidatorFactory();
+```</entry>
+    <entry key='using.5'>Messages are read in the locale passed to `interpolate`, or else in the JVM's default locale. As with Hibernate Validator's own locator, a locale without a bundle falls back to the JVM's default locale before the base bundle.</entry>
+    <entry key='using.6'>A Spring Boot application usually doesn't need the adapter: Spring Boot interpolates validation messages through its `MessageSource`, which can read `i18n-core` bundles, as [Using i18n-core with Spring](/guides/spring-integration/) describes.</entry>
+    <entry key='modulePath.heading'>## On the module path</entry>
+    <entry key='modulePath.1'>On the module path, `i18n-core` loads the messages on behalf of the module that contains them, through a `ResourceBundleProvider` that module declares, so the base name needs a package, such as `com.example.ValidationMessages`:</entry>
+    <entry key='modulePath.2'>```java
+var locator = new AssociativeValidationResourceBundleLocator("com.example.ValidationMessages", null);
+var interpolator = new AssociativeMessageInterpolator(locator, Locale.FRENCH);
+```</entry>
+    <entry key='modulePath.3'>The application module declares a provider interface for that base name, `com.example.spi.ValidationMessagesProvider`, [as `i18n-core` describes](/libraries/core/#class-path-and-module-path) for a `Localizable` class: it declares `uses` for it, provides it with a subclass of `i18n-core`'s `AssociativeResourceBundleProvider`, and exports the interface's package to `dev.javai18n.core`. It also opens the package that contains the bundle files, and the packages of its validated classes, so that Hibernate Validator can read their fields.</entry>
+    <entry key='versions.heading'>## Tested versions</entry>
+    <entry key='versions.1'>The adapter's tests pass with Hibernate Validator 9.2 on the class path and the module path. One test runs validation with all the libraries loaded together in a class loader of their own, separate from the application class path, where Hibernate Validator's own interpolator leaves message keys unresolved and the adapter returns the translations. The [prototype's README](https://github.com/clydegerber/i18n-validation-prototype#readme) describes the tests and the module-path setup in detail.</entry>
+</properties>

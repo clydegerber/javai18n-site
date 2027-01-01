@@ -3,9 +3,10 @@
 <properties>
     <entry key='description'>JavaFX-Controls, die Texte, Grafiken, Styles, Tooltips und Barrierefreiheitstexte im Application Thread neu laden, wenn sich das Locale ihrer Stage ändert. Java 25+.</entry>
     <entry key='intro.1'>`i18n-fx` bietet eine `Resourceful`-Version jedes Standard-JavaFX-Controls, dazu Menüeinträge, Tabs, Tabellenspalten und Tooltips sowie eine `Localizable` Stage und ein Popup. Ändert sich das Locale einer Stage, lädt jede daran angebundene Komponente ihre lokalisierbaren Eigenschaften im JavaFX Application Thread neu.</entry>
+    <entry key='intro.4'>Auf dem Modulpfad deklariert ein Modul, das Unterklassen der Klassen dieser Bibliothek enthält, wie `MyStage` unten, für jede Unterklasse ein Provider-Interface und implementiert sie mit einer Unterklasse von `AssociativeResourceBundleProvider`, wie [i18n-core beschreibt](/de/libraries/core/#classpath-und-modulpfad). Auf dem Classpath muss nichts deklariert werden.</entry>
     <entry key='quickStart.heading'>## Schnellstart</entry>
     <entry key='quickStart.1'>**1. LocalizableStage erweitern**</entry>
-    <entry key='quickStart.3'>**2. Ein Ressource-Bundle definieren**</entry>
+    <entry key='quickStart.3'>**2. Ein Resource Bundle definieren**</entry>
     <entry key='quickStart.6'>**3. Resourceful-Komponenten erstellen**</entry>
     <entry key='quickStart.7'><![CDATA[```java
 MyStage stage = MyStage.create();
@@ -19,7 +20,7 @@ stage.setBundleLocale(Locale.FRANCE);
     <entry key='localizableContainers.1'><![CDATA[| Klasse | Erweitert | Hinweise |
 |---|---|---|
 | `LocalizableStage` | `Stage` | Alle Fenster der obersten Ebene. Umfasst Standard-Fenster, modale Dialoge (`initModality()`) und Fenster ohne Dekoration (`initStyle()`). Bundle-Schlüssel `"stageProperties"` verwendet `StagePropertyBundle`. |
-| `LocalizablePopup` | `Popup` | Schwebendes Fenster ohne Besitzer. `updateLocaleSpecificValues()` ist ein No-op in der Basisklasse — Unterklassen für locale-spezifischen Popup-Inhalt. |]]></entry>
+| `LocalizablePopup` | `Popup` | Schwebendes Fenster ohne Besitzer. `updateLocaleSpecificValues()` ist in der Basisklasse ein No-op — bilden Sie eine Unterklasse, um locale-spezifischen Popup-Inhalt hinzuzufügen. |]]></entry>
     <entry key='resourcefulComponents.heading'>## Resourceful-Komponenten</entry>
     <entry key='resourcefulComponents.1'>Der Basissatz lokalisierter Eigenschaften für jeden Resourceful `Node` umfasst: **name, style (CSS), accessible text, accessible help, accessible role description** (aus `NodePropertyBundle`).</entry>
     <entry key='resourcefulComponents.2'>**Schaltflächen und Labels**</entry>
@@ -122,8 +123,8 @@ status.dispose();
     <entry key='demoApplication.heading'>## Demo-Anwendung</entry>
     <entry key='demoApplication.1'>Die Testquellen enthalten einen Datei-Explorer, der aus diesen Komponenten gebaut ist: ein Verzeichnisbaum, eine sortierbare Dateitabelle, ein Kontextmenü, Vorschau- und Eigenschaften-Tabs, ein FXML-Kontaktformular und ein Fenster, das Swing und JavaFX mischt. Über das Menü „Einstellungen“ lässt sich das Locale während der Laufzeit wechseln. Aus einem Klon des Repositorys:</entry>
     <entry key='testingNotes.heading'>## Hinweise zum Testen</entry>
-    <entry key='testingNotes.1'>`LocalizationDelegate` initialisiert seine Locale aus `Locale.getDefault()` zum Zeitpunkt der Konstruktion. Das Maven-Surefire-Flag `-Duser.language` ändert `Locale.getDefault()` in der geforkten JVM **nicht**.</entry>
-    <entry key='testingNotes.2'>**Regel:** Pinnen Sie die Locale immer in Test-Factory-Methoden, bevor Sie `updateLocaleSpecificValues()` aufrufen:</entry>
+    <entry key='testingNotes.1'>`LocalizationDelegate` initialisiert sein Locale aus `Locale.getDefault()` zum Zeitpunkt der Konstruktion. Das Maven-Surefire-Flag `-Duser.language` ändert `Locale.getDefault()` in der geforkten JVM **nicht**.</entry>
+    <entry key='testingNotes.2'>**Regel:** Pinnen Sie das Locale immer in Test-Factory-Methoden, bevor Sie `updateLocaleSpecificValues()` aufrufen:</entry>
     <entry key='testingNotes.3'><![CDATA[```java
 public static TestComponentSource create() {
     TestComponentSource source = new TestComponentSource();
@@ -131,5 +132,5 @@ public static TestComponentSource create() {
     return source;
 }
 ```]]></entry>
-    <entry key='testingNotes.4'>Vollständige Erklärung im [Leitfaden](/guides/surefire-locale-trap/).</entry>
+    <entry key='testingNotes.4'>Vollständige Erklärung im [Leitfaden](/de/guides/surefire-locale-trap/).</entry>
 </properties>

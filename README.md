@@ -62,7 +62,7 @@ To change any of the text, edit the bundle, then regenerate the JSON file and co
 i18n/build.sh     # needs Java 17 or later and Maven; set MVN if mvn is not on the PATH
 ```
 
-The guide [How this site uses i18n-core](https://javai18n.dev/guides/how-this-site-uses-i18n-core/)
+The guide [Localizing an Astro site with i18n-core](https://javai18n.dev/guides/how-this-site-uses-i18n-core/)
 explains how this works.
 
 ## The in-browser demo

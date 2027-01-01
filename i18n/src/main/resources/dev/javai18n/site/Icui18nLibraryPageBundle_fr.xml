@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
+<properties>
+    <entry key='description'>Bibliothèque C++20 pour l'héritage polymorphe des bundles de ressources ICU et les événements de changement de locale.</entry>
+    <entry key='intro.1'>`icui18n` ajoute l'héritage polymorphe des bundles de ressources et les événements de changement de locale à l'API `ResourceBundle` d'ICU. Elle suit la même conception que les bibliothèques Java, en C++20 : les bundles suivent la hiérarchie des classes, un changement de locale est envoyé à chaque écouteur, et chaque objet garde sa propre locale.</entry>
+    <entry key='integration.heading'>## Intégration</entry>
+    <entry key='integration.1'>Ajoutez ce qui suit au `CMakeLists.txt` de votre projet. ICU doit être installé sur la machine de build ; définissez `ICU_ROOT` s'il n'est pas dans le chemin de recherche par défaut.</entry>
+    <entry key='coreAbstractions.heading'>## Abstractions principales</entry>
+    <entry key='localizable.1'>Le propriétaire de la chaîne de bundles et la source des événements de locale. Il détient la `icu::Locale` courante, une chaîne ordonnée de nœuds `ResourceBundle` d'ICU (de la classe la plus dérivée à la racine de la hiérarchie) et une table des écouteurs de changement de locale. La recherche d'une clé parcourt la chaîne ; ICU gère automatiquement, dans chaque nœud, le repli de locale propre à chaque bundle (`en_US → en → root`). Toutes les méthodes publiques sont thread-safe après la construction.</entry>
+    <entry key='localizableForSelfParent.1'>Mixin CRTP qui insère une classe concrète dans la chaîne de bundles. Déclarez deux membres `public static constexpr std::string_view` :</entry>
+    <entry key='localizableForSelfParent.2'><![CDATA[- `bundle_root` : chemin du répertoire qui contient les fichiers `.res` compilés.
+- `bundle_name` : chemin relatif du bundle (par exemple `com/example/ServiceBundle`).]]></entry>
+    <entry key='localizableForSelfParent.3'>Deux spécialisations couvrent les deux cas d'usage :</entry>
+    <entry key='localizableForSelfParent.4'><![CDATA[| Spécialisation | Quand l'utiliser |
+|---|---|
+| `LocalizableFor<Self>` | Self est la racine d'une hiérarchie localisable |
+| `LocalizableFor<Self, Parent>` | Self étend une classe parente localisable |]]></entry>
+    <entry key='localeSubscription.1'>Handle RAII, déplaçable mais non copiable, renvoyé par `addLocaleListener()`. L'écouteur est désenregistré automatiquement quand l'abonnement est détruit ou remplacé par une affectation par déplacement.</entry>
+    <entry key='resource.1'><![CDATA[Handle `(Localizable&, key)` non propriétaire. Ses accesseurs paresseux, `getString()`, `getInteger()`, `getDouble()` et `getTable()`, reflètent toujours la locale courante de la source, sans cache.]]></entry>
+    <entry key='resourceful.1'>Mixin pour les objets qui affichent un contenu venant d'un `Localizable` externe. Il gère une liaison à une `Resource` et un callback facultatif, appelé quand la source change de locale. Déplaçable mais non copiable : la copie est supprimée pour éviter les erreurs de capture dans les lambdas.</entry>
+    <entry key='polymorphicInheritance.heading'>## Héritage polymorphe</entry>
+    <entry key='polymorphicInheritance.1'>Les bundles suivent la hiérarchie des classes. Une sous-classe n'a besoin que des entrées qu'elle redéfinit ; tout le reste vient du bundle parent.</entry>
+    <entry key='polymorphicInheritance.2'><![CDATA[```cpp
+#include <icui18n/Localizable.hpp>
+
+// Racine de la hiérarchie
+class Service : public icui18n::LocalizableFor<Service>
+{
+public:
+    static constexpr std::string_view bundle_root = "/usr/share/myapp/i18n";
+    static constexpr std::string_view bundle_name = "com/example/ServiceBundle";
+};
+
+// Étend Service : hérite de bundle_root, redéfinit "greeting"
+class UserService : public icui18n::LocalizableFor<UserService, Service>
+{
+public:
+    static constexpr std::string_view bundle_name = "com/example/UserServiceBundle";
+};
+```]]></entry>
+    <entry key='polymorphicInheritance.3'>Une sous-classe d'une autre bibliothèque, qui doit ranger ses bundles sous son propre chemin d'installation, redéclare `bundle_root` de son côté :</entry>
+    <entry key='bundleFileFormat.heading'>## Format des fichiers de bundle</entry>
+    <entry key='bundleFileFormat.1'>Les bundles de ressources ICU sont des fichiers texte `.txt` compilés en fichiers binaires `.res` par `genrb`. Le bundle racine fournit le repli pour toutes les locales :</entry>
+    <entry key='bundleFileFormat.4'>Compilez avec :</entry>
+    <entry key='readingValues.heading'>## Lire des valeurs</entry>
+    <entry key='readingValues.1'><![CDATA[```cpp
+Service svc;
+svc.setBundleLocale(icu::Locale::getFrench());
+
+std::optional<icu::UnicodeString>  greeting = svc.getString("greeting");  // "Bonjour"
+std::optional<std::int32_t>        retries  = svc.getInteger("max_retries");
+std::optional<double>              ratio    = svc.getDouble("threshold");  // stocké sous forme de chaîne
+std::optional<icu::ResourceBundle> errors   = svc.getTable("errors");
+```]]></entry>
+    <entry key='localeChangeEvents.heading'>## Événements de changement de locale</entry>
+    <entry key='localeChangeEvents.1'><![CDATA[```cpp
+auto sub = svc.addLocaleListener(
+    [](const icu::Locale& prev, const icu::Locale& next)
+    {
+        // réafficher, reformater, etc.
+    });
+
+svc.setBundleLocale(icu::Locale::getGerman()); // l'écouteur est appelé ici
+
+// sub sort de la portée → l'écouteur est désenregistré automatiquement
+```]]></entry>
+    <entry key='resourceful2.1'>Les objets qui affichent un contenu venant d'un `Localizable` externe, sans posséder de bundle :</entry>
+    <entry key='threadSafety.heading'>## Sécurité des threads</entry>
+    <entry key='threadSafety.1'><![CDATA[- `getString`, `getInteger`, `getDouble`, `getTable`, `getBundleLocale`, `addLocaleListener` : verrou partagé ; ces méthodes peuvent être appelées simultanément les unes avec les autres.
+- `setBundleLocale` : verrou exclusif pendant l'installation des bundles ; les écouteurs sont appelés hors du verrou. Ne doit pas être appelée simultanément avec elle-même.]]></entry>
+</properties>

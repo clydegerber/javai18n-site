@@ -28,6 +28,7 @@
   "expressiveCode.copyButtonCopied": "复制成功！",
   "fileTree.directory": "文件夹",
   "builtWithStarlight.label": "基于 Starlight 构建",
+  "heading.anchorLabel": "标题为“{{title}}”的部分",
   "pagefind.clear_search": "清除",
   "pagefind.load_more": "加载更多结果",
   "pagefind.search_label": "站内搜索",
@@ -36,6 +37,6 @@
   "pagefind.many_results": "找到 [COUNT] 个 [SEARCH_TERM] 的相关结果",
   "pagefind.one_result": "找到 [COUNT] 个 [SEARCH_TERM] 的相关结果",
   "pagefind.alt_search": "未找到 [SEARCH_TERM] 的相关结果。改为显示 [DIFFERENT_TERM] 的相关结果",
-  "pagefind.search_suggestion": "未找到 [SEARCH_TERM] 的相关结果。请尝试以下搜索。",
+  "pagefind.search_suggestion": "未找到 [SEARCH_TERM] 的相关结果。请尝试以下搜索：",
   "pagefind.searching": "正在搜索 [SEARCH_TERM]..."
 }

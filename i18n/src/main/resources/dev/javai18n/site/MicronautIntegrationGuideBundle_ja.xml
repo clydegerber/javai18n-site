@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
+<properties>
+    <entry key='title'>Micronautでi18n-coreを使う</entry>
+    <entry key='description'>Micronautのメッセージと検証メッセージをi18n-coreのバンドルから読み、Localizableオブジェクトを各リクエストのロケールで開始させる方法を、クラスパスとモジュールパスの両方について説明します。</entry>
+    <entry key='intro.1'>Micronautはアプリケーションのメッセージを`MessageSource` Beanを通じて読み、各リクエストのロケールをヘッダー、Cookie、セッションから判断します。GitHubで[i18n-micronautプロトタイプ](https://github.com/clydegerber/i18n-micronaut-prototype)として公開している小さなアダプターが、`i18n-core`をその両方につなぎます。</entry>
+    <entry key='intro.2'>- `i18n-core`でメッセージを読むメッセージソース。メッセージをJSON、XML、properties、Javaクラスのどれでも書け、どのクラスローダーでも動作します。
+- 新しい`Localizable`オブジェクトを現在のリクエストのロケールで開始させ、そのバンドルをメッセージソースと同じようにフォールバックさせる設定。</entry>
+    <entry key='intro.3'>このアダプターはプロトタイプです。Maven Centralにはなく、そのコードはアプリケーションにコピーしたり手を加えたりして使うことを想定しています。Micronaut 5が要求するJava 25と、`LocalizationSettings`と`NamespaceBundleLoader`を含む`i18n-core`のバージョンが必要です。</entry>
+    <entry key='why.heading'>## Micronaut自身のメッセージソースでは足りない理由</entry>
+    <entry key='why.1'>Micronautの`ResourceBundleMessageSource`は`Control`を渡さずに`ResourceBundle.getBundle`を呼びます。Micronautの通常のパッケージングであるfat jarでは、`i18n-core`はアプリケーションのクラスパス上にあり、JDKがそこでコントロールプロバイダーを見つけるので、この呼び出しでもJSONやXMLのバンドルを読めます。サーブレットコンテナにデプロイしたWebアプリケーションのように独自のクラスローダーの中では、Javaクラスとpropertiesのバンドルしか見つけられません。</entry>
+    <entry key='why.2'>どちらの場合も、バンドルのないロケールはJVMのデフォルトロケールにフォールバックします。ドイツ語に設定されたサーバーでは、日本語のリクエストにドイツ語が返ります。Micronautにはこれを変える設定がありません。</entry>
+    <entry key='messages.heading'>## i18n-coreのバンドルからメッセージを読む</entry>
+    <entry key='messages.1'>`AssociativeMessageSource`は`i18n-core`の[`NamespaceBundleLoader`](/ja/libraries/core/#基本名によるバンドルの読み込み)でバンドルを読み込みます。これはどのクラスローダーでも、モジュールパスでも動きます。Micronaut自身のものと同じように、Beanとして宣言します。</entry>
+    <entry key='messages.3'>引数は基本名、フォールバックロケール、順序です。基本名が`i18n.messages`なら、各形式で`i18n/messagesBundle`を探し、次に`i18n/messages`を探すので、既存のpropertiesファイルはそのまま使えます。また、翻訳は基底バンドルと異なる形式でもかまいません。`messages.json`の隣に`messagesBundle_fr.xml`や`messages_de.properties`を置けます。バンドルのないロケールには、サーバーの言語ではなく、基底バンドル、または指定した場合はフォールバックロケールが返ります。</entry>
+    <entry key='messages.4'>Micronautはメッセージソースの各Beanに、順序の小さいものから順に問い合わせます。Micronaut Validationのデフォルトメッセージの順序は0で、同じ順序の2つのソースのどちらが先になるかをMicronautは定めていません。そのため、順序を-1にすると、アプリケーションのバンドルがそれより前になります。</entry>
+    <entry key='messages.5'>`{name}`のような変数はMicronautが通常どおり埋め込み、リクエストスコープの`LocalizedMessageSource`はリクエストのロケールでメッセージを読みます。JSON配列のような文字列でないエントリはメッセージではありません。型付きのエントリには、メッセージソースの`getBundle(locale)`がバンドルそのものを返します。</entry>
+    <entry key='localizables.heading'>## リクエスト内のLocalizableオブジェクト</entry>
+    <entry key='localizables.1'>アダプターの`MicronautLocalizationSettings`は、アプリケーションの起動時にMicronautが作成するBeanなので、書くものは何もありません。これが`i18n-core`の`LocalizationSettings`を設定します。</entry>
+    <entry key='localizables.2'>- 新しい`Localizable`の**初期ロケール**は、Micronautの`HttpLocaleResolver`が判断する現在のリクエストのロケールです。リクエストの外では、JVMのデフォルトロケールです。
+- **フォールバックロケール**は最初の`AssociativeMessageSource` Beanのもので、それがなければ基底バンドルです。</entry>
+    <entry key='localizables.3'>Micronautは、イベントループ上でも`@ExecuteOn`で選んだエグゼキューター上でも、コントローラーメソッドを実行するスレッドで現在のリクエストを参照できるようにするので、そこで作成したオブジェクトはリクエストのロケールで開始します。プロパティ`i18n.localization-settings.enabled=false`で設定を無効にでき、アプリケーションが停止すると設定はデフォルトに戻ります。</entry>
+    <entry key='validation.heading'>## 検証メッセージ</entry>
+    <entry key='validation.1'>Micronaut Validationは、アプリケーションのメッセージソースを通じて、リクエストのロケールでメッセージを埋め込むので、`AssociativeMessageSource`は追加の設定なしでそれもカバーします。`@NotBlank(message = "{account.name.notBlank}")`のような制約独自のメッセージはアプリケーションのバンドルから来ます。上で説明した-1の順序にしておけば、`jakarta.validation.constraints.Size.message`のようなデフォルトメッセージの翻訳もそこから取れます。</entry>
+    <entry key='modulePath.heading'>## モジュールパスでは</entry>
+    <entry key='modulePath.1'>モジュールパスでは、アプリケーションモジュールが、[`i18n-core`がすべての`Localizable`クラスについて説明しているとおり](/ja/libraries/core/#クラスパスとモジュールパス)、`i18n-core`の`AssociativeResourceBundleProvider`を通じてメッセージを提供します。基本名に対するプロバイダーインターフェース（`com.example.messages`なら`com.example.spi.messagesProvider`）と、`Localizable`クラスごとのインターフェースを宣言し、それぞれに`uses`と`provides`を宣言し、それらのパッケージを`dev.javai18n.core`にエクスポートし、バンドルファイルを含むパッケージを開きます。そのため、基本名にはパッケージが必要です。Micronautのjarとアダプターは自動モジュールで、Micronautは生成したBean定義をクラスパスと同じくモジュールパスでも見つけます。</entry>
+    <entry key='modulePath.2'>Micronaut Serdeはモジュールにできません。3つのjarが同じパッケージを含んでいるためです。HTTPサーバーがJSONライブラリを必要とするのはエラーレスポンスの本文だけなので、プロトタイプのモジュールパスのテストではそのBeanだけを置き換え、Serdeを外しています。</entry>
+    <entry key='versions.heading'>## テスト済みのバージョン</entry>
+    <entry key='versions.1'>アダプターのテストは、Micronaut 5.2とそのNetty HTTPサーバーで、クラスパス、別のクラスローダー、モジュールパスのそれぞれで、デフォルトロケールがドイツ語のサーバーへ複数の言語でリクエストを送って成功しています。GraalVMのネイティブイメージとサーブレットコンテナへのデプロイはテストしていません。テストとモジュールパスの設定については[プロトタイプのREADME](https://github.com/clydegerber/i18n-micronaut-prototype#readme)で詳しく説明しています。</entry>
+</properties>

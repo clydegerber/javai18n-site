@@ -3,9 +3,10 @@
 <properties>
     <entry key='description'>Swing-Komponenten, die Texte, Icons, Mnemonics, Tooltips und Barrierefreiheitstexte im Event Dispatch Thread neu laden, wenn sich das Locale ihres Fensters ändert. Java 17+.</entry>
     <entry key='intro.1'>`i18n-swing` bietet eine `Resourceful`-Unterklasse jeder Standard-Swing-Komponente sowie `Localizable`-Versionen von `JFrame`, `JDialog` und `JWindow`. Ändert sich das Locale eines Fensters, lädt jede daran angebundene Komponente ihre lokalisierbaren Eigenschaften im Event Dispatch Thread neu.</entry>
+    <entry key='intro.4'>Auf dem Modulpfad deklariert ein Modul, das Unterklassen der Klassen dieser Bibliothek enthält, wie `MyFrame` unten, für jede Unterklasse ein Provider-Interface und implementiert sie mit einer Unterklasse von `AssociativeResourceBundleProvider`, wie [i18n-core beschreibt](/de/libraries/core/#classpath-und-modulpfad). Auf dem Classpath muss nichts deklariert werden.</entry>
     <entry key='quickStart.heading'>## Schnellstart</entry>
     <entry key='quickStart.1'>**1. Einen lokalisierbaren Container erweitern**</entry>
-    <entry key='quickStart.3'>**2. Ein Ressource-Bundle definieren**</entry>
+    <entry key='quickStart.3'>**2. Ein Resource Bundle definieren**</entry>
     <entry key='quickStart.6'>**3. Resourceful-Komponenten erstellen**</entry>
     <entry key='quickStart.7'><![CDATA[```java
 MyFrame frame = MyFrame.create();
@@ -103,10 +104,10 @@ french.setBundleLocale(Locale.FRENCH);   // english bleibt unverändert
 | `ResourcefulJSpinnerDateEditor` | `JSpinner.DateEditor` |
 | `ResourcefulJSpinnerNumberEditor` | `JSpinner.NumberEditor` |
 | `ResourcefulJSpinnerListEditor` | `JSpinner.ListEditor` |]]></entry>
-    <entry key='resourcefulComponents.16'>**Hilfsprogramm-Menüelemente**</entry>
+    <entry key='resourcefulComponents.16'>**Hilfs-Menüeinträge**</entry>
     <entry key='resourcefulComponents.17'><![CDATA[| Klasse | Erweitert | Beschreibung |
 |---|---|---|
-| `LocaleJMenuItem` | `ResourcefulJRadioButtonMenuItem` | Zeigt einen Locale-Namen an; setzt die Anwendungslocale bei Auswahl; zeigt ein Optionsfeld-Häkchen für die aktive Locale |
+| `LocaleJMenuItem` | `ResourcefulJRadioButtonMenuItem` | Zeigt einen Locale-Namen an; setzt bei Auswahl das Anwendungs-Locale; zeigt ein Optionsfeld-Häkchen für das aktive Locale |
 | `LookAndFeelJMenuItem` | `ResourcefulJMenuItem` | Zeigt einen Look-and-Feel-Namen an; wendet ihn bei Auswahl an |]]></entry>
     <entry key='propertyBundles.heading'>## Eigenschafts-Bundles</entry>
     <entry key='propertyBundles.1'><![CDATA[| Bundle | Erweitert | Felder |
@@ -143,13 +144,13 @@ status.dispose();
     <entry key='demoApplication.3'>Um ihn auf Ihrem eigenen Rechner zu starten, aus einem Klon des Repositorys:</entry>
     <entry key='testingNotes.heading'>## Hinweise zum Testen</entry>
     <entry key='testingNotes.1'>`LocalizationDelegate` initialisiert sein Locale bei der Konstruktion aus `Locale.getDefault()`. Der Parameter `-Duser.language` von Maven Surefire ändert `Locale.getDefault()` in der geforkten JVM **nicht**. Surefire übergibt ihn mit `System.setProperty()`, nachdem das Standard-Locale der JVM bereits festgelegt wurde.</entry>
-    <entry key='testingNotes.2'>**Regel:** Pinnen Sie in jedem Test, der spezifische String-Werte aus einem Bundle prüft, die Locale explizit, bevor Sie das `Localizable`-Objekt konstruieren:</entry>
+    <entry key='testingNotes.2'>**Regel:** Pinnen Sie in jedem Test, der spezifische String-Werte aus einem Bundle prüft, das Locale explizit, bevor Sie das `Localizable`-Objekt konstruieren:</entry>
     <entry key='testingNotes.3'><![CDATA[```java
 TestComponentSource source = TestComponentSource.create();
 // create() ruft setBundleLocale(Locale.ROOT) unmittelbar nach der Konstruktion auf
 
 ResourceBundle rb = ResourceBundle.getBundle(
-    "com.example.MyFrameBundle", Locale.ROOT); // immer explizite Locale übergeben
+    "com.example.MyFrameBundle", Locale.ROOT); // immer ein explizites Locale übergeben
 ```]]></entry>
-    <entry key='testingNotes.4'>Vollständige Erklärung im [Leitfaden](/guides/surefire-locale-trap/).</entry>
+    <entry key='testingNotes.4'>Vollständige Erklärung im [Leitfaden](/de/guides/surefire-locale-trap/).</entry>
 </properties>

@@ -1,7 +1,8 @@
 {
   "libraries": "ライブラリ",
   "guides": "ガイド",
-  "about": "について",
+  "tips": "ヒントとテクニック",
+  "about": "プロジェクトについて",
   "designPrinciples": "設計原則",
   "contact": "お問い合わせ"
 }

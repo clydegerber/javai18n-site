@@ -3,6 +3,7 @@
 <properties>
     <entry key='description'>Contrôles JavaFX qui rechargent leurs textes, graphiques, styles, infobulles et chaînes d'accessibilité sur l'Application Thread quand la locale de leur stage change. Java 25+.</entry>
     <entry key='intro.1'>`i18n-fx` fournit une version `Resourceful` de chaque contrôle JavaFX standard, ainsi que des éléments de menu, onglets, colonnes de tableau et infobulles, et un stage et un popup `Localizable`. Quand la locale d'un stage change, chaque composant qui lui est rattaché recharge ses propriétés localisables sur l'Application Thread de JavaFX.</entry>
+    <entry key='intro.4'>Sur le module path, un module qui contient des sous-classes des classes de cette bibliothèque, comme `MyStage` ci-dessous, déclare une interface de fournisseur pour chaque sous-classe et les implémente avec une sous-classe d’`AssociativeResourceBundleProvider`, comme [le décrit i18n-core](/fr/libraries/core/#classpath-et-module-path). Sur le classpath, il n’y a rien à déclarer.</entry>
     <entry key='quickStart.heading'>## Démarrage rapide</entry>
     <entry key='quickStart.1'>**1. Étendre LocalizableStage**</entry>
     <entry key='quickStart.3'>**2. Définir un bundle de ressources**</entry>
@@ -36,7 +37,7 @@ stage.setBundleLocale(Locale.FRANCE);
     <entry key='localizableContainers.heading'>## Conteneurs localisables</entry>
     <entry key='localizableContainers.1'><![CDATA[| Classe | Étend | Notes |
 |---|---|---|
-| `LocalizableStage` | `Stage` | Toutes les fenêtres de premier niveau. Couvre les fenêtres standard, les dialogues modaux (`initModality()`) et les fenêtres sans décoration (`initStyle()`). Clé `"stageProperties"` utilise `StagePropertyBundle`. |
+| `LocalizableStage` | `Stage` | Toutes les fenêtres de premier niveau. Couvre les fenêtres standard, les dialogues modaux (`initModality()`) et les fenêtres sans décoration (`initStyle()`). La clé de bundle `"stageProperties"` utilise `StagePropertyBundle`. |
 | `LocalizablePopup` | `Popup` | Fenêtre flottante sans propriétaire. `updateLocaleSpecificValues()` est un no-op dans la classe de base — sous-classez pour ajouter du contenu de popup spécifique à la locale. |]]></entry>
     <entry key='resourcefulComponents.heading'>## Composants Resourceful</entry>
     <entry key='resourcefulComponents.1'>Les propriétés localisées de base pour chaque `Node` Resourceful sont : **name, style (CSS), accessible text, accessible help, accessible role description** (depuis `NodePropertyBundle`).</entry>
@@ -126,7 +127,7 @@ Envelopper `ColorPicker` ou `DatePicker` en composants Resourceful ne donnerait 
 | `TooltipPropertyBundle` | — | text |]]></entry>
     <entry key='discardingComponents.heading'>## Abandonner des contrôles</entry>
     <entry key='discardingComponents.1'>Un contrôle Resourceful s'enregistre comme écouteur d'événements de locale auprès de la source de sa ressource dès qu'il reçoit cette ressource, et le reste jusqu'à ce que vous appeliez sa méthode `dispose()`. La source garde une référence forte vers chaque écouteur : un contrôle retiré du graphe de scène mais non libéré reste donc en mémoire, et continue de recharger son contenu à chaque changement de locale, tant que sa source existe.</entry>
-    <entry key='discardingComponents.2'>Cela compte quand la source survit à ses contrôles, par exemple une stage principale de longue durée qui sert de source à des panneaux que vous créez puis abandonnez. Appelez `dispose()` sur chaque contrôle quand vous l'abandonnez :</entry>
+    <entry key='discardingComponents.2'>Cela compte quand la source survit à ses contrôles, par exemple un stage principal de longue durée qui sert de source à des panneaux que vous créez puis abandonnez. Appelez `dispose()` sur chaque contrôle quand vous l'abandonnez :</entry>
     <entry key='discardingComponents.3'><![CDATA[```java
 ResourcefulLabel status = ResourcefulLabel.create(new Resource(stage, "status"));
 detailsPane.getChildren().add(status);
@@ -135,7 +136,7 @@ detailsPane.getChildren().add(status);
 detailsPane.getChildren().remove(status);
 status.dispose();
 ```]]></entry>
-    <entry key='discardingComponents.4'>Quand un contrôle et sa source sont abandonnés ensemble, comme les contrôles d'une popup qui est leur source, ils deviennent inaccessibles ensemble et sont récupérés par le ramasse-miettes sans `dispose()`. Appeler `dispose()` sur un contrôle créé par `FXMLLoader` qui n'a jamais reçu de ressource ne fait rien. Appeler `setResource()` déplace l'écouteur de l'ancienne source vers la nouvelle.</entry>
+    <entry key='discardingComponents.4'>Quand un contrôle et sa source sont abandonnés ensemble, comme les contrôles d'un popup qui est leur source, ils deviennent inaccessibles ensemble et sont récupérés par le ramasse-miettes sans `dispose()`. Appeler `dispose()` sur un contrôle créé par `FXMLLoader` qui n'a jamais reçu de ressource ne fait rien. Appeler `setResource()` déplace l'écouteur de l'ancienne source vers la nouvelle.</entry>
     <entry key='discardingComponents.5'>`dispose()` est déclarée dans chaque classe Resourceful et non dans l'interface `Resourceful` : un code qui abandonne de nombreux contrôles doit donc l'appeler sur chaque type concret.</entry>
     <entry key='demoApplication.heading'>## Application de démonstration</entry>
     <entry key='demoApplication.1'>Les sources de test contiennent un explorateur de fichiers construit avec ces composants : une arborescence de répertoires, un tableau de fichiers triable, un menu contextuel, des onglets d'aperçu et de propriétés, un formulaire de contact FXML et une fenêtre qui mêle Swing et JavaFX. Le menu Préférences change la locale pendant l'exécution. Depuis un clone du dépôt :</entry>
@@ -149,5 +150,5 @@ public static TestComponentSource create() {
     return source;
 }
 ```]]></entry>
-    <entry key='testingNotes.4'>Consultez le [guide complet](/guides/surefire-locale-trap/) pour l'explication détaillée.</entry>
+    <entry key='testingNotes.4'>Consultez le [guide complet](/fr/guides/surefire-locale-trap/) pour l'explication détaillée.</entry>
 </properties>

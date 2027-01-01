@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
+<properties>
+    <entry key='description'>用于 ICU 资源包多态继承和 locale 变更事件的 C++20 库。</entry>
+    <entry key='intro.1'>`icui18n` 在 ICU 的 `ResourceBundle` API 之上增加了资源包的多态继承和 locale 变更事件。它用 C++20 实现了与 Java 库相同的设计：资源包遵循类层次结构，locale 变更会发送给每个监听器，每个对象保留自己的 locale。</entry>
+    <entry key='integration.heading'>## 集成</entry>
+    <entry key='integration.1'>在项目的 `CMakeLists.txt` 中加入以下内容。构建机器上必须安装 ICU；如果它不在默认搜索路径中，请设置 `ICU_ROOT`。</entry>
+    <entry key='coreAbstractions.heading'>## 核心抽象</entry>
+    <entry key='localizable.1'>资源包链的所有者和 locale 事件的来源。它持有当前的 `icu::Locale`、一条有序的 ICU `ResourceBundle` 节点链（从派生程度最高的类到层次结构的根），以及 locale 变更监听器的映射表。查找键时沿链进行；每个资源包的 locale 回退（`en_US → en → root`）由 ICU 在每个节点内自动处理。构造完成后，所有公共方法都是线程安全的。</entry>
+    <entry key='localizableForSelfParent.1'>把具体类接入资源包链的 CRTP 混入类。声明两个 `public static constexpr std::string_view` 成员：</entry>
+    <entry key='localizableForSelfParent.2'><![CDATA[- `bundle_root`：包含编译后 `.res` 文件的目录路径。
+- `bundle_name`：资源包的相对路径（例如 `com/example/ServiceBundle`）。]]></entry>
+    <entry key='localizableForSelfParent.3'>两种特化分别对应两种用法：</entry>
+    <entry key='localizableForSelfParent.4'><![CDATA[| 特化 | 何时使用 |
+|---|---|
+| `LocalizableFor<Self>` | Self 是可本地化层次结构的根 |
+| `LocalizableFor<Self, Parent>` | Self 继承一个可本地化的父类 |]]></entry>
+    <entry key='localeSubscription.1'>由 `addLocaleListener()` 返回的、只能移动的 RAII 句柄。订阅被销毁或被移动赋值覆盖时，监听器会自动注销。</entry>
+    <entry key='resource.1'><![CDATA[不拥有所有权的 `(Localizable&, key)` 句柄。它的惰性访问器 `getString()`、`getInteger()`、`getDouble()` 和 `getTable()` 不做缓存，始终反映来源的当前 locale。]]></entry>
+    <entry key='resourceful.1'>用于显示外部 `Localizable` 内容的对象的混入类。它管理与某个 `Resource` 的绑定，以及在来源 locale 变更时调用的可选回调。只能移动；复制被删除，以避免 lambda 捕获引起的错误。</entry>
+    <entry key='polymorphicInheritance.heading'>## 多态继承</entry>
+    <entry key='polymorphicInheritance.1'>资源包遵循类层次结构。子类只需要它覆盖的条目；其余的都来自父类的资源包。</entry>
+    <entry key='polymorphicInheritance.2'><![CDATA[```cpp
+#include <icui18n/Localizable.hpp>
+
+// 层次结构的根
+class Service : public icui18n::LocalizableFor<Service>
+{
+public:
+    static constexpr std::string_view bundle_root = "/usr/share/myapp/i18n";
+    static constexpr std::string_view bundle_name = "com/example/ServiceBundle";
+};
+
+// 继承 Service：沿用 bundle_root，覆盖 "greeting"
+class UserService : public icui18n::LocalizableFor<UserService, Service>
+{
+public:
+    static constexpr std::string_view bundle_name = "com/example/UserServiceBundle";
+};
+```]]></entry>
+    <entry key='polymorphicInheritance.3'>来自其他库、必须把资源包放在自己安装路径下的子类，要自行重新声明 `bundle_root`：</entry>
+    <entry key='bundleFileFormat.heading'>## 资源包文件格式</entry>
+    <entry key='bundleFileFormat.1'>ICU 资源包是纯文本 `.txt` 文件，由 `genrb` 编译成二进制 `.res` 文件。根资源包为所有 locale 提供回退：</entry>
+    <entry key='bundleFileFormat.4'>编译命令：</entry>
+    <entry key='readingValues.heading'>## 读取值</entry>
+    <entry key='readingValues.1'><![CDATA[```cpp
+Service svc;
+svc.setBundleLocale(icu::Locale::getFrench());
+
+std::optional<icu::UnicodeString>  greeting = svc.getString("greeting");  // "Bonjour"
+std::optional<std::int32_t>        retries  = svc.getInteger("max_retries");
+std::optional<double>              ratio    = svc.getDouble("threshold");  // 以字符串形式存储
+std::optional<icu::ResourceBundle> errors   = svc.getTable("errors");
+```]]></entry>
+    <entry key='localeChangeEvents.heading'>## locale 变更事件</entry>
+    <entry key='localeChangeEvents.1'><![CDATA[```cpp
+auto sub = svc.addLocaleListener(
+    [](const icu::Locale& prev, const icu::Locale& next)
+    {
+        // 重新渲染、重新格式化等
+    });
+
+svc.setBundleLocale(icu::Locale::getGerman()); // 监听器在这里被调用
+
+// sub 离开作用域 → 监听器自动注销
+```]]></entry>
+    <entry key='resourceful2.1'>不拥有资源包、显示外部 `Localizable` 内容的对象：</entry>
+    <entry key='threadSafety.heading'>## 线程安全</entry>
+    <entry key='threadSafety.1'><![CDATA[- `getString`、`getInteger`、`getDouble`、`getTable`、`getBundleLocale`、`addLocaleListener`：共享锁；可以彼此并发调用。
+- `setBundleLocale`：安装资源包期间持有独占锁；监听器在锁外调用。不能与自身并发调用。]]></entry>
+</properties>

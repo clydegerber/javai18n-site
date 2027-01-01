@@ -3,6 +3,7 @@
 <properties>
     <entry key='description'>Composants Swing qui rechargent leurs textes, icônes, mnémoniques, infobulles et chaînes d'accessibilité sur l'Event Dispatch Thread quand la locale de leur fenêtre change. Java 17+.</entry>
     <entry key='intro.1'>`i18n-swing` fournit une sous-classe `Resourceful` de chaque composant Swing standard, et des versions `Localizable` de `JFrame`, `JDialog` et `JWindow`. Quand la locale d'une fenêtre change, chaque composant qui lui est rattaché recharge ses propriétés localisables sur l'Event Dispatch Thread.</entry>
+    <entry key='intro.4'>Sur le module path, un module qui contient des sous-classes des classes de cette bibliothèque, comme `MyFrame` ci-dessous, déclare une interface de fournisseur pour chaque sous-classe et les implémente avec une sous-classe d’`AssociativeResourceBundleProvider`, comme [le décrit i18n-core](/fr/libraries/core/#classpath-et-module-path). Sur le classpath, il n’y a rien à déclarer.</entry>
     <entry key='quickStart.heading'>## Démarrage rapide</entry>
     <entry key='quickStart.1'>**1. Étendre un conteneur localisable**</entry>
     <entry key='quickStart.3'>**2. Définir un bundle de ressources**</entry>
@@ -39,9 +40,9 @@ frame.setBundleLocale(Locale.FRANCE);
     <entry key='localizableContainers.1'>Ces classes servent de source d'événements de locale pour tous les composants Resourceful qu'elles contiennent.</entry>
     <entry key='localizableContainers.2'><![CDATA[| Classe | Étend | Notes |
 |---|---|---|
-| `LocalizableJFrame` | `JFrame` | Fenêtre applicative standard ; clé `"windowProperties"` utilise `FramePropertyBundle` |
-| `LocalizableJDialog` | `JDialog` | Dialogue modal ou non modal ; clé `"windowProperties"` utilise `FramePropertyBundle` |
-| `LocalizableJWindow` | `JWindow` | Fenêtre sans décoration ; clé `"windowProperties"` utilise `WindowPropertyBundle` |]]></entry>
+| `LocalizableJFrame` | `JFrame` | Fenêtre applicative standard ; la clé de bundle `"windowProperties"` utilise `FramePropertyBundle` |
+| `LocalizableJDialog` | `JDialog` | Dialogue modal ou non modal ; la clé de bundle `"windowProperties"` utilise `FramePropertyBundle` |
+| `LocalizableJWindow` | `JWindow` | Fenêtre sans décoration ; la clé de bundle `"windowProperties"` utilise `WindowPropertyBundle` |]]></entry>
     <entry key='aLocaleForEach.heading'>## Une locale par fenêtre</entry>
     <entry key='aLocaleForEach.1'>Chaque fenêtre `Localizable` garde sa propre locale, et les composants suivent la source avec laquelle ils ont été créés. Deux cadres peuvent afficher deux langues en même temps :</entry>
     <entry key='aLocaleForEach.2'><![CDATA[```java
@@ -161,7 +162,7 @@ status.dispose();
     <entry key='demoApplication.2'>[Essayez l'explorateur de fichiers dans votre navigateur →](/demo/?lang=fr) Il tourne sur un environnement d'exécution Java compilé en WebAssembly, il n'y a donc rien à installer.</entry>
     <entry key='demoApplication.3'>Pour le lancer sur votre machine, depuis un clone du dépôt :</entry>
     <entry key='testingNotes.heading'>## Notes de test</entry>
-    <entry key='testingNotes.1'>`LocalizationDelegate` initialise sa locale depuis `Locale.getDefault()` à la construction. Le paramètre `-Duser.language` de Maven Surefire ne change **pas** `Locale.getDefault()` dans la JVM forkée. Surefire le transmet avec `System.setProperty()` après que la locale par défaut de la JVM a déjà été fixée.</entry>
+    <entry key='testingNotes.1'>`LocalizationDelegate` initialise sa locale depuis `Locale.getDefault()` à la construction. Le paramètre `-Duser.language` de Maven Surefire ne change **pas** `Locale.getDefault()` dans la JVM dérivée. Surefire le transmet avec `System.setProperty()` après que la locale par défaut de la JVM a déjà été fixée.</entry>
     <entry key='testingNotes.2'>**Règle :** Dans tout test qui vérifie des valeurs de chaînes spécifiques provenant d'un bundle, épinglez toujours la locale explicitement avant de construire l'objet `Localizable` :</entry>
     <entry key='testingNotes.3'><![CDATA[```java
 TestComponentSource source = TestComponentSource.create();
@@ -170,5 +171,5 @@ TestComponentSource source = TestComponentSource.create();
 ResourceBundle rb = ResourceBundle.getBundle(
     "com.example.MyFrameBundle", Locale.ROOT); // toujours passer une locale explicite
 ```]]></entry>
-    <entry key='testingNotes.4'>Consultez le [guide complet](/guides/surefire-locale-trap/) pour l'explication détaillée.</entry>
+    <entry key='testingNotes.4'>Consultez le [guide complet](/fr/guides/surefire-locale-trap/) pour l'explication détaillée.</entry>
 </properties>

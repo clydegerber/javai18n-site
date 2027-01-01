@@ -23,9 +23,50 @@ bundle.getString("footer");   // da ReportBundle
     <entry key='bundleInheritance.5'>Come `ResourceBundle.getBundle`, la ricerca prova anche il locale predefinito della JVM, `Locale.getDefault()`. A ogni livello, se per il locale richiesto e per i suoi locale padre non esiste alcun bundle oltre al bundle di base, prova i bundle del locale predefinito prima del bundle di base. Con un locale predefinito `en_US`, una `Invoice` impostata su `Locale.GERMANY` usa `InvoiceBundle_en_US` se esiste e non c'è un `InvoiceBundle_de`. Poiché il locale predefinito dipende dalla macchina su cui gira la JVM, la stessa applicazione può dare risultati diversi su macchine diverse. Per fare in modo che i bundle di base siano ovunque l'ultimo ripiego, chiamate `Locale.setDefault(Locale.ROOT)` all'avvio, oppure fornite un bundle per ogni locale supportato.</entry>
     <entry key='classPathAndModule.heading'>## Classpath e module path</entry>
     <entry key='classPathAndModule.1'>Le stesse classi `Localizable` e gli stessi file di bundle funzionano sia che l'applicazione giri sul classpath sia come moduli JPMS. Cambiano solo le dichiarazioni di distribuzione.</entry>
-    <entry key='classPathAndModule.2'>**Sul classpath** non c'è nulla in più da dichiarare. La libreria `i18n-core` registra un `ResourceBundleControlProvider` tramite `META-INF/services`, quindi la ricerca standard di `ResourceBundle` comprende già i bundle JSON e XML.</entry>
-    <entry key='classPathAndModule.3'>**Sul module path**, il JDK trova i bundle di un modulo solo tramite servizi `ResourceBundleProvider`. Per ogni classe `Localizable`, dichiarate un'interfaccia provider ed elencatela in `module-info.java`. Una sola classe può implementare tutte le interfacce provider del modulo:</entry>
-    <entry key='classPathAndModule.6'>Sul module path, ogni modulo registra inoltre un unico `GetResourceBundleCallback` prima che venga caricato il suo primo bundle. Sul classpath tutte le classi condividono un unico modulo senza nome, servito dal callback della libreria `i18n-core` stessa. Poiché i bundle seguono la gerarchia delle classi, una classe del vostro modulo può estenderne una di i18n-swing o i18n-fx, e il bundle di ogni livello viene caricato dal modulo a cui appartiene.</entry>
+    <entry key='classPathAndModule.2'>**Sul classpath** non c'è nulla in più da dichiarare. Un `Localizable` passa il `ResourceBundle.Control` di `i18n-core`, quindi i suoi bundle si caricano nel class loader che ha caricato la libreria.</entry>
+    <entry key='classPathAndModule.3'>**Sul module path**, `i18n-core` segue la convenzione del JDK stesso per i bundle nei moduli. Per ogni classe `Localizable`, il modulo che la contiene definisce un’interfaccia provider il cui nome il JDK ricava dal nome della classe: per `com.example.Invoice`, l’interfaccia `com.example.spi.InvoiceProvider`. Una sola sottoclasse di `AssociativeResourceBundleProvider` può implementare tutte le interfacce di un modulo:</entry>
+    <entry key='classPathAndModule.5'><![CDATA[Il modulo dichiara ogni interfaccia con `uses` e `provides`, esporta il package `spi` verso `i18n-core` e gli apre i package che contengono file di bundle:
+
+```java
+module com.example {
+    requires dev.javai18n.core;
+
+    exports com.example.spi to dev.javai18n.core;
+    opens com.example to dev.javai18n.core;
+    uses com.example.spi.ReportProvider;
+    uses com.example.spi.InvoiceProvider;
+    provides com.example.spi.ReportProvider
+        with com.example.internal.Bundles;
+    provides com.example.spi.InvoiceProvider
+        with com.example.internal.Bundles;
+}
+```]]></entry>
+    <entry key='classPathAndModule.6'>`i18n-core` chiede al JDK i bundle di ogni classe per conto del modulo che contiene la classe, così il JDK usa i provider di quel modulo. Lo fa solo se il modulo esporta il package delle interfacce verso `i18n-core` e dichiara esso stesso `uses` per ogni interfaccia, e `i18n-core` registra un avviso quando manca una delle due dichiarazioni. L’`opens` permette al provider di leggere i file di bundle. Le stesse dichiarazioni servono alle chiamate a `ResourceBundle.getBundle` fatte dal modulo stesso. Poiché il bundle di ogni livello viene dal modulo che possiede la sua classe, una classe del vostro modulo può estendere una classe di i18n-swing o i18n-fx.</entry>
+    <entry key='classPathAndModule.caching'>Il JDK mette in cache questi bundle. `ResourceBundle.clearCache(ClassLoader)`, con il class loader del modulo, li svuota. `ResourceBundle.clearCache()` chiamato dal vostro codice no, perché il JDK li conserva sotto il modulo di `i18n-core`, che ha fatto la ricerca.</entry>
+    <entry key='classPathAndModule.packs.1'>Più moduli possono fornire la stessa interfaccia, quindi le traduzioni possono essere distribuite in un modulo a sé (un language pack). Il modulo tradotto esporta il suo package `spi` a tutti i moduli, perché il pack possa implementarne le interfacce. Due moduli non possono contenere lo stesso package, e una cartella di file di bundle conta come package, quindi il pack tiene le sue traduzioni in un package proprio e lo passa al costruttore del provider:</entry>
+    <entry key='classPathAndModule.packs.2'><![CDATA[```java
+module com.example.fr {
+    requires dev.javai18n.core;
+    requires com.example;
+    opens com.example.fr to dev.javai18n.core;
+    provides com.example.spi.InvoiceProvider
+        with com.example.fr.FrenchBundles;
+}
+```
+
+```java
+package com.example.fr;
+
+public class FrenchBundles extends AssociativeResourceBundleProvider
+        implements InvoiceProvider {
+    public FrenchBundles() {
+        super("Bundle", "com.example.fr");
+    }
+}
+```
+
+Il bundle francese di `com.example.Invoice` è allora `com/example/fr/InvoiceBundle_fr.json` nel pack, e gli altri bundle continuano a venire da `com.example`. Avviato con `java -m`, il pack viene aggiunto perché `com.example` dichiara `uses` per l’interfaccia; `jlink` lo aggiunge con `--add-modules` o `--bind-services`.]]></entry>
+    <entry key='classPathAndModule.mixed'>Il codice sul classpath, quando `i18n-core` è sul module path, non dichiara nulla: i suoi bundle si caricano dal suo class loader, come sul classpath.</entry>
     <entry key='classPathAndModule.7'>Le librerie i18n-core, i18n-swing e i18n-fx eseguono le loro suite di test complete in entrambe le modalità prima di ogni release.</entry>
     <entry key='localeChangeEvents.heading'>## Eventi di cambio locale</entry>
     <entry key='localeChangeEvents.1'>Chiamare `setBundleLocale()` su qualsiasi `Localizable` invia un `LocaleEvent` a ciascuno dei suoi listener:</entry>
@@ -82,37 +123,60 @@ public class PaperSize implements AttributeCollection {
     <entry key='adopting.heading'>## Adottare i18n-core in un’applicazione esistente</entry>
     <entry key='adopting.1'>Non dovete convertire un’applicazione tutta in una volta. La libreria può essere adottata una classe alla volta, e una classe dipende da essa solo attraverso due piccole interfacce.</entry>
     <entry key='existingBundles.heading'>### I bundle esistenti continuano a funzionare</entry>
-    <entry key='existingBundles.1'>Aggiungere la dipendenza non rompe il codice che già chiama `ResourceBundle.getBundle`. Sul classpath, i18n-core installa la propria ricerca per ogni nome di bundle. Per `getBundle("messages")` prova `messagesBundle`, poi `messages`, così i bundle dell’applicazione in classi Java e `.properties` si caricano come prima, e la stessa chiamata ora può trovare anche bundle JSON e XML. L’unica cosa da evitare è avere sia un bundle `messages` sia un bundle `messagesBundle`, perché prevarrebbe il secondo.</entry>
+    <entry key='existingBundles.1'>Aggiungere la dipendenza non rompe il codice che già chiama `ResourceBundle.getBundle`. Sul classpath, i18n-core installa la propria ricerca per ogni nome di bundle. Per `getBundle("messages")` prova `messagesBundle`, poi `messages`, così i bundle in classi Java e `.properties` dell’applicazione si caricano come prima, e la stessa chiamata ora può trovare anche bundle JSON e XML, nei deployment descritti in [Caricare i bundle per nome di base](#caricare-i-bundle-per-nome-di-base). L’unica cosa da evitare è avere sia un bundle `messages` sia un bundle `messagesBundle`, perché vincerebbe il secondo.</entry>
+    <entry key='baseName.heading'>### Caricare i bundle per nome di base</entry>
+    <entry key='baseName.purpose'>`NamespaceBundleLoader` è la base per estendere `i18n-core` ai framework server. Un framework cerca i testi tramite una propria API, come una message source, un provider i18n o un interpolatore di messaggi di validazione, per nome di base e chiave anziché per classe. Un adattatore che implementa quell’API può caricare i bundle con `NamespaceBundleLoader`, che li trova come un `Localizable` trova i propri: in qualsiasi formato della libreria, in qualsiasi class loader, sul classpath e sul module path, con il ripiego indicato da `LocalizationSettings`. Nient’altro nella libreria lo usa.</entry>
+    <entry key='baseName.combined'>Una volta che l’API di un framework è servita da un adattatore, le ricerche fatte tramite essa, come i messaggi di una pagina e i messaggi di validazione, possono venire da bundle JSON e XML senza cambiare il codice che le esegue, e i file properties esistenti continuano a funzionare accanto ai nuovi formati. L’applicazione può anche, se vuole, dare alle proprie classi bundle che seguono la gerarchia delle classi, rendendole `Localizable`: estendendo `LocalizableImpl`, o implementando `Localizable` con un `LocalizationDelegate`. I due funzionano fianco a fianco e in modo indipendente: un `Localizable` cerca i suoi bundle per nome di classe e risale la gerarchia delle classi, un adattatore li cerca per nome di base con il solo ripiego di locale, e le loro cache sono separate. Entrambi ripiegano come indica `LocalizationSettings`, quindi concordano sul locale di ripiego.</entry>
+    <entry key='baseName.1'>Una chiamata `ResourceBundle.getBundle(baseName, locale)` che non passa alcun `Control` e non passa per un adattatore, per un nome di base come `com.example.messages`, che sia nel vostro codice o in una libreria, ha limiti che dipendono da come viene eseguita l’applicazione:</entry>
+    <entry key='baseName.2'>- **Sul classpath**, ottiene i bundle JSON e XML dal `ResourceBundleControlProvider` di `i18n-core`, che il JDK carica solo dal classpath dell’applicazione: un semplice avvio `java -cp`, un jar piatto o il layout estratto di Spring Boot. In un jar eseguibile di Spring Boot, un’applicazione web, un application server o un framework con propri class loader, come un’applicazione Quarkus pacchettizzata, trova solo i bundle in classi Java e `.properties`.
+- **Sul module path**, il JDK non usa mai un `ResourceBundleControlProvider`, e un modulo con nome non può passare un `Control` a `getBundle`. La chiamata trova i bundle JSON e XML solo tramite l’interfaccia provider del suo nome di base, come `com.example.spi.messagesProvider`, dichiarata come per una classe `Localizable`. Servono un nome di base con un package e un chiamante che possa usare il provider: il modulo che contiene i bundle, un altro modulo che dichiari `uses` per l’interfaccia, o un modulo automatico, che può usare qualsiasi servizio.
+- **In entrambi i casi**, un locale senza bundle ripiega sul locale predefinito della JVM, non sul bundle di base.</entry>
+    <entry key='baseName.3'>Un `NamespaceBundleLoader` tiene il class loader da cui ha caricato per ultimo, quindi non conservatelo più a lungo di quel class loader: in un campo statico di una classe caricata dallo stesso class loader, o in un oggetto che l’applicazione crea, come un bean di un framework. Conservato in un campo statico di una classe caricata da un class loader condiviso o padre, impedirebbe che il class loader di un’applicazione web venga raccolto dopo che l’applicazione è stata rimossa o ricaricata.</entry>
+    <entry key='baseName.5'>Senza class loader, `getBundle(locale)` usa il class loader di contesto del thread. Sul classpath, tiene i suoi bundle separati da quelli delle chiamate semplici nello stesso class loader. Sul module path, carica tramite l’interfaccia provider del nome di base, dichiarata come per una classe `Localizable` con `uses`, `provides` e un export verso `i18n-core`, anche se il package del nome di base contiene solo file di bundle. Se nessun modulo con nome definisce quell’interfaccia, come quando i bundle sono sul classpath, li carica dal class loader, come sul classpath.</entry>
+    <entry key='baseName.own.1'>Un adattatore con impostazioni proprie, come la sorgente dei messaggi di un framework, può dare a un loader il proprio control e il proprio locale di ripiego:</entry>
+    <entry key='baseName.own.3'>Sul classpath, il control carica i bundle, quindi una sottoclasse può dare loro un altro suffisso o una durata. Sul module path non si può passare alcun control, quindi è il provider del modulo a decidere come vengono letti, e il JDK li mette in cache. La sorgente del locale di ripiego viene letta a ogni ricerca e funziona in entrambe le modalità. Passare null per l’uno o l’altro mantiene il valore predefinito.</entry>
+    <entry key='baseName.6'>Le chiamate proprie di una libreria non si possono modificare. Trovano i bundle JSON e XML sul classpath se `i18n-core` viene messo sul classpath dell’applicazione, e sul module path se la libreria è un modulo automatico o dichiara `uses` per l’interfaccia provider del nome di base. Le ricerche di un framework possono invece passare per `i18n-core`, tramite un adattatore costruito su `NamespaceBundleLoader`. Gli adattatori per i framework qui sotto funzionano così, e ognuno ha la sua guida.</entry>
     <entry key='startWithOneClass.heading'>### Cominciare da una classe</entry>
     <entry key='startWithOneClass.1'>Scegliete una classe che dipende dal locale, come una finestra o un report, e rendetela `Localizable`. Una classe che implementa l’interfaccia da sé può restituire il bundle che l’applicazione usa già, quindi per ora nessuna chiave deve spostarsi. Quando volete un bundle per ogni classe e l’ereditarietà dei bundle, fate estendere `LocalizableImpl` alla classe o incorporatevi un `LocalizationDelegate`, e spostate le sue chiavi in un bundle che porta il suo nome. In Swing e JavaFX i componenti possono poi cambiare uno alla volta, per esempio un `JButton` in un `ResourcefulJButton`, che ne è una sottoclasse e si inserisce nello stesso layout.</entry>
     <entry key='libraryDependence.heading'>### Quanto il vostro codice dipende dalla libreria</entry>
     <entry key='libraryDependence.1'>`Localizable` ha sei metodi e `Resourceful` due. `LocalizableImpl` e `LocalizationDelegate` li implementano per voi, ma sono comodità, non requisiti. Il codice che legge le risorse chiama `getResourceBundle()` e ottiene un normale `java.util.ResourceBundle`, quindi le ricerche usano l’API del JDK. I bundle in classi Java e `.properties` restano bundle standard che funzionano senza la libreria; i bundle JSON e XML, e le voci tipizzate, ne hanno bisogno per essere caricati.</entry>
     <entry key='threadsAndCaching.heading'>### Thread, cache e ciclo di vita dei componenti</entry>
-    <entry key='threadsAndCaching.1'>`LocalizationDelegate` è thread-safe. Ogni oggetto costruisce la sua catena di bundle la prima volta che gli viene chiesta e la conserva finché il suo locale non cambia. Ogni livello della catena viene caricato tramite `ResourceBundle.getBundle`, così la cache dei bundle del JDK condivide i bundle caricati tra tutti gli oggetti, e ogni oggetto aggiunge solo una breve catena di piccoli wrapper. `setBundleLocale()` notifica i listener sul thread chiamante, dopo aver rilasciato il proprio lock; i18n-swing e i18n-fx spostano gli aggiornamenti dei componenti sul thread dell’interfaccia. Un listener resta registrato finché non viene rimosso, quindi i componenti scartati mentre la loro sorgente resta in vita vanno liberati con `dispose()`: vedete «Eliminare i componenti» nella pagina di [i18n-swing](/it/libraries/swing/#eliminare-i-componenti) e «Eliminare i controlli» in quella di [i18n-fx](/it/libraries/fx/#eliminare-i-controlli).</entry>
+    <entry key='threadsAndCaching.1'>`LocalizationDelegate` è thread-safe. Ogni oggetto costruisce la sua catena di bundle la prima volta che gli viene chiesta e la conserva finché il suo locale non cambia. Ogni livello della catena viene caricato tramite `ResourceBundle.getBundle`, così la cache dei bundle del JDK condivide i bundle caricati tra tutti gli oggetti, e ogni oggetto aggiunge solo una breve catena di piccoli wrapper. `setBundleLocale()` notifica i listener sul thread chiamante, dopo aver rilasciato il proprio lock; i18n-swing e i18n-fx spostano gli aggiornamenti dei componenti sul thread dell’interfaccia. Un listener resta registrato finché non viene rimosso, quindi i componenti scartati mentre la loro sorgente resta in vita vanno rilasciati: vedete «Eliminare i componenti» nella pagina di [i18n-swing](/it/libraries/swing/#eliminare-i-componenti) e «Eliminare i controlli» in quella di [i18n-fx](/it/libraries/fx/#eliminare-i-controlli).</entry>
+    <entry key='spring.heading'>### Applicazioni Spring</entry>
+    <entry key='spring.1'>In un’applicazione Spring, i18n-core lavora accanto alla gestione dei locale propria di Spring. Un piccolo adattatore permette al `MessageSource` di Spring di leggere i bundle di i18n-core, inietta bundle nei bean e fa partire ogni nuovo `Localizable` nel locale della richiesta corrente. [Usare i18n-core con Spring](/it/guides/spring-integration/) lo descrive, sul classpath e sul module path.</entry>
+    <entry key='vaadin.heading'>### Applicazioni Vaadin</entry>
+    <entry key='vaadin.1'>In un’applicazione Vaadin, un piccolo adattatore permette a Vaadin di leggere le sue traduzioni da bundle i18n-core, fa partire ogni nuovo `Localizable` nel locale della UI corrente e fornisce una classe base per componenti che hanno i propri bundle e seguono il locale della UI. [Usare i18n-core con Vaadin](/it/guides/vaadin-integration/) lo descrive, sul classpath e sul module path.</entry>
+    <entry key='validation.heading'>### Messaggi di Jakarta Validation</entry>
+    <entry key='validation.1'>Un piccolo adattatore per Hibernate Validator legge i `ValidationMessages` di un’applicazione da bundle i18n-core, così che i messaggi dei vincoli possano essere JSON, XML, properties o classi Java. [Usare i18n-core con Jakarta Validation](/it/guides/validation-integration/) lo descrive, sul classpath e sul module path.</entry>
+    <entry key='micronaut.heading'>### Applicazioni Micronaut</entry>
+    <entry key='micronaut.1'>In un’applicazione Micronaut, un piccolo adattatore fornisce un `MessageSource` che legge bundle i18n-core, coprendo anche i messaggi di Micronaut Validation, e fa partire ogni nuovo `Localizable` nel locale della richiesta corrente. [Usare i18n-core con Micronaut](/it/guides/micronaut-integration/) lo descrive, sul classpath e sul module path.</entry>
+    <entry key='quarkus.heading'>### Applicazioni Quarkus</entry>
+    <entry key='quarkus.1'>In un’applicazione Quarkus, un piccolo adattatore fa partire ogni nuovo `Localizable` nel locale della richiesta corrente, legge i messaggi di validazione da bundle i18n-core e dà ai template Qute un namespace per essi. [Usare i18n-core con Quarkus](/it/guides/quarkus-integration/) lo descrive, nell’applicazione pacchettizzata e in un’immagine nativa.</entry>
     <entry key='quickStart.heading'>## Avvio rapido</entry>
-    <entry key='quickStart.1'><![CDATA[<Tabs>
-<TabItem label="Classpath">
+    <entry key='quickStart.1'>Estendete `LocalizableImpl` e mettete i bundle della classe accanto a essa, con il suo nome:</entry>
+    <entry key='quickStart.bundles'><![CDATA[`com/example/ReportBundle.json`, il bundle di base:
 
-```java
-public class Report extends LocalizableImpl {
-
-    @Override
-    public Locale[] getAvailableLocales() {
-        return new Locale[]{ Locale.ROOT, Locale.FRANCE };
-    }
+```json
+{
+    "title": "Quarterly report",
+    "footer": "Confidential"
 }
-
-// Creare e usare
-Report report = new Report();
-report.setBundleLocale(Locale.FRANCE);
-ResourceBundle rb = report.getResourceBundle();
 ```
 
-</TabItem>
-<TabItem label="Module path">
+`com/example/ReportBundle_fr.json`, il bundle francese:
 
-Registrate un singleton `GetResourceBundleCallback` nel vostro modulo, poi dichiarate `uses` / `provides` in `module-info.java`. Vedere [Classpath e module path](#classpath-e-module-path) sopra e il modulo di test nel repository per un esempio completo.
+```json
+{
+    "title": "Rapport trimestriel",
+    "footer": "Confidentiel"
+}
+```]]></entry>
+    <entry key='quickStart.use'><![CDATA[Impostate il locale, poi leggete dal bundle:
 
-</TabItem>
-</Tabs>]]></entry>
+```java
+Report report = new Report();
+report.setBundleLocale(Locale.FRANCE);
+report.getResourceBundle().getString("title");   // "Rapport trimestriel"
+```]]></entry>
+    <entry key='quickStart.modules'>Sul classpath non serve altro. Sul module path, il modulo dichiara anche i suoi bundle, come descrive [Classpath e module path](#classpath-e-module-path).</entry>
 </properties>

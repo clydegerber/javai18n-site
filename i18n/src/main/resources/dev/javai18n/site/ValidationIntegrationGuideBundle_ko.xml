@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
+<properties>
+    <entry key='title'>Jakarta Validation에서 i18n-core 사용하기</entry>
+    <entry key='description'>Hibernate Validator로 Jakarta Validation 메시지를 i18n-core 번들에서 읽어, ValidationMessages를 JSON, XML, properties, Java 클래스 중 무엇으로든 쓸 수 있게 하는 방법을 클래스패스와 모듈패스에서 설명합니다.</entry>
+    <entry key='intro.1'>Jakarta Validation은 `{account.name.notBlank}` 같은 제약 조건 메시지를 애플리케이션의 `ValidationMessages` 번들에서 읽습니다. GitHub에 [i18n-validation 프로토타입](https://github.com/clydegerber/i18n-validation-prototype)으로 공개된 Hibernate Validator용 작은 어댑터는 이 번들을 `i18n-core`로 읽으므로, JSON, XML, properties, Java 클래스를 자유롭게 섞어 쓸 수 있습니다. 예를 들어 `ValidationMessages.json`을 `ValidationMessages_fr.xml`, `ValidationMessages_de.properties`와 나란히 둘 수 있습니다. `@Email` 메시지 같은 Hibernate Validator 내장 메시지는 계속 자체 번들에서 읽습니다.</entry>
+    <entry key='intro.2'>이 어댑터는 프로토타입입니다. Maven Central에 없으며, 코드는 애플리케이션에 복사하거나 고쳐서 쓰도록 만들어졌습니다. Java 17, Hibernate Validator 9, Expressly 같은 Jakarta Expression Language 구현, 그리고 `NamespaceBundleLoader`가 포함된 버전의 `i18n-core`가 필요합니다.</entry>
+    <entry key='why.heading'>## 왜 필요한가</entry>
+    <entry key='why.1'>Hibernate Validator는 `ValidationMessages`를 `Control` 없이 `ResourceBundle.getBundle`로 불러옵니다. 이 호출이 `i18n-core`의 JSON, XML 번들을 찾는 것은 `i18n-core`가 애플리케이션 클래스패스에 있을 때, 즉 단순한 `java -cp` 실행, 평면 JAR, Spring Boot의 추출된 레이아웃일 때뿐입니다. Spring Boot 실행 가능 JAR나 웹 애플리케이션의 `WEB-INF/lib`에서는 Java 클래스와 `.properties` 번들만 찾습니다. 어댑터는 `i18n-core`의 [`NamespaceBundleLoader`](/ko/libraries/core/#기본-이름으로-번들-로드하기)로 번들을 로드하므로 두 경우 모두에서, 그리고 모듈패스에서도 동작합니다.</entry>
+    <entry key='using.heading'>## 사용 방법</entry>
+    <entry key='using.1'>어댑터에는 두 클래스가 있습니다. `AssociativeValidationResourceBundleLocator`는 메시지를 `i18n-core`로 불러오는 Hibernate Validator `ResourceBundleLocator`입니다. `AssociativeMessageInterpolator`는 이 로케이터를 쓰는 Hibernate Validator의 인터폴레이터입니다. Jakarta EE 애플리케이션에서는 `META-INF/validation.xml`에 인터폴레이터를 지정합니다.</entry>
+    <entry key='using.3'>또는 코드로 설정합니다.</entry>
+    <entry key='using.5'>메시지는 `interpolate`에 넘긴 로케일로, 넘기지 않으면 JVM의 기본 로케일로 읽습니다. Hibernate Validator 자체 로케이터와 마찬가지로, 번들이 없는 로케일은 기본 번들보다 먼저 JVM의 기본 로케일로 폴백합니다.</entry>
+    <entry key='using.6'>Spring Boot 애플리케이션에는 보통 이 어댑터가 필요 없습니다. Spring Boot는 검증 메시지를 `MessageSource`를 통해 보간하며, 이는 [Spring에서 i18n-core 사용하기](/ko/guides/spring-integration/)에서 설명하듯 `i18n-core` 번들을 읽을 수 있습니다.</entry>
+    <entry key='modulePath.heading'>## 모듈패스에서</entry>
+    <entry key='modulePath.1'>모듈패스에서는 `i18n-core`가 메시지를 포함한 모듈을 대신해, 그 모듈이 선언한 `ResourceBundleProvider`를 통해 메시지를 로드합니다. 따라서 기본 이름에는 `com.example.ValidationMessages`처럼 패키지가 필요합니다.</entry>
+    <entry key='modulePath.3'>애플리케이션 모듈은 [`i18n-core`가 `Localizable` 클래스에 대해 설명하는 대로](/ko/libraries/core/#클래스패스와-모듈패스) 그 기본 이름에 대한 프로바이더 인터페이스 `com.example.spi.ValidationMessagesProvider`를 선언합니다. 그에 대해 `uses`를 선언하고, `i18n-core`의 `AssociativeResourceBundleProvider` 하위 클래스로 제공하며, 인터페이스의 패키지를 `dev.javai18n.core`에 내보냅니다. 또한 Hibernate Validator가 필드를 읽을 수 있도록, 번들 파일이 들어 있는 패키지와 검증 대상 클래스의 패키지를 엽니다.</entry>
+    <entry key='versions.heading'>## 테스트한 버전</entry>
+    <entry key='versions.1'>어댑터의 테스트는 Hibernate Validator 9.2로 클래스패스와 모듈패스 모두에서 통과합니다. 한 테스트는 모든 라이브러리를 애플리케이션 클래스패스와 분리된 별도의 클래스 로더 하나에 함께 로드하고 검증을 실행합니다. 거기서 Hibernate Validator 자체의 인터폴레이터는 메시지 키를 해석하지 못하고, 어댑터는 번역을 반환합니다. [프로토타입의 README](https://github.com/clydegerber/i18n-validation-prototype#readme)에서 테스트와 모듈패스 설정을 자세히 설명합니다.</entry>
+</properties>

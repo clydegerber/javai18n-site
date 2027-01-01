@@ -3,6 +3,7 @@
 <properties>
     <entry key='description'>ステージのロケールが変わると、テキスト、グラフィック、スタイル、ツールチップ、アクセシビリティ文字列をアプリケーションスレッドで読み込み直すJavaFXコントロール。Java 25+。</entry>
     <entry key='intro.1'>`i18n-fx`は、標準JavaFXコントロールそれぞれの`Resourceful`版に加え、メニュー項目、タブ、テーブル列、ツールチップ、そして`Localizable`なステージとポップアップを提供します。ステージのロケールが変わると、そのステージに結び付いたすべてのコンポーネントが、ローカライズ可能なプロパティをJavaFXアプリケーションスレッドで読み込み直します。</entry>
+    <entry key='intro.4'>モジュールパスでは、このライブラリのクラスのサブクラス（下の`MyStage`など）を含むモジュールが、サブクラスごとにプロバイダーインターフェースを宣言し、`AssociativeResourceBundleProvider`のサブクラスで実装します。詳しくは[i18n-coreの説明](/ja/libraries/core/#クラスパスとモジュールパス)を参照してください。クラスパスでは、何も宣言する必要はありません。</entry>
     <entry key='quickStart.heading'>## クイックスタート</entry>
     <entry key='quickStart.1'>**1. LocalizableStageを拡張する**</entry>
     <entry key='quickStart.3'>**2. リソースバンドルを定義する**</entry>
@@ -74,7 +75,7 @@ stage.setBundleLocale(Locale.FRANCE);
 | `ResourcefulTab` | `Tab` | title text, graphic, tooltip |
 | `ResourcefulTableColumn` | `TableColumn` | header text, graphic |
 | `ResourcefulTooltip` | `Tooltip` | text |]]></entry>
-    <entry key='fXML.1'>Resourcefulコンポーネントにはすべて引数なしのpublicコンストラクタがあり、`FXMLLoader`で生成できます。この時点ではリソースを持っていません。読み込み後、コントローラが`initialize(Resource)`を1回呼んで、各コンポーネントに`Resource`を与えます。</entry>
+    <entry key='fXML.1'>Resourcefulコンポーネントにはすべて引数なしのpublicコンストラクターがあり、`FXMLLoader`で生成できます。この時点ではリソースを持っていません。読み込み後、コントローラーが`initialize(Resource)`を1回呼んで、各コンポーネントに`Resource`を与えます。</entry>
     <entry key='fXML.5'>以降、これらのコンポーネントはほかのコンポーネントと同じようにステージのロケールに従います。`initialize`を2回呼ぶと`IllegalStateException`がスローされます。</entry>
     <entry key='swingAndJavaFXTogether.heading'>## SwingとJavaFXの併用</entry>
     <entry key='swingAndJavaFXTogether.1'>i18n-swingもクラスパスまたはモジュールパスにあれば、SwingコンポーネントとJavaFXコントロールで`Localizable`ソースを共有できます。`SwingNode`内の`ResourcefulJLabel`は、ステージをソースとして使えます。</entry>
@@ -122,7 +123,7 @@ status.dispose();
     <entry key='demoApplication.heading'>## デモアプリケーション</entry>
     <entry key='demoApplication.1'>テストソースには、これらのコンポーネントで作ったファイルエクスプローラーが含まれています。ディレクトリツリー、並べ替えできるファイルテーブル、コンテキストメニュー、プレビューとプロパティのタブ、FXMLの問い合わせフォーム、SwingとJavaFXを混在させたウィンドウがあります。実行中に「設定」メニューからロケールを切り替えられます。リポジトリのクローンから次を実行します。</entry>
     <entry key='testingNotes.heading'>## テストに関する注意事項</entry>
-    <entry key='testingNotes.1'>`LocalizationDelegate`はオブジェクト構築時に`Locale.getDefault()`からlocaleを初期化します。Maven Surefireの`-Duser.language`フラグはフォークされたJVMの`Locale.getDefault()`を**変更しません**。</entry>
+    <entry key='testingNotes.1'>`LocalizationDelegate`はオブジェクト構築時に`Locale.getDefault()`からロケールを初期化します。Maven Surefireの`-Duser.language`フラグはフォークされたJVMの`Locale.getDefault()`を**変更しません**。</entry>
     <entry key='testingNotes.2'>**ルール:** `updateLocaleSpecificValues()`を呼び出す前に、テストファクトリーメソッドで常にロケールを固定してください：</entry>
     <entry key='testingNotes.3'><![CDATA[```java
 public static TestComponentSource create() {
@@ -131,5 +132,5 @@ public static TestComponentSource create() {
     return source;
 }
 ```]]></entry>
-    <entry key='testingNotes.4'>詳細な説明は[完全ガイド](/guides/surefire-locale-trap/)を参照してください。</entry>
+    <entry key='testingNotes.4'>詳細な説明は[完全ガイド](/ja/guides/surefire-locale-trap/)を参照してください。</entry>
 </properties>

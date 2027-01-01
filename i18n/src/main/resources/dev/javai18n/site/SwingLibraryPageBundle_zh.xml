@@ -3,6 +3,7 @@
 <properties>
     <entry key='description'>窗口的 locale 改变时，在事件分派线程上重新加载文本、图标、助记符、工具提示和无障碍字符串的 Swing 组件。Java 17+。</entry>
     <entry key='intro.1'>`i18n-swing` 为每个标准 Swing 组件提供了 `Resourceful` 子类，并提供 `JFrame`、`JDialog` 和 `JWindow` 的 `Localizable` 版本。窗口的 locale 改变时，附加到该窗口的每个组件都会在事件分派线程上重新加载其可本地化属性。</entry>
+    <entry key='intro.4'>在模块路径上，包含本库类的子类（例如下文的 `MyFrame`）的模块，要为每个子类声明一个提供者接口，并用 `AssociativeResourceBundleProvider` 的子类实现它们，详见 [i18n-core 的说明](/zh/libraries/core/#类路径与模块路径)。在类路径上，无需任何声明。</entry>
     <entry key='quickStart.heading'>## 快速入门</entry>
     <entry key='quickStart.1'>**1. 扩展可本地化容器**</entry>
     <entry key='quickStart.3'>**2. 定义资源包**</entry>
@@ -16,12 +17,12 @@ ResourcefulJButton okButton = ResourcefulJButton.create(okResource);
 frame.setBundleLocale(Locale.FRANCE);
 ```]]></entry>
     <entry key='localizableContainers.heading'>## 可本地化容器</entry>
-    <entry key='localizableContainers.1'>这些类作为其所拥有的所有 Resourceful 组件的区域设置事件源。</entry>
+    <entry key='localizableContainers.1'>这些类作为其所拥有的所有 Resourceful 组件的 locale 事件源。</entry>
     <entry key='localizableContainers.2'><![CDATA[| 类 | 扩展 | 备注 |
 |---|---|---|
-| `LocalizableJFrame` | `JFrame` | 标准应用程序框架；包键 `"windowProperties"` 使用 `FramePropertyBundle` |
-| `LocalizableJDialog` | `JDialog` | 模态或非模态对话框；包键 `"windowProperties"` 使用 `FramePropertyBundle` |
-| `LocalizableJWindow` | `JWindow` | 无装饰窗口；包键 `"windowProperties"` 使用 `WindowPropertyBundle` |]]></entry>
+| `LocalizableJFrame` | `JFrame` | 标准应用程序框架；资源包键 `"windowProperties"` 使用 `FramePropertyBundle` |
+| `LocalizableJDialog` | `JDialog` | 模态或非模态对话框；资源包键 `"windowProperties"` 使用 `FramePropertyBundle` |
+| `LocalizableJWindow` | `JWindow` | 无装饰窗口；资源包键 `"windowProperties"` 使用 `WindowPropertyBundle` |]]></entry>
     <entry key='aLocaleForEach.heading'>## 每个窗口一个 locale</entry>
     <entry key='aLocaleForEach.1'>每个 `Localizable` 窗口都保留自己的 locale，组件则跟随创建时指定的源。两个框架可以同时显示两种语言：</entry>
     <entry key='aLocaleForEach.2'><![CDATA[```java
@@ -96,7 +97,7 @@ french.setBundleLocale(Locale.FRENCH);   // english 不受影响
 | `ResourcefulJToolBar` | `JToolBar` | — |
 | `ResourcefulJToolBarSeparator` | `JToolBar.Separator` | — |
 | `ResourcefulJToolTip` | `JToolTip` | tip text |]]></entry>
-    <entry key='resourcefulComponents.14'>**数字选择器编辑器**</entry>
+    <entry key='resourcefulComponents.14'>**微调器编辑器**</entry>
     <entry key='resourcefulComponents.15'><![CDATA[| 类 | 扩展 |
 |---|---|
 | `ResourcefulJSpinnerDefaultEditor` | `JSpinner.DefaultEditor` |
@@ -106,10 +107,10 @@ french.setBundleLocale(Locale.FRENCH);   // english 不受影响
     <entry key='resourcefulComponents.16'>**实用菜单项**</entry>
     <entry key='resourcefulComponents.17'><![CDATA[| 类 | 扩展 | 描述 |
 |---|---|---|
-| `LocaleJMenuItem` | `ResourcefulJRadioButtonMenuItem` | 显示区域设置名称；选中时设置应用程序区域设置；为活动区域设置显示单选按钮勾选标记 |
+| `LocaleJMenuItem` | `ResourcefulJRadioButtonMenuItem` | 显示 locale 名称；选中时设置应用程序 locale；为活动 locale 显示单选按钮勾选标记 |
 | `LookAndFeelJMenuItem` | `ResourcefulJMenuItem` | 显示外观名称；选中时应用 |]]></entry>
-    <entry key='propertyBundles.heading'>## 属性包</entry>
-    <entry key='propertyBundles.1'><![CDATA[| 包 | 扩展 | 字段 |
+    <entry key='propertyBundles.heading'>## 属性资源包</entry>
+    <entry key='propertyBundles.1'><![CDATA[| 资源包 | 扩展 | 字段 |
 |---|---|---|
 | `ComponentPropertyBundle` | — | name, font, accessible name, accessible description |
 | `JComponentPropertyBundle` | `ComponentPropertyBundle` | + tooltip |
@@ -125,7 +126,7 @@ french.setBundleLocale(Locale.FRENCH);   // english 不受影响
 | `WindowPropertyBundle` | `ComponentPropertyBundle` | + icon images (list) |
 | `FramePropertyBundle` | `WindowPropertyBundle` | + title |]]></entry>
     <entry key='discardingComponents.heading'>## 丢弃组件</entry>
-    <entry key='discardingComponents.1'>Resourceful 组件在创建时就会作为区域设置事件监听器注册到其资源的源对象上，并一直保持注册，直到你调用它的 `dispose()` 方法。源对象持有每个监听器的强引用，因此一个已从屏幕上移除但未释放的组件会留在内存中，并且只要源对象还在，每次区域设置变化时它都会重新加载内容。</entry>
+    <entry key='discardingComponents.1'>Resourceful 组件在创建时就会作为 locale 事件监听器注册到其资源的源对象上，并一直保持注册，直到你调用它的 `dispose()` 方法。源对象持有每个监听器的强引用，因此一个已从屏幕上移除但未释放的组件会留在内存中，并且只要源对象还在，每次 locale 变化时它都会重新加载内容。</entry>
     <entry key='discardingComponents.2'>当源对象的生命周期比组件更长时，这一点就很重要。例如，一个长期存在的主框架，作为你反复创建和丢弃的面板的源对象。丢弃组件时，请对每个组件调用 `dispose()`：</entry>
     <entry key='discardingComponents.3'><![CDATA[```java
 ResourcefulJLabel status = ResourcefulJLabel.create(new Resource(mainFrame, "status"));
@@ -143,13 +144,13 @@ status.dispose();
     <entry key='demoApplication.3'>要在自己的电脑上运行，请在仓库的克隆中执行：</entry>
     <entry key='testingNotes.heading'>## 测试说明</entry>
     <entry key='testingNotes.1'>`LocalizationDelegate` 在构造时从 `Locale.getDefault()` 初始化其 locale。Maven Surefire 的 `-Duser.language` 参数**不会**改变派生 JVM 中的 `Locale.getDefault()`。Surefire 是在 JVM 默认 locale 已经确定之后，才通过 `System.setProperty()` 传入该值的。</entry>
-    <entry key='testingNotes.2'>**规则：** 在任何断言包中特定字符串值的测试中，在构造 `Localizable` 对象之前始终显式固定区域设置：</entry>
+    <entry key='testingNotes.2'>**规则：** 在任何断言资源包中特定字符串值的测试中，在构造 `Localizable` 对象之前始终显式固定 locale：</entry>
     <entry key='testingNotes.3'><![CDATA[```java
 TestComponentSource source = TestComponentSource.create();
 // create() 在构造后立即调用 setBundleLocale(Locale.ROOT)
 
 ResourceBundle rb = ResourceBundle.getBundle(
-    "com.example.MyFrameBundle", Locale.ROOT); // 始终传递显式区域设置
+    "com.example.MyFrameBundle", Locale.ROOT); // 始终传递显式 locale
 ```]]></entry>
-    <entry key='testingNotes.4'>完整说明请参见[完整指南](/guides/surefire-locale-trap/)。</entry>
+    <entry key='testingNotes.4'>完整说明请参见[完整指南](/zh/guides/surefire-locale-trap/)。</entry>
 </properties>

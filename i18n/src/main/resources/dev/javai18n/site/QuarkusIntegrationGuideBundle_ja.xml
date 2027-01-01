@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
+<properties>
+    <entry key='title'>Quarkusでi18n-coreを使う</entry>
+    <entry key='description'>Quarkusの検証メッセージとQuteテンプレートのテキストをi18n-coreのバンドルから読み込み、Localizableオブジェクトを各リクエストのロケールで開始させる方法。パッケージ化したアプリケーションとネイティブイメージの両方について説明します。</entry>
+    <entry key='intro.1'>Quarkusは各リクエストのロケールを`Accept-Language`ヘッダーから判断し、Hibernate Validatorで検証し、Quteでテンプレートを描画します。GitHubで[i18n-quarkusプロトタイプ](https://github.com/clydegerber/i18n-quarkus-prototype)として公開している小さなアダプターが、`i18n-core`をこの3つすべてにつなぎます。</entry>
+    <entry key='intro.2'>- 新しい`Localizable`オブジェクトを現在のリクエストのロケールで開始させ、そのバンドルがサーバーの言語ではなく基底バンドルにフォールバックするようにする設定。
+- 検証メッセージを`i18n-core`のどの形式でも書けるようにするメッセージインターポレーター。
+- テンプレートのテキストを`i18n-core`のバンドルから読み込むQuteの名前空間。配列のような型付きエントリにも対応し、Qute自身のメッセージバンドルの代わりに使えます。</entry>
+    <entry key='intro.3'>`Localizable`オブジェクトのバンドルには、これらはどれも必要ありません。Quarkusアプリケーションでも、ほかのアプリケーションと同じく`i18n-core`のすべての機能を使えます。アダプターはプロトタイプです。Maven Centralにはなく、コードはアプリケーションにコピーしたり手を加えたりして使うことを想定しています。Quarkus 4が必要とするJava 21と、`NamespaceBundleLoader`を含むバージョンの`i18n-core`が必要です。</entry>
+    <entry key='why.heading'>## @QuarkusTestでは動くのに、パッケージ化したアプリケーションでは動かないもの</entry>
+    <entry key='why.1'>`i18n-core`は独自の`ResourceBundle.Control`を渡すため、`Localizable`オブジェクトのバンドルはどこでも読み込まれます。一方、`Control`を渡さない単純な`ResourceBundle.getBundle(baseName, locale)`の呼び出しは、JSONとXMLのバンドルを`i18n-core`の`ResourceBundleControlProvider`から得ます。JDKはこれをアプリケーションのクラスパスからしか読み込みません。これはQuarkusではなくJDKの制限で、サーブレットコンテナやSpring Bootの実行可能jarでも同じです。[基本名によるバンドルの読み込み](/ja/libraries/core/#基本名によるバンドルの読み込み)で説明しています。</entry>
+    <entry key='why.2'>`@QuarkusTest`のテストでは、Surefireがすべてのライブラリをアプリケーションのクラスパスに置くため、単純な呼び出しでもJSONとXMLのバンドルを読み込めます。パッケージ化したアプリケーション、`quarkus-app/quarkus-run.jar`は、ライブラリを独自のクラスローダーで読み込むため、そこでは同じ呼び出しでもJavaクラスと`.properties`のバンドルしか見つかりません。テストは通るのに、パッケージ化したアプリケーションでは失敗します。プロトタイプのテストで両方を確認できます。</entry>
+    <entry key='why.3'>アダプターは、Quarkusが検証メッセージとQuteテンプレートのために行う単純な検索を置き換えます。自分のコードでの単純な呼び出しには、代わりに`i18n-core`の`NamespaceBundleLoader`を使ってください。どのクラスローダーでも動き、`LocalizationSettings`の指定どおりにフォールバックします。ほかのライブラリの内部での呼び出しは、引き続きJavaクラスと`.properties`のバンドルしか見つけられません。</entry>
+    <entry key='localizables.heading'>## リクエスト内のLocalizableオブジェクト</entry>
+    <entry key='localizables.1'>アダプターの`QuarkusLocalizationSettings`は、Quarkusがアダプターのjarの中で見つけるBeanなので、書くべきコードはありません。アプリケーションの起動時に、`i18n-core`の`LocalizationSettings`を設定します。</entry>
+    <entry key='localizables.2'>- 新しい`Localizable`の**初期ロケール**は、現在のリクエストの`Accept-Language`ヘッダーの最初の言語です。`i18n-core`はバンドルのないロケールからフォールバックするため、`quarkus.locales`との照合は行いません。リクエストの外では、JVMのデフォルトロケールです。
+- **フォールバックロケール**はプロパティ`i18n.fallback-locale`で、設定されていなければ基底バンドルです。</entry>
+    <entry key='localizables.3'>Quarkusは、イベントループ上でも、ブロッキングするエンドポイントを実行するワーカースレッド上でもリクエストを参照できるようにするため、どちらで作成したオブジェクトもリクエストのロケールで開始します。ビルドプロパティ`i18n.localization-settings.enabled=false`で設定を外せます。アプリケーションが停止すると、設定はデフォルトに戻ります。ほかのコードでは、`RequestLocaleResolver.current()`がリクエストのロケールを返します。</entry>
+    <entry key='validation.heading'>## 検証メッセージ</entry>
+    <entry key='validation.1'>Quarkusは、アプリケーションに`MessageInterpolator`のBeanがあれば、自身のものの代わりにそれを使います。アダプターのものを宣言します。</entry>
+    <entry key='validation.3'>これで`ValidationMessages`は、テストでもパッケージ化したアプリケーションでも、どの形式でも書けます。`ValidationMessages.json`を`ValidationMessagesBundle_fr.xml`や`ValidationMessages_de.properties`と並べて置けます。メッセージはリクエストのロケールで補間され、バンドルのないロケールには基底バンドル、または`i18n.fallback-locale`で設定したロケールが使われます。`@NotBlank(message = "{account.name.notBlank}")`のような制約固有のメッセージはこれらのバンドルから取得され、`jakarta.validation.constraints.Size.message`のようなHibernate Validatorの組み込みメッセージの翻訳もここに置けます。</entry>
+    <entry key='qute.heading'>## Quteでのテンプレートのテキスト</entry>
+    <entry key='qute.1'>基本名ごとに名前空間を登録します。アダプターの`AssociativeNamespaceResolver`を継承し、`@EngineConfiguration`を付けたサブクラスで登録します。</entry>
+    <entry key='qute.3'>テンプレートでは次のように使えます。</entry>
+    <entry key='qute.4'>- `{i18n:title}`でエントリを参照します。`{#each i18n:colors}`の中のJSONやXMLの配列のような型付きエントリも使えます。
+- `{i18n:message('greeting', name)}`は、`MessageFormat`で書式化するエントリや、ドットを含むキーに使います。</entry>
+    <entry key='qute.5'>ロケールは、`setLocale`で指定されていればテンプレートインスタンスのもの、そうでなければ現在のリクエストのものです。エントリがない場合は、Quteが解決できない式を報告するのと同じように報告されます。Qute自身のメッセージバンドルとは異なり、Quteはビルド時にテンプレートを検証するときに`i18n:`の式をチェックしません。</entry>
+    <entry key='qute.6'>Qute自身のメッセージバンドルは、型安全な別の仕組みです。アプリケーションが`@MessageBundle`インターフェースを宣言し、テンプレートが`{msg:hello(name)}`を呼び出し、Quarkusはアプリケーションのビルド時に`messages/*.properties`ファイルから翻訳を読み込んで、すべての呼び出しをチェックします。これらのファイルを`i18n-core`から供給することはできません。名前空間はビルド時のチェックとJavaインターフェースを手放す代わりに、`i18n-core`の形式と型付きエントリを使えるようにします。両者は並べて使え、同じテンプレートの中でも併用できます。</entry>
+    <entry key='native.heading'>## ネイティブイメージ</entry>
+    <entry key='native.1'>プロトタイプのテストは、GraalVMのディストリビューションであるMandrelでコンテナ内でビルドしたネイティブ実行ファイルでも通ります。ネイティブイメージには指定されたリソースしか含まれないため、アプリケーションのバンドルを`quarkus.native.resources.includes`に列挙する必要があります。</entry>
+    <entry key='native.3'>`i18n-core`のXMLパーサーは、自身のDTDもリソースとして読み込みます。DTDがないと、すべてのXMLバンドルの解析が失敗し、検索は何も告げずに次のロケールに移ってしまいます。`i18n-core`のjarには、DTDをイメージに追加するGraalVMのメタデータが含まれているため、DTDのための設定は不要です。`i18n-core`のバンドルのために、`quarkus.locales`にアプリケーションの言語を列挙する必要はありません。</entry>
+    <entry key='versions.heading'>## テスト済みのバージョン</entry>
+    <entry key='versions.1'>アダプターのテストは、Quarkus 4.0とQuarkus RESTで、テストモード、デフォルトロケールがドイツ語のJVM上のパッケージ化したアプリケーション、ネイティブイメージのいずれでも、複数の言語のリクエストで通ります。Quarkusはアプリケーションをモジュールパスで実行しないため、モジュールパスの設定はありません。devモード、`Uni`を返すリアクティブなエンドポイント、RESTEasy Classicはテストしていません。テストの詳細は[プロトタイプのREADME](https://github.com/clydegerber/i18n-quarkus-prototype#readme)にあります。</entry>
+</properties>

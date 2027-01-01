@@ -3,6 +3,7 @@
 <properties>
     <entry key='description'>스테이지의 로케일이 바뀌면 텍스트, 그래픽, 스타일, 툴팁, 접근성 문자열을 애플리케이션 스레드에서 다시 불러오는 JavaFX 컨트롤. Java 25+.</entry>
     <entry key='intro.1'>`i18n-fx`는 모든 표준 JavaFX 컨트롤의 `Resourceful` 버전과 함께 메뉴 항목, 탭, 테이블 열, 툴팁, 그리고 `Localizable` 스테이지와 팝업을 제공합니다. 스테이지의 로케일이 바뀌면 그 스테이지에 연결된 모든 컴포넌트가 지역화 가능한 속성을 JavaFX 애플리케이션 스레드에서 다시 불러옵니다.</entry>
+    <entry key='intro.4'>모듈패스에서는 이 라이브러리 클래스의 하위 클래스(아래의 `MyStage` 등)를 포함한 모듈이 하위 클래스마다 프로바이더 인터페이스를 선언하고 `AssociativeResourceBundleProvider`의 하위 클래스로 구현합니다. 자세한 내용은 [i18n-core의 설명](/ko/libraries/core/#클래스패스와-모듈패스)을 참고하세요. 클래스패스에서는 아무것도 선언할 필요가 없습니다.</entry>
     <entry key='quickStart.heading'>## 빠른 시작</entry>
     <entry key='quickStart.1'>**1. LocalizableStage 확장**</entry>
     <entry key='quickStart.3'>**2. 리소스 번들 정의**</entry>
@@ -18,8 +19,8 @@ stage.setBundleLocale(Locale.FRANCE);
     <entry key='localizableContainers.heading'>## 지역화 가능한 컨테이너</entry>
     <entry key='localizableContainers.1'><![CDATA[| 클래스 | 확장 | 비고 |
 |---|---|---|
-| `LocalizableStage` | `Stage` | 모든 최상위 창. 표준 창, 모달 대화상자（`initModality()`）, 장식 없는 창（`initStyle()`）을 포함. 번들 키 `"stageProperties"`는 `StagePropertyBundle` 사용. |
-| `LocalizablePopup` | `Popup` | 부유하는 비소유 창. `updateLocaleSpecificValues()`는 기본 클래스에서 no-op — 서브클래스로 로케일별 팝업 콘텐츠 추가. |]]></entry>
+| `LocalizableStage` | `Stage` | 모든 최상위 창. 표준 창, 모달 대화상자(`initModality()`), 장식 없는 창(`initStyle()`)을 포함. 번들 키 `"stageProperties"`는 `StagePropertyBundle` 사용. |
+| `LocalizablePopup` | `Popup` | 부유하는 비소유 창. `updateLocaleSpecificValues()`는 기본 클래스에서 no-op — 하위 클래스로 로케일별 팝업 콘텐츠 추가. |]]></entry>
     <entry key='resourcefulComponents.heading'>## Resourceful 컴포넌트</entry>
     <entry key='resourcefulComponents.1'>모든 Resourceful `Node`의 기본 지역화 속성 세트: **name, style (CSS), accessible text, accessible help, accessible role description** (`NodePropertyBundle` 기반).</entry>
     <entry key='resourcefulComponents.2'>**버튼 및 레이블**</entry>
@@ -87,7 +88,7 @@ stage.setBundleLocale(Locale.FRANCE);
 
 `ColorPicker`나 `DatePicker`를 Resourceful 컴포넌트로 감싸도 지역화는 일부에 그칩니다. 툴팁은 번들 로케일을 따르겠지만, 스킨 자체의 텍스트(“사용자 지정 색상…” 레이블, 월·요일 머리글)는 계속 JVM 기본 로케일을 씁니다. 이런 불일치는 혼란을 줍니다.
 </Aside>]]></entry>
-    <entry key='fontsAndGraphicsIn.heading'>## 번들의 폰트와 그래픽</entry>
+    <entry key='fontsAndGraphicsIn.heading'>## 번들의 글꼴과 그래픽</entry>
     <entry key='fontsAndGraphicsIn.1'>**글꼴**은 `Style` 키를 통해 CSS 스타일 문자열로 저장되고 `Node.setStyle()`로 적용됩니다. 덕분에 로케일마다 CJK 서체 같은 자체 글꼴을 쓸 수 있습니다.</entry>
     <entry key='fontsAndGraphicsIn.3'>**그래픽**은 경로 또는 URL 문자열로 저장됩니다. `FXImageResourceLoader`가 `setAttribute()` 시점에 이를 해석하여 `javafx.scene.image.Image`를 반환하고, 컴포넌트는 `setGraphic()`을 호출하기 전에 `new ImageView(image)`로 래핑합니다.</entry>
     <entry key='propertyBundles.heading'>## 속성 번들</entry>
@@ -96,7 +97,7 @@ stage.setBundleLocale(Locale.FRANCE);
 | `NodePropertyBundle` | — | name, style (CSS), accessible text, accessible help, accessible role description |
 | `ControlPropertyBundle` | `NodePropertyBundle` | + tooltip text |
 | `LabeledPropertyBundle` | `ControlPropertyBundle` | + text, graphic |
-| `ButtonBasePropertyBundle` | `LabeledPropertyBundle` | （타입 마커 — 추가 키 없음） |
+| `ButtonBasePropertyBundle` | `LabeledPropertyBundle` | (타입 마커 — 추가 키 없음) |
 | `TextInputPropertyBundle` | `ControlPropertyBundle` | + prompt text |
 | `ComboBoxPropertyBundle` | `ControlPropertyBundle` | + prompt text, values (string array) |
 | `ChoiceBoxPropertyBundle` | `NodePropertyBundle` | + values (string array) |
@@ -131,5 +132,5 @@ public static TestComponentSource create() {
     return source;
 }
 ```]]></entry>
-    <entry key='testingNotes.4'>자세한 설명은 [전체 가이드](/guides/surefire-locale-trap/)를 참조하세요.</entry>
+    <entry key='testingNotes.4'>자세한 설명은 [전체 가이드](/ko/guides/surefire-locale-trap/)를 참조하세요.</entry>
 </properties>

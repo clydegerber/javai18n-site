@@ -16,8 +16,8 @@
 package dev.javai18n.site;
 
 /**
- * The icui18n page. It is in English only, so its one bundle is
- * Icui18nLibraryPageBundle.xml.
+ * The icui18n page. Its bundles, Icui18nLibraryPageBundle.xml and its translations, also
+ * inherit the strings the library pages share from LibraryPageBundle.json.
  */
 public class Icui18nLibraryPage extends LibraryPage
 {

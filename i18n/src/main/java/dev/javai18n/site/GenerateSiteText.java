@@ -108,6 +108,11 @@ public final class GenerateSiteText
         parts.put("surefireGuide", new SurefireLocaleTrapGuide());
         parts.put("routingGuide", new ModularRoutingGuide());
         parts.put("siteGuide", new SiteGuide());
+        parts.put("springGuide", new SpringIntegrationGuide());
+        parts.put("vaadinGuide", new VaadinIntegrationGuide());
+        parts.put("validationGuide", new ValidationIntegrationGuide());
+        parts.put("micronautGuide", new MicronautIntegrationGuide());
+        parts.put("quarkusGuide", new QuarkusIntegrationGuide());
         parts.put("designPrinciples", new DesignPrinciplesPage());
         parts.put("contact", new ContactPage());
 

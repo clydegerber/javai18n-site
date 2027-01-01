@@ -3,6 +3,7 @@
 <properties>
     <entry key='description'>Componentes Swing que recargan sus textos, iconos, mnemónicos, tooltips y cadenas de accesibilidad en el Event Dispatch Thread cuando cambia el locale de su ventana. Java 17+.</entry>
     <entry key='intro.1'>`i18n-swing` ofrece una subclase `Resourceful` de cada componente Swing estándar, y versiones `Localizable` de `JFrame`, `JDialog` y `JWindow`. Cuando cambia el locale de una ventana, cada componente asociado a ella recarga sus propiedades localizables en el Event Dispatch Thread.</entry>
+    <entry key='intro.4'>En el module path, un módulo que contiene subclases de las clases de esta biblioteca, como `MyFrame` más abajo, declara una interfaz de proveedor para cada subclase y las implementa con una subclase de `AssociativeResourceBundleProvider`, como [describe i18n-core](/es/libraries/core/#classpath-y-module-path). En el classpath no hay que declarar nada.</entry>
     <entry key='quickStart.heading'>## Inicio rápido</entry>
     <entry key='quickStart.1'>**1. Extender un contenedor localizable**</entry>
     <entry key='quickStart.3'>**2. Definir un bundle de recursos**</entry>
@@ -16,12 +17,12 @@ ResourcefulJButton okButton = ResourcefulJButton.create(okResource);
 frame.setBundleLocale(Locale.FRANCE);
 ```]]></entry>
     <entry key='localizableContainers.heading'>## Contenedores localizables</entry>
-    <entry key='localizableContainers.1'>Estas clases sirven como fuente de eventos de configuración regional para todos los componentes Resourceful que poseen.</entry>
+    <entry key='localizableContainers.1'>Estas clases sirven como fuente de eventos de locale para todos los componentes Resourceful que poseen.</entry>
     <entry key='localizableContainers.2'><![CDATA[| Clase | Extiende | Notas |
 |---|---|---|
-| `LocalizableJFrame` | `JFrame` | Ventana de aplicación estándar; clave `"windowProperties"` usa `FramePropertyBundle` |
-| `LocalizableJDialog` | `JDialog` | Diálogo modal o no modal; clave `"windowProperties"` usa `FramePropertyBundle` |
-| `LocalizableJWindow` | `JWindow` | Ventana sin decoración; clave `"windowProperties"` usa `WindowPropertyBundle` |]]></entry>
+| `LocalizableJFrame` | `JFrame` | Ventana de aplicación estándar; la clave de bundle `"windowProperties"` usa `FramePropertyBundle` |
+| `LocalizableJDialog` | `JDialog` | Diálogo modal o no modal; la clave de bundle `"windowProperties"` usa `FramePropertyBundle` |
+| `LocalizableJWindow` | `JWindow` | Ventana sin decoración; la clave de bundle `"windowProperties"` usa `WindowPropertyBundle` |]]></entry>
     <entry key='aLocaleForEach.heading'>## Un locale para cada ventana</entry>
     <entry key='aLocaleForEach.1'>Cada ventana `Localizable` conserva su propio locale, y los componentes siguen la fuente con la que se crearon. Dos marcos pueden mostrar dos idiomas a la vez:</entry>
     <entry key='aLocaleForEach.2'><![CDATA[```java
@@ -106,9 +107,9 @@ french.setBundleLocale(Locale.FRENCH);   // english no cambia
     <entry key='resourcefulComponents.16'>**Elementos de menú utilitarios**</entry>
     <entry key='resourcefulComponents.17'><![CDATA[| Clase | Extiende | Descripción |
 |---|---|---|
-| `LocaleJMenuItem` | `ResourcefulJRadioButtonMenuItem` | Muestra un nombre de configuración regional; establece la configuración regional de la aplicación cuando se selecciona; muestra una marca de verificación de botón de radio para la configuración regional activa |
+| `LocaleJMenuItem` | `ResourcefulJRadioButtonMenuItem` | Muestra un nombre de locale; establece el locale de la aplicación cuando se selecciona; muestra una marca de verificación de botón de radio para el locale activo |
 | `LookAndFeelJMenuItem` | `ResourcefulJMenuItem` | Muestra un nombre de Look and Feel; lo aplica cuando se selecciona |]]></entry>
-    <entry key='propertyBundles.heading'>## Paquetes de propiedades</entry>
+    <entry key='propertyBundles.heading'>## Bundles de propiedades</entry>
     <entry key='propertyBundles.1'><![CDATA[| Bundle | Extiende | Campos |
 |---|---|---|
 | `ComponentPropertyBundle` | — | name, font, accessible name, accessible description |
@@ -125,7 +126,7 @@ french.setBundleLocale(Locale.FRENCH);   // english no cambia
 | `WindowPropertyBundle` | `ComponentPropertyBundle` | + icon images (list) |
 | `FramePropertyBundle` | `WindowPropertyBundle` | + title |]]></entry>
     <entry key='discardingComponents.heading'>## Descartar componentes</entry>
-    <entry key='discardingComponents.1'>Un componente Resourceful se registra como listener de eventos de configuración regional en la fuente de su recurso al crearse, y sigue registrado hasta que se llama a su método `dispose()`. La fuente mantiene una referencia fuerte a cada listener, así que un componente que se ha quitado de la pantalla pero no se ha liberado sigue en memoria, y vuelve a cargar su contenido en cada cambio de configuración regional, mientras viva su fuente.</entry>
+    <entry key='discardingComponents.1'>Un componente Resourceful se registra como listener de eventos de locale en la fuente de su recurso al crearse, y sigue registrado hasta que se llama a su método `dispose()`. La fuente mantiene una referencia fuerte a cada listener, así que un componente que se ha quitado de la pantalla pero no se ha liberado sigue en memoria, y vuelve a cargar su contenido en cada cambio de locale, mientras viva su fuente.</entry>
     <entry key='discardingComponents.2'>Esto importa cuando la fuente sobrevive a sus componentes, por ejemplo una ventana principal de larga duración que es la fuente de paneles que usted crea y descarta. Llame a `dispose()` en cada componente al descartarlo:</entry>
     <entry key='discardingComponents.3'><![CDATA[```java
 ResourcefulJLabel status = ResourcefulJLabel.create(new Resource(mainFrame, "status"));
@@ -143,7 +144,7 @@ status.dispose();
     <entry key='demoApplication.3'>Para ejecutarlo en su propio equipo, desde un clon del repositorio:</entry>
     <entry key='testingNotes.heading'>## Notas de prueba</entry>
     <entry key='testingNotes.1'>`LocalizationDelegate` inicializa su locale desde `Locale.getDefault()` al construirse. El parámetro `-Duser.language` de Maven Surefire **no** cambia `Locale.getDefault()` en la JVM bifurcada. Surefire lo pasa con `System.setProperty()` cuando el locale por defecto de la JVM ya se ha establecido.</entry>
-    <entry key='testingNotes.2'>**Regla:** En cualquier prueba que verifique valores de cadenas específicas de un bundle, siempre fije la locale explícitamente antes de construir el objeto `Localizable`:</entry>
+    <entry key='testingNotes.2'>**Regla:** En cualquier prueba que verifique valores de cadenas específicas de un bundle, siempre fije el locale explícitamente antes de construir el objeto `Localizable`:</entry>
     <entry key='testingNotes.3'><![CDATA[```java
 TestComponentSource source = TestComponentSource.create();
 // create() llama a setBundleLocale(Locale.ROOT) inmediatamente después de la construcción
@@ -151,5 +152,5 @@ TestComponentSource source = TestComponentSource.create();
 ResourceBundle rb = ResourceBundle.getBundle(
     "com.example.MyFrameBundle", Locale.ROOT); // siempre pasar locale explícita
 ```]]></entry>
-    <entry key='testingNotes.4'>Consulte la [guía completa](/guides/surefire-locale-trap/) para la explicación detallada.</entry>
+    <entry key='testingNotes.4'>Consulte la [guía completa](/es/guides/surefire-locale-trap/) para la explicación detallada.</entry>
 </properties>

@@ -2,7 +2,7 @@
 <!DOCTYPE properties PUBLIC "-//dev.javai18n//DTD Properties//EN" "dev/javai18n/core/properties.dtd">
 <properties>
     <entry key='path'>guides/how-this-site-uses-i18n-core</entry>
-    <entry key='title'>How this site uses i18n-core</entry>
+    <entry key='title'>Localizing an Astro site with i18n-core</entry>
     <entry key='description'>All of this site's text, from the documentation pages to the sidebar and the search box, comes from i18n-core resource bundles. A worked example of bundle inheritance, locale fallback and typed entries.</entry>
     <entry key='outline'>
         <array>
@@ -53,7 +53,7 @@
             <item>howTheSiteReads.5</item>
         </array>
     </entry>
-    <entry key='intro.1'>This site is a static site built with Astro, in eight languages. All of its text comes from `i18n-core` resource bundles: every documentation page, including this one, the whole home page, the sidebar, the language menu, every string on the [in-browser demo](/demo/) page, and the interface of Starlight, the framework the site is built on, such as the search box and the table of contents. So do the library versions in the dependency snippets.</entry>
+    <entry key='intro.1'>This site is built with Astro and published in eight languages. All of its text, this page included, is kept in `i18n-core` resource bundles.</entry>
     <entry key='intro.2'>A static site runs no Java when someone reads it, so the bundles are read when the site is built. A small Java program sets each part of the site to each language in turn, reads its strings through `i18n-core`, and writes them all to one JSON file, `src/generated/site-text.json`. The Astro build writes the documentation pages from that file and imports it for the rest. The program runs on the author's machine and its output is committed, so the server that builds the site needs no Java.</entry>
     <entry key='intro.3'>The site's source is [on GitHub](https://github.com/clydegerber/javai18n-site). The code in this guide is simplified from the files there, and the links below lead to the full versions.</entry>
     <entry key='oneClassForEach.heading'>## One class for each part of the site</entry>
@@ -166,8 +166,8 @@ public class StarlightText extends LocalizableImpl {}
 <entry key='bundleInheritance.heading'>## Bundle inheritance</entry>
 <entry key='bundleInheritance.1'>Bundle inheritance is optional. …</entry>
 ```]]></entry>
-    <entry key='pages.3'>A language's bundle holds only the blocks it translates. A code example with nothing to translate, such as the module declaration `intro.3` at the top of the i18n-core page, isn't in any translation, and comes from the base bundle by locale fallback. A code example whose comments are translated, such as `bundleInheritance.3`, has its own copy in each language's bundle. Of that page's 53 blocks, each translation has 38.</entry>
-    <entry key='pages.4'>A language gets a page only when it has its own bundle for it. The icui18n page is in English only, so for every other language the generator finds only the base bundle, and the site shows the English page with Starlight's notice that it isn't translated yet. The generator also checks each page: every key in the outline must have an entry, and every key in a language's bundle must also be in the base bundle, so a mistyped key in a translation stops the generator rather than leaving a block in English.</entry>
+    <entry key='pages.3'>A language's bundle holds only the blocks it translates. A code example with nothing to translate, such as the module declaration `intro.3` at the top of the i18n-core page, isn't in any translation, and comes from the base bundle by locale fallback. A code example whose comments are translated, such as `bundleInheritance.3`, has its own copy in each language's bundle. Of that page's 94 blocks, each translation has 75.</entry>
+    <entry key='pages.4'>A language gets a page only when it has its own bundle for it. For a language without one, the generator finds only the base bundle, and the site shows the English page with Starlight's notice that it isn't translated yet. The generator also checks each page: every key in the outline must have an entry, and every key in a language's bundle must also be in the base bundle, so a mistyped key in a translation stops the generator rather than leaving a block in English.</entry>
     <entry key='pages.5'>The bundles reach the pages through the JSON file. Before Starlight reads the pages, [`doc-pages.mjs`](https://github.com/clydegerber/javai18n-site/blob/main/doc-pages.mjs) writes each one's MDX file from its title, its description and its blocks in the outline's order, and adds an import for each component the blocks use. The MDX files are build output, like the finished site, and aren't committed.</entry>
     <entry key='theGenerator.heading'>## The generator</entry>
     <entry key='theGenerator.1'>The program that writes the JSON file sets each object's locale, then copies every key its bundle chain provides. Inherited and fallback keys are included, because `keySet()` covers the whole chain. In outline, leaving out the JSON writing that [`GenerateSiteText`](https://github.com/clydegerber/javai18n-site/blob/main/i18n/src/main/java/dev/javai18n/site/GenerateSiteText.java) does:</entry>

@@ -201,3 +201,10 @@ h1#_top {
 	font-size: 0.88em;
 	font-weight: 600;
 }
+
+/* "On this page": Starlight hides the panel's scrollbar, so a long list looked as if it couldn't scroll. */
+@media (min-width: 72rem) {
+	.right-sidebar {
+		scrollbar-width: thin;
+	}
+}
