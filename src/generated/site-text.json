@@ -126,11 +126,11 @@
     },
     "libraries" : {
       "core" : {
-        "version" : "1.5.1",
+        "version" : "2.0.0",
         "requires" : "Java 17+"
       },
       "fx" : {
-        "version" : "1.2.4",
+        "version" : "2.0.0",
         "requires" : "Java 25+"
       },
       "icui18n" : {
@@ -140,7 +140,7 @@
       "languageName" : "English",
       "siteName" : "javai18n",
       "swing" : {
-        "version" : "1.2.11",
+        "version" : "2.0.0",
         "requires" : "Java 17+"
       }
     },
@@ -1050,11 +1050,11 @@
     },
     "libraries" : {
       "core" : {
-        "version" : "1.5.1",
+        "version" : "2.0.0",
         "requires" : "Java 17+"
       },
       "fx" : {
-        "version" : "1.2.4",
+        "version" : "2.0.0",
         "requires" : "Java 25+"
       },
       "icui18n" : {
@@ -1064,7 +1064,7 @@
       "languageName" : "Français",
       "siteName" : "javai18n",
       "swing" : {
-        "version" : "1.2.11",
+        "version" : "2.0.0",
         "requires" : "Java 17+"
       }
     },
@@ -1092,7 +1092,7 @@
       "loading" : "Chargement de l'environnement Java…",
       "note" : "Le premier démarrage télécharge l'environnement Java et la démo, et prend une dizaine de secondes. L'explorateur parcourt des fichiers conservés dans le stockage de votre navigateur, pas ceux de votre ordinateur.",
       "siteName" : "javai18n",
-      "tip" : "Explorateur de fichiers d'i18n-swing · changez de langue depuis <b>Préférences → Lieu</b>",
+      "tip" : "Explorateur de fichiers d'i18n-swing · changez de langue depuis <b>Préférences → Paramètres régionaux</b>",
       "title" : "Essayez la démo d'i18n-swing dans votre navigateur"
     },
     "metadata" : {
@@ -1974,11 +1974,11 @@
     },
     "libraries" : {
       "core" : {
-        "version" : "1.5.1",
+        "version" : "2.0.0",
         "requires" : "Java 17+"
       },
       "fx" : {
-        "version" : "1.2.4",
+        "version" : "2.0.0",
         "requires" : "Java 25+"
       },
       "icui18n" : {
@@ -1988,7 +1988,7 @@
       "languageName" : "Deutsch",
       "siteName" : "javai18n",
       "swing" : {
-        "version" : "1.2.11",
+        "version" : "2.0.0",
         "requires" : "Java 17+"
       }
     },
@@ -2898,11 +2898,11 @@
     },
     "libraries" : {
       "core" : {
-        "version" : "1.5.1",
+        "version" : "2.0.0",
         "requires" : "Java 17+"
       },
       "fx" : {
-        "version" : "1.2.4",
+        "version" : "2.0.0",
         "requires" : "Java 25+"
       },
       "icui18n" : {
@@ -2912,7 +2912,7 @@
       "languageName" : "Español",
       "siteName" : "javai18n",
       "swing" : {
-        "version" : "1.2.11",
+        "version" : "2.0.0",
         "requires" : "Java 17+"
       }
     },
@@ -3822,11 +3822,11 @@
     },
     "libraries" : {
       "core" : {
-        "version" : "1.5.1",
+        "version" : "2.0.0",
         "requires" : "Java 17+"
       },
       "fx" : {
-        "version" : "1.2.4",
+        "version" : "2.0.0",
         "requires" : "Java 25+"
       },
       "icui18n" : {
@@ -3836,7 +3836,7 @@
       "languageName" : "Italiano",
       "siteName" : "javai18n",
       "swing" : {
-        "version" : "1.2.11",
+        "version" : "2.0.0",
         "requires" : "Java 17+"
       }
     },
@@ -4746,11 +4746,11 @@
     },
     "libraries" : {
       "core" : {
-        "version" : "1.5.1",
+        "version" : "2.0.0",
         "requires" : "Java 17+"
       },
       "fx" : {
-        "version" : "1.2.4",
+        "version" : "2.0.0",
         "requires" : "Java 25+"
       },
       "icui18n" : {
@@ -4760,7 +4760,7 @@
       "languageName" : "日本語",
       "siteName" : "javai18n",
       "swing" : {
-        "version" : "1.2.11",
+        "version" : "2.0.0",
         "requires" : "Java 17+"
       }
     },
@@ -5670,11 +5670,11 @@
     },
     "libraries" : {
       "core" : {
-        "version" : "1.5.1",
+        "version" : "2.0.0",
         "requires" : "Java 17+"
       },
       "fx" : {
-        "version" : "1.2.4",
+        "version" : "2.0.0",
         "requires" : "Java 25+"
       },
       "icui18n" : {
@@ -5684,7 +5684,7 @@
       "languageName" : "한국어",
       "siteName" : "javai18n",
       "swing" : {
-        "version" : "1.2.11",
+        "version" : "2.0.0",
         "requires" : "Java 17+"
       }
     },
@@ -6594,11 +6594,11 @@
     },
     "libraries" : {
       "core" : {
-        "version" : "1.5.1",
+        "version" : "2.0.0",
         "requires" : "Java 17+"
       },
       "fx" : {
-        "version" : "1.2.4",
+        "version" : "2.0.0",
         "requires" : "Java 25+"
       },
       "icui18n" : {
@@ -6608,7 +6608,7 @@
       "languageName" : "中文",
       "siteName" : "javai18n",
       "swing" : {
-        "version" : "1.2.11",
+        "version" : "2.0.0",
         "requires" : "Java 17+"
       }
     },

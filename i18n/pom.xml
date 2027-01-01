@@ -20,7 +20,7 @@
         <dependency>
             <groupId>dev.javai18n</groupId>
             <artifactId>i18n-core</artifactId>
-            <version>1.5.1</version>
+            <version>2.0.0</version>
         </dependency>
     </dependencies>
 

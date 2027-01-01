@@ -1,17 +1,17 @@
 {
   "core": {
     "type": "dev.javai18n.site.Library",
-    "version": "1.5.1",
+    "version": "2.0.0",
     "requires": "Java 17+"
   },
   "swing": {
     "type": "dev.javai18n.site.Library",
-    "version": "1.2.11",
+    "version": "2.0.0",
     "requires": "Java 17+"
   },
   "fx": {
     "type": "dev.javai18n.site.Library",
-    "version": "1.2.4",
+    "version": "2.0.0",
     "requires": "Java 25+"
   },
   "icui18n": {

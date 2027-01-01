@@ -5,22 +5,27 @@
 <h2>Requirements</h2>
 <ul>
 <li>Java 17 or later</li>
-<li><a href="https://github.com/clydegerber/i18n-core">i18n-core</a> 1.5.1 or later (pulled in transitively)</li>
+<li><a href="https://github.com/clydegerber/i18n-core">i18n-core</a> 2.0.0 or later (pulled in transitively)</li>
 </ul>
 <h2>Installation</h2>
 <h3>Maven</h3>
 <pre><code class="language-xml">&lt;dependency&gt;
     &lt;groupId&gt;dev.javai18n&lt;/groupId&gt;
     &lt;artifactId&gt;i18n-swing&lt;/artifactId&gt;
-    &lt;version&gt;1.2.11&lt;/version&gt;
+    &lt;version&gt;2.0.0&lt;/version&gt;
 &lt;/dependency&gt;
 </code></pre>
 <h3>Module Declaration</h3>
 <pre><code class="language-java">module my.module
 {
     requires dev.javai18n.swing;
+    exports my.module.pkg.spi to dev.javai18n.core;
+    opens my.module.pkg to dev.javai18n.core;
+    uses my.module.pkg.spi.MyFrameProvider;
+    provides my.module.pkg.spi.MyFrameProvider with my.module.internal.Bundles;
 }
 </code></pre>
+<p>On the module path, a module that contains subclasses of this library's classes provides the bundles of each subclass through the provider interface that the JDK derives from its name, here <code>my.module.pkg.spi.MyFrameProvider</code> for <code>my.module.pkg.MyFrame</code>, implemented with a subclass of <code>AssociativeResourceBundleProvider</code>. It declares each interface with <code>uses</code> and <code>provides</code>, exports their package to <code>dev.javai18n.core</code>, and opens the packages that contain bundle files to <code>dev.javai18n.core</code>, as described in the i18n-core documentation. On the class path, nothing needs to be declared.</p>
 <h2>Components</h2>
 <h3>Localizable top-level containers</h3>
 <p>These classes serve as the locale-event source for all Resourceful components they own. They implement <code>Localizable</code> and dispatch locale events on the EDT when <code>setBundleLocale()</code> is called.</p>
@@ -180,11 +185,6 @@
 <h3>1. Create a Localizable frame subclass</h3>
 <pre><code class="language-java">public class MyFrame extends LocalizableJFrame
 {
-    static
-    {
-        MyModuleRegistrar.ensureRegistered();
-    }
-
     @Override
     public Locale[] getAvailableLocales()
     {
