@@ -17,7 +17,7 @@
 Le `<argLine>` de Surefire est différent. Son contenu fait partie de la commande `java` qui démarre la JVM dérivée, si bien qu'un `-Duser.language` placé là est lu au démarrage, avant que la locale par défaut soit définie. La dernière section l'utilise pour vérifier que les tests ne dépendent pas de la locale.
 </Aside>]]></entry>
     <entry key='whyThisBitesLocalizationDelegate.heading'>## Pourquoi cela affecte spécifiquement `LocalizationDelegate`</entry>
-    <entry key='whyThisBitesLocalizationDelegate.1'>`LocalizationDelegate` initialise son champ locale depuis `Locale.getDefault()` au moment de la construction de l'objet :</entry>
+    <entry key='whyThisBitesLocalizationDelegate.1'>Lorsqu'un objet `Localizable` est construit, `LocalizationDelegate` prend sa locale initiale de `LocalizationSettings.getInitialLocale()`, qui retourne `Locale.getDefault()` sauf si l'application a défini une autre source :</entry>
     <entry key='whyThisBitesLocalizationDelegate.3'>C'est le comportement correct : un `Localizable` fraîchement construit devrait démarrer avec la locale par défaut de l'application. Mais cela signifie que si `Locale.getDefault()` retourne une locale non anglaise au moment des tests, tout objet `Localizable` construit avant un appel explicite à `setBundleLocale()` chargera son bundle dans cette locale non anglaise. Une assertion sur une chaîne en anglais échouera alors.</entry>
     <entry key='theFix.heading'>## La solution</entry>
     <entry key='theFix.1'>**Dans les méthodes factory `Localizable` de test uniquement, appelez `setBundleLocale(Locale.ROOT)` avant tout travail dépendant de la locale :**</entry>

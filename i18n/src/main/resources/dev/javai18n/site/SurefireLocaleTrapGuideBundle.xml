@@ -65,9 +65,12 @@ expected: <File> but was: <Fichier>
 Surefire's `<argLine>` is different. Its contents become part of the `java` command that starts the forked JVM, so a `-Duser.language` there is read at startup, before the default locale is set. The last section uses it to check that tests don't depend on the locale.
 </Aside>]]></entry>
     <entry key='whyThisBitesLocalizationDelegate.heading'>## Why this bites `LocalizationDelegate` specifically</entry>
-    <entry key='whyThisBitesLocalizationDelegate.1'>`LocalizationDelegate` initializes its locale field from `Locale.getDefault()` at the point of object construction:</entry>
+    <entry key='whyThisBitesLocalizationDelegate.1'>When a `Localizable` object is constructed, `LocalizationDelegate` takes its starting locale from `LocalizationSettings.getInitialLocale()`, which returns `Locale.getDefault()` unless the application has set another source:</entry>
     <entry key='whyThisBitesLocalizationDelegate.2'><![CDATA[```java
-private volatile Locale locale = Locale.getDefault();
+public LocalizationDelegate(Localizable localizedObject)
+{
+    this(localizedObject, LocalizationSettings.getInitialLocale());
+}
 ```]]></entry>
     <entry key='whyThisBitesLocalizationDelegate.3'>This is the correct behavior: a freshly constructed `Localizable` should start with the application's default locale. But it means that if `Locale.getDefault()` returns a non-English locale at test time, any `Localizable` object constructed before an explicit `setBundleLocale()` call will load its bundle in that non-English locale. An assertion against an English string will then fail.</entry>
     <entry key='theFix.heading'>## The fix</entry>

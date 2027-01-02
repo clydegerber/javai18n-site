@@ -17,7 +17,7 @@
 Surefire 的 `<argLine>` 则不同。它的内容会成为启动派生 JVM 的 `java` 命令的一部分，因此写在那里的 `-Duser.language` 会在启动时、默认 locale 确定之前被读取。最后一节就用它来检查测试是否依赖 locale。
 </Aside>]]></entry>
     <entry key='whyThisBitesLocalizationDelegate.heading'>## 为什么这特别影响 `LocalizationDelegate`</entry>
-    <entry key='whyThisBitesLocalizationDelegate.1'>`LocalizationDelegate` 在对象构造时从 `Locale.getDefault()` 初始化其 locale 字段：</entry>
+    <entry key='whyThisBitesLocalizationDelegate.1'>构造 `Localizable` 对象时，`LocalizationDelegate` 从 `LocalizationSettings.getInitialLocale()` 获取其初始 locale；除非应用程序设置了其他来源，该方法返回 `Locale.getDefault()`：</entry>
     <entry key='whyThisBitesLocalizationDelegate.3'>这是正确的行为：新构造的 `Localizable` 应该以应用程序的默认 locale 开始。但这意味着如果在测试时 `Locale.getDefault()` 返回非英语 locale，则在明确调用 `setBundleLocale()` 之前构造的任何 `Localizable` 对象都将以该非英语 locale 加载其资源包。对英语字符串的断言将失败。</entry>
     <entry key='theFix.heading'>## 解决方案</entry>
     <entry key='theFix.1'>**在仅限测试的 `Localizable` 工厂方法中，在任何依赖 locale 的工作之前调用 `setBundleLocale(Locale.ROOT)`：**</entry>

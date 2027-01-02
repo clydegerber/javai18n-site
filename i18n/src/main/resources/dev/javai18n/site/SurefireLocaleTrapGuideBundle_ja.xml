@@ -17,7 +17,7 @@
 Surefireの`<argLine>`は違います。その内容はフォークされたJVMを起動する`java`コマンドの一部になるので、そこに書いた`-Duser.language`は起動時、デフォルトロケールが設定される前に読まれます。最後のセクションでは、これを使ってテストがロケールに依存しないことを確かめます。
 </Aside>]]></entry>
     <entry key='whyThisBitesLocalizationDelegate.heading'>## `LocalizationDelegate`に特有の影響</entry>
-    <entry key='whyThisBitesLocalizationDelegate.1'>`LocalizationDelegate`はオブジェクト構築時に`Locale.getDefault()`からロケールのフィールドを初期化します。</entry>
+    <entry key='whyThisBitesLocalizationDelegate.1'>`Localizable`オブジェクトの構築時、`LocalizationDelegate`は開始ロケールを`LocalizationSettings.getInitialLocale()`から取得します。このメソッドは、アプリケーションが別のソースを設定していない限り`Locale.getDefault()`を返します。</entry>
     <entry key='whyThisBitesLocalizationDelegate.3'>これは正しい動作です：新しく構築された`Localizable`はアプリケーションのデフォルトロケールで開始する必要があります。しかし、テスト時に`Locale.getDefault()`が英語以外のロケールを返す場合、`setBundleLocale()`の明示的な呼び出しの前に構築された`Localizable`オブジェクトはその非英語ロケールでバンドルを読み込みます。英語文字列に対するアサーションは失敗します。</entry>
     <entry key='theFix.heading'>## 解決策</entry>
     <entry key='theFix.1'>**テスト専用の`Localizable`ファクトリーメソッドでは、ロケール依存の処理の前に`setBundleLocale(Locale.ROOT)`を呼び出します。**</entry>
