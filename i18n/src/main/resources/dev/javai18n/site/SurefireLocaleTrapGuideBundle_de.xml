@@ -17,7 +17,7 @@
 Surefires `<argLine>` ist anders. Sein Inhalt wird Teil des `java`-Befehls, der die geforkte JVM startet, sodass ein `-Duser.language` dort beim Start gelesen wird, bevor das Standard-Locale gesetzt ist. Der letzte Abschnitt nutzt das, um zu prüfen, dass Tests nicht vom Locale abhängen.
 </Aside>]]></entry>
     <entry key='whyThisBitesLocalizationDelegate.heading'>## Warum dies `LocalizationDelegate` spezifisch betrifft</entry>
-    <entry key='whyThisBitesLocalizationDelegate.1'>`LocalizationDelegate` initialisiert sein Locale-Feld aus `Locale.getDefault()` zum Zeitpunkt der Objektkonstruktion:</entry>
+    <entry key='whyThisBitesLocalizationDelegate.1'>Wenn ein `Localizable`-Objekt konstruiert wird, übernimmt `LocalizationDelegate` sein Anfangs-Locale von `LocalizationSettings.getInitialLocale()`, das `Locale.getDefault()` zurückgibt, sofern die Anwendung keine andere Quelle festgelegt hat:</entry>
     <entry key='whyThisBitesLocalizationDelegate.3'>Dies ist das korrekte Verhalten: Ein frisch konstruiertes `Localizable` sollte mit dem Standard-Locale der Anwendung starten. Es bedeutet aber: Gibt `Locale.getDefault()` zur Testzeit ein nicht englisches Locale zurück, lädt jedes `Localizable`-Objekt, das vor einem expliziten `setBundleLocale()`-Aufruf konstruiert wurde, sein Bundle in diesem nicht englischen Locale. Eine Assertion gegen einen englischen String schlägt dann fehl.</entry>
     <entry key='theFix.heading'>## Die Lösung</entry>
     <entry key='theFix.1'>**Rufen Sie in Factory-Methoden für `Localizable`-Objekte, die nur in Tests verwendet werden, `setBundleLocale(Locale.ROOT)` vor jeder locale-abhängigen Arbeit auf:**</entry>
